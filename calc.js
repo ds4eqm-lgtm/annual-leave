@@ -2,9 +2,9 @@
    - 1년 미만(또는 첫해): 1개월 개근마다 1일, 최대 11일. 최초 1년의 근로가 끝나면 소멸(60조 7항 단서)
    - 1년간 80% 이상 출근: 15일. 3년 이상: 최초 1년을 넘는 계속근로 매 2년마다 1일 가산, 한도 25일
    - 1년간 80% 미만 출근한 해: 그 해 개근한 달 수만큼 1일씩
-   - 휴가는 근로관계가 발생일에도 이어져 있어야 생김 (대법원 2021다227100, 1년 근로 뒤 366일째)
+   - 연차유급휴가는 근로관계가 발생일에도 이어져 있어야 생김 (대법원 2021다227100, 1년 근로 뒤 366일째)
    - 날짜 기간 계산은 민법 제160조 (그 달에 같은 날이 없으면 그 달 말일에 끝남)
-   - 사용은 먼저 사라질 휴가부터 뺌 (선입선출) */
+   - 사용은 먼저 사라질 연차유급휴가부터 뺌 (선입선출) */
 (function(root){
 'use strict';
 const DAY=86400000;
@@ -19,7 +19,7 @@ function endOf(s,n){const y=s.getUTCFullYear(),m=s.getUTCMonth()+n,d=s.getUTCDat
   const ty=y+Math.floor(m/12),tm=((m%12)+12)%12;
   if(d<=dim(ty,tm))return addD(new Date(Date.UTC(ty,tm,d)),-1);
   return new Date(Date.UTC(ty,tm,dim(ty,tm)))}
-/* n개월 기간을 마친 다음 날 = 휴가가 생기는 날 */
+/* n개월 기간을 마친 다음 날 = 연차유급휴가가 생기는 날 */
 function after(s,n){return addD(endOf(s,n),1)}
 function addMonths(d,n){const y=d.getUTCFullYear(),m=d.getUTCMonth()+n,a=d.getUTCDate(),ty=y+Math.floor(m/12),tm=((m%12)+12)%12;
   return new Date(Date.UTC(ty,tm,Math.min(a,dim(ty,tm))))}
@@ -36,12 +36,12 @@ function span(s,e){if(!s||!e||e<s)return '';let y=0,m=0;
 /* 사용 종류: cut = 연차에서 빼는가 */
 const KINDS=[
   {k:'연차',days:1,cut:true},{k:'반차',days:0.5,cut:true},{k:'반반차',days:0.25,cut:true,off:true},
-  {k:'하계휴가',days:1,cut:true},{k:'건강검진',days:1,cut:true},{k:'회사 지정 연차',days:1,cut:true},
+  {k:'하계휴가',days:1,cut:true},{k:'건강검진',days:1,cut:true},{k:'병가',days:1,cut:true},{k:'회사 지정 연차',days:1,cut:true},
   {k:'경조사-본인 결혼',days:5,cut:false},{k:'경조사-배우자 출산',days:5,cut:false},{k:'경조사-자녀 결혼',days:1,cut:false},
   {k:'경조사-배우자·본인 또는 부모 사망',days:5,cut:false},{k:'경조사-조부모·외조부모 사망',days:1,cut:false},
   {k:'경조사-자녀 및 그 배우자 사망',days:3,cut:false},{k:'경조사-형제·자매 사망',days:1,cut:false},
-  {k:'대체휴무',days:1,cut:false},{k:'기타(빼지 않음)',days:1,cut:false}];
-function kindOf(k){return KINDS.find(x=>x.k===k)||(/^경조사|대체휴무|빼지 않음/.test(k||'')?{k:k,days:1,cut:false}:{k:k||'연차',days:1,cut:true})}
+  {k:'특수건강검진',days:1,cut:false},{k:'업무상 재해 휴업',days:1,cut:false},{k:'대체휴무',days:1,cut:false},{k:'기타(빼지 않음)',days:1,cut:false}];
+function kindOf(k){return KINDS.find(x=>x.k===k)||(/^경조사|대체휴무|빼지 않음|특수건강검진|업무상 재해/.test(k||'')?{k:k,days:1,cut:false}:{k:k||'연차',days:1,cut:true})}
 
 /* e: {hire, leave, noMonths:[1..11 개근 못 한 달], lowYears:{k:개근 달 수}, uses:[{d,kind,days,memo}]}
    opt: {today, cap, base} */
@@ -80,7 +80,7 @@ function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Da
     if(g.type==='월'){g.p1=addMonths(addD(y1end,1),-3);g.p2=addMonths(addD(y1end,1),-1)}else{g.p1=addMonths(addD(g.exp,1),-6);g.p2=addMonths(addD(g.exp,1),-2)}});
   const st=pd(e.settled);G.forEach(g=>{g.settled=!!(st&&g.at<st&&g.ok)});
   const grants=G.filter(g=>g.ok&&g.days>0&&!g.settled);
-  /* 사용 내역: 날짜 순, 먼저 사라질 휴가부터 */
+  /* 사용 내역: 날짜 순, 먼저 사라질 연차유급휴가부터 */
   const uses=(e.uses||[]).map((u,i)=>Object.assign({i},u,{dd:pd(u.d),cut:kindOf(u.kind).cut,days:+u.days||0})).filter(u=>u.dd&&!(st&&u.dd<st)).sort((a,b)=>a.dd-b.dd||a.i-b.i);
   let ahead=0;const cutUses=[];let other=0;const otherBy={};
   const ev=[];grants.forEach(g=>{if(g.got)ev.push({t:g.at,g})});uses.forEach(u=>ev.push({t:u.dd,u}));
@@ -94,7 +94,7 @@ function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Da
   const got=sum(grants.filter(g=>g.got).map(g=>g.days));
   const soonG=grants.filter(g=>g.soon);
   const used=sum(cutUses.map(u=>u.days));
-  /* 남은 휴가: 오늘(퇴사자는 퇴사일) 기준 아직 사라지지 않은 것 / 이미 사라진 것 */
+  /* 남은 연차유급휴가: 오늘(퇴사자는 퇴사일) 기준 아직 사라지지 않은 것 / 이미 사라진 것 */
   let live=0,gone=0;grants.filter(g=>g.got).forEach(g=>{if(g.exp<until&&!(lastDay&&g.exp>=lastDay))gone+=g.left;else live+=g.left});
   const next=soonG[0]||null;
   const r={hire:s,leave:L,today,until,y1end,span:span(s,lastDay||today),
@@ -114,7 +114,7 @@ function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Da
   return r}
 /* 통상임금 월급 → 1일 통상임금 (주 40시간, 월 209시간 × 8시간) */
 function dailyFromMonthly(m,h){h=h||209;return Math.round((+m||0)/h*8)}
-/* Ver0.23 휴가 규칙: 공휴일(대체공휴일·임시공휴일 포함)과 연휴 뒤 첫 영업일 */
+/* Ver0.23 연차유급휴가 규칙: 공휴일(대체공휴일·임시공휴일 포함)과 연휴 뒤 첫 영업일 */
 const HOL={'2026-01-01':'새해','2026-02-16':'설','2026-02-17':'설','2026-02-18':'설','2026-03-01':'3·1절','2026-03-02':'대체공휴일','2026-05-01':'노동절','2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거','2026-06-06':'현충일','2026-07-17':'제헌절','2026-08-15':'광복절','2026-08-17':'대체공휴일','2026-09-24':'추석','2026-09-25':'추석','2026-09-26':'추석','2026-10-03':'개천절','2026-10-05':'대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절',
  '2027-01-01':'새해','2027-02-06':'설','2027-02-07':'설','2027-02-08':'설','2027-02-09':'대체공휴일','2027-03-01':'3·1절','2027-05-01':'노동절','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-07-17':'제헌절','2027-08-15':'광복절','2027-08-16':'대체공휴일','2027-09-14':'추석','2027-09-15':'추석','2027-09-16':'추석','2027-10-03':'개천절','2027-10-04':'대체공휴일','2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'};
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -125,7 +125,7 @@ function holName(s,R){return HOL[s]||((R&&R.off||[]).includes(s)?'회사 쉬는 
 /* 연휴(쉬는 날이 run일 이상 이어짐) 바로 뒤 첫 영업일이면 그 연휴 [시작,끝] 을 돌려줌 */
 function afterBreak(s,R){R=R||{};const run=R.run||3;if(isOff(s,R))return null;let n=0,d=addDay(s,-1),hol=false;while(isOff(d,R)&&n<30){if(HOL[d]||(R.off||[]).includes(d))hol=true;n++;d=addDay(d,-1)}
   if(n>=run&&(hol||R.wk))return {from:addDay(s,-n),to:addDay(s,-1),n};if(R.wk&&n>=2)return {from:addDay(s,-n),to:addDay(s,-1),n};return null}
-/* 휴가 기간 안의 영업일 목록 */
+/* 연차유급휴가 기간 안의 영업일 목록 */
 function workList(f,t,R){const out=[];if(!f)return out;t=t&&t>=f?t:f;let d=f,g=0;while(d<=t&&g++<400){if(!isOff(d,R))out.push(d);d=addDay(d,1)}return out}
 /* 같은 부서(한 명만 쉬는 부서)인가: 띄어쓰기·'부'·'팀' 빼고 비교 */
 function deptKey(x){return String(x||'').replace(/\s/g,'').replace(/(부|팀|파트)$/,'')}
@@ -157,14 +157,14 @@ function formHtml(q,I){I=I||{};const E=x=>String(x==null?'':x).replace(/[&<>"]/g
   '@media print{body{padding:0}}</style></head><body><div class="pg"><div class="top"><h1>연차유급휴가신청서</h1><table class="ap"><tr><td class="g" rowspan="2">결<br>재</td><th>담당</th><th>대표이사</th></tr><tr><td>'+(I.ok?'':'')+'</td><td>'+(I.ok?'<span style="color:#c0392b">승인</span>':'')+'</td></tr></table></div>'+
   '<h3>1. 대상자 인적사항</h3><table class="t"><tr><th><span class="r">*</span>성&nbsp;&nbsp;&nbsp;명</th><td>'+E(q.n)+'</td><th><span class="r">*</span>주민등록번호</th><td>'+E(q.rrn||'')+'</td></tr>'+
   '<tr><th><span class="r">*</span>부 서 명</th><td>'+E(q.dp||'')+'</td><th>직&nbsp;&nbsp;&nbsp;&nbsp;책</th><td>'+E(q.p||'')+'</td></tr>'+
-  '<tr><th><span class="r">*</span>입사일자</th><td>'+E(D(q.hd))+'</td><th><span class="r">*</span>휴가중연락처</th><td>'+E(q.tel||'')+'</td></tr></table>'+
-  '<h3>2. 내&nbsp;&nbsp;&nbsp;&nbsp;용</h3><table class="t"><tr><th style="height:44px"><span class="r">*</span>휴가 신청기간</th><td class="ct">'+(blank?per:E(per))+'</td></tr><tr><th style="height:44px">휴가 구분</th><td class="ct">'+E(kind)+'</td></tr><tr><th style="height:44px">사&nbsp;&nbsp;유</th><td class="ct">'+E(q.r||'')+(q.m?'<div style="font-size:12px;color:#555">인계: '+E(q.m)+'</div>':'')+'</td></tr></table>'+
+  '<tr><th><span class="r">*</span>입사일자</th><td>'+E(D(q.hd))+'</td><th><span class="r">*</span>연차유급휴가 중 연락처</th><td>'+E(q.tel||'')+'</td></tr></table>'+
+  '<h3>2. 내&nbsp;&nbsp;&nbsp;&nbsp;용</h3><table class="t"><tr><th style="height:44px"><span class="r">*</span>연차유급휴가 신청기간</th><td class="ct">'+(blank?per:E(per))+'</td></tr><tr><th style="height:44px">연차유급휴가 구분</th><td class="ct">'+E(kind)+'</td></tr><tr><th style="height:44px">사&nbsp;&nbsp;유</th><td class="ct">'+E(q.r||'')+(q.m?'<div style="font-size:12px;color:#555">인계: '+E(q.m)+'</div>':'')+'</td></tr></table>'+
   '<h3>3. 연차일자</h3><div class="note">신청시 연차사용일 누적하여 기입 / 연차발생시 백색 칸으로 변경 / 월요일 휴무 사용시 노랑색 칸으로 변경(1년 1회)</div>'+
   '<table class="y"><colgroup><col class="h1"><col class="h2">'+'<col>'.repeat(16)+'</colgroup>'+
-  '<tr><th rowspan="2">기본<br>연차</th><th>잔여연차일</th><td colspan="16" style="text-align:left;padding-left:12px">'+(B.left!=null?E(B.left)+'일 / '+E(B.got||0)+'일':'일 / &nbsp;&nbsp;일')+'</td></tr><tr><th style="height:44px">휴가일</th>'+row(B.dates,16,B.got)+'</tr>'+
-  '<tr><th rowspan="2" title="근속연차: 3년 이상 근속하면 2년마다 1일씩 늘어나며, 기본 연차 15일을 합쳐 최대 25일 한도로 줍니다 (근로기준법 제60조 4항).">근속<br>연차</th><th>잔여연차일</th><td colspan="16" style="text-align:left;padding-left:12px">'+(X.left!=null&&X.got?E(X.left)+'일 / '+E(X.got)+'일':'일 / &nbsp;&nbsp;일')+'</td></tr><tr><th style="height:44px">휴가일</th>'+row(X.dates,16,X.got)+'</tr>'+
-  '<tr><th rowspan="3">대체<br>근무<br>연차</th><th>휴가발생</th><td colspan="4">1분기</td><td colspan="4">2분기</td><td colspan="4">3분기</td><td colspan="4">4분기</td></tr><tr><th style="height:34px">대체근무일</th>'+qrow('w')+'</tr><tr><th style="height:34px">휴가일</th>'+qrow('d')+'</tr></table><div class="note" style="margin-top:4px">근속연차: 3년 이상 근속하면 2년마다 1일씩 늘어나며, 기본 연차 15일을 합쳐 최대 25일 한도로 줍니다 (근로기준법 제60조 4항).</div>'+
-  '<div class="end">위와 같이 휴가를 신청하오니 허가하여 주시기 바랍니다.</div><div class="dt">'+(blank?'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;년 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;월 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;일':(()=>{const a=q.at?pd(String(q.at).slice(0,10)):new Date();return a.getFullYear()+'년 &nbsp;&nbsp; '+(a.getMonth()+1)+'월 &nbsp;&nbsp; '+a.getDate()+'일'})())+'</div>'+
+  '<tr><th rowspan="2">기본<br>연차</th><th>잔여연차일</th><td colspan="16" style="text-align:left;padding-left:12px">'+(B.left!=null?E(B.left)+'일 / '+E(B.got||0)+'일':'일 / &nbsp;&nbsp;일')+'</td></tr><tr><th style="height:44px">연차유급<br>휴가일</th>'+row(B.dates,16,B.got)+'</tr>'+
+  '<tr><th rowspan="2" title="근속연차: 3년 이상 근속하면 2년마다 1일씩 늘어나며, 기본 연차 15일을 합쳐 최대 25일 한도로 줍니다 (근로기준법 제60조 4항).">근속<br>연차</th><th>잔여연차일</th><td colspan="16" style="text-align:left;padding-left:12px">'+(X.left!=null&&X.got?E(X.left)+'일 / '+E(X.got)+'일':'일 / &nbsp;&nbsp;일')+'</td></tr><tr><th style="height:44px">연차유급<br>휴가일</th>'+row(X.dates,16,X.got)+'</tr>'+
+  '<tr><th rowspan="3">대체<br>근무<br>연차</th><th>연차유급휴가발생</th><td colspan="4">1분기</td><td colspan="4">2분기</td><td colspan="4">3분기</td><td colspan="4">4분기</td></tr><tr><th style="height:34px">대체근무일</th>'+qrow('w')+'</tr><tr><th style="height:34px">연차유급<br>휴가일</th>'+qrow('d')+'</tr></table><div class="note" style="margin-top:4px">근속연차: 3년 이상 근속하면 2년마다 1일씩 늘어나며, 기본 연차 15일을 합쳐 최대 25일 한도로 줍니다 (근로기준법 제60조 4항).</div>'+
+  '<div class="end">위와 같이 연차유급휴가를 신청하오니 허가하여 주시기 바랍니다.</div><div class="dt">'+(blank?'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;년 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;월 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;일':(()=>{const a=q.at?pd(String(q.at).slice(0,10)):new Date();return a.getFullYear()+'년 &nbsp;&nbsp; '+(a.getMonth()+1)+'월 &nbsp;&nbsp; '+a.getDate()+'일'})())+'</div>'+
   '<div class="sg">신 청 인: '+E(q.n)+' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(서명)</div><div class="to">'+E(q.c||'')+' 귀중</div></div></body></html>'}
 const api={pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;

@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=1">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="연차계산기">
+<meta name="apple-mobile-web-app-title" content="연차유급휴가계산기">
 <style>
 :root{--g:#1e6e5a;--g2:#e3f1ec;--bg:#eef3f1;--ink:#17211c;--mu:#5b6660;--line:#cfdad5;--red:#c0392b;--org:#d9822b;--blue:#2862b8}
 *{box-sizing:border-box}
@@ -125,9 +125,10 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.51</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.56</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
+    <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.&#10;직원 기록은 그대로 남습니다.">⟳ 업데이트</button>
     <button id="bInst">📌 바탕화면 바로가기</button>
   </div>
@@ -187,9 +188,10 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script src="sync_cfg.js"></script>
 <script src="sync.js"></script>
+<script src="lawcheck.js?v=55"></script>
 <script>
 'use strict';
-const VER='0.51',ICON_V='1';
+const VER='0.56',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -356,7 +358,7 @@ function render(){
   $('#tabs').innerHTML='<div class="tab'+(curC==='all'?' on':'')+'" data-c="all" data-tip="모든 회사 직원을 함께 봅니다.">전체<span class="n">'+cnt('all')+'</span></div>'+
     db.companies.map(c=>'<div class="tab'+(curC===c.id?' on':'')+'" data-c="'+c.id+'" data-hold="cname:'+c.id+'" data-menu="'+c.id+'" data-tip="'+esc(c.name)+' 직원만 봅니다.&#10;PC: 오른쪽 마우스 / 모바일 폰: 1초 길게 누르면 [바탕화면에 바로가기 만들기 (이 회사)]·[주소 복사] 메뉴가 나옵니다.&#10;5초 누르고 있으면 회사 이름을 고칠 수 있습니다.">'+esc(c.name)+'<span class="n">'+cnt(c.id)+'</span></div>').join('')+
     '<div class="tab" id="tAddC" data-tip="새 회사를 더합니다 (예: 새로고침, 오늘가세).">＋ 회사</div>'+
-    '<div class="tab" id="tRule" data-tip="휴가 규칙: 같은 부서(기획부·영업부 등)는 회사가 달라도 같은 날 한 명만 쉽니다. 연휴 뒤 첫 영업일에는 쉴 수 없습니다.&#10;직원 신청서에서는 이런 날을 아예 고를 수 없고, 관리자 허가가 필요하다고 알립니다.&#10;부서·연휴 기준·회사 쉬는 날을 여기서 고칩니다.">🚫 휴가 규칙</div>'+
+    '<div class="tab" id="tRule" data-tip="연차유급휴가 규칙: 같은 부서(기획부·영업부 등)는 회사가 달라도 같은 날 한 명만 쉽니다. 연휴 뒤 첫 영업일에는 쉴 수 없습니다.&#10;직원 신청서에서는 이런 날을 아예 고를 수 없고, 관리자 허가가 필요하다고 알립니다.&#10;부서·연휴 기준·회사 쉬는 날을 여기서 고칩니다.">🚫 연차유급휴가 규칙</div>'+
     '<div class="tab" id="tPromo" data-tip="연차 사용촉진(근로기준법 61조) 1차·2차 통보 문자를 회사별로 만들어 두고, 날짜가 되면 저절로 보냅니다.&#10;저절로 보내기는 대표님 모바일 폰 앱에서만 됩니다 (문자 보내기 허용 한 번).&#10;보낼 예정·보낸 기록·직원 확인을 한눈에 봅니다.">📨 사용촉진 문자'+(promoDueN()?'<span class="n" style="background:#d33;color:#fff">'+promoDueN()+'</span>':'')+'</div>'+
     '<div class="tab" id="tEditC" data-tip="회사 이름 고치기, 순서 바꾸기(▲▼), 지우기를 한 화면에서 합니다.&#10;직원이 있는 회사는 지우지 않고 알려 드립니다.">✏ 회사 고치기</div>';
   $('#tabs').querySelectorAll('[data-c]').forEach(t=>t.onclick=()=>{if(t.dataset.held)return;curC=t.dataset.c;lsS('al_tab',curC);render()});
@@ -370,7 +372,7 @@ function render(){
   const both=L.map(e=>calcBoth(e));
   const cell=(x,k,b)=>'<td class="num'+(b.best===k?' best':'')+'">'+n2(x.curGot)+'</td><td class="num left'+(x.live<0?' neg':'')+(b.best===k?' best':'')+'">'+n2(x.live)+'</td>';
   const prTxt=r=>{const P=(r.promo||[]).filter(p=>p.left>0);if(!P.length||r.leave)return '-';const p=P[0];return p.st==='전'?'1차 '+AL.dot(p.p1):p.st==='1차'?'<span class="tag q">1차 통보할 때</span>':p.st==='2차'?'<span class="tag q">2차 통보할 때</span>':'-'};
-  let h='<div class="tbl" style="overflow:auto"><table><tr><th rowspan="2">회사</th><th rowspan="2">이름</th><th rowspan="2">직위</th><th rowspan="2">입사일</th><th rowspan="2">퇴사일</th><th rowspan="2">재직</th><th rowspan="2" class="num" data-tip="연차에서 뺀 사용 일수 (반차 0.5, 반반차 0.25, 하계휴가·건강검진 포함). 두 기준 모두 같은 사용 일수를 뺍니다.">사용</th><th colspan="2" class="bh'+(FY?'':' mainb')+'" data-tip="입사일 기준: 직원마다 입사한 날부터 1년씩 셉니다 (법 기본).">입사일 기준</th><th colspan="2" class="bh'+(FY?' mainb':'')+'" data-tip="회계연도 기준: 모든 직원이 같은 날(보통 1월 1일)에 함께 받습니다. 입사한 다음 해 첫날에는 일한 날만큼 나눠서 줍니다.">회계연도 기준</th><th rowspan="2" data-tip="근로자에게 유리한 쪽(남은 연차가 더 많은 쪽)입니다.&#10;퇴사자는 이 쪽으로 정산합니다 (고용노동부 해석).">유리한 쪽</th><th rowspan="2" data-tip="연차 사용촉진 (근로기준법 61조): 남은 연차가 있으면 기한 6개월 전(첫해 월 연차는 3개월 전) 1차, 2개월 전(첫해는 1개월 전) 2차로 직원에게 쓰라고 알려야 합니다.&#10;두 번 다 알렸는데도 안 쓰고 사라진 연차는 수당을 주지 않아도 됩니다.">사용촉진</th><th rowspan="2">다음 발생</th></tr><tr><th class="num" data-tip="입사일 기준으로 올해(지금 쓸 수 있는 기한 안) 생긴 연차. 한 해 쓰고 마무리하며 다음 해로 넘기지 않습니다.">올해 생김</th><th class="num" data-tip="입사일 기준 올해 남은 연차 (올해 생김 − 올해 쓴 것)">올해 남음</th><th class="num" data-tip="회계연도 기준으로 올해 생긴 연차 (1월 1일에 생겨 12월 31일에 마무리)">올해 생김</th><th class="num" data-tip="회계연도 기준 올해 남은 연차">올해 남음</th></tr>';
+  let h='<div class="tbl" style="overflow:auto"><table><tr><th rowspan="2">회사</th><th rowspan="2">이름</th><th rowspan="2">직위</th><th rowspan="2">입사일</th><th rowspan="2">퇴사일</th><th rowspan="2">재직</th><th rowspan="2" class="num" data-tip="연차에서 뺀 사용 일수 (반차 0.5, 반반차 0.25, 하계휴가·건강검진(일반)·병가 포함, 특수건강검진·업무상 재해 휴업은 빼지 않음). 두 기준 모두 같은 사용 일수를 뺍니다.">사용</th><th colspan="2" class="bh'+(FY?'':' mainb')+'" data-tip="입사일 기준: 직원마다 입사한 날부터 1년씩 셉니다 (법 기본).">입사일 기준</th><th colspan="2" class="bh'+(FY?' mainb':'')+'" data-tip="회계연도 기준: 모든 직원이 같은 날(보통 1월 1일)에 함께 받습니다. 입사한 다음 해 첫날에는 일한 날만큼 나눠서 줍니다.">회계연도 기준</th><th rowspan="2" data-tip="근로자에게 유리한 쪽(남은 연차가 더 많은 쪽)입니다.&#10;퇴사자는 이 쪽으로 정산합니다 (고용노동부 해석).">유리한 쪽</th><th rowspan="2" data-tip="연차 사용촉진 (근로기준법 61조): 남은 연차가 있으면 기한 6개월 전(첫해 월 연차는 3개월 전) 1차, 2개월 전(첫해는 1개월 전) 2차로 직원에게 쓰라고 알려야 합니다.&#10;두 번 다 알렸는데도 안 쓰고 사라진 연차는 수당을 주지 않아도 됩니다.">사용촉진</th><th rowspan="2">다음 발생</th></tr><tr><th class="num" data-tip="입사일 기준으로 올해(지금 쓸 수 있는 기한 안) 생긴 연차. 한 해 쓰고 마무리하며 다음 해로 넘기지 않습니다.">올해 생김</th><th class="num" data-tip="입사일 기준 올해 남은 연차 (올해 생김 − 올해 쓴 것)">올해 남음</th><th class="num" data-tip="회계연도 기준으로 올해 생긴 연차 (1월 1일에 생겨 12월 31일에 마무리)">올해 생김</th><th class="num" data-tip="회계연도 기준 올해 남은 연차">올해 남음</th></tr>';
   rows.forEach(({e},i)=>{const b=both[i],r=b.r,out=e.leave&&e.leave<today();
     h+='<tr class="row'+(out?' out':'')+'" data-e="'+e.id+'"><td>'+esc(cBody(e.cid))+'</td><td><b data-hold="ename:'+e.id+'">'+esc(e.name||'(이름 없음)')+'</b>'+(out?'<span class="tag q">퇴사</span>':'')+(e.settled?'<span class="tag ok" data-tip="연차 정산을 끝냄 ('+AL.dot(AL.pd(e.settled))+')">정산 끝</span>':out?'<span class="tag q" data-tip="퇴사했지만 연차 정산이 아직 남아 있습니다">정산 남음</span>':'')+'</td><td>'+esc(e.pos||'')+'</td><td>'+AL.dot(AL.pd(e.hire))+'</td><td>'+AL.dot(AL.pd(e.leave))+'</td><td>'+esc(r.span||'')+'</td>'+
       (r.err||b.h.err||b.f.err?'<td colspan="8" class="neg">'+esc(r.err||b.h.err||b.f.err)+'</td>':'<td class="num">'+n2(r.used)+'</td>'+cell(b.h,'h',b)+cell(b.f,'f',b)+'<td>'+(b.pay!=null?'<b>'+BN[b.best]+'</b><br>정산 '+n2(b.pay)+'일':b.h.live===b.f.live?'같음':BN[b.best]+' +'+n2(Math.abs(b.h.live-b.f.live)))+'</td><td>'+prTxt(r)+'</td><td>'+(r.next?AL.dot(r.next.at)+' +'+r.next.days:(out?'퇴사':'-'))+'</td>')+'</tr>'});
@@ -840,7 +842,7 @@ $('#bHist').onclick=()=>{let f='';const draw=()=>{const L=db.hist.filter(x=>!f||
   $('#hl').innerHTML='<table><tr><th>언제</th><th>누가</th><th>무엇을</th></tr>'+L.map(x=>'<tr><td>'+esc(new Date(x.t).toLocaleString('ko-KR'))+'</td><td>'+esc(x.who)+'</td><td>'+esc(x.m)+'</td></tr>').join('')+'</table>'};
   openS('<h3>📜 바뀐 이력</h3><div class="tools"><input id="hq" placeholder="이름 등으로 찾기"><button class="btn gray" id="hU">↶ 마지막 것 되돌리기</button></div><div class="tw" id="hl"></div>',()=>{$('#hq').oninput=()=>{f=$('#hq').value.trim();draw()};$('#hU').onclick=()=>{$('#bUndo').click();draw()};draw()})};
 $('#bSet').onclick=()=>openS('<h3>⚙ 설정</h3><div class="grid"><label class="w2" data-tip="이력과 지금 접속에 보이는 이 기기 사용자 이름입니다.">이 기기 사용자 이름<input id="sU" value="'+esc(db.set.user)+'" placeholder="예: 총무 김대리"></label>'+
-  '<label data-tip="1년간 80% 이상 출근했을 때 받는 기본 연차 (법 15일)">기본 연차 (일)<input id="sB" type="number" value="'+esc(db.set.base)+'"></label><label data-tip="가산휴가를 포함한 총 휴가일수 한도 (법 25일)">한도 (일)<input id="sC" type="number" value="'+esc(db.set.cap)+'"></label></div>'+
+  '<label data-tip="1년간 80% 이상 출근했을 때 받는 기본 연차 (법 15일)">기본 연차 (일)<input id="sB" type="number" value="'+esc(db.set.base)+'"></label><label data-tip="가산휴가를 포함한 총 연차유급휴가일수 한도 (법 25일)">한도 (일)<input id="sC" type="number" value="'+esc(db.set.cap)+'"></label></div>'+
   '<div class="note">회사 이름은 위 회사 칸을 5초 누르고 있으면 고칠 수 있습니다. 회사 지우기:</div><div class="mchips">'+db.companies.map(c=>'<button class="btn gray sm" data-cx="'+c.id+'">'+esc(c.name)+' 지우기</button>').join('')+'</div>'+
   '<div class="foot"><button class="btn" id="sOk">저장</button><button class="btn red" id="sWipe">이 기기의 모든 기록 지우기</button></div>',()=>{
   $('#sOk').onclick=()=>{db.set.user=$('#sU').value.trim();db.set.base=Math.max(1,+$('#sB').value||15);db.set.cap=Math.max(db.set.base,+$('#sC').value||25);save('설정 바꿈');closeS();toast('저장했습니다')};
@@ -857,7 +859,7 @@ $('#bRule').onclick=()=>openS('<h3>📘 계산 기준</h3><div class="note" styl
  '5. 연차는 생기는 날에도 근로관계가 이어져 있어야 생깁니다. 1년을 딱 채우고 그만두면 15일은 생기지 않습니다 (대법원 2021다227100, 고용노동부 행정해석). 그래서 퇴사일은 "마지막 근무일"로 넣습니다.<br>'+
  '6. 쓸 수 있는 기한: 첫해 월 연차는 입사 1년이 되는 날까지, 해마다 생기는 연차는 생긴 날부터 1년 (60조 7항). 기한이 지나 못 쓴 연차는 사용촉진(61조)을 하지 않았다면 수당을 줘야 합니다.<br>'+
  '7. 사용촉진 통보일 (61조): 해마다 생기는 연차는 기한 끝나기 6개월 전(10일 안)에 1차, 2개월 전에 2차. 첫해 월 연차는 1년 끝나기 3개월 전 1차, 1개월 전 2차. 표에 날짜를 보여 드립니다.<br>'+
- '8. 사용 빼기: 반차 0.5일(4시간). 반반차·시간차(시간 단위 연차)는 회사 내규상 쓰지 않습니다 (연차는 하루 단위가 원칙이고 반차 이하로 나누어 줄 법적 의무는 없어 위법이 아닙니다). 하계휴가·건강검진·회사가 지정한 날은 연차에서 뺍니다 (취업규칙 2-④, 5-①). 경조사 휴가(본인 결혼 5일, 배우자 출산 5일, 자녀 결혼 1일, 배우자·본인 또는 부모 사망 5일, 조부모·외조부모 사망 1일, 자녀 및 그 배우자 사망 3일, 형제·자매 사망 1일)와 대체휴무는 따로 셉니다. 사용은 먼저 사라질 연차부터 뺍니다 (선입선출).<br>'+
+ '8. 사용 빼기: 반차 0.5일(4시간). 반반차·시간차(시간 단위 연차)는 회사 내규상 쓰지 않습니다 (연차는 하루 단위가 원칙이고 반차 이하로 나누어 줄 법적 의무는 없어 위법이 아닙니다). 하계휴가·건강검진(일반)·병가는 근로자의 신청에 따라 연차유급휴가에서 공제합니다. 단, 특수건강검진과 업무상 재해로 인한 휴업은 공제하지 않습니다 (내규 2-④). 회사가 지정한 날은 연차에서 뺍니다 (내규 5-①). 경조사 휴가(본인 결혼 5일, 배우자 출산 5일, 자녀 결혼 1일, 배우자·본인 또는 부모 사망 5일, 조부모·외조부모 사망 1일, 자녀 및 그 배우자 사망 3일, 형제·자매 사망 1일)와 대체휴무는 따로 셉니다. 사용은 먼저 사라질 연차부터 뺍니다 (선입선출).<br>'+
  '9. 퇴사 정산: 퇴사일까지 남은(기한이 지나지 않은) 연차 일수를 보여 줍니다. 연차 정산을 끝냈으면 직원 화면에서 [연차 정산 끝냄]을 체크하고 정산한 날을 넣으세요. 그 날 전에 생긴 연차와 그 날 전 사용 내역은 계산에서 빠집니다.<br>'+
  ' 10. 회계연도 기준 (회사마다 [✏ 회사 고치기]에서 고름): 모든 직원에게 회계연도 시작일(보통 1월 1일)에 한꺼번에 연차를 줍니다. 입사한 해 다음 1월 1일에는 15일 × 입사한 해 근무일수 ÷ 365일(비례), 그 뒤 1월 1일마다 15일, 회계연도 근속 3년째부터 2년마다 1일 더 (한도 25일). 입사 첫해의 월 연차(최대 11일)는 그대로 생깁니다. 회계연도 기준은 관리를 쉽게 하려는 방법으로 쓸 수 있지만, 근로자에게 입사일 기준보다 불리하면 안 되므로 퇴사 때는 입사일 기준과 비교해 유리한 쪽으로 정산합니다(취업규칙에 재정산 규정이 따로 있으면 그에 따름). 직원 화면에 두 기준 비교가 나옵니다.<br>'+
  '10. 기간 계산은 민법 160조를 따릅니다 (1월 31일 입사처럼 그 달에 같은 날이 없으면 그 달 말일에 한 달이 끝남).<br>'+
@@ -968,6 +970,7 @@ function runUpd(v){lsS('al_upd_done',v);const fs=['./','index.html','calc.js','s
 (function(){const d=lsG('al_upd_done');if(d&&verCmp(VER,d)>=0){try{localStorage.removeItem('al_upd_done')}catch(x){}updShow('② 설치 100% ✔ 새 판(Ver'+VER+')으로 바뀌었습니다. 직원 기록은 그대로입니다.',100);setTimeout(()=>{$('#upd').style.display='none';jobIdle()},8000)}})();
 /* 모바일 폰 앱판: 바로가기·앱 새 판은 앱이 맡음 */
 if(window.ALApp){$('#bInst').onclick=ev=>{ev.stopImmediatePropagation();ALApp.shortcut()};window.alAppUpd=(t,p)=>updShow(t,p)}
+$('#bLaw').onclick=()=>{if(!window.LC){toast('법 규정 검토 부품을 받지 못했습니다. 인터넷 연결을 확인해 주세요',8000);return}const I=LC.open();const b=I.filter(x=>x.r==='bad').length,w=I.filter(x=>x.r==='warn').length;lastJob='법 규정 검토 (법과 다름 '+b+'건, 고칠 점 '+w+'건)';setTimeout(jobIdle,5000)};
 $('#bUpdNow').onclick=()=>{if(window.ALApp)ALApp.updateNow();if(updRun){toast('이미 새 판으로 바꾸는 중입니다');return}const b=$('#bUpdNow');b.textContent='⟳ 확인 중…';b.disabled=true;const back=()=>{b.textContent='⟳ 업데이트';b.disabled=false};
   getVer().then(j=>{back();if(!j||!j.ver){toast('새 판을 확인하지 못했습니다. 인터넷을 확인해 주세요',7000);return}
     if(verCmp(j.ver,VER)<=0){toast('지금 쓰는 Ver'+VER+'가 최신판입니다',6000);return}
@@ -992,7 +995,7 @@ function reqTake(q,quiet){if(!q||!q.n||!q.f)return null;let r=db.reqs.find(x=>x.
 function reqKindTxt(q){return q.k+(q.am?' ('+q.am+')':'')}
 function reqAns(r,e){const B=e?calcBoth(e):null;const x=B?B[B.main]:null;
   return {id:r.id,ok:r.st==='ok',n:r.n,k:reqKindTxt(r),f:r.f,t:r.t,d:r.d,why:r.why||'',left:x&&!x.err?n2(x.live):null,used:x&&!x.err?n2(x.used):null,got:x&&!x.err?n2(x.got):null,b:B?BN[B.main]:''}}
-function reqAnsText(r,e){const a=reqAns(r,e);return '[연차 휴가 신청 '+(a.ok?'승인':'반려')+']\n'+r.n+' · '+AL.dot(AL.pd(r.f))+(r.t&&r.t!==r.f?' ~ '+AL.dot(AL.pd(r.t)):'')+' '+reqKindTxt(r)+' '+r.d+'일'+(a.left!=null?'\n지금 쓸 수 있는 남은 연차: '+a.left+'일 (쓴 연차 '+a.used+'일)':'')+(a.why?'\n관리자 말: '+a.why:'')+'\n\n▶ 내 신청서 화면에서 보기\n'+APPLY+'?'+(r.e==='fy'?'e=fy&':'')+'ans='+b64e(Object.assign(a,e?ruleLink(e):{}))}
+function reqAnsText(r,e){const a=reqAns(r,e);return '[연차유급휴가 신청 '+(a.ok?'승인':'반려')+']\n'+r.n+' · '+AL.dot(AL.pd(r.f))+(r.t&&r.t!==r.f?' ~ '+AL.dot(AL.pd(r.t)):'')+' '+reqKindTxt(r)+' '+r.d+'일'+(a.left!=null?'\n지금 쓸 수 있는 남은 연차: '+a.left+'일 (쓴 연차 '+a.used+'일)':'')+(a.why?'\n관리자 말: '+a.why:'')+'\n\n▶ 내 신청서 화면에서 보기\n'+APPLY+'?'+(r.e==='fy'?'e=fy&':'')+'ans='+b64e(Object.assign(a,e?ruleLink(e):{}))}
 function sendTxt(txt,app){if(app==='copy'){cp(txt,'답장을 복사했습니다. 직원 대화방에 붙여넣어 주세요');return}
   if(app==='sms'){cp(txt,'답장을 복사했습니다');if(MOB)location.href='sms:'+(IOS?'&':'?')+'body='+encodeURIComponent(txt);else location.href='ms-phone:';return}
   if(window.ALApp&&ALApp.shareText){cp(txt,'답장을 복사했습니다');ALApp.shareText(txt);return}
@@ -1004,10 +1007,10 @@ function openReq(id){const r=db.reqs.find(x=>x.id===id);if(!r)return;let e=r.eid
   const draw=()=>{const B=e?calcBoth(e):null;let after='';
     if(B&&!B.h.err&&!B.f.err){const cut=AL.kindOf(r.k).cut;const t2=Object.assign({},e,{uses:(e.uses||[]).concat(r.st==='ok'||!cut?[]:[{id:'tmp',d:r.f,to:r.t,kind:r.k,days:r.d}])});const A=calcBoth(t2);
       after='<table class="cmp"><tr><th></th><th'+(B.main==='h'?' class="mainb"':'')+'>입사일 기준</th><th'+(B.main==='f'?' class="mainb"':'')+'>회계연도 기준</th></tr><tr><th>지금 쓸 수 있음</th><td>'+n2(B.h.live)+'</td><td>'+n2(B.f.live)+'</td></tr>'+(r.st==='wait'&&cut?'<tr><th>승인하면</th><td>'+n2(A.h.live)+'</td><td>'+n2(A.f.live)+'</td></tr>':'')+'</table>'+(r.st==='wait'&&cut&&A[A.main].live<0?'<div class="warn">승인하면 쓸 수 있는 연차보다 '+n2(-A[A.main].live)+'일 더 쓰게 됩니다 (앞당겨 씀).</div>':'')+(!cut?'<div class="note">'+esc(r.k)+'은(는) 연차에서 빼지 않고 따로 셉니다.</div>':'')}
-    const I=e&&r.st==='wait'?ruleCheck(e,r.f,r.t,'rq'+r.id,r.id):[];if(I.length)after='<div class="warn" id="rqRule"><b>🚫 휴가 규칙에 걸립니다 (관리자 허가가 필요합니다)</b><br>'+I.map(x=>esc(x)).join('<br>')+'<br><label style="display:inline-flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="rqAllow"> 관리자가 허가하고 승인합니다</label></div>'+after;
+    const I=e&&r.st==='wait'?ruleCheck(e,r.f,r.t,'rq'+r.id,r.id):[];if(I.length)after='<div class="warn" id="rqRule"><b>🚫 연차유급휴가 규칙에 걸립니다 (관리자 허가가 필요합니다)</b><br>'+I.map(x=>esc(x)).join('<br>')+'<br><label style="display:inline-flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="rqAllow"> 관리자가 허가하고 승인합니다</label></div>'+after;
     $('#rqB').innerHTML=after};
   openS('<h3>📝 연차유급휴가신청서 <span class="tag'+(r.st==='ok'?' ok':r.st==='no'?' q':'')+'">'+(r.st==='ok'?'승인함':r.st==='no'?'반려함':'답을 기다리는 중')+'</span></h3>'+
-    '<div class="facts"><div>회사·이름: <b>'+esc(r.c)+' '+esc(r.n)+'</b>'+(r.p?' ('+esc(r.p)+')':'')+'</div>'+(r.dp||r.hd||r.rrn?'<div>부서: '+esc(r.dp||'-')+' · 입사일자: '+(r.hd?AL.dot(AL.pd(r.hd)):'-')+' · 주민번호: '+esc(maskRrn(String(r.rrn||'').replace(/\D/g,'')))+'</div>':'')+'<div>종류: <b>'+esc(reqKindTxt(r))+'</b></div><div>날짜: <b>'+AL.dot(AL.pd(r.f))+(r.t&&r.t!==r.f?' ~ '+AL.dot(AL.pd(r.t)):'')+' ('+r.d+'일)</b></div><div>사유: '+esc(r.r||'-')+'</div>'+(r.m?'<div>인계: '+esc(r.m)+'</div>':'')+(r.tel?'<div>휴가 중 연락처: '+esc(r.tel)+'</div>':'')+'<div>신청: '+AL.dot(AL.pd((r.at||'').slice(0,10)))+'</div></div>'+
+    '<div class="facts"><div>회사·이름: <b>'+esc(r.c)+' '+esc(r.n)+'</b>'+(r.p?' ('+esc(r.p)+')':'')+'</div>'+(r.dp||r.hd||r.rrn?'<div>부서: '+esc(r.dp||'-')+' · 입사일자: '+(r.hd?AL.dot(AL.pd(r.hd)):'-')+' · 주민번호: '+esc(maskRrn(String(r.rrn||'').replace(/\D/g,'')))+'</div>':'')+'<div>종류: <b>'+esc(reqKindTxt(r))+'</b></div><div>날짜: <b>'+AL.dot(AL.pd(r.f))+(r.t&&r.t!==r.f?' ~ '+AL.dot(AL.pd(r.t)):'')+' ('+r.d+'일)</b></div><div>사유: '+esc(r.r||'-')+'</div>'+(r.m?'<div>인계: '+esc(r.m)+'</div>':'')+(r.tel?'<div>연차유급휴가 중 연락처: '+esc(r.tel)+'</div>':'')+'<div>신청: '+AL.dot(AL.pd((r.at||'').slice(0,10)))+'</div></div>'+
     '<div class="grid"><label class="w2" data-tip="신청서의 이름과 똑같은 직원을 저절로 찾습니다. 못 찾았거나 다르면 여기서 골라 주세요.">어느 직원의 신청인가요<select id="rqE"><option value="">(직원을 골라 주세요)</option>'+empOpts+'</select></label>'+
     '<label class="w2" data-tip="반려할 때 까닭이나 직원에게 남길 말입니다. 답장에 함께 들어갑니다.">직원에게 남길 말<input id="rqW" value="'+esc(r.why||'')+'" placeholder="예: 그날은 재고 조사라 다른 날로 부탁합니다"></label></div>'+
     '<div id="rqB"></div>'+
@@ -1016,13 +1019,13 @@ function openReq(id){const r=db.reqs.find(x=>x.id===id);if(!r)return;let e=r.eid
     '<button class="btn gray" id="rqF" data-tip="회사 연차유급휴가신청서 양식(결재란·인적사항·내용·연차일자) 그대로 인쇄하거나 PDF로 저장합니다.">🖨 신청서 양식 인쇄</button><button class="btn gray" id="rqL" data-tip="받은 신청서 목록으로 돌아갑니다.">목록</button>'+(r.st==='wait'?'':'<button class="btn gray" id="rqU" data-tip="승인·반려를 취소하고 다시 답을 기다리는 상태로 돌립니다. 승인으로 넣은 사용 내역도 뺍니다.">다시 고르기</button>')+'</div>',()=>{
     $('#rqE').onchange=()=>{e=emp($('#rqE').value)||null;draw()};draw();
     $('#rqL').onclick=openReqs;$('#rqF').onclick=()=>reqForm(r,e);
-    const fin=(ok)=>{if(!e){toast('어느 직원의 신청인지 먼저 골라 주세요');$('#rqE').focus();return}if(ok&&$('#rqRule')&&!($('#rqAllow')||{}).checked){toast('휴가 규칙에 걸리는 날입니다. 그래도 승인하려면 [관리자가 허가하고 승인합니다]에 체크해 주세요',10000);$('#rqRule').scrollIntoView({behavior:'smooth',block:'center'});return}r.why=$('#rqW').value.trim();
-      change((ok?'휴가 신청 승인: ':'휴가 신청 반려: ')+e.name+' '+AL.dot(AL.pd(r.f))+' '+r.k+' '+r.d+'일',()=>{r.st=ok?'ok':'no';r.eid=e.id;r.done=new Date().toISOString();
+    const fin=(ok)=>{if(!e){toast('어느 직원의 신청인지 먼저 골라 주세요');$('#rqE').focus();return}if(ok&&$('#rqRule')&&!($('#rqAllow')||{}).checked){toast('연차유급휴가 규칙에 걸리는 날입니다. 그래도 승인하려면 [관리자가 허가하고 승인합니다]에 체크해 주세요',10000);$('#rqRule').scrollIntoView({behavior:'smooth',block:'center'});return}r.why=$('#rqW').value.trim();
+      change((ok?'연차유급휴가 신청 승인: ':'연차유급휴가 신청 반려: ')+e.name+' '+AL.dot(AL.pd(r.f))+' '+r.k+' '+r.d+'일',()=>{r.st=ok?'ok':'no';r.eid=e.id;r.done=new Date().toISOString();
         if(ok){const u={id:'rq'+r.id,d:r.f,kind:r.k,days:r.d,memo:'연차유급휴가신청서'+(r.am?' '+r.am:'')+(r.r?' · '+r.r:'')};if(r.am)u.am=r.am;if(r.t&&r.t>r.f)u.to=r.t;e.uses=e.uses||[];e.uses.push(u)}});
       reqCount();openReq(r.id);toast(ok?'승인해서 사용 내역에 넣었습니다. 아래 [카카오톡으로 답장]으로 직원에게 알려 주세요':'반려했습니다. 아래 단추로 직원에게 알려 주세요',9000)};
     if($('#rqOk'))$('#rqOk').onclick=()=>fin(true);if($('#rqNo'))$('#rqNo').onclick=()=>fin(false);
     if($('#rqK')){$('#rqK').onclick=()=>sendTxt(reqAnsText(r,e),'kakao');$('#rqS').onclick=()=>sendTxt(reqAnsText(r,e),'sms');$('#rqC').onclick=()=>sendTxt(reqAnsText(r,e),'copy');
-      $('#rqU').onclick=()=>{change('휴가 신청 다시 고르기: '+r.n,()=>{const x=r.eid&&emp(r.eid);if(x)x.uses=(x.uses||[]).filter(u=>u.id!=='rq'+r.id);r.st='wait'});reqCount();openReq(r.id)}}})}
+      $('#rqU').onclick=()=>{change('연차유급휴가 신청 다시 고르기: '+r.n,()=>{const x=r.eid&&emp(r.eid);if(x)x.uses=(x.uses||[]).filter(u=>u.id!=='rq'+r.id);r.st='wait'});reqCount();openReq(r.id)}}})}
 function shareCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let x='';const r=crypto.getRandomValues(new Uint8Array(8));r.forEach(v=>x+=a[v%a.length]);return x}
 function staffLink(e){if(!e||!e.share)return '';return APPLY+'?k='+b64e(Object.assign({c:cFull(comp(e.cid)),s:(comp(e.cid)||{}).name||'',n:e.name,k:e.share.code},ruleLink(e)))}
 function shareOk(r){const e=r.eid?emp(r.eid):reqFind(r);return !!(e&&e.share&&e.share.on&&r.kc&&e.share.code===r.kc)}
@@ -1090,7 +1093,7 @@ function reqForm(r,e){const c=e?comp(e.cid):null;const q=Object.assign({},r,{c:c
   const I=e?formInfo(e):{};I.ok=r.st==='ok';const h=AL.formHtml(q,I);
   const w=window.ALApp?{document:{write(x){ALApp.print(x,'연차유급휴가신청서 '+r.n)},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다',8000);return}
   w.document.write(window.ALApp?h:h.replace('</body>','<script>setTimeout(()=>print(),300)<\/script></body>'));w.document.close()}
-/* ---------- Ver0.23 휴가 규칙 (같은 부서 같은 날 한 명, 연휴 뒤 첫 영업일 금지) ---------- */
+/* ---------- Ver0.23 연차유급휴가 규칙 (같은 부서 같은 날 한 명, 연휴 뒤 첫 영업일 금지) ---------- */
 function rules(){const r=db.set.rules=db.set.rules||{};if(!r.v34){r.v34=1;r.wk=false;r.run=1}r.wk=false;if(r.once===undefined)r.once=1;if(!r.one)r.one=['기획부','영업부'];if(!r.run)r.run=1;r.off=r.off||[];r.work=r.work||[];return r}
 const cutK=k=>{try{return AL.kindOf(k).cut}catch(x){return false}};
 /* 이 직원과 같은 '한 명만' 부서 사람이 쉬는 날 (회사 상관없이). skipU: 지금 보는 신청의 사용 id */
@@ -1114,7 +1117,7 @@ function ruleLink(e){const R=rules();const B=deptBusy(e);const b=Object.keys(B).
   const h=halfInfo(e);const C=abUsed(e);return {rh:rrnH(e),sm:empSum(e),tl:e.tel||e.tel2||'',nd:e.dept||'',ps:e.pos||'',hd:e.hire||'',yt:formInfo(e),ab:Object.keys(C).map(y=>y+':'+C[y]).join(','),hf:h?{a:tmS(h.S)+'~'+tmS(h.amIn),a2:h.brk?tmS(h.brk[0])+'~'+tmS(h.brk[1]):'',p:tmS(h.mid),p2:h.skip!=null&&h.skip<h.mid?tmS(h.skip):'',q1:tmS(h.q1),q3:tmS(h.q3),w:tmS(h.S)+'~'+tmS(h.E)}:null,dp:AL.oneDept(e.dept,R)?e.dept:'',rr:{run:R.run,wk:R.wk?1:0,once:R.once,off:R.off.map(d=>d.slice(2).replace(/-/g,'')).join(','),work:R.work.map(d=>d.slice(2).replace(/-/g,'')).join(',')},b,bt:today()}}
 function openRules(){const R=rules();const t=today();const up=[];let d=t,g=0;while(up.length<12&&g++<400){const a=AL.afterBreak(d,R);if(a)up.push(AL.dot(AL.pd(d))+' (휴일 '+AL.dot(AL.pd(a.from))+(a.to!==a.from?' ~ '+AL.dot(AL.pd(a.to)):'')+' 뒤)');d=AL.addDay(d,1)}
   const hol=Object.keys(AL.HOL).filter(x=>x>=t).slice(0,30).map(x=>AL.dot(AL.pd(x))+' '+AL.HOL[x]).join(', ');
-  openS('<h3>🚫 휴가 규칙</h3><div class="sec"><div class="note">직원 신청서에서 아래 규칙에 걸리는 날은 고를 수 없고 "관리자 허가가 필요합니다"라고 알립니다. 관리자 화면에서 승인할 때도 다시 검사하며, [관리자가 허가하고 승인합니다]에 체크해야 승인됩니다.</div>'+
+  openS('<h3>🚫 연차유급휴가 규칙</h3><div class="sec"><div class="note">직원 신청서에서 아래 규칙에 걸리는 날은 고를 수 없고 "관리자 허가가 필요합니다"라고 알립니다. 관리자 화면에서 승인할 때도 다시 검사하며, [관리자가 허가하고 승인합니다]에 체크해야 승인됩니다.</div>'+
    '<div class="grid"><label class="w2" data-tip="같은 날 한 명만 쉴 수 있는 부서입니다. 쉼표로 나눕니다. 회사가 달라도(새로고침·오늘가세·현대상사) 부서 이름이 같으면 같은 부서로 봅니다.&#10;부서 이름은 직원 화면의 [부서] 칸을 씁니다 (기획부·기획팀·기획 모두 같게 봅니다).">같은 날 한 명만 쉬는 부서<input id="ruOne" value="'+esc(R.one.join(', '))+'"></label>'+
    '<label data-tip="휴일(공휴일·대체공휴일·회사 쉬는 날) 바로 뒤 첫 영업일은 관리자 승인이 필요합니다. 여기서는 며칠 이상 이어 쉰 뒤부터 막을지 고릅니다.&#10;평범한 주말(토·일)만 쉰 뒤의 월요일은 이 규칙이 아니라 아래 월요일 규칙을 따릅니다.">휴일 뒤 첫 영업일<select id="ruRun"><option value="1"'+(R.run==1?' selected':'')+'>휴일 하루만 있어도 막음</option><option value="3"'+(R.run==3?' selected':'')+'>휴일 끼어 3일 이상 쉰 뒤만</option></select></label>'+
    '<label data-tip="월요일은 물량이 가장 많아 한 사람이 1년에 이만큼만 쉴 수 있습니다. 그보다 많으면 막고 관리자 허가가 필요하다고 알립니다. 쓴 월요일은 신청서 연차일자에 노란 칸으로 표시됩니다.">월요일 휴무<select id="ruOnce">'+[0,1,2,3].map(n=>'<option value="'+n+'"'+(R.once==n?' selected':'')+'>1년에 '+n+'번</option>').join('')+'</select></label>'+
@@ -1124,7 +1127,7 @@ function openRules(){const R=rules();const t=today();const up=[];let d=t,g=0;whi
    '<div class="note" style="font-weight:700;color:#8b1a10">① 휴일 뒤 첫 영업일(대체공휴일 포함)은 관리자 승인이 필요합니다.<br>② 월요일은 1년에 '+R.once+'번만 쉴 수 있고, 그 이상은 관리자 허가가 필요합니다. 쓴 월요일은 노란색으로 표시됩니다.<br>③ 같은 부서는 회사가 달라도 같은 날 한 명만 쉴 수 있습니다.<br>④ 택배 없는 날 등이나 택배사의 이슈로 연차를 미리 사용할 수 있습니다 ([🚚 회사 전체 연차 쓰기]).<br>⑤ 반반차·시간차(시간 단위 연차)는 회사 내규상 쓰지 않습니다. 반차(0.5일)까지만 씁니다.</div><h4>앞으로 막히는 날 (휴일 뒤 첫 영업일)</h4><div class="note">'+(up.join('<br>')||'없음')+'</div><h4>들어 있는 공휴일</h4><div class="note">'+hol+'<br>2027년 뒤 공휴일은 새 판에서 더해 드립니다. 그 사이 생긴 임시공휴일은 [회사 쉬는 날 더하기]에 넣어 주세요.</div>'+
    '<div class="warn">직원 신청서는 대표님이 보낸 전용 주소(또는 답장)에 그때까지의 같은 부서 쉬는 날이 들어 있어 그 날을 막습니다. 그 뒤에 들어온 신청은 승인할 때 이 화면의 규칙으로 다시 막습니다.</div>',
    ()=>{const dl=v=>v.split(/[,\s]+/).map(x=>x.trim()).filter(Boolean).map(x=>/^\d{6}$/.test(x)?'20'+x.slice(0,2)+'-'+x.slice(2,4)+'-'+x.slice(4):/^\d{8}$/.test(x)?x.slice(0,4)+'-'+x.slice(4,6)+'-'+x.slice(6):x.replace(/\./g,'-')).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x));
-    $('#ruSave').onclick=()=>{change('휴가 규칙 고침',()=>{const r=rules();r.one=$('#ruOne').value.split(',').map(x=>x.trim()).filter(Boolean);r.run=+$('#ruRun').value;r.wk=false;r.once=+$('#ruOnce').value;r.off=dl($('#ruOff').value);r.work=dl($('#ruWork').value)});toast('저장했습니다. 직원 전용 주소를 다시 보내면 새 규칙이 신청서에 들어갑니다',9000);openRules()}})}
+    $('#ruSave').onclick=()=>{change('연차유급휴가 규칙 고침',()=>{const r=rules();r.one=$('#ruOne').value.split(',').map(x=>x.trim()).filter(Boolean);r.run=+$('#ruRun').value;r.wk=false;r.once=+$('#ruOnce').value;r.off=dl($('#ruOff').value);r.work=dl($('#ruWork').value)});toast('저장했습니다. 직원 전용 주소를 다시 보내면 새 규칙이 신청서에 들어갑니다',9000);openRules()}})}
 /* ---------- Ver0.21·0.22 연차 사용촉진 통보 보내기 + 날짜 되면 저절로 보내기 ---------- */
 const PT1='[{회사}] 연차유급휴가 사용 촉구 (1차)\n{이름} 님, 근로기준법 제61조에 따라 알려 드립니다.\n남은 연차: {남은}일 ({회차})\n사용 기한: {기한}까지\n이 문자를 받은 날부터 10일 안에 남은 연차를 쓸 날짜를 정해 회사에 알려 주십시오. 알려 주지 않으면 회사가 쓸 날을 정해 알려 드리며, 기한까지 쓰지 않은 연차는 사라지고 수당이 지급되지 않습니다.\n받으셨으면 아래 주소를 눌러 확인해 주십시오.\n{확인주소}';
 const PT2='[{회사}] 연차유급휴가 사용일 지정 (2차)\n{이름} 님, 1차 촉구 뒤 사용 계획을 알려 주지 않으셔서 근로기준법 제61조에 따라 회사가 남은 연차 {남은}일의 사용일을 다음과 같이 정해 알려 드립니다.\n사용일: {지정일}\n사용 기한: {기한}까지\n정한 날에 쓰지 않은 연차는 기한이 지나면 사라지고 수당이 지급되지 않습니다.\n받으셨으면 아래 주소를 눌러 확인해 주십시오.\n{확인주소}';
