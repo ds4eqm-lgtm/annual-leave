@@ -35,6 +35,7 @@ header .hb button{background:#fff;color:var(--g);border:0;border-radius:8px;padd
 .tab .n{font-weight:400;font-size:13px;opacity:.8;margin-left:4px}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .tools input{flex:1;min-width:180px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.tools input[type=checkbox]{flex:0 0 auto;min-width:0;padding:0}
 .btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--g);color:#fff}
 .btn.gray{background:#e4eae7;color:var(--ink)}.btn.org{background:var(--org)}.btn.red{background:var(--red)}.btn.blue{background:var(--blue)}.btn.sm{padding:6px 10px;font-size:14px}
 .btn:disabled{opacity:.5}
@@ -48,7 +49,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer}
 .card .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .card .nm{font-size:19px;font-weight:800}.card .sub{color:var(--mu);font-size:14px;margin-top:3px}
-.card .nums{display:flex;gap:6px;margin-top:8px}.card .nums div{flex:1;background:var(--g2);border-radius:8px;padding:6px;text-align:center;font-size:13px}.card .nums b{display:block;font-size:20px}
+.card .nums{display:flex;gap:6px;margin-top:8px}.card .nums div{flex:1;white-space:nowrap;font-size:12px!important;background:var(--g2);border-radius:8px;padding:6px;text-align:center;font-size:13px}.card .nums b{display:block;font-size:20px}
 .out{opacity:.65}
 .tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 6px;background:#eee;color:#555;margin-left:4px;font-weight:400}
 .tag.q{background:#fde3df;color:var(--red)}
@@ -104,7 +105,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
   .grid{grid-template-columns:1fr 1fr}.grid label.w2{grid-column:span 2}
   .tiles .tile .v{font-size:24px}
   .facts{grid-template-columns:1fr}
-  .addu{grid-template-columns:1fr 1fr}.tools label{flex:1 1 100%}.addu .m{grid-column:span 2}
+  .addu{grid-template-columns:1fr 1fr}.addu .m{grid-column:span 2}
   header h1{font-size:16px}
   header .hb button{padding:6px 7px;font-size:13px}
   #job .bar{flex-basis:90px}
@@ -116,7 +117,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.1</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.2</span>
   <h1>연차 유급휴가 계산기</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.&#10;직원 기록은 그대로 남습니다.">⟳ 업데이트</button>
@@ -132,7 +133,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
     <input id="q" type="search" placeholder="이름·직위·부서·연락처로 찾기" data-tip="이름·직위·부서·연락처 글자를 넣으면 맞는 직원만 보입니다.&#10;입사일이 가장 빠른 사람이 맨 위에 옵니다 (선입선출).">
     <button class="btn" id="bAdd" data-tip="새 직원을 넣습니다. 회사·이름·직위·주민번호·연락처·입사일·퇴사일을 적으면 연차가 바로 계산됩니다.">＋ 직원 넣기</button>
     <button class="btn blue" id="bQuick" data-tip="저장하지 않고 입사일·퇴사일만 넣어 연차가 몇 개인지 바로 계산해 봅니다.">⚡ 빠른 계산</button>
-    <label style="display:flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap" data-tip="체크하면 퇴사한 직원을 목록에서 감춥니다. 감춰도 기록은 그대로 있습니다."><input type="checkbox" id="hideOut" style="width:20px;height:20px"> 퇴사자 감추기</label>
+    <label style="display:inline-flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap;flex:0 0 auto" data-tip="체크하면 퇴사한 직원을 목록에서 감춥니다. 감춰도 기록은 그대로 있습니다."><input type="checkbox" id="hideOut" style="width:20px;height:20px"> 퇴사자 감추기</label>
   </div>
   <div id="list"></div>
   <div class="foot">
@@ -169,7 +170,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script>
 'use strict';
-const VER='0.1',ICON_V='1';
+const VER='0.2',ICON_V='1';
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/';
 const LIVE=location.protocol==='https:'&&location.hostname==='ds4eqm-lgtm.github.io';
 const STANDALONE=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
@@ -201,11 +202,13 @@ function memShow(){let t='',p=null;
 setInterval(memShow,10000);
 
 /* ---------- 저장 (이 기기) ---------- */
-const SEED=()=>({v:1,companies:[{id:'c1',name:'새로고침'},{id:'c2',name:'오늘가스'}],emps:[],hist:[],set:{cap:25,base:15,user:''}});
+const SEED=()=>({v:1,companies:[{id:'c1',name:'새로고침'},{id:'c2',name:'오늘가스'},{id:'c3',name:'현대상사'}],emps:[],hist:[],set:{cap:25,base:15,user:''}});
 let db;
 try{db=JSON.parse(lsG('al_db')||'null')}catch(e){db=null}
 if(!db||!db.emps){db=SEED()}
 db.set=Object.assign({cap:25,base:15,user:''},db.set||{});db.hist=db.hist||[];
+/* Ver0.2: 기본 회사에 현대상사 더하기 (한 번만, 이미 있으면 그대로) */
+if(!db.set.seed2){db.set.seed2=1;if(!db.companies.some(c=>c.name==='현대상사')){const i=db.companies.findIndex(c=>c.name==='오늘가스');db.companies.splice(i>=0?i+1:db.companies.length,0,{id:'c3'+(db.companies.some(c=>c.id==='c3')?uid():''),name:'현대상사'})}try{localStorage.setItem('al_db',JSON.stringify(db))}catch(e){}}
 let undo=[];try{undo=JSON.parse(lsG('al_undo')||'[]')}catch(e){undo=[]}
 function save(msg,noUndo){
   if(msg){db.hist.push({t:new Date().toISOString(),who:db.set.user||'이 기기',m:msg});if(db.hist.length>2000)db.hist.splice(0,db.hist.length-2000)}
