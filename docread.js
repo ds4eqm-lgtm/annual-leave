@@ -65,7 +65,7 @@ const LAB={name:'성\\s*명|이\\s*름|근로자\\s*명|사원\\s*명',company:'
   rrn:'주\\s*민\\s*(?:등\\s*록\\s*)?번\\s*호',birth:'생\\s*년\\s*월\\s*일',dept:'부\\s*서(?:\\s*명)?|소\\s*속\\s*부\\s*서',tel:'연\\s*락\\s*처|전\\s*화(?:\\s*번\\s*호)?|휴\\s*대\\s*(?:폰|전\\s*화)|핸\\s*드\\s*폰|H\\.?P',
   addr:'주\\s*소',pos:'직\\s*위|직\\s*급|직\\s*책',job:'업\\s*무\\s*의?\\s*내\\s*용|담\\s*당\\s*업\\s*무|업\\s*무|직\\s*종',place:'근\\s*무\\s*장\\s*소',ceo:'대\\s*표\\s*자|대\\s*표\\s*이\\s*사'};
 const STOP='(?=\\s*(?:\\||\\(\\s*서\\s*명|\\(\\s*인\\s*\\)|\\n|'+Object.keys(LAB).filter(k=>k!=='job'&&k!=='place').map(k=>LAB[k]).join('|')+'|$))';
-function val(t,key){const re=new RegExp('(?:'+LAB[key]+')\\s*(?:\\([^)]{0,8}\\))?\\s*(?:\\|\\s*)?[:：]?\\s*([^\\n|]*?)'+STOP,'g');let m,out=[];while((m=re.exec(t))){const v=m[1].replace(/[_＿]{2,}/g,'').replace(/\s+/g,' ').trim();if(v)out.push(v);if(re.lastIndex===m.index)re.lastIndex++}return out}
+function val(t,key){const re=new RegExp('(?:'+LAB[key]+')(?!\\s*(?:수\\s*당|급\\s*여|비|금\\s*액))\\s*(?:\\([^)]{0,8}\\))?\\s*(?:\\|\\s*)?[:：]?\\s*([^\\n|]*?)'+STOP,'g');let m,out=[];while((m=re.exec(t))){const v=m[1].replace(/[_＿]{2,}/g,'').replace(/\s+/g,' ').trim();if(v)out.push(v);if(re.lastIndex===m.index)re.lastIndex++}return out}
 function dateOf(s){if(!s)return '';let m=String(s).match(/(\d{4})\s*[년.\-\/]\s*(\d{1,2})\s*[월.\-\/]\s*(\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
   m=String(s).match(/\b(\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})\b/);if(m)return '20'+m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');return ''}
 const DATE_RE='(\\d{4}\\s*[년.\\-/]\\s*\\d{1,2}\\s*[월.\\-/]\\s*\\d{1,2}\\s*일?)';
