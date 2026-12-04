@@ -125,7 +125,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.69</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.71</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -188,10 +188,10 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script src="sync_cfg.js"></script>
 <script src="sync.js"></script>
-<script src="lawcheck.js?v=69"></script>
+<script src="lawcheck.js?v=71"></script>
 <script>
 'use strict';
-const VER='0.69',ICON_V='1';
+const VER='0.71',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1020,14 +1020,14 @@ function openReq(id){const r=db.reqs.find(x=>x.id===id);if(!r)return;let e=r.eid
   openS('<h3>📝 연차유급휴가신청서 <span class="tag'+(r.st==='ok'?' ok':r.st==='no'?' q':'')+'">'+(r.st==='ok'?'승인함':r.st==='no'?'반려함':'답을 기다리는 중')+'</span></h3>'+
     '<div class="facts"><div>회사·이름: <b>'+esc(r.c)+' '+esc(r.n)+'</b>'+(r.p?' ('+esc(r.p)+')':'')+'</div>'+(r.dp||r.hd||r.rrn?'<div>부서: '+esc(r.dp||'-')+' · 입사일자: '+(r.hd?AL.dot(AL.pd(r.hd)):'-')+' · 주민번호: '+esc(maskRrn(String(r.rrn||'').replace(/\D/g,'')))+'</div>':'')+'<div>종류: <b>'+esc(reqKindTxt(r))+'</b></div><div>날짜: <b>'+AL.dot(AL.pd(r.f))+(r.t&&r.t!==r.f?' ~ '+AL.dot(AL.pd(r.t)):'')+' ('+r.d+'일)</b></div><div>사유: '+esc(r.r||'-')+'</div>'+(r.m?'<div>인계: '+esc(r.m)+'</div>':'')+(r.tel?'<div>연차유급휴가 중 연락처: '+esc(r.tel)+'</div>':'')+'<div>신청: '+AL.dot(AL.pd((r.at||'').slice(0,10)))+'</div></div>'+
     '<div class="grid"><label class="w2" data-tip="신청서의 이름과 똑같은 직원을 저절로 찾습니다. 못 찾았거나 다르면 여기서 골라 주세요.">어느 직원의 신청인가요<select id="rqE"><option value="">(직원을 골라 주세요)</option>'+empOpts+'</select></label>'+
-    '<label class="w2" data-tip="반려할 때 까닭이나 직원에게 남길 말입니다. 답장에 함께 들어갑니다.">직원에게 남길 말<input id="rqW" value="'+esc(r.why||'')+'" placeholder="예: 그날은 재고 조사라 다른 날로 부탁합니다"></label></div>'+
+    '<label class="w2" data-tip="반려할 때는 까닭을 꼭 적어야 반려됩니다 (Ver0.71). 답장에 함께 들어가고, 직원은 다른 날을 골라 다시 신청합니다.&#10;같은 부서 겹침·월요일·공휴일 다음 날은 자동 거절이 아니라 관리자 허가입니다. 그날 쉬면 사업 운영에 막대한 지장이 있을 때만 날짜를 바꾸게 하십시오 (근로기준법 60조 5항).">직원에게 남길 말 (반려 까닭, 반려하면 꼭 적기)<input id="rqW" value="'+esc(r.why||'')+'" placeholder="예: 그날은 재고 조사라 다른 날로 부탁합니다"></label></div>'+
     '<div id="rqB"></div>'+
     (r.st==='wait'&&!shareOk(r)?'<div class="warn">공유하지 않은 사람이 보낸 신청서입니다. 승인하려면 [📝 연차유급휴가신청서] → 공유 칸에서 이 직원을 체크하고 전용 주소를 보내 주세요.</div>':'')+'<div class="foot">'+(r.st==='wait'&&shareOk(r)?'<button class="btn" id="rqOk" data-tip="승인하면 이 직원의 사용 내역에 저절로 넣고, 남은 연차유급휴가가 바로 바뀝니다.&#10;↶ 되돌리기로 되돌릴 수 있습니다.">✔ 승인 (사용 내역에 넣기)</button>':'')+(r.st==='wait'?'<button class="btn" style="background:var(--red)" id="rqNo" data-tip="반려합니다. 사용 내역에는 넣지 않습니다.">✖ 반려</button>':'')+
     (r.st!=='wait'?'<button class="btn" style="background:#fee500;color:#191919" id="rqK" data-tip="결과와 남은 연차유급휴가를 카카오톡으로 직원에게 보냅니다. 직원이 링크를 누르면 신청서 화면에 남은 연차유급휴가가 보입니다.">카카오톡으로 답장</button><button class="btn org" id="rqS" data-tip="결과를 문자로 보냅니다.">문자로 답장</button><button class="btn gray" id="rqC" data-tip="답장 글을 복사만 합니다.">답장 복사</button>':'')+
     '<button class="btn gray" id="rqF" data-tip="회사 연차유급휴가신청서 양식(결재란·인적사항·내용·연차유급휴가일자) 그대로 인쇄하거나 PDF로 저장합니다.">🖨 신청서 양식 인쇄</button><button class="btn gray" id="rqL" data-tip="받은 신청서 목록으로 돌아갑니다.">목록</button>'+(r.st==='wait'?'':'<button class="btn gray" id="rqU" data-tip="승인·반려를 취소하고 다시 답을 기다리는 상태로 돌립니다. 승인으로 넣은 사용 내역도 뺍니다.">다시 고르기</button>')+'</div>',()=>{
     $('#rqE').onchange=()=>{e=emp($('#rqE').value)||null;draw()};draw();
     $('#rqL').onclick=openReqs;$('#rqF').onclick=()=>reqForm(r,e);
-    const fin=(ok)=>{if(!e){toast('어느 직원의 신청인지 먼저 골라 주세요');$('#rqE').focus();return}if(ok&&$('#rqRule')&&!($('#rqAllow')||{}).checked){toast('연차유급휴가 규칙에 걸리는 날입니다. 그래도 승인하려면 [관리자가 허가하고 승인합니다]에 체크해 주세요',10000);$('#rqRule').scrollIntoView({behavior:'smooth',block:'center'});return}r.why=$('#rqW').value.trim();
+    const fin=(ok)=>{if(!e){toast('어느 직원의 신청인지 먼저 골라 주세요');$('#rqE').focus();return}if(!ok&&!$('#rqW').value.trim()){toast('반려할 때는 까닭을 꼭 적어 주세요 (근로기준법 60조 5항: 사업 운영에 막대한 지장이 있을 때만 날짜를 바꿀 수 있음). 직원은 답장을 받고 다른 날을 골라 다시 신청합니다',12000);$('#rqW').focus();return}if(ok&&$('#rqRule')&&!($('#rqAllow')||{}).checked){toast('연차유급휴가 규칙에 걸리는 날입니다. 그래도 승인하려면 [관리자가 허가하고 승인합니다]에 체크해 주세요',10000);$('#rqRule').scrollIntoView({behavior:'smooth',block:'center'});return}r.why=$('#rqW').value.trim();
       change((ok?'연차유급휴가 신청 승인: ':'연차유급휴가 신청 반려: ')+e.name+' '+AL.dot(AL.pd(r.f))+' '+AL.kLabel(r.k)+' '+r.d+'일',()=>{r.st=ok?'ok':'no';r.eid=e.id;r.done=new Date().toISOString();
         if(ok){const u={id:'rq'+r.id,d:r.f,kind:r.k,days:r.d,memo:'연차유급휴가신청서'+(r.am?' '+r.am:'')+(r.r?' · '+r.r:'')};if(r.am)u.am=r.am;if(r.t&&r.t>r.f)u.to=r.t;e.uses=e.uses||[];e.uses.push(u)}});
       reqCount();openReq(r.id);toast(ok?'승인해서 사용 내역에 넣었습니다. 아래 [카카오톡으로 답장]으로 직원에게 알려 주세요':'반려했습니다. 아래 단추로 직원에게 알려 주세요',9000)};
