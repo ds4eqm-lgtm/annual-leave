@@ -125,7 +125,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.36</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.38</span>
   <h1>연차 유급휴가 계산기</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.&#10;직원 기록은 그대로 남습니다.">⟳ 업데이트</button>
@@ -185,7 +185,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script>
 'use strict';
-const VER='0.36',ICON_V='1';
+const VER='0.38',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -227,7 +227,7 @@ try{db=JSON.parse(lsG('al_db')||'null')}catch(e){db=null}
 if(!db||!db.emps){db=SEED()}
 db.set=Object.assign({cap:25,base:15,user:''},db.set||{});db.hist=db.hist||[];
 /* Ver0.2: 기본 회사에 현대상사 더하기 (한 번만, 이미 있으면 그대로) */
-/* Ver0.36 회사 이름 오늘가스 → 오늘가세 (대표님이 바로잡음) */
+/* Ver0.38 회사 이름 오늘가스 → 오늘가세 (대표님이 바로잡음) */
 if(!db.set.gaseFix){db.set.gaseFix=1;db.companies.forEach(c=>{if(c.name==='오늘가스')c.name='오늘가세';if(c.full==='오늘가스')c.full='오늘가세'});(db.reqs||[]).forEach(r=>{if(r.c==='오늘가스')r.c='오늘가세'});lsS('al_db',JSON.stringify(db))}
 if(!db.set.fullSeed){db.set.fullSeed=1;const F={'현대상사':'현대상사 인더스트리 주식회사','새로고침':'주식회사 새로고침','오늘가세':'오늘가세'};db.companies.forEach(c=>{if(!c.full&&F[c.name])c.full=F[c.name]});lsS('al_db',JSON.stringify(db))}
 if(!db.set.seed2){db.set.seed2=1;if(!db.companies.some(c=>c.name==='현대상사')){const i=db.companies.findIndex(c=>c.name==='오늘가세');db.companies.splice(i>=0?i+1:db.companies.length,0,{id:'c3'+(db.companies.some(c=>c.id==='c3')?uid():''),name:'현대상사'})}lsS('al_db',JSON.stringify(db))}
@@ -246,7 +246,7 @@ $('#bUndo').onclick=()=>{const u=undo.pop();if(!u){toast('되돌릴 것이 없�
 const comp=id=>db.companies.find(c=>c.id===id);
 /* Ver0.20: 회사 짧은 이름(제목·칸)과 정식 이름(본문·문서) */
 const cFull=c=>c?(c.full||c.name):'';
-const cBody=id=>{const c=comp(id);if(!c)return '';return db.set&&db.set.nameShort?c.name:cFull(c)};
+const cBody=id=>{const c=comp(id);return c?cFull(c):''}; /* Ver0.38 본문은 늘 정식 이름 */
 const emp=id=>db.emps.find(e=>e.id===id);
 const opt=()=>({today:today(),cap:+db.set.cap||25,base:+db.set.base||15});
 /* 연차 기준: 회사마다 입사일 기준(기본) 또는 회계연도 기준 */
@@ -309,12 +309,11 @@ function render(){
   $('#tabs').innerHTML='<div class="tab'+(curC==='all'?' on':'')+'" data-c="all" data-tip="모든 회사 직원을 함께 봅니다.">전체<span class="n">'+cnt('all')+'</span></div>'+
     db.companies.map(c=>'<div class="tab'+(curC===c.id?' on':'')+'" data-c="'+c.id+'" data-hold="cname:'+c.id+'" data-menu="'+c.id+'" data-tip="'+esc(c.name)+' 직원만 봅니다.&#10;PC: 오른쪽 마우스 / 모바일 폰: 1초 길게 누르면 [바탕화면에 바로가기 만들기 (이 회사)]·[주소 복사] 메뉴가 나옵니다.&#10;5초 누르고 있으면 회사 이름을 고칠 수 있습니다.">'+esc(c.name)+'<span class="n">'+cnt(c.id)+'</span></div>').join('')+
     '<div class="tab" id="tAddC" data-tip="새 회사를 더합니다 (예: 새로고침, 오늘가세).">＋ 회사</div>'+
-    '<div class="tab" id="tNameM" data-tip="회사 이름을 어떻게 보일지 고릅니다.&#10;맨 위 칸(탭)에는 늘 짧은 이름(예: 현대상사)을 씁니다.&#10;본문(직원 목록·직원 화면·관리대장 인쇄·엑셀)에는 정식 이름(예: 현대상사 인더스트리 주식회사)을 쓰거나, 이 단추를 눌러 짧은 이름으로 바꿀 수 있습니다.&#10;정식 이름은 [✏ 회사 고치기]에서 고칩니다.">🏷 본문 이름: '+(db.set.nameShort?'짧게':'정식')+'</div>'+
     '<div class="tab" id="tRule" data-tip="휴가 규칙: 같은 부서(기획부·영업부 등)는 회사가 달라도 같은 날 한 명만 쉽니다. 연휴 뒤 첫 영업일에는 쉴 수 없습니다.&#10;직원 신청서에서는 이런 날을 아예 고를 수 없고, 관리자 허가가 필요하다고 알립니다.&#10;부서·연휴 기준·회사 쉬는 날을 여기서 고칩니다.">🚫 휴가 규칙</div>'+
     '<div class="tab" id="tPromo" data-tip="연차 사용촉진(근로기준법 61조) 1차·2차 통보 문자를 회사별로 만들어 두고, 날짜가 되면 저절로 보냅니다.&#10;저절로 보내기는 대표님 모바일 폰 앱에서만 됩니다 (문자 보내기 허용 한 번).&#10;보낼 예정·보낸 기록·직원 확인을 한눈에 봅니다.">📨 사용촉진 문자'+(promoDueN()?'<span class="n" style="background:#d33;color:#fff">'+promoDueN()+'</span>':'')+'</div>'+
     '<div class="tab" id="tEditC" data-tip="회사 이름 고치기, 순서 바꾸기(▲▼), 지우기를 한 화면에서 합니다.&#10;직원이 있는 회사는 지우지 않고 알려 드립니다.">✏ 회사 고치기</div>';
   $('#tabs').querySelectorAll('[data-c]').forEach(t=>t.onclick=()=>{if(t.dataset.held)return;curC=t.dataset.c;lsS('al_tab',curC);render()});
-  $('#tPromo').onclick=openPromo;$('#tRule').onclick=openRules;$('#tNameM').onclick=()=>{db.set.nameShort=!db.set.nameShort;save('회사 이름 보이기: '+(db.set.nameShort?'짧은 이름':'정식 이름'));toast(db.set.nameShort?'본문에 짧은 이름(예: 현대상사)을 씁니다':'본문에 정식 이름(예: 현대상사 인더스트리 주식회사)을 씁니다',6000);render()};$('#tAddC').onclick=addCompany;$('#tEditC').onclick=editCompanies;
+  $('#tPromo').onclick=openPromo;$('#tRule').onclick=openRules;$('#tAddC').onclick=addCompany;$('#tEditC').onclick=editCompanies;
   const q=$('#q').value.trim().toLowerCase();
   const L=db.emps.filter(e=>(curC==='all'||e.cid===curC)&&(!e.leave||!$('#hideOut').checked||e.leave>=today()))
     .filter(e=>!q||[e.name,e.pos,e.dept,e.tel,e.tel2,(comp(e.cid)||{}).name,cFull(comp(e.cid))].join(' ').toLowerCase().includes(q))
@@ -817,7 +816,7 @@ $('#bRule').onclick=()=>openS('<h3>📘 계산 기준</h3><div class="note" styl
  '10. 기간 계산은 민법 160조를 따릅니다 (1월 31일 입사처럼 그 달에 같은 날이 없으면 그 달 말일에 한 달이 끝남).<br>'+
  '<span style="color:var(--mu)">회계연도(1월 1일) 기준으로 주는 회사는 결과가 다를 수 있습니다. 이 계산기는 취업규칙 예시와 같은 입사일 기준입니다.</span></div>');
 
-/* ---------- 설명 띄우기: PC 5초 머무름 (Ver0.36) / 모바일 폰 1초 길게 누름 · 5초 누르면 고치기 ---------- */
+/* ---------- 설명 띄우기: PC 5초 머무름 (Ver0.38) / 모바일 폰 1초 길게 누름 · 5초 누르면 고치기 ---------- */
 let tipT=null,tipPinned=false,tipEl=null;
 function tipOff(){return lsG('al_tip_off')===today()}
 function showTip(el,x,y){if(tipOff())return;const t=el.getAttribute('data-tip');if(!t)return;const b=$('#tip');$('#tipB').textContent=t;b.style.display='block';tipEl=el;
@@ -1005,7 +1004,7 @@ function appSend2(t,u){cp(u,'주소를 복사했습니다');if(window.ALApp&&ALA
   if(MOB&&AND){location.href='intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT='+encodeURIComponent(t)+';package=com.kakao.talk;end';return}
   if(!MOB){tryScheme('kakaotalk://');setTimeout(()=>toast('주소를 복사했습니다. PC 카카오톡 대화방에 붙여넣어(Ctrl+V) 보내 주세요',8000),400)}}
 $('#bReq').onclick=openReqs;reqCount();
-/* ---------- Ver0.36 반차·반반차 시각 (근로계약서 근무 시간 기준) ---------- */
+/* ---------- Ver0.38 반차·반반차 시각 (근로계약서 근무 시간 기준) ---------- */
 const tmN=v=>{const m=String(v||'').replace(/[^\d:]/g,'').match(/^(\d{1,2}):?(\d{2})?$/);if(!m)return null;const h=+m[1],mi=+(m[2]||0);return h<=24&&mi<60?h*60+mi:null};
 const tmS=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 /* 일한 시간을 분으로 셀 때 점심은 빼고, 출근부터 w분 일한 시각 */
@@ -1041,8 +1040,8 @@ function deptBusy(e,skipU,skipR){const R=rules(),k=AL.oneDept(e.dept,R),out={};i
     (x.uses||[]).forEach(u=>{if(u.id===skipU||!cutK(u.kind))return;AL.workList(String(u.d),String(u.to||u.d),R).forEach(d=>{if(d>=t0)(out[d]=out[d]||[]).push(x.name)})})});
   (db.reqs||[]).forEach(q=>{if(q.st!=='wait'||q.id===skipR||!cutK(q.k))return;const x=q.eid?emp(q.eid):reqFind(q);if(!x||x.id===e.id||AL.oneDept(x.dept,R)!==k)return;AL.workList(q.f,q.t||q.f,R).forEach(d=>{if(d>=t0)(out[d]=out[d]||[]).push(x.name+'(신청 중)')})});
   return out}
-/* Ver0.36 휴일 뒤 첫 영업일: 한 사람이 1년에 once번까지는 쉬어도 됨 */
-/* Ver0.36 월요일은 1년에 once번만 (노란 칸) */
+/* Ver0.38 휴일 뒤 첫 영업일: 한 사람이 1년에 once번까지는 쉬어도 됨 */
+/* Ver0.38 월요일은 1년에 once번만 (노란 칸) */
 function abUsed(e,skipU){const R=rules(),c={};(e.uses||[]).forEach(u=>{if(u.id===skipU||!cutK(u.kind))return;AL.workList(String(u.d),String(u.to||u.d),R).forEach(d=>{if(AL.pd(d).getDay()===1){const y=d.slice(0,4);c[y]=(c[y]||0)+1}})});return c}
 function ruleCheck(e,f,t,skipU,skipR){const R=rules(),I=[];const L=AL.workList(f,t||f,R);const B=deptBusy(e,skipU,skipR);const C=abUsed(e,skipU);
   L.forEach(d=>{const a=AL.afterBreak(d,R),y=d.slice(0,4),mon=AL.pd(d).getDay()===1;const D=AL.dot(AL.pd(d));
@@ -1108,11 +1107,24 @@ function promoSendBox(e,lb,k){const r=calcE(e);const p=(r.promo||[]).find(x=>x.l
   el.scrollIntoView({behavior:'smooth',block:'center'});
   const mark=how=>{const d=((e.promoDone||{})[lb])||{};change(e.name+' 사용촉진 '+k+'차 통보: '+how+' ('+lb+')',()=>promoMark(e,lb,k,how));if(!d['p'+k])0;openEmp(e.id)};
   $('#psS').onclick=()=>{if(!tel){toast('직원 화면 인적사항에 전화번호를 먼저 넣어 주세요',8000);return}
-    if(window.ALApp&&ALApp.sendSms&&!ALApp.smsPerm()){ALApp.smsAsk();toast('[허용]을 누른 뒤 [📱 문자 보내기]를 한 번 더 눌러 주세요. 한 번 허용하면 다음부터는 날짜에 맞춰 저절로 보냅니다',10000);return}
+    if(window.ALApp&&ALApp.sendSms&&!ALApp.smsPerm()){smsAskGo();return}
     const x=smsGo(tel,$('#psT').value);if(x==='fail'){toast('문자를 보내지 못했습니다. 유심·통신 상태를 확인해 주세요',9000);return}mark(x==='sent'?'문자':'문자(앱 열어 보냄)');toast(x==='sent'?e.name+' 님께 문자를 보냈습니다':'문자 앱에서 [보내기]를 눌러 주세요',8000)};
   $('#psK').onclick=()=>{sendTxt($('#psT').value,'kakao');mark('카톡')};
   $('#psP').onclick=()=>{promoPrint(e,p,k,$('#psT').value);mark('서면')};
   $('#psC').onclick=()=>cp($('#psT').value,'통보 글을 복사했습니다');$('#psX').onclick=()=>el.remove()}
+/* Ver0.38 문자 보내기 허용: 허용 창이 막히면(플레이 스토어 밖 앱) 앱 설정으로 바로 보내고 누를 곳을 그림으로 보여 줌 */
+let smsWait=0;
+function smsAskGo(){if(!window.ALApp)return;if(ALApp.smsPerm()){toast('이미 문자 보내기가 허용되어 있습니다');return}
+  smsWait=Date.now();try{ALApp.smsAsk()}catch(x){}
+  setTimeout(()=>{if(smsWait&&!ALApp.smsPerm()&&!document.hidden)smsGuide()},3500)}
+window.smsPermDone=function(ok){smsWait=0;if(ok){toast('✔ 문자 보내기가 허용되었습니다. 이제 날짜에 맞춰 저절로 보냅니다',9000);try{openPromo()}catch(x){}}else smsGuide()};
+const SMS_PIC='<svg viewBox="0 0 320 250" style="width:100%;max-width:420px;display:block;margin:8px auto;border:1px solid #bbb;border-radius:10px;background:#fff" font-family="sans-serif"><rect x="0" y="0" width="320" height="40" fill="#f3f3f3"/><text x="14" y="26" font-size="15" fill="#222">‹  애플리케이션 정보</text><circle cx="296" cy="20" r="15" fill="none" stroke="#e00" stroke-width="3"/><text x="290" y="27" font-size="20" fill="#222">⋮</text><text x="196" y="62" font-size="13" fill="#e00">① 여기 점 세 개</text><rect x="150" y="70" width="160" height="34" rx="6" fill="#fff" stroke="#e00" stroke-width="2"/><text x="160" y="92" font-size="14" fill="#222">제한된 설정 허용</text><text x="168" y="120" font-size="13" fill="#e00">② 이것 누르기</text><rect x="14" y="140" width="292" height="34" rx="6" fill="#eef7f3" stroke="#1e6e5a" stroke-width="2"/><text x="26" y="162" font-size="14" fill="#222">권한  →  SMS  →  허용</text><text x="26" y="196" font-size="13" fill="#1e6e5a">③ 권한 → SMS(문자) → [허용] 동그라미</text><text x="26" y="226" font-size="13" fill="#555">④ 뒤로 가기 ‹ 로 이 앱에 돌아오기</text></svg>';
+function smsGuide(){const has=!!ALApp.openAppSettings;
+  openS('<h3>📱 문자 보내기 허용하는 곳</h3><div class="sec" style="border:2px solid #c0392b"><div style="font-size:16px;line-height:1.7">허용 창이 뜨지 않은 것은 안드로이드가 <b>플레이 스토어 밖에서 받은 앱</b>의 문자 허용 창을 막기 때문입니다. 아래 순서로 <b>한 번만</b> 허용하시면 됩니다.</div>'+SMS_PIC+
+   '<ol style="font-size:16px;line-height:1.9;padding-left:22px"><li>아래 초록 단추 <b>[⚙ 앱 설정 열기]</b>를 누르면 "애플리케이션 정보" 화면이 열립니다.</li><li>그 화면 <b>오른쪽 맨 위 점 세 개(⋮)</b>를 누르고 <b>[제한된 설정 허용]</b>을 누릅니다. 지문이나 화면 잠금 비밀번호를 물으면 넣어 주세요. (점 세 개 안에 이 메뉴가 없으면 3번으로 바로 가십시오.)</li><li>같은 화면에서 <b>[권한] → [SMS] → [허용]</b>을 누릅니다.</li><li>뒤로 가기(‹)로 이 앱에 돌아오면 저절로 확인해서 알려 드립니다.</li></ol>'+
+   (has?'<button class="btn" id="smsSet" style="font-size:18px;padding:12px 18px;width:100%">⚙ 앱 설정 열기</button>':'<div class="note neg">지금 앱이 예전 판이라 설정을 바로 열 수 없습니다. 모바일 폰 [설정] → [애플리케이션] → [연차 계산기]로 들어가 2~4번을 해 주세요. 앱이 새 판으로 바뀌면 이 단추가 생깁니다.</div>')+'</div>',
+   ()=>{if($('#smsSet'))$('#smsSet').onclick=()=>{smsWait=Date.now();ALApp.openAppSettings()}})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&smsWait&&window.ALApp&&ALApp.smsPerm&&Date.now()-smsWait<15*60000){if(ALApp.smsPerm()){smsWait=0;toast('✔ 문자 보내기가 허용되었습니다. 이제 날짜에 맞춰 저절로 보냅니다',9000);try{openPromo()}catch(x){}}}});
 /* 사용촉진 문자 한눈에 보기 + 회사별 글 + 저절로 보내기 켜기 */
 function openPromo(){const app=!!(window.ALApp&&ALApp.setPromoQueue);const perm=app&&ALApp.smsPerm();const on=db.set.promoAuto!==false;const t=today();
   const Q=promoQueue();const sent=[];db.emps.forEach(e=>Object.keys(e.promoDone||{}).forEach(lb=>{const d=e.promoDone[lb];[1,2].forEach(k=>{if(d['p'+k])sent.push({e,lb,k,at:d['p'+k],m:d['m'+k]||'',a:d['a'+k]||''})})}));sent.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
@@ -1126,7 +1138,7 @@ function openPromo(){const app=!!(window.ALApp&&ALApp.setPromoQueue);const perm=
    '<h4>회사별 통보 글</h4><div class="note">{회사} 정식 이름, {짧은회사}, {이름}, {남은}, {회차}, {기한}, {지정일} (2차: 기한 전 평일을 남은 일수만큼), {확인주소} 를 넣으면 사람마다 바꿔 넣습니다. 비워 두면 기본 글을 씁니다.</div>'+
    db.companies.map(c=>'<div class="sec"><div><b>'+esc(cFull(c))+'</b> <label style="margin-left:8px"><input type="checkbox" data-poff="'+c.id+'"'+(c.promoOff?'':' checked')+'> 이 회사 저절로 보내기</label></div><label>1차 글<textarea data-pt="'+c.id+'|1" style="width:100%;min-height:150px;font-size:14px">'+esc(c.pt1||PT1)+'</textarea></label><label>2차 글<textarea data-pt="'+c.id+'|2" style="width:100%;min-height:150px;font-size:14px">'+esc(c.pt2||PT2)+'</textarea></label><button class="btn gray sm" data-pr0="'+c.id+'">기본 글로 되돌리기</button></div>').join(''),
    ()=>{$('#poOn').onclick=()=>{change('사용촉진 문자 저절로 보내기 '+(on?'끔':'켬'),()=>{db.set.promoAuto=!on});openPromo()};
-    if($('#poPerm'))$('#poPerm').onclick=()=>{ALApp.smsAsk();toast('[허용]을 눌러 주세요',8000);setTimeout(openPromo,6000)};
+    if($('#poPerm'))$('#poPerm').onclick=()=>smsAskGo();
     $('#sbox').querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const q=Q[+b.dataset.qs];openEmp(q.eid);setTimeout(()=>promoSendBox(emp(q.eid),q.lb,q.k),400)});
     $('#sbox').querySelectorAll('[data-poff]').forEach(x=>x.onchange=()=>{const c=comp(x.dataset.poff);change(c.name+' 사용촉진 저절로 보내기 '+(x.checked?'켬':'끔'),()=>{c.promoOff=!x.checked})});
     $('#sbox').querySelectorAll('[data-pt]').forEach(x=>x.onchange=()=>{const [id,k]=x.dataset.pt.split('|');const c=comp(id);const v=x.value.trim();change(c.name+' 사용촉진 '+k+'차 글 고침',()=>{c['pt'+k]=(v===(k==='1'?PT1:PT2)||!v)?'':v});toast('고쳤습니다. 다음 보낼 글부터 바뀝니다')});

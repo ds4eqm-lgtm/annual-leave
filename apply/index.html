@@ -68,7 +68,7 @@ textarea{min-height:70px;resize:vertical}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.36</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.38</span>
   <h1>연차 유급휴가 신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -150,7 +150,7 @@ textarea{min-height:70px;resize:vertical}
 <script src="calc.js"></script>
 <script src="scpick.js"></script>
 <script>
-const VER='0.36',ICON_V='1';
+const VER='0.38',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -182,7 +182,7 @@ $('#fK').innerHTML=KIND_L.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</o
 const me=JSON.parse(lsG('ap_me')||'{}');$('#fC').value=KEY?KEY.c:(me.c||'');$('#fN').value=KEY?KEY.n:(me.n||'');if(KEY){$('#fC').readOnly=true;$('#fN').readOnly=true}else{$('#lockBox').style.display='block';$('#formBox').style.display='none'}$('#fP').value=(KEY&&KEY.ps)||me.p||'';$('#fT').value=me.t||(KEY&&KEY.tl)||'';$('#fRrn').value=me.rrn||'';$('#fDp').value=(KEY&&KEY.nd)||me.dp||'';$('#fHd').value=(KEY&&KEY.hd)||me.hd||'';$('#fTo').textContent=($('#fC').value||'')+' 귀중';
 $('#fF').value=today();$('#fE').value=today();
 function kindBase(v){return v.split('|')[0]}
-/* Ver0.23 휴가 규칙 (대표님이 보낸 전용 주소·답장에 든 규칙) + Ver0.36 반차 시각 */
+/* Ver0.23 휴가 규칙 (대표님이 보낸 전용 주소·답장에 든 규칙) + Ver0.37 반차 시각 */
 const d6=x=>x&&/^\d{6}$/.test(x)?'20'+x.slice(0,2)+'-'+x.slice(2,4)+'-'+x.slice(4):'';
 let RS=(()=>{let o=null;try{o=JSON.parse(lsG('ap_rule')||'null')}catch(e){}const k=KEY&&KEY.bt?KEY:null;if(k&&(!o||String(k.bt)>=String(o.bt||'')))o={bt:k.bt,rr:k.rr,b:k.b,dp:k.dp,hf:k.hf,ab:k.ab,yt:k.yt,rh:k.rh,sm:k.sm};return o||{}})();
 function ruleR(){const r=RS.rr||{};return {once:r.once==null?1:+r.once,run:r.run||1,wk:false,off:String(r.off||'').split(',').map(d6).filter(Boolean),work:String(r.work||'').split(',').map(d6).filter(Boolean)}}
