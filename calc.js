@@ -24,6 +24,7 @@ function after(s,n){return addD(endOf(s,n),1)}
 function addMonths(d,n){const y=d.getUTCFullYear(),m=d.getUTCMonth()+n,a=d.getUTCDate(),ty=y+Math.floor(m/12),tm=((m%12)+12)%12;
   return new Date(Date.UTC(ty,tm,Math.min(a,dim(ty,tm))))}
 /* 몇 해 근무했을 때 받는 연차 (k = 마친 햇수, 1부터) */
+function base15(o){return +o.base||15}
 function annualDays(k,cap,base){base=base||15;cap=cap||25;return Math.min(cap,base+Math.floor(Math.max(0,k-1)/2))}
 /* 재직 기간을 "1년 8개월 26일" 처럼 */
 function span(s,e){if(!s||!e||e<s)return '';let y=0,m=0;
@@ -54,8 +55,20 @@ function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Da
   /* 첫해 매달 */
   for(let i=1;i<=11;i++){const from=after(s,i-1),to=endOf(s,i),at=after(s,i);
     G.push({type:'월',n:i,label:i+'회차',from,to,at,days:no.has(i)?0:1,exp:y1end,why:no.has(i)?'이 달은 개근하지 못함':''})}
+  /* 회계연도 기준 (opt.basis==='fy', 회계연도 시작 opt.fyM월 opt.fyD일, 기본 1월 1일)
+     입사 다음 회계연도 시작일: 입사한 해 근무일수 비례 15일, 그 뒤 회계연도마다 15일 + 2년마다 1일 (한도) */
+  if(opt.basis==='fy'){const fm=(+opt.fyM||1)-1,fdd=+opt.fyD||1;
+    let F1=new Date(Date.UTC(s.getUTCFullYear(),fm,Math.min(fdd,dim(s.getUTCFullYear(),fm))));if(F1<=s)F1=addMonths(F1,12);
+    const F0=addMonths(F1,-12),onStart=+F0===+s,P=Math.round((F1-s)/DAY),Y=Math.round((F1-F0)/DAY);
+    for(let k=0;k<=60;k++){const at=addMonths(F1,12*k);if(lastDay&&at>lastDay)break;if(!lastDay&&at>addMonths(today,12*3))break;
+      const full=onStart?k+1:k;let days,why;
+      if(full===0){days=Math.round(base15(opt)*P/Y*100)/100;why='입사한 회계연도 근무 '+P+'일 ÷ '+Y+'일 × '+base15(opt)+'일 (비례)'}
+      else{days=annualDays(full,opt.cap,opt.base);why=full>=3?'회계연도 근속 '+full+'년 → 가산 '+Math.floor((full-1)/2)+'일'+(days>=(opt.cap||25)?' (한도)':''):'회계연도 1년 근무';
+        if(low[full]!=null&&low[full]!==''){days=Math.max(0,Math.min(12,+low[full]||0));why=full+'번째 회계연도 출근율 80% 미만 → 개근한 달 '+days+'개'}}
+      const fy=at.getUTCFullYear()-(fm===0&&fdd===1?0:0);
+      G.push({type:'년',n:k+1,label:(fm===0&&fdd===1?fy+'년':dot(at)+' 시작')+' 회계연도'+(full===0?' (비례)':''),from:k===0?s:addMonths(F1,12*(k-1)),to:addD(at,-1),at,days,exp:addD(addMonths(at,12),-1),why})}}
   /* 해마다 (최대 60해까지) */
-  for(let k=1;k<=60;k++){const at=after(s,12*k);if(lastDay&&at>lastDay)break;if(!lastDay&&at>addMonths(today,12*3))break;
+  if(opt.basis!=='fy')for(let k=1;k<=60;k++){const at=after(s,12*k);if(lastDay&&at>lastDay)break;if(!lastDay&&at>addMonths(today,12*3))break;
     let days=annualDays(k,opt.cap,opt.base),why='';
     if(low[k]!=null&&low[k]!==''){days=Math.max(0,Math.min(12,+low[k]||0));why=k+'년째 출근율 80% 미만 → 개근한 달 '+days+'개'}
     else if(k>=3)why='최초 1년 넘는 근속 '+(k-1)+'년 → 가산 '+Math.floor((k-1)/2)+'일'+(days>=(opt.cap||25)?' (한도 '+(opt.cap||25)+'일)':'');
