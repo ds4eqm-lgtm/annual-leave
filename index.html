@@ -125,7 +125,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.38</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.39</span>
   <h1>연차 유급휴가 계산기</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.&#10;직원 기록은 그대로 남습니다.">⟳ 업데이트</button>
@@ -185,7 +185,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script>
 'use strict';
-const VER='0.38',ICON_V='1';
+const VER='0.39',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -229,6 +229,8 @@ db.set=Object.assign({cap:25,base:15,user:''},db.set||{});db.hist=db.hist||[];
 /* Ver0.2: 기본 회사에 현대상사 더하기 (한 번만, 이미 있으면 그대로) */
 /* Ver0.38 회사 이름 오늘가스 → 오늘가세 (대표님이 바로잡음) */
 if(!db.set.gaseFix){db.set.gaseFix=1;db.companies.forEach(c=>{if(c.name==='오늘가스')c.name='오늘가세';if(c.full==='오늘가스')c.full='오늘가세'});(db.reqs||[]).forEach(r=>{if(r.c==='오늘가스')r.c='오늘가세'});lsS('al_db',JSON.stringify(db))}
+/* Ver0.39 오늘까세(받아쓰기 잘못) → 오늘가세 */
+if(!db.set.gaseFix2){db.set.gaseFix2=1;const fx=v=>typeof v==='string'?v.replace(/오늘\s*[까가]\s*[세스]/g,'오늘가세'):v;db.companies.forEach(c=>{c.name=fx(c.name);c.full=fx(c.full)});(db.reqs||[]).forEach(r=>{r.c=fx(r.c)});lsS('al_db',JSON.stringify(db))}
 if(!db.set.fullSeed){db.set.fullSeed=1;const F={'현대상사':'현대상사 인더스트리 주식회사','새로고침':'주식회사 새로고침','오늘가세':'오늘가세'};db.companies.forEach(c=>{if(!c.full&&F[c.name])c.full=F[c.name]});lsS('al_db',JSON.stringify(db))}
 if(!db.set.seed2){db.set.seed2=1;if(!db.companies.some(c=>c.name==='현대상사')){const i=db.companies.findIndex(c=>c.name==='오늘가세');db.companies.splice(i>=0?i+1:db.companies.length,0,{id:'c3'+(db.companies.some(c=>c.id==='c3')?uid():''),name:'현대상사'})}lsS('al_db',JSON.stringify(db))}
 let undo=[];try{undo=JSON.parse(lsG('al_undo')||'[]')}catch(e){undo=[]}
@@ -276,7 +278,7 @@ function online(){const n=db.set.user||'이 기기';$('#online').innerHTML='지�
 /* Ver0.17 입사일 판·회계연도 판을 하나로: 같은 브라우저의 회계연도 판 기록(alfy_)을 빠짐없이 옮겨 합침 (한 번) */
 function sameEmp(a,b,ca,cb){return a.name===b.name&&(a.hire||'')===(b.hire||'')&&(a.rrn||'')===(b.rrn||'')&&ca===cb}
 function mergeDb(d,tag){let add=0,mix=0,uN=0;const cmap={};
-  (d.companies||[]).forEach(c=>{if(c.name==='오늘가스')c.name='오늘가세';let x=db.companies.find(y=>y.name===c.name);if(!x){x=Object.assign({},c);if(db.companies.some(y=>y.id===x.id))x.id='c'+uid();db.companies.push(x)}cmap[c.id]=x.id;if(c.basis==='fy'&&!x.basis)x.basis='fy';if(c.fyM&&!x.fyM)x.fyM=c.fyM});
+  (d.companies||[]).forEach(c=>{c.name=String(c.name||'').replace(/오늘\s*[까가]\s*[세스]/g,'오늘가세');let x=db.companies.find(y=>y.name===c.name);if(!x){x=Object.assign({},c);if(db.companies.some(y=>y.id===x.id))x.id='c'+uid();db.companies.push(x)}cmap[c.id]=x.id;if(c.basis==='fy'&&!x.basis)x.basis='fy';if(c.fyM&&!x.fyM)x.fyM=c.fyM});
   (d.emps||[]).forEach(e=>{const cid=cmap[e.cid]||e.cid;const cn=(comp(cid)||{}).name;const ex=db.emps.find(y=>sameEmp(y,e,(comp(y.cid)||{}).name,cn));
     if(ex){mix++;['pos','dept','tel','tel2','addr','leave','memo','settled'].forEach(k=>{if(!ex[k]&&e[k])ex[k]=e[k]});if(!ex.share&&e.share)ex.share=e.share;
       ex.uses=ex.uses||[];(e.uses||[]).forEach(u=>{if(!ex.uses.some(v=>v.id===u.id||(v.d===u.d&&v.kind===u.kind&&+v.days===+u.days))){ex.uses.push(u);uN++}})}

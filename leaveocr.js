@@ -46,7 +46,7 @@ function parse(text,names,alt){const t=String(text||'').replace(/\r/g,'').replac
   if(names&&names.length){const flat=one.replace(/\s/g,'');const hit=names.filter(x=>x&&flat.includes(x));if(hit.length===1&&hit[0]!==n){if(!n||!names.includes(n))n=hit[0]}}
   if(!n)warn.push('이름을 못 찾음');
   /* 회사 */
-  let c='';const mc=one.match(/(?:주식회사|㈜|\(주\))\s*([가-힣A-Za-z]{2,12})/);if(mc)c=mc[1];['새로고침','오늘가세','오늘가스','현대상사'].forEach(x=>{if(!c&&one.replace(/\s/g,'').includes(x))c=x});if(c==='오늘가스')c='오늘가세';
+  let c='';const mc=one.match(/(?:주식회사|㈜|\(주\))\s*([가-힣A-Za-z]{2,12})/);if(mc)c=mc[1];['새로고침','오늘가세','오늘가스','오늘까세','현대상사'].forEach(x=>{if(!c&&one.replace(/\s/g,'').includes(x))c=x});if(c==='오늘가스'||c==='오늘까세')c='오늘가세';
   const mp=one.match(/(?:부\s*서|직\s*위|직\s*급|소\s*속)\s*[:：|]?\s*([가-힣A-Za-z]{1,10})/);const p=mp?mp[1]:'';
   /* 날짜 */
   const yy=(one.match(/(20\d{2})\s*[.\-\/년]/)||[])[1];let D=dates(one,yy);
