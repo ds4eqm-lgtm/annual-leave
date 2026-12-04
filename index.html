@@ -125,7 +125,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.72</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.73</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -188,10 +188,10 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script src="sync_cfg.js"></script>
 <script src="sync.js"></script>
-<script src="lawcheck.js?v=72"></script>
+<script src="lawcheck.js?v=73"></script>
 <script>
 'use strict';
-const VER='0.72',ICON_V='1';
+const VER='0.73',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -316,16 +316,29 @@ function openAll(){const t=today();const C=db.companies;
    '<div class="grid"><label>날짜<input type="date" id="aD" value="'+t+'"></label><label>종류<select id="aK"><option value="회사 지정 연차|1|">회사 지정 연차유급휴가 (하루)</option><option value="연차|1|">연차유급휴가 (하루)</option><option value="반차|0.5|오전">오전 반차</option><option value="반차|0.5|오후">오후 반차</option></select></label><label class="w2" data-tip="회사 전체 연차유급휴가를 사용하는 까닭을 고릅니다. 목록에 없으면 [직접 쓰기]를 고르고 아래 칸에 적습니다.">까닭<select id="aRs"><option>택배 없는 날</option><option>택배사 사정 (휴무·파업 등)</option><option>회사 휴무일</option><option>설·추석 연휴 앞뒤</option><option>여름 휴가 기간</option><option value="__">직접 쓰기</option></select><input id="aR" value="택배 없는 날" style="display:none;margin-top:4px" placeholder="까닭을 적어 주세요"></label>'+
    '<label class="w2">회사<select id="aC"><option value="">모든 회사</option>'+C.map(c=>'<option value="'+c.id+'">'+esc(cFull(c))+'</option>').join('')+'</select></label></div><div id="aL"></div>'+
    '<div class="note neg" style="line-height:1.7">법으로 볼 점: 회사가 정한 날에 모두 연차유급휴가를 사용하게 하려면 근로기준법 62조에 따라 <b>근로자대표와 서면 합의</b>가 있어야 합니다 (합의가 없으면 직원 본인이 동의한 사람만 넣으십시오). 앞당겨 사용한 연차유급휴가는 직원이 그 연차유급휴가가 생기기 전에 퇴사해도 임금에서 마음대로 빼면 안 되고, 미리 서면으로 정해 둔 경우에만 정산할 수 있습니다.</div>'+
-   '<div class="foot"><button class="btn" id="aGo">✔ 체크한 직원 모두에게 넣기</button></div></div>',
+   '<div class="foot"><button class="btn" id="aGo" data-tip="체크한 직원 모두에게 넣고, 이어서 회사별 개별 동의서 출력 화면을 엽니다.">✔ 체크한 직원 모두에게 넣기</button></div>'+(()=>{const M={};db.emps.forEach(e=>(e.uses||[]).forEach(u=>{if(u.grp&&/^all/.test(u.grp)){const x=M[u.grp]=M[u.grp]||{g:u.grp,d:u.d,k:u.kind,r:String(u.memo||'').replace(/ \(회사 전체\)$/,''),n:0};x.n++}}));const L=Object.values(M).sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,8);
+     return L.length?'<h4 style="margin-top:14px">지난 회사 전체 연차유급휴가 · 개별 동의서 다시 출력</h4>'+L.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;font-size:15px;padding:3px 0;border-bottom:1px solid #eee"><span>'+AL.dot(AL.pd(x.d))+' '+esc(AL.kLabel(x.k))+' · '+esc(x.r)+' · '+x.n+'명</span><button class="btn gray" style="font-size:14px;padding:4px 8px" data-ca="'+x.g+'" data-tip="이날 넣은 직원들의 개별 동의서를 회사별로 다시 출력합니다.">🖨 동의서</button></div>').join(''):''})()+'</div>',
    ()=>{const draw=()=>{const d=$('#aD').value,c=$('#aC').value;const L=db.emps.filter(e=>(!c||e.cid===c)&&e.hire&&e.hire<=d&&(!e.leave||e.leave>=d));
       $('#aL').innerHTML='<h4>넣을 직원 ('+L.length+'명) <label style="font-weight:400;font-size:14px"><input type="checkbox" id="aAll" checked> 모두</label></h4><div style="max-height:300px;overflow:auto">'+(L.map(e=>{const has=(e.uses||[]).some(u=>u.d===d);return '<label style="display:block;font-size:15px;padding:3px 0"><input type="checkbox" data-ae="'+e.id+'"'+(has?'':' checked')+'> '+esc((comp(e.cid)||{}).name||'')+' · '+esc(e.name)+(e.dept?' ('+esc(e.dept)+')':'')+(has?' <span class="neg">이 날 이미 사용이 있음</span>':'')+'</label>'}).join('')||'<div class="note">이 날 재직 중인 직원이 없습니다</div>')+'</div>';
       if($('#aAll'))$('#aAll').onchange=()=>$('#aL').querySelectorAll('[data-ae]').forEach(x=>x.checked=$('#aAll').checked)};
-    ['aD','aC'].forEach(i=>$('#'+i).onchange=draw);draw();
+    ['aD','aC'].forEach(i=>$('#'+i).onchange=draw);draw();$('#sbox').querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>consAgain(b.dataset.ca));
     $('#aRs').onchange=()=>{const v=$('#aRs').value;$('#aR').style.display=v==='__'?'block':'none';$('#aR').value=v==='__'?'':v;if(v==='__')$('#aR').focus()};
     $('#aGo').onclick=()=>{const d=$('#aD').value;if(!d){toast('날짜를 골라 주세요');return}const [k,n,am]=$('#aK').value.split('|');const r=$('#aR').value.trim()||'회사 전체 연차유급휴가';
       const ids=[...$('#aL').querySelectorAll('[data-ae]')].filter(x=>x.checked).map(x=>x.dataset.ae);if(!ids.length){toast('넣을 직원을 체크해 주세요');return}
       const g='all'+uid();change('회사 전체 연차유급휴가 쓰기: '+AL.dot(AL.pd(d))+' '+(am?am+' ':'')+AL.kLabel(k)+' '+ids.length+'명 ('+r+')',()=>{ids.forEach(id=>{const e=emp(id);if(!e)return;e.uses=e.uses||[];const u={id:uid(),d,kind:k,days:+n,memo:r+' (회사 전체)',grp:g};if(am)u.am=am;e.uses.push(u)})});
-      toast(ids.length+'명에게 '+AL.dot(AL.pd(d))+' '+k+'을(를) 넣었습니다. 아직 안 생긴 연차유급휴가는 앞당겨 사용한 것으로 계산합니다. [↶ 되돌리기]로 한 번에 되돌릴 수 있습니다',10000);closeS()}})}
+      toast(ids.length+'명에게 '+AL.dot(AL.pd(d))+' '+AL.kLabel(k)+'을(를) 넣었습니다. [↶ 되돌리기]로 한 번에 되돌릴 수 있습니다',10000);consPick(d,k,am,r,ids)}})}
+/* Ver0.73 회사 지정일 개별 동의서: 회사 소속별로 한 장씩 (오늘까세 → 새로고침 → 현대상사) */
+function consGroups(d,k,am,r,ids){const M={};ids.forEach(id=>{const e=emp(id);if(!e)return;const c=comp(e.cid);const key=c?c.id:'';(M[key]=M[key]||{co:c,L:[]}).L.push({n:e.name,dp:e.dept||'',p:e.pos||''})});
+  return Object.values(M).sort((a,b)=>compRank(a.co)-compRank(b.co)).map(g=>({c:g.co?cFull(g.co):'',d,k,am,r,L:g.L.sort((x,y)=>String(x.dp).localeCompare(String(y.dp))||String(x.n).localeCompare(String(y.n)))}))}
+function consPrint(G){const h=AL.consentSheet(G);const w=window.ALApp?{document:{write(x){ALApp.print(x,'개별 동의서')},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
+  w.document.write(window.ALApp?h:h.replace('</body>','<script>setTimeout(()=>print(),300)<\/script></body>'));w.document.close()}
+function consPick(d,k,am,r,ids){const G=consGroups(d,k,am,r,ids);
+  openS('<h3>🖨 개별 동의서 출력 (회사별)</h3><div class="sec"><div class="note" style="font-size:15px;line-height:1.7">'+AL.dot(AL.pd(d))+' '+esc(AL.kLabel(k))+' ('+esc(r)+')은 회사가 정한 날이므로, 근로자대표 서면 합의가 없으면 <b>직원 한 사람 한 사람의 동의 서명</b>을 받아 두셔야 합니다. 회사마다 한 장씩, 직원 이름이 미리 적힌 동의서를 출력합니다. 직원이 직접 서명한 뒤 3년 이상 보관하십시오.</div>'+
+   G.map((g,i)=>'<label style="display:block;font-size:16px;padding:4px 0" data-tip="이 회사 직원만 한 장으로 출력합니다. 체크를 빼면 그 회사는 출력하지 않습니다."><input type="checkbox" data-cg="'+i+'" checked> '+esc(g.c||'회사 없음')+' · '+g.L.length+'명</label>').join('')+
+   '<div class="foot"><button class="btn" id="cgGo" data-tip="체크한 회사의 개별 동의서를 회사 순서(오늘까세 → 새로고침 → 현대상사)대로 한 장씩 이어서 출력합니다.">🖨 체크한 회사 동의서 출력</button><button class="btn gray" id="cgNo">닫기</button></div></div>',
+   ()=>{$('#cgNo').onclick=closeS;$('#cgGo').onclick=()=>{const S=[...$('#sbox').querySelectorAll('[data-cg]')].filter(x=>x.checked).map(x=>G[+x.dataset.cg]);if(!S.length){toast('출력할 회사를 체크해 주세요');return}consPrint(S)}})}
+/* 이미 넣은 회사 전체 연차유급휴가 (같은 묶음)로 동의서 다시 출력 */
+function consAgain(g){let d,k,am,r;const ids=[];db.emps.forEach(e=>(e.uses||[]).forEach(u=>{if(u.grp===g){ids.push(e.id);d=u.d;k=u.kind;am=u.am||'';r=String(u.memo||'').replace(/ \(회사 전체\)$/,'')}}));if(ids.length)consPick(d,k,am,r,ids)}
 $('#bAll')&&($('#bAll').onclick=openAll);
 
 
