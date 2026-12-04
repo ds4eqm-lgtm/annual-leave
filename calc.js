@@ -104,6 +104,12 @@ function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Da
     year:L?null:(()=>{let k=0;while(after(s,12*(k+1))<=today)k++;return k})()};
   /* 퇴사 정산: 퇴사일까지 남은(사라지지 않은) 연차 = 수당 대상 */
   if(L){r.pay=r.live;}
+  /* Ver0.19 한 해 쓰고 마무리: 지금(퇴사자는 퇴사일) 쓸 수 있는 기한 안의 연차만 "올해"로 셈. 기한이 지나면 사라짐(이월 없음) */
+  const curG=grants.filter(g=>g.got&&g.at<=until&&g.exp>=until&&!(lastDay&&g.exp<lastDay));
+  r.cur=curG;r.curGot=sum(curG.map(g=>g.days));r.curUsed=sum(curG.map(g=>g.usedHere));
+  r.curEnd=curG.length?curG.reduce((m,g)=>g.exp>m?g.exp:m,curG[0].exp):null;
+  r.promo=curG.filter(g=>g.days>0).map(g=>({label:g.label,type:g.type,exp:g.exp,p1:g.p1,p2:g.p2,left:Math.round(g.left*100)/100,
+    st:until>g.exp?'끝':until>=g.p2?'2차':until>=g.p1?'1차':'전'}));
   if(opt.daily){r.dailyWage=+opt.daily;r.money=Math.round((L?r.pay:r.gone)*opt.daily)}
   return r}
 /* 통상임금 월급 → 1일 통상임금 (주 40시간, 월 209시간 × 8시간) */
