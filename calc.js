@@ -65,7 +65,7 @@ function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Da
     g.got=g.ok&&g.at<=today;g.soon=g.ok&&!g.got;g.left=g.got?g.days:0;g.usedHere=0;
     /* 사용 촉진 통보일 (61조) */
     if(g.type==='월'){g.p1=addMonths(addD(y1end,1),-3);g.p2=addMonths(addD(y1end,1),-1)}else{g.p1=addMonths(addD(g.exp,1),-6);g.p2=addMonths(addD(g.exp,1),-2)}});
-  const st=pd(e.settled);G.forEach(g=>{g.settled=!!(st&&g.exp<st&&g.ok)});
+  const st=pd(e.settled);G.forEach(g=>{g.settled=!!(st&&g.at<st&&g.ok)});
   const grants=G.filter(g=>g.ok&&g.days>0&&!g.settled);
   /* 사용 내역: 날짜 순, 먼저 사라질 휴가부터 */
   const uses=(e.uses||[]).map((u,i)=>Object.assign({i},u,{dd:pd(u.d),cut:kindOf(u.kind).cut,days:+u.days||0})).filter(u=>u.dd&&!(st&&u.dd<st)).sort((a,b)=>a.dd-b.dd||a.i-b.i);

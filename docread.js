@@ -61,9 +61,9 @@ async function text(file,prog){const k=kind(file.name);const buf=k==='img'?null:
 
 /* ---------- 글자에서 직원 정보 찾기 ---------- */
 const LAB={name:'성\\s*명|이\\s*름|근로자\\s*명|사원\\s*명',company:'사\\s*업\\s*체\\s*명|회\\s*사\\s*명|상\\s*호|업\\s*체\\s*명|사업장\\s*명',
-  rrn:'주\\s*민\\s*(?:등\\s*록\\s*)?번\\s*호|생\\s*년\\s*월\\s*일',tel:'연\\s*락\\s*처|전\\s*화(?:\\s*번\\s*호)?|휴\\s*대\\s*(?:폰|전\\s*화)|핸\\s*드\\s*폰|H\\.?P',
+  rrn:'주\\s*민\\s*(?:등\\s*록\\s*)?번\\s*호',birth:'생\\s*년\\s*월\\s*일',dept:'부\\s*서(?:\\s*명)?|소\\s*속\\s*부\\s*서',tel:'연\\s*락\\s*처|전\\s*화(?:\\s*번\\s*호)?|휴\\s*대\\s*(?:폰|전\\s*화)|핸\\s*드\\s*폰|H\\.?P',
   addr:'주\\s*소',pos:'직\\s*위|직\\s*급|직\\s*책',job:'업\\s*무\\s*의?\\s*내\\s*용|담\\s*당\\s*업\\s*무|업\\s*무|직\\s*종',place:'근\\s*무\\s*장\\s*소',ceo:'대\\s*표\\s*자|대\\s*표\\s*이\\s*사'};
-const STOP='(?=\\s*(?:\\||\\(\\s*서\\s*명|\\(\\s*인\\s*\\)|\\n|'+Object.values(LAB).join('|')+'|$))';
+const STOP='(?=\\s*(?:\\||\\(\\s*서\\s*명|\\(\\s*인\\s*\\)|\\n|'+Object.keys(LAB).filter(k=>k!=='job'&&k!=='place').map(k=>LAB[k]).join('|')+'|$))';
 function val(t,key){const re=new RegExp('(?:'+LAB[key]+')\\s*(?:\\([^)]{0,8}\\))?\\s*(?:\\|\\s*)?[:：]?\\s*([^\\n|]*?)'+STOP,'g');let m,out=[];while((m=re.exec(t))){const v=m[1].replace(/[_＿]{2,}/g,'').replace(/\s+/g,' ').trim();if(v)out.push(v);if(re.lastIndex===m.index)re.lastIndex++}return out}
 function dateOf(s){if(!s)return '';let m=String(s).match(/(\d{4})\s*[년.\-\/]\s*(\d{1,2})\s*[월.\-\/]\s*(\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
   m=String(s).match(/\b(\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})\b/);if(m)return '20'+m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');return ''}
@@ -72,9 +72,9 @@ function cleanName(v){if(!v)return '';v=v.replace(/\(.*?\)|\s*\(?서명\)?|\s*\(
 function phones(s){const L=[];String(s||'').replace(/\d{6}\s*-\s*\d{7}/g,' ').replace(/(^|[^\d])(0\d{1,2}\s*[-.)]?\s*\d{3,4}\s*[-.]?\s*\d{4})(?!\d)/g,(m,a,b)=>{L.push(b);return m});return L.map(x=>{const d=x.replace(/\D/g,'');if(/^01\d{8,9}$/.test(d))return d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4);if(/^02\d{7,8}$/.test(d))return '02-'+d.slice(2,d.length-4)+'-'+d.slice(-4);return d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4)})}
 function parse(raw){
   let t=String(raw||'').replace(/\r/g,'').replace(/ |　/g,' ').replace(/[ \t]+/g,' ');
-  const out={name:'',company:'',rrn:'',tel:'',tel2:'',addr:'',hire:'',end:'',pos:'',job:'',place:'',monthly:'',ceo:'',found:[]};
+  const out={birth:'',dept:'',name:'',company:'',rrn:'',tel:'',tel2:'',addr:'',hire:'',end:'',pos:'',job:'',place:'',monthly:'',ceo:'',found:[]};
   /* 사업주 쪽 / 근로자 쪽 나누기 (표준근로계약서 맨 아래 서명 칸) */
-  const wIdx=Math.max(t.lastIndexOf('(근로자)'),t.lastIndexOf('( 근로자 )'),t.lastIndexOf('[근로자]'),t.search(/근\s*로\s*자\s*\n?\s*(주\s*소|성\s*명|연\s*락\s*처)/));
+  const wIdx=Math.max(t.lastIndexOf('(근로자)'),t.lastIndexOf('( 근로자 )'),t.lastIndexOf('[근로자]'),t.search(/(?:근\s*로\s*자|\(\s*직\s*원\s*\))[\s|)]*(?:\(\s*직\s*원\s*\)[\s|]*)?(주\s*소|성\s*명|연\s*락\s*처)/));
   const eIdx=Math.max(t.lastIndexOf('(사업주)'),t.lastIndexOf('(사용자)'),t.lastIndexOf('[사업주]'));
   const worker=wIdx>=0?t.slice(wIdx):t;const employer=eIdx>=0?t.slice(eIdx,wIdx>eIdx?wIdx:undefined):t;
   const pick=(arr)=>arr.find(Boolean)||'';
@@ -92,14 +92,16 @@ function parse(raw){
   /* 주소 (근로자 쪽) */
   out.addr=wIdx>=0?pick(val(worker,'addr')):'';
   /* 입사일: 근로개시일 → 계약기간 시작 → 입사일 */
-  let m=t.match(new RegExp('근\\s*로\\s*개\\s*시\\s*일\\s*[:：]?\\s*'+DATE_RE));
-  if(m)out.hire=dateOf(m[1]);
-  m=t.match(new RegExp('(?:근\\s*로\\s*계\\s*약\\s*기\\s*간|계\\s*약\\s*기\\s*간)\\s*[:：]?\\s*'+DATE_RE+'\\s*(?:부터|~|-)\\s*'+DATE_RE+'?'));
+  let m=t.match(new RegExp('최\\s*초\\s*입\\s*사\\s*일[\\s:：|]*'+DATE_RE));if(m)out.hire=dateOf(m[1]);
+  if(!out.hire)m=t.match(new RegExp('근\\s*로\\s*개\\s*시\\s*일[\\s:：|]*'+DATE_RE));
+  if(m&&!out.hire)out.hire=dateOf(m[1]);
+  m=t.match(new RegExp('(?:근\\s*로\\s*계\\s*약\\s*기\\s*간|계\\s*약\\s*기\\s*간|근\\s*로\\s*조\\s*건\\s*적\\s*용\\s*기\\s*간)[\\s:：|]*'+DATE_RE+'[\\s|]*(?:부터|~|-)?[\\s|~]*'+DATE_RE+'?'));
   if(m){if(!out.hire)out.hire=dateOf(m[1]);if(m[2])out.end=dateOf(m[2])}
-  if(!out.hire){m=t.match(new RegExp('(?:입\\s*사\\s*일(?:\\s*자)?|채\\s*용\\s*일|근\\s*무\\s*시\\s*작\\s*일|고\\s*용\\s*일)\\s*[:：]?\\s*'+DATE_RE));if(m)out.hire=dateOf(m[1])}
+  if(!out.hire){m=t.match(new RegExp('(?:입\\s*사\\s*일(?:\\s*자)?|채\\s*용\\s*일|근\\s*무\\s*시\\s*작\\s*일|고\\s*용\\s*일)[\\s:：|]*'+DATE_RE));if(m)out.hire=dateOf(m[1])}
   if(!out.hire){m=t.match(new RegExp(DATE_RE+'\\s*부\\s*터'));if(m)out.hire=dateOf(m[1])}
   /* 직위·업무·근무장소 */
-  out.pos=pick(val(t,'pos')).slice(0,20);out.job=pick(val(t,'job')).replace(/^[:：\s]+/,'').slice(0,40);out.place=pick(val(t,'place')).slice(0,40);
+  out.birth=dateOf(pick(val(worker,'birth'))||pick(val(t,'birth')));out.dept=pick(val(worker,'dept')).slice(0,20);
+  out.pos=pick(val(t,'pos')).slice(0,20);out.job=(val(t,'job').map(v=>v.replace(/^[:：\s]+/,'')).find(v=>/[가-힣]{2}/.test(v))||'').replace(/^[:：\s]+/,'').slice(0,40);out.place=pick(val(t,'place')).slice(0,40);
   /* 월 임금 */
   m=t.match(/(?:월\s*(?:\(\s*일\s*,?\s*시간\s*\)\s*)?급|월\s*급\s*여|기\s*본\s*급|월\s*임\s*금|월\s*급)\s*[:：]?\s*(?:금\s*)?([\d,]{5,})\s*원/);
   if(m){const n=+m[1].replace(/,/g,'');if(n>=100000)out.monthly=String(n)}
