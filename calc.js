@@ -44,7 +44,7 @@ const KINDS=[
 /* Ver0.58 참고사항 (법정 휴가): 대표님이 [실시함]을 체크한 것만 사용 종류에 나옴. 모두 연차유급휴가에서 빼지 않음. att=연차유급휴가 계산 때 출근으로 봄 (60조 6항) */
 const LEGAL=[
   {id:'birth',k:'출산전후휴가',days:90,pay:'앞 60일 유급 (다태아 75일)',law:'근로기준법 74조',att:1,m:'90일(다태아 120일). 출산 뒤 45일(다태아 60일) 이상. 우선지원대상기업은 고용보험이 90일분 지원, 회사는 앞 60일 차액만.'},
-  {id:'spouse',k:'경조사-배우자 출산',days:20,pay:'유급',law:'남녀고용평등법 18조의2',must:1,m:'20일. 출산일부터 120일 안에 3회까지 나눠 씀. 경조사 휴가의 배우자 출산을 이 법정 휴가로 봄 (5일→20일).'},
+  {id:'spouse',k:'경조사-배우자 출산',days:20,pay:'유급',law:'남녀고용평등법 18조의2',must:1,m:'20일. 출산일부터 120일 안에 3회까지 나눠 사용함. 경조사 휴가의 배우자 출산을 이 법정 휴가로 봄 (5일→20일).'},
   {id:'loss',k:'유산·사산휴가',days:5,pay:'앞 60일 유급',law:'근로기준법 74조 3항',att:1,m:'임신 11주 이내 5일, 12~15주 10일, 16~21주 30일, 22~27주 60일, 28주 이상 90일 (유산·사산한 날부터).'},
   {id:'ivf',k:'난임치료휴가',days:1,pay:'연 6일 중 앞 2일 유급',law:'남녀고용평등법 18조의3',m:'1년에 6일. 본인이 난임 치료(인공수정·체외수정 등)를 받으면 남녀 모두.'},
   {id:'prenatal',k:'임신 중 정기검진',days:1,pay:'유급 (임금 깎지 않음)',law:'근로기준법 74조의2',m:'임신 28주까지 4주에 1번, 29~36주 2주에 1번, 37주 이후 1주에 1번 정도.'},
@@ -105,7 +105,7 @@ function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Da
     const u=x.u;if(!u.cut){other+=u.days;otherBy[u.kind]=(otherBy[u.kind]||0)+u.days;return}
     let need=u.days;u.from=[];
     grants.filter(g=>g.got&&g.at<=u.dd&&g.exp>=u.dd&&g.left>0).sort((a,b)=>a.exp-b.exp||a.at-b.at).forEach(g=>{if(need<=0)return;const t=Math.min(need,g.left);g.left-=t;g.usedHere+=t;need-=t;u.from.push(g.label+' '+t)});
-    if(need>0){ahead+=need;u.from.push('앞당겨 씀 '+need)}cutUses.push(u)});
+    if(need>0){ahead+=need;u.from.push('앞당겨 사용함 '+need)}cutUses.push(u)});
   const sum=a=>Math.round(a.reduce((p,c)=>p+c,0)*100)/100;
   const got=sum(grants.filter(g=>g.got).map(g=>g.days));
   const soonG=grants.filter(g=>g.soon);
@@ -120,7 +120,7 @@ function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Da
     year:L?null:(()=>{let k=0;while(after(s,12*(k+1))<=today)k++;return k})()};
   /* 퇴사 정산: 퇴사일까지 남은(사라지지 않은) 연차유급휴가 = 수당 대상 */
   if(L){r.pay=r.live;}
-  /* Ver0.19 한 해 쓰고 마무리: 지금(퇴사자는 퇴사일) 쓸 수 있는 기한 안의 연차유급휴가만 "올해"로 셈. 기한이 지나면 사라짐(이월 없음) */
+  /* Ver0.19 한 해 쓰고 마무리: 지금(퇴사자는 퇴사일) 사용할 수 있는 기한 안의 연차유급휴가만 "올해"로 셈. 기한이 지나면 사라짐(이월 없음) */
   const curG=grants.filter(g=>g.got&&g.at<=until&&g.exp>=until&&!(lastDay&&g.exp<lastDay));
   r.cur=curG;r.curGot=sum(curG.map(g=>g.days));r.curUsed=sum(curG.map(g=>g.usedHere));
   r.curEnd=curG.length?curG.reduce((m,g)=>g.exp>m?g.exp:m,curG[0].exp):null;

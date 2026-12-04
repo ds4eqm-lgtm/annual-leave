@@ -68,7 +68,7 @@ textarea{min-height:70px;resize:vertical}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.62</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.67</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -87,7 +87,7 @@ textarea{min-height:70px;resize:vertical}
   <div class="card" id="formBox">
     <div class="lfTop"><h2 class="lfH" data-tip="연차유급휴가신청서입니다. 회사에서 쓰던 종이 양식과 같은 모양입니다.&#10;칸을 모두 채우고 아래 [🖨 출력해서 직접 서명하기]로 출력해 본인이 직접 서명해 제출합니다. [카카오톡으로 신청] 등으로 대표님께 미리 보낼 수도 있습니다.&#10;[🖨 인쇄]를 누르면 이 양식 그대로 종이로 나옵니다.">연차유급휴가신청서</h2><table class="lfAp" data-tip="결재란입니다. 담당자와 대표이사가 확인하고 서명하는 칸입니다.&#10;직원은 비워 둡니다. 대표님이 승인하면 대표이사 칸에 [승인]이 찍혀 인쇄됩니다."><tr><td rowspan="2" class="g">결<br>재</td><th data-tip="담당: 연차유급휴가 신청을 먼저 확인하는 담당자 서명 칸입니다.">담당</th><th data-tip="대표이사: 연차유급휴가를 허가하는 대표이사 서명 칸입니다. 대표님이 승인하면 [승인]으로 표시됩니다.">대표이사</th></tr><tr><td></td><td></td></tr></table></div>
     <div class="note" style="margin:6px 0"><span class="rq">*</span> 표시 칸을 위에서부터 차례로 채워야 다음 칸으로 넘어갑니다. 연차유급휴가 계산과 사용촉진 통보에 꼭 필요한 칸입니다.</div>
-    <h3 class="lfS" data-tip="연차유급휴가를 쓰는 사람의 인적사항입니다.&#10;* 표시 칸(성명·주민등록번호·부서명·입사일자·연차유급휴가 중 연락처)은 꼭 채워야 다음 칸으로 넘어갑니다.&#10;직책은 비워도 됩니다.">1. 대상자 인적사항</h3>
+    <h3 class="lfS" data-tip="연차유급휴가를 사용하는 사람의 인적사항입니다.&#10;* 표시 칸(성명·주민등록번호·부서명·입사일자·연차유급휴가 중 연락처)은 꼭 채워야 다음 칸으로 넘어갑니다.&#10;직책은 비워도 됩니다.">1. 대상자 인적사항</h3>
     <div class="lf">
       <label data-tip="이름입니다. 관리자에게 받은 주소로 열면 저절로 채워집니다."><span><span class="rq">*</span>성　명</span><input id="fN" placeholder="홍길동"></label>
       <label data-tip="주민등록번호 13자리입니다. 고용노동부에 노무 처리를 할 때 참고 자료가 됩니다.&#10;이 모바일 폰(PC)과 대표님께만 갑니다."><span><span class="rq">*</span>주민등록번호</span><input id="fRrn" inputmode="numeric" placeholder="900101-1234567" autocomplete="off"></label>
@@ -101,17 +101,17 @@ textarea{min-height:70px;resize:vertical}
     <h3 class="lfS" data-tip="연차유급휴가 날짜, 종류, 사유를 적는 칸입니다.&#10;시작일과 끝일을 고르면 (총 N일간)을 저절로 셉니다.">2. 내　용</h3>
     <div class="lf one">
       <div class="lfr" data-tip="쉬는 첫날과 마지막 날을 고르면 (총 N일간)을 저절로 셉니다. 하루만 쉬면 두 날을 같게 둡니다."><span><span class="rq">*</span>연차유급휴가 신청기간</span><div class="per"><input id="fF" type="date"> 부터 <input id="fE" type="date"> 까지 <b id="fTot">(총 1일간)</b></div></div>
-      <label data-tip="쉬는 종류를 고릅니다.&#10;연차유급휴가·반차(0.5일)·하계휴가·건강검진은 연차유급휴가에서 뺍니다.&#10;반반차·시간차(시간 단위 연차유급휴가)는 회사 내규상 쓰지 않습니다.&#10;경조사·대체휴무는 연차유급휴가에서 빼지 않고 따로 셉니다."><span>연차유급휴가 구분</span><select id="fK"></select></label>
+      <label data-tip="쉬는 종류를 고릅니다.&#10;연차유급휴가·반차(0.5일)·하계휴가·건강검진은 연차유급휴가에서 뺍니다.&#10;반반차·시간차(시간 단위 연차유급휴가)는 회사 내규상 사용하지 않습니다.&#10;경조사·대체휴무는 연차유급휴가에서 빼지 않고 따로 셉니다."><span>연차유급휴가 구분</span><select id="fK"></select></label>
       <div class="w2" id="halfBox" style="display:none;font-weight:700;color:#1e6e5a"></div>
-      <div class="w2 note" data-tip="회사 규칙입니다. 택배 없는 날이나 택배사 사정으로 회사가 쉬는 날에는, 아직 생기지 않은 연차유급휴가도 미리 당겨 쓸 수 있습니다.">※ 택배 없는 날 등이나 택배사의 이슈로 연차유급휴가를 미리 사용할 수 있습니다.</div>
+      <div class="w2 note" data-tip="회사 규칙입니다. 택배 없는 날이나 택배사 사정으로 회사가 쉬는 날에는, 아직 생기지 않은 연차유급휴가도 미리 당겨 사용할 수 있습니다.">※ 택배 없는 날 등이나 택배사의 이슈로 연차유급휴가를 미리 사용할 수 있습니다.</div>
       <div class="w2" id="ruleBox" style="display:none;background:#fdecea;border:2px solid #c0392b;border-radius:8px;padding:8px;color:#8b1a10;font-weight:700"></div>
       <label data-tip="연차유급휴가에서 뺄 일수입니다. 토·일·공휴일을 빼고 저절로 셉니다."><span>연차유급휴가에서 뺄 일수</span><input id="fD" type="number" step="0.25" min="0" inputmode="decimal"></label>
       <label data-tip="쉬는 까닭입니다 (예: 개인 사유, 병원, 가족 행사)."><span>사　유</span><input id="fR" placeholder="개인 사유"></label>
       <label data-tip="업무를 맡아 줄 사람이나 남길 말입니다 (없으면 비워도 됩니다)."><span>업무 인계</span><textarea id="fM" placeholder="예: 거래처 전화는 김대리님께 부탁드렸습니다."></textarea></label>
     </div>
-    <h3 class="lfS" data-tip="이번 해에 쓴 연차유급휴가 날짜가 차례로 쌓이는 표입니다.&#10;흰 칸: 생긴 연차유급휴가 / 파란 칸: 아직 안 생긴 연차유급휴가 / 노란 칸: 월요일에 쓴 날(1년 1번).&#10;근속연차유급휴가: 3년 이상 근속하면 2년마다 1일씩 늘어남 (기본 포함 최대 25일).&#10;대체근무 연차유급휴가: 휴일에 대신 일한 날과 그 대신 쉰 날(분기별).">3. 연차유급휴가일자</h3>
+    <h3 class="lfS" data-tip="이번 해에 사용한 연차유급휴가 날짜가 차례로 쌓이는 표입니다.&#10;흰 칸: 생긴 연차유급휴가 / 파란 칸: 아직 안 생긴 연차유급휴가 / 노란 칸: 월요일에 쓴 날(1년 1번).&#10;근속연차유급휴가: 3년 이상 근속하면 2년마다 1일씩 늘어남 (기본 포함 최대 25일).&#10;대체근무 연차유급휴가: 휴일에 대신 일한 날과 그 대신 쉰 날(분기별).">3. 연차유급휴가일자</h3>
     <div class="note">신청시 연차유급휴가사용일 누적하여 기입 / 연차유급휴가발생시 백색 칸으로 변경 / 월요일 휴무 사용시 노랑색 칸으로 변경(1년 1회). 이 표는 [🖨 출력해서 직접 서명하기]를 누르면 대표님 기록대로 채워져 나옵니다.</div>
-    <div class="note" style="color:#8b1a10;font-weight:700">휴일 뒤 첫 영업일(대체공휴일 포함)은 관리자 승인이 필요합니다. 월요일은 1년에 한 번만 쉴 수 있고, 그 이상은 관리자 허가가 필요합니다. 쓴 월요일은 노란색으로 표시됩니다.</div>
+    <div class="note" style="color:#8b1a10;font-weight:700">휴일 뒤 첫 영업일(대체공휴일 포함)은 관리자 승인이 필요합니다. 월요일은 1년에 한 번만 쉴 수 있고, 그 이상은 관리자 허가가 필요합니다. 사용한 월요일은 노란색으로 표시됩니다.</div>
     <div class="note" style="color:#1e6e5a;font-weight:700">근속연차유급휴가: 3년 이상 근속하면 2년마다 1일씩 늘어나며, 기본 연차유급휴가 15일을 합쳐 최대 25일 한도로 줍니다 (근로기준법 제60조 4항).</div>
     <div id="ytBox" class="ytb" data-tip="3. 연차유급휴가일자 표입니다. 대표님 기록대로 채워져 있고, 지금 신청하는 날도 함께 들어갑니다.&#10;노란 칸은 월요일에 쉰 날입니다. 월요일은 1년에 한 번만 쉴 수 있습니다."></div>
     <div class="lfEnd" data-tip="신청 문구입니다. 인쇄하면 이 아래에 신청 날짜와 신청인 이름, 서명 칸이 나옵니다.">위와 같이 연차유급휴가를 신청하오니 허가하여 주시기 바랍니다.</div>
@@ -156,7 +156,7 @@ textarea{min-height:70px;resize:vertical}
 <script src="calc.js"></script>
 <script src="scpick.js"></script>
 <script>
-const VER='0.62',ICON_V='1';
+const VER='0.67',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -226,7 +226,7 @@ function rrnH(r){r=String(r||'').replace(/\D/g,'');if(r.length<13)return '';cons
 function balShow(){const b=$('#balBox');const h=rrnH($('#fRrn').value);if(!h){b.style.display='none';return}b.style.display='block';
   if(!RS.rh||!RS.sm){b.innerHTML='내 연차유급휴가를 보려면 대표님께 새 전용 주소를 받아 주세요.';return}
   if(RS.rh!==h){b.innerHTML='<b style="color:#c0392b">주민등록번호가 대표님 기록과 다릅니다.</b> 다시 확인해 주세요.';return}
-  const m=RS.sm;b.innerHTML='<b>내 연차유급휴가</b> ('+dot(m.at)+' 대표님 기록 기준)<br>올해 생긴 연차유급휴가 <b>'+m.g+'일</b> · 쓴 연차유급휴가 <b>'+m.u+'일</b> · 남은 연차유급휴가 <b style="font-size:20px;color:#1e6e5a">'+m.l+'일</b>'+(m.e?'<br>쓸 수 있는 마지막 날: '+dot(m.e):'')+'<div class="note" style="margin:4px 0 0">대표님이 승인 답장을 보내면 그 답장을 눌러 열 때 새 숫자로 바뀝니다.</div>'}
+  const m=RS.sm;b.innerHTML='<b>내 연차유급휴가</b> ('+dot(m.at)+' 대표님 기록 기준)<br>올해 생긴 연차유급휴가 <b>'+m.g+'일</b> · 사용한 연차유급휴가 <b>'+m.u+'일</b> · 남은 연차유급휴가 <b style="font-size:20px;color:#1e6e5a">'+m.l+'일</b>'+(m.e?'<br>쓸 수 있는 마지막 날: '+dot(m.e):'')+'<div class="note" style="margin:4px 0 0">대표님이 승인 답장을 보내면 그 답장을 눌러 열 때 새 숫자로 바뀝니다.</div>'}
 function draw(){gate();try{balShow()}catch(e){}try{monShow()}catch(e){}totShow();ruleShow();halfShow();try{ytShow()}catch(e){};const q=req();$('#sum').textContent=reqText(q).split('\n\n▶')[0];jobIdle()}
 function check(q){if(!gate()){toast(gateMsg,8000);return false}if(ruleShow().length){toast('신청할 수 없는 날입니다. 관리자 허가가 필요합니다',9000);$('#ruleBox').scrollIntoView({behavior:'smooth',block:'center'});return false}if(!q.c){toast('회사를 적어 주세요');$('#fC').focus();return false}if(!q.n){toast('이름을 적어 주세요');$('#fN').focus();return false}if(!q.f){toast('시작일을 넣어 주세요');return false}if(!(q.d>0)){toast('일수를 넣어 주세요');$('#fD').focus();return false}return true}
 function keep(q){const m={rrn:q.rrn,dp:q.dp,hd:q.hd,c:q.c,n:q.n,p:q.p,t:q.tel,id:me.id||Math.random().toString(36).slice(2,6)};lsS('ap_me',JSON.stringify(m));Object.assign(me,m);
@@ -256,14 +256,14 @@ function drawMine(){const L=JSON.parse(lsG('ap_list')||'[]');const st={wait:['wa
   $('#mine').innerHTML=L.length?L.map(x=>'<div class="mine">'+dot(x.f)+(x.t!==x.f?' ~ '+dot(x.t):'')+' · '+esc(AL.kLabel(x.k))+' '+x.d+'일<span class="tag '+st[x.st][0]+'">'+st[x.st][1]+'</span>'+(x.left!=null?'<br>승인 뒤 남은 연차유급휴가: <b>'+x.left+'일</b>':'')+(x.why?'<br>관리자 말: '+esc(x.why):'')+'</div>').join(''):'<div class="note">아직 보낸 신청서가 없습니다.</div>'}
 (function(){const a=QS.get('ans');if(!a)return;const o=dec(a);if(!o)return;const L=JSON.parse(lsG('ap_list')||'[]');const x=L.find(y=>y.id===o.id);
   if(o.bt&&String(o.bt)>=String(RS.bt||'')){RS={bt:o.bt,rr:o.rr,b:o.b,dp:o.dp,hf:o.hf,ab:o.ab,yt:o.yt,rh:o.rh,sm:o.sm,lg:o.lg};lsS('ap_rule',JSON.stringify(RS))}if(x){x.st=o.ok?'ok':'no';x.left=o.left;x.why=o.why||''}else L.unshift({id:o.id,k:o.k||'연차',f:o.f||'',t:o.t||o.f||'',d:o.d||0,at:'',st:o.ok?'ok':'no',left:o.left,why:o.why||''});lsS('ap_list',JSON.stringify(L));
-  const b=$('#ansBox');b.style.display='block';b.innerHTML='<h2>'+(o.ok?'✔ 신청이 승인되었습니다':'✖ 신청이 반려되었습니다')+'</h2><div>'+esc(o.n||'')+' · '+dot(o.f)+(o.t&&o.t!==o.f?' ~ '+dot(o.t):'')+' '+esc(AL.kLabel(o.k||''))+' '+(o.d||'')+'일</div>'+(o.left!=null?'<div style="margin-top:8px">남은 연차유급휴가 <span class="left">'+o.left+'일</span></div>'+(o.used!=null?'<div class="note">지금까지 쓴 연차유급휴가 '+o.used+'일 · 생긴 연차유급휴가 '+o.got+'일 ('+esc(o.b||'')+')</div>':''):'')+(o.why?'<div class="note">관리자 말: '+esc(o.why)+'</div>':'');
+  const b=$('#ansBox');b.style.display='block';b.innerHTML='<h2>'+(o.ok?'✔ 신청이 승인되었습니다':'✖ 신청이 반려되었습니다')+'</h2><div>'+esc(o.n||'')+' · '+dot(o.f)+(o.t&&o.t!==o.f?' ~ '+dot(o.t):'')+' '+esc(AL.kLabel(o.k||''))+' '+(o.d||'')+'일</div>'+(o.left!=null?'<div style="margin-top:8px">남은 연차유급휴가 <span class="left">'+o.left+'일</span></div>'+(o.used!=null?'<div class="note">지금까지 사용한 연차유급휴가 '+o.used+'일 · 생긴 연차유급휴가 '+o.got+'일 ('+esc(o.b||'')+')</div>':''):'')+(o.why?'<div class="note">관리자 말: '+esc(o.why)+'</div>':'');
   try{history.replaceState(null,'',location.pathname)}catch(e){}})();
 
 drawMine();autoDays();
 /* Ver0.21 연차유급휴가 사용촉진 통보 받음 확인 (?pn=) */
 (function(){const t=QS.get('pn');if(!t)return;const o=dec(t);if(!o)return;const b=$('#pnBox');b.style.display='block';$('#lockBox').style.display='none';
   const k=+o.k;b.innerHTML='<h2>📨 연차유급휴가 사용 '+(k===1?'촉구 (1차)':'시기 지정 (2차)')+'</h2><div>'+esc(o.c||'')+' · <b>'+esc(o.n||'')+'</b> 님</div><div style="margin-top:6px">남은 연차유급휴가 <span class="left">'+esc(o.x)+'일</span> ('+esc(o.l||'')+')</div><div>사용 기한: <b>'+dot(o.e)+'</b>까지</div>'+
-   (k===1?'<div class="note" style="margin-top:8px">근로기준법 제61조에 따라 알려 드립니다. 이 통보를 받은 날부터 10일 안에 남은 연차유급휴가를 쓸 날짜를 정해 회사에 알려 주십시오. 알려 주지 않으면 회사가 쓸 날을 정해 알려 드리며, 기한까지 쓰지 않은 연차유급휴가는 사라지고 수당이 지급되지 않습니다.</div>':'<div style="margin-top:8px">회사가 정한 사용일: <b>'+esc(o.d||'')+'</b></div><div class="note">정한 날에 쓰지 않은 연차유급휴가는 기한이 지나면 사라지고 수당이 지급되지 않습니다.</div>')+
+   (k===1?'<div class="note" style="margin-top:8px">근로기준법 제61조에 따라 알려 드립니다. 이 통보를 받은 날부터 10일 안에 남은 연차유급휴가를 사용할 날짜를 정해 회사에 알려 주십시오. 알려 주지 않으면 회사가 사용할 날을 정해 알려 드리며, 기한까지 쓰지 않은 연차유급휴가는 사라지고 수당이 지급되지 않습니다.</div>':'<div style="margin-top:8px">회사가 정한 사용일: <b>'+esc(o.d||'')+'</b></div><div class="note">정한 날에 쓰지 않은 연차유급휴가는 기한이 지나면 사라지고 수당이 지급되지 않습니다.</div>')+
    '<div style="margin-top:10px;font-weight:700">받으셨으면 아래 단추로 회사에 확인을 보내 주십시오.</div><div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn" id="pnK" style="background:#f7e600;color:#3a1d1d">💬 카카오톡으로 확인 보내기</button><button class="btn" id="pnS">📱 문자로 확인 보내기</button><button class="btn gray" id="pnC">복사</button></div>';
   const txt=()=>'[연차유급휴가 사용촉진 '+k+'차 통보 받음 확인]\n'+(o.c||'')+' '+(o.n||'')+'\n'+(o.l||'')+' 남은 '+o.x+'일, 기한 '+dot(o.e)+'\n받은 시각: '+new Date().toLocaleString('ko-KR')+'\n\n▶ 관리자 기록에 남기기 (눌러서 열기)\n'+ADMIN+'?pna='+enc({i:o.i,l:o.l,k,n:o.n,at:new Date().toISOString()});
   $('#pnK').onclick=()=>sendText(txt(),'kakao','사용촉진 통보 확인');$('#pnS').onclick=()=>sendText(txt(),'sms');$('#pnC').onclick=()=>sendText(txt(),'copy');
