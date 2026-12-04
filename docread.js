@@ -1,0 +1,109 @@
+/* Ver0.5 근로계약서·직원 문서에서 글자 꺼내기 + 직원 정보 찾기
+   읽는 파일: 한글(.hwp, .hwpx), 워드(.docx), PDF, 글(.txt), 사진(.jpg .png 등, 글자 읽기)
+   모든 읽기는 이 기기 안에서만 합니다 (파일을 인터넷으로 보내지 않음). 사진 글자 읽기는 처음 한 번 글자 모양 자료만 받아 옵니다. */
+(function(root){
+'use strict';
+const libs={};
+function loadJs(src,alt){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{if(!alt)return no(new Error(src+' 을 받지 못했습니다'));const t=document.createElement('script');t.src=alt;t.onload=ok;t.onerror=()=>no(new Error('읽는 부품을 받지 못했습니다'));document.head.appendChild(t)};document.head.appendChild(s)})}
+function need(k){if(libs[k])return libs[k];
+  if(k==='zip')libs[k]=window.JSZip?Promise.resolve():loadJs('lib/jszip.min.js','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+  if(k==='pdf')libs[k]=window.pdfjsLib?Promise.resolve():loadJs('lib/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js').then(()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.js',location.href).href}catch(e){}});
+  if(k==='cfb')libs[k]=window.XLSX?Promise.resolve():loadJs('xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+  if(k==='ocr')libs[k]=window.Tesseract?Promise.resolve():loadJs('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  return libs[k]}
+const ent=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n)).replace(/&amp;/g,'&');
+function kind(name){const e=(name.match(/\.([a-z0-9]+)$/i)||[])[1];e&&(e.toLowerCase());const x=(e||'').toLowerCase();
+  if(x==='hwp')return 'hwp';if(x==='hwpx')return 'hwpx';if(x==='docx')return 'docx';if(x==='pdf')return 'pdf';if(x==='txt'||x==='md')return 'txt';
+  if(/^(jpe?g|png|webp|bmp|gif|heic|tiff?)$/.test(x))return 'img';if(/^(xlsx|xls|xlsm|csv|tsv)$/.test(x))return 'sheet';if(x==='doc')return 'doc';return ''}
+async function inflateRaw(u8){if(typeof DecompressionStream==='undefined')throw new Error('이 브라우저는 한글(.hwp) 압축을 풀 수 없습니다. 크롬·엣지로 열어 주세요');
+  const ds=new DecompressionStream('deflate-raw');const w=ds.writable.getWriter();w.write(u8).catch(()=>{});w.close().catch(()=>{});
+  const r=ds.readable.getReader();const parts=[];let n=0;for(;;){let v;try{v=await r.read()}catch(e){break}if(v.done)break;parts.push(v.value);n+=v.value.length}
+  const out=new Uint8Array(n);let o=0;parts.forEach(p=>{out.set(p,o);o+=p.length});return out}
+/* 한글 5.0 (.hwp): 묶음 파일 안 BodyText/SectionN 을 풀고, 문단 글자(꼬리표 67)만 모읍니다 */
+function hwpRecords(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);let p=0;const lines=[];
+  while(p+4<=u8.length){const h=dv.getUint32(p,true);p+=4;const tag=h&0x3ff;let size=(h>>>20)&0xfff;if(size===0xfff){if(p+4>u8.length)break;size=dv.getUint32(p,true);p+=4}
+    if(p+size>u8.length)break;
+    if(tag===67){let s='';for(let i=0;i+1<size;){const c=dv.getUint16(p+i,true);
+        if(c<32){if(c===13||c===10){s+='\n';i+=2}else if(c===9){s+='\t';i+=16}else if([0,24,25,26,27,28,29,30,31].includes(c)){i+=2}else{i+=16}}
+        else{s+=String.fromCharCode(c);i+=2}}
+      lines.push(s.replace(/\n+$/,''))}
+    p+=size}
+  return lines.join('\n')}
+async function hwpText(buf){await need('cfb');const cfb=XLSX.CFB.read(new Uint8Array(buf),{type:'array'});
+  const hdr=XLSX.CFB.find(cfb,'FileHeader');if(!hdr)throw new Error('한글 파일 모양이 아닙니다');
+  const hc=hdr.content;const flags=hc[36]|(hc[37]<<8)|(hc[38]<<16)|(hc[39]<<24);const comp=!!(flags&1);
+  if(flags&2)throw new Error('암호가 걸린 한글 파일입니다. 암호를 푼 뒤 저장해 주세요');
+  if(flags&4)throw new Error('배포용 한글 파일이라 글자를 꺼낼 수 없습니다. 다른 이름으로 일반 문서로 저장해 주세요');
+  const secs=cfb.FileIndex.map((f,i)=>({f,path:cfb.FullPaths[i]})).filter(x=>/BodyText\/Section\d+$/i.test(x.path)).sort((a,b)=>(+a.path.match(/(\d+)$/)[1])-(+b.path.match(/(\d+)$/)[1]));
+  let out=[];for(const s of secs){let d=s.f.content instanceof Uint8Array?s.f.content:new Uint8Array(s.f.content);if(comp)d=await inflateRaw(d);out.push(hwpRecords(d))}
+  return out.join('\n')}
+function xmlParas(xml,P,T,C){ /* 문단 끝·표 칸 끝을 줄로 바꾸고 꼬리표를 지움 */
+  return ent(xml.replace(new RegExp('</'+C+'>','g'),' | ').replace(new RegExp('</'+P+'>','g'),'\n').replace(/<w:tab\/>|<hp:tab[^>]*\/>/g,'\t').replace(/<w:br[^>]*\/>|<hp:lineBreak[^>]*\/>/g,'\n').replace(/<[^>]+>/g,''))}
+async function docxText(buf){await need('zip');const z=await JSZip.loadAsync(buf);const f=z.file('word/document.xml');if(!f)throw new Error('워드 문서 모양이 아닙니다');
+  return xmlParas(await f.async('string'),'w:p','w:t','w:tc')}
+async function hwpxText(buf){await need('zip');const z=await JSZip.loadAsync(buf);const names=Object.keys(z.files).filter(n=>/Contents\/section\d+\.xml$/i.test(n)).sort((a,b)=>(+a.match(/(\d+)\.xml/i)[1])-(+b.match(/(\d+)\.xml/i)[1]));
+  if(!names.length)throw new Error('한글(.hwpx) 문서 모양이 아닙니다');let out=[];for(const n of names)out.push(xmlParas(await z.file(n).async('string'),'hp:p','hp:t','hp:tc'));return out.join('\n')}
+async function pdfText(buf,prog){await need('pdf');const doc=await pdfjsLib.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise;let out=[];
+  for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const tc=await pg.getTextContent();let lastY=null,line='';const L=[];
+    tc.items.forEach(it=>{const y=Math.round(it.transform[5]);if(lastY!==null&&Math.abs(y-lastY)>3){L.push(line);line=''}line+=(line&&!/\s$/.test(line)&&!/^\s/.test(it.str)?' ':'')+it.str;lastY=y;if(it.hasEOL){L.push(line);line='';lastY=null}});
+    if(line)L.push(line);out.push(L.join('\n'));if(prog)prog(i/doc.numPages)}
+  return out.join('\n')}
+let ocrW=null;
+async function imgText(file,prog){await need('ocr');if(!ocrW){ocrW=await Tesseract.createWorker('kor+eng',1,{logger:m=>{if(prog&&m&&m.progress!=null)prog(m.progress,m.status)}})}
+  const r=await ocrW.recognize(file);return r.data.text||''}
+async function text(file,prog){const k=kind(file.name);const buf=k==='img'?null:await file.arrayBuffer();
+  if(k==='txt'){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){return new TextDecoder('euc-kr').decode(buf)}}
+  if(k==='docx')return docxText(buf);if(k==='hwpx')return hwpxText(buf);if(k==='hwp')return hwpText(buf);
+  if(k==='pdf'){const t=await pdfText(buf,prog);if(t.replace(/\s/g,'').length<20)throw new Error('글자가 없는 PDF(스캔본)입니다. 사진처럼 글자 읽기를 하려면 PDF를 사진(.jpg)으로 저장해 불러와 주세요');return t}
+  if(k==='img')return imgText(file,prog);
+  if(k==='doc')throw new Error('옛 워드(.doc)는 읽지 못합니다. 워드에서 .docx로 저장해 주세요');
+  throw new Error('읽을 수 없는 파일 종류입니다')}
+
+/* ---------- 글자에서 직원 정보 찾기 ---------- */
+const LAB={name:'성\\s*명|이\\s*름|근로자\\s*명|사원\\s*명',company:'사\\s*업\\s*체\\s*명|회\\s*사\\s*명|상\\s*호|업\\s*체\\s*명|사업장\\s*명',
+  rrn:'주\\s*민\\s*(?:등\\s*록\\s*)?번\\s*호|생\\s*년\\s*월\\s*일',tel:'연\\s*락\\s*처|전\\s*화(?:\\s*번\\s*호)?|휴\\s*대\\s*(?:폰|전\\s*화)|핸\\s*드\\s*폰|H\\.?P',
+  addr:'주\\s*소',pos:'직\\s*위|직\\s*급|직\\s*책',job:'업\\s*무\\s*의?\\s*내\\s*용|담\\s*당\\s*업\\s*무|업\\s*무|직\\s*종',place:'근\\s*무\\s*장\\s*소',ceo:'대\\s*표\\s*자|대\\s*표\\s*이\\s*사'};
+const STOP='(?=\\s*(?:\\||\\(\\s*서\\s*명|\\(\\s*인\\s*\\)|\\n|'+Object.values(LAB).join('|')+'|$))';
+function val(t,key){const re=new RegExp('(?:'+LAB[key]+')\\s*(?:\\([^)]{0,8}\\))?\\s*(?:\\|\\s*)?[:：]?\\s*([^\\n|]*?)'+STOP,'g');let m,out=[];while((m=re.exec(t))){const v=m[1].replace(/[_＿]{2,}/g,'').replace(/\s+/g,' ').trim();if(v)out.push(v);if(re.lastIndex===m.index)re.lastIndex++}return out}
+function dateOf(s){if(!s)return '';let m=String(s).match(/(\d{4})\s*[년.\-\/]\s*(\d{1,2})\s*[월.\-\/]\s*(\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+  m=String(s).match(/\b(\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})\b/);if(m)return '20'+m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');return ''}
+const DATE_RE='(\\d{4}\\s*[년.\\-/]\\s*\\d{1,2}\\s*[월.\\-/]\\s*\\d{1,2}\\s*일?)';
+function cleanName(v){if(!v)return '';v=v.replace(/\(.*?\)|\s*\(?서명\)?|\s*\(?인\)?$|[:：]/g,'').trim();const m=v.match(/[가-힣]{2,5}|[A-Za-z][A-Za-z ]{1,30}/);return m?m[0].trim():''}
+function phones(s){const L=[];String(s||'').replace(/\d{6}\s*-\s*\d{7}/g,' ').replace(/(^|[^\d])(0\d{1,2}\s*[-.)]?\s*\d{3,4}\s*[-.]?\s*\d{4})(?!\d)/g,(m,a,b)=>{L.push(b);return m});return L.map(x=>{const d=x.replace(/\D/g,'');if(/^01\d{8,9}$/.test(d))return d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4);if(/^02\d{7,8}$/.test(d))return '02-'+d.slice(2,d.length-4)+'-'+d.slice(-4);return d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4)})}
+function parse(raw){
+  let t=String(raw||'').replace(/\r/g,'').replace(/ |　/g,' ').replace(/[ \t]+/g,' ');
+  const out={name:'',company:'',rrn:'',tel:'',tel2:'',addr:'',hire:'',end:'',pos:'',job:'',place:'',monthly:'',ceo:'',found:[]};
+  /* 사업주 쪽 / 근로자 쪽 나누기 (표준근로계약서 맨 아래 서명 칸) */
+  const wIdx=Math.max(t.lastIndexOf('(근로자)'),t.lastIndexOf('( 근로자 )'),t.lastIndexOf('[근로자]'),t.search(/근\s*로\s*자\s*\n?\s*(주\s*소|성\s*명|연\s*락\s*처)/));
+  const eIdx=Math.max(t.lastIndexOf('(사업주)'),t.lastIndexOf('(사용자)'),t.lastIndexOf('[사업주]'));
+  const worker=wIdx>=0?t.slice(wIdx):t;const employer=eIdx>=0?t.slice(eIdx,wIdx>eIdx?wIdx:undefined):t;
+  const pick=(arr)=>arr.find(Boolean)||'';
+  /* 이름 */
+  out.name=cleanName(pick(val(worker,'name')))||cleanName((t.match(/([가-힣]{2,5})\s*\(\s*이하\s*["“'‘]?\s*(?:근로자|을)/)||[])[1])||cleanName((t.match(/근\s*로\s*자\s*[:：]\s*([가-힣]{2,5})/)||[])[1])||cleanName(pick(val(t,'name')));
+  /* 회사 */
+  out.company=(pick(val(employer,'company'))||(t.match(/([^\s(]{2,30})\s*\(\s*이하\s*["“'‘]?\s*(?:사업주|회사|사용자|갑)/)||[])[1]||'').replace(/^[(（]|[)）]$/g,'').replace(/\(?전\s*화.*$/,'').trim();
+  out.ceo=cleanName(pick(val(employer,'ceo')));
+  /* 주민번호 */
+  const rr=(worker.match(/\d{6}\s*-\s*[1-8]\d{6}/)||t.match(/\d{6}\s*-\s*[1-8]\d{6}/)||[])[0];if(rr)out.rrn=rr.replace(/\D/g,'');
+  /* 연락처: 근로자 쪽 번호 (휴대폰 먼저) */
+  const wt=phones(val(worker,'tel').join(' '));const wAll=wt.length?wt:phones(wIdx>=0?worker:'');
+  const mob=wAll.filter(x=>/^01/.test(x)),land=wAll.filter(x=>!/^01/.test(x));
+  out.tel=mob[0]||land[0]||'';out.tel2=mob[0]&&(mob[1]||land[0])?(mob[1]||land[0]):'';
+  /* 주소 (근로자 쪽) */
+  out.addr=wIdx>=0?pick(val(worker,'addr')):'';
+  /* 입사일: 근로개시일 → 계약기간 시작 → 입사일 */
+  let m=t.match(new RegExp('근\\s*로\\s*개\\s*시\\s*일\\s*[:：]?\\s*'+DATE_RE));
+  if(m)out.hire=dateOf(m[1]);
+  m=t.match(new RegExp('(?:근\\s*로\\s*계\\s*약\\s*기\\s*간|계\\s*약\\s*기\\s*간)\\s*[:：]?\\s*'+DATE_RE+'\\s*(?:부터|~|-)\\s*'+DATE_RE+'?'));
+  if(m){if(!out.hire)out.hire=dateOf(m[1]);if(m[2])out.end=dateOf(m[2])}
+  if(!out.hire){m=t.match(new RegExp('(?:입\\s*사\\s*일(?:\\s*자)?|채\\s*용\\s*일|근\\s*무\\s*시\\s*작\\s*일|고\\s*용\\s*일)\\s*[:：]?\\s*'+DATE_RE));if(m)out.hire=dateOf(m[1])}
+  if(!out.hire){m=t.match(new RegExp(DATE_RE+'\\s*부\\s*터'));if(m)out.hire=dateOf(m[1])}
+  /* 직위·업무·근무장소 */
+  out.pos=pick(val(t,'pos')).slice(0,20);out.job=pick(val(t,'job')).replace(/^[:：\s]+/,'').slice(0,40);out.place=pick(val(t,'place')).slice(0,40);
+  /* 월 임금 */
+  m=t.match(/(?:월\s*(?:\(\s*일\s*,?\s*시간\s*\)\s*)?급|월\s*급\s*여|기\s*본\s*급|월\s*임\s*금|월\s*급)\s*[:：]?\s*(?:금\s*)?([\d,]{5,})\s*원/);
+  if(m){const n=+m[1].replace(/,/g,'');if(n>=100000)out.monthly=String(n)}
+  out.found=['name','company','rrn','tel','addr','hire','pos','monthly'].filter(k=>out[k]);
+  return out}
+root.DR={kind,text,parse,need};
+})(this);
