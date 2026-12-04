@@ -49,13 +49,14 @@ async function pdfText(buf,prog){await need('pdf');const doc=await pdfjsLib.getD
     if(line)L.push(line);out.push(L.join('\n'));if(prog)prog(i/doc.numPages)}
   return out.join('\n')}
 let ocrW=null;
-async function imgText(file,prog){await need('ocr');if(!ocrW){ocrW=await Tesseract.createWorker('kor+eng',1,{logger:m=>{if(prog&&m&&m.progress!=null)prog(m.progress,m.status)}})}
+async function imgText(file,prog,psm){await need('ocr');if(!ocrW){ocrW=await Tesseract.createWorker('kor+eng',1,{logger:m=>{if(prog&&m&&m.progress!=null)prog(m.progress,m.status)}})}
+  const m=String(psm||'3');if(ocrW._psm!==m){await ocrW.setParameters({tessedit_pageseg_mode:m,preserve_interword_spaces:'1'});ocrW._psm=m}
   const r=await ocrW.recognize(file);return r.data.text||''}
-async function text(file,prog){const k=kind(file.name);const buf=k==='img'?null:await file.arrayBuffer();
+async function text(file,prog,psm){const k=kind(file.name);const buf=k==='img'?null:await file.arrayBuffer();
   if(k==='txt'){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){return new TextDecoder('euc-kr').decode(buf)}}
   if(k==='docx')return docxText(buf);if(k==='hwpx')return hwpxText(buf);if(k==='hwp')return hwpText(buf);
   if(k==='pdf'){const t=await pdfText(buf,prog);if(t.replace(/\s/g,'').length<20)throw new Error('글자가 없는 PDF(스캔본)입니다. 사진처럼 글자 읽기를 하려면 PDF를 사진(.jpg)으로 저장해 불러와 주세요');return t}
-  if(k==='img')return imgText(file,prog);
+  if(k==='img')return imgText(file,prog,psm);
   if(k==='doc')throw new Error('옛 워드(.doc)는 읽지 못합니다. 워드에서 .docx로 저장해 주세요');
   throw new Error('읽을 수 없는 파일 종류입니다')}
 
