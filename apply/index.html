@@ -68,7 +68,7 @@ textarea{min-height:70px;resize:vertical}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.48</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.49</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -151,7 +151,7 @@ textarea{min-height:70px;resize:vertical}
 <script src="calc.js"></script>
 <script src="scpick.js"></script>
 <script>
-const VER='0.48',ICON_V='1';
+const VER='0.49',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -192,7 +192,7 @@ function workDays(a,b){if(!a)return 0;return AL.workList(a,b||a,ruleR()).length}
 function abC(){const c={};String(RS.ab||'').split(',').forEach(x=>{const m=x.split(':');if(m[1])c[m[0]]=+m[1]});return c}
 function blocked(f,t){const R=ruleR(),B=busyD(),I=[],C=abC();AL.workList(f,t||f,R).forEach(d=>{const a=AL.afterBreak(d,R),y=d.slice(0,4),mon=AL.pd(d).getDay()===1;if(a)I.push(dot(d)+'은(는) 휴일('+dot(a.from)+(a.to!==a.from?' ~ '+dot(a.to):'')+') 뒤 첫 영업일(대체공휴일 포함)이라 관리자 승인이 필요합니다');else if(mon){if((C[y]||0)<R.once)C[y]=(C[y]||0)+1;else I.push(dot(d)+'은(는) 월요일입니다. 월요일은 1년에 '+R.once+'번만 쉴 수 있는데 '+y+'년에 이미 썼습니다');}if(B.includes(d))I.push(dot(d)+'은(는) 같은 부서('+(RS.dp||'')+')에서 이미 한 분이 쉽니다');});return I}
 function ruleShow(){const I=blocked($('#fF').value,$('#fE').value);const b=$('#ruleBox');if(I.length){b.style.display='block';b.innerHTML='🚫 이 날은 신청할 수 없습니다. 관리자 허가가 필요합니다.<br>'+I.map(esc).join('<br>')+'<br><span style="font-weight:400">꼭 쉬어야 하면 대표님(관리자)께 먼저 말씀해 주세요.</span>'}else b.style.display='none';return I}
-function halfShow(){const v=$('#fK').value,h=RS.hf,b=$('#halfBox');let t='';if(h){if(v==='반차|오전')t='오전 반차: '+h.a+' 쉬고 '+h.a.split('~')[1]+' 출근';else if(v==='반차|오후')t='오후 반차: '+h.p+' 퇴근';else if(v==='반반차|늦게 출근')t='반반차: '+h.q1+' 출근';else if(v==='반반차|일찍 퇴근')t='반반차: '+h.q3+' 퇴근';if(t)t+=' (근무 시간 '+h.w+' 기준)'}b.style.display=t?'block':'none';b.textContent=t;return t}
+function halfShow(){const v=$('#fK').value,h=RS.hf,b=$('#halfBox');let t='';if(h){if(v==='반차|오전')t='오전 반차: '+h.a+' 쉬고 '+h.a.split('~')[1]+' 출근';else if(v==='반차|오후')t='오후 반차: '+h.p+' 퇴근'+(h.p2?' (점심을 거르면 일하는 도중 30분 쉬고 '+h.p2+' 퇴근)':'');else if(v==='반반차|늦게 출근')t='반반차: '+h.q1+' 출근';else if(v==='반반차|일찍 퇴근')t='반반차: '+h.q3+' 퇴근';if(t)t+=' (근무 시간 '+h.w+' 기준)'}b.style.display=t?'block':'none';b.textContent=t;return t}
 let lastF=$('#fF').value,lastE=$('#fE').value;function dateGuard(id){const I=blocked($('#fF').value,$('#fE').value);if(I.length){alert('🚫 신청할 수 없는 날입니다. 관리자 허가가 필요합니다.\n\n'+I.join('\n'));if(id==='fF'){$('#fF').value=lastF||'';$('#fE').value=lastE&&lastE>=lastF?lastE:(lastF||'')}else $('#fE').value=lastE||$('#fF').value;if($('#fF').value&&blocked($('#fF').value,$('#fE').value).length)$('#fE').value=$('#fF').value;if($('#fF').value&&blocked($('#fF').value,$('#fE').value).length){$('#fF').value='';$('#fE').value=''}}lastF=$('#fF').value;lastE=$('#fE').value}
 let dTouched=false;$('#fD').oninput=()=>dTouched=true;
 function autoDays(){const k=kindBase($('#fK').value);const half=/^반/.test(k);if(half){$('#fE').value=$('#fF').value;$('#fE').disabled=true}else $('#fE').disabled=false;
