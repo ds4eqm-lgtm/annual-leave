@@ -117,7 +117,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.3</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.4</span>
   <h1>연차 유급휴가 계산기</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.&#10;직원 기록은 그대로 남습니다.">⟳ 업데이트</button>
@@ -172,7 +172,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script>
 'use strict';
-const VER='0.3',ICON_V='1';
+const VER='0.4',ICON_V='1';
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/';
 const LIVE=location.protocol==='https:'&&location.hostname==='ds4eqm-lgtm.github.io';
 const STANDALONE=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
@@ -245,9 +245,10 @@ function render(){
   const cnt=id=>db.emps.filter(e=>(id==='all'||e.cid===id)&&(!e.leave||!$('#hideOut').checked||e.leave>=today())).length;
   $('#tabs').innerHTML='<div class="tab'+(curC==='all'?' on':'')+'" data-c="all" data-tip="모든 회사 직원을 함께 봅니다.">전체<span class="n">'+cnt('all')+'</span></div>'+
     db.companies.map(c=>'<div class="tab'+(curC===c.id?' on':'')+'" data-c="'+c.id+'" data-hold="cname:'+c.id+'" data-menu="'+c.id+'" data-tip="'+esc(c.name)+' 직원만 봅니다.&#10;PC: 오른쪽 마우스 / 모바일 폰: 1초 길게 누르면 [바탕화면에 바로가기 만들기 (이 회사)]·[주소 복사] 메뉴가 나옵니다.&#10;5초 누르고 있으면 회사 이름을 고칠 수 있습니다.">'+esc(c.name)+'<span class="n">'+cnt(c.id)+'</span></div>').join('')+
-    '<div class="tab" id="tAddC" data-tip="새 회사를 더합니다 (예: 새로고침, 오늘가스).">＋ 회사</div>';
+    '<div class="tab" id="tAddC" data-tip="새 회사를 더합니다 (예: 새로고침, 오늘가스).">＋ 회사</div>'+
+    '<div class="tab" id="tEditC" data-tip="회사 이름 고치기, 순서 바꾸기(▲▼), 지우기를 한 화면에서 합니다.&#10;직원이 있는 회사는 지우지 않고 알려 드립니다.">✏ 회사 고치기</div>';
   $('#tabs').querySelectorAll('[data-c]').forEach(t=>t.onclick=()=>{if(t.dataset.held)return;curC=t.dataset.c;lsS('al_tab',curC);render()});
-  $('#tAddC').onclick=addCompany;
+  $('#tAddC').onclick=addCompany;$('#tEditC').onclick=editCompanies;
   const q=$('#q').value.trim().toLowerCase();
   const L=db.emps.filter(e=>(curC==='all'||e.cid===curC)&&(!e.leave||!$('#hideOut').checked||e.leave>=today()))
     .filter(e=>!q||[e.name,e.pos,e.dept,e.tel,e.tel2,(comp(e.cid)||{}).name].join(' ').toLowerCase().includes(q))
@@ -275,6 +276,28 @@ function closeS(){$('#sheet').classList.remove('on');curEmp=null;render()}
 $('#sheet').addEventListener('mousedown',e=>{if(e.target.id==='sheet')closeS()});
 function ask(title,label,val,cb){openS('<h3>'+esc(title)+'</h3><div class="grid"><label class="w2">'+esc(label)+'<input id="askI" value="'+esc(val||'')+'"></label></div><div class="foot"><button class="btn" id="askOk">확인</button><button class="btn gray" id="askNo">취소</button></div>',()=>{
   const i=$('#askI');i.focus();i.select();const ok=()=>{const v=i.value.trim();cb(v)};$('#askOk').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()};$('#askNo').onclick=closeS})}
+
+/* Ver0.4: 회사 칸 고치기 (이름·순서·지우기·더하기) */
+function editCompanies(){const draw=()=>{$('#ecL').innerHTML=db.companies.map((c,i)=>{const n=db.emps.filter(e=>e.cid===c.id).length;
+    return '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding-bottom:8px;border-bottom:1px solid var(--line)"><input data-en="'+c.id+'" value="'+esc(c.name)+'" style="flex:1 1 220px;min-width:0;font-size:17px;font-weight:700;padding:9px 10px;border:1px solid var(--line);border-radius:8px">'+
+      '<span class="note" style="margin:0;white-space:nowrap">직원 '+n+'명</span>'+
+      '<button class="btn gray sm" data-up="'+i+'"'+(i?'':' disabled')+' title="위로">▲</button><button class="btn gray sm" data-dn="'+i+'"'+(i<db.companies.length-1?'':' disabled')+' title="아래로">▼</button>'+
+      '<button class="btn red sm" data-dx="'+c.id+'">지우기</button></div>'}).join('');
+  $('#ecL').querySelectorAll('[data-en]').forEach(inp=>inp.onchange=()=>{const c=comp(inp.dataset.en),v=inp.value.trim();if(!c)return;
+    if(!v){toast('이름을 비울 수 없습니다');inp.value=c.name;return}if(v===c.name)return;if(db.companies.some(x=>x!==c&&x.name===v)){toast('이미 있는 회사 이름입니다');inp.value=c.name;return}
+    change('회사 이름 고침: '+c.name+' → '+v,()=>{c.name=v});toast('고쳤습니다: '+v);draw()});
+  const mv=(i,d)=>{const L=db.companies,a=L[i],b=L[i+d];if(!a||!b)return;change('회사 순서 바꿈: '+a.name+(d<0?' 위로':' 아래로'),()=>{L[i]=b;L[i+d]=a});draw()};
+  $('#ecL').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>mv(+b.dataset.up,-1));
+  $('#ecL').querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>mv(+b.dataset.dn,1));
+  $('#ecL').querySelectorAll('[data-dx]').forEach(b=>b.onclick=()=>{const c=comp(b.dataset.dx);const n=db.emps.filter(e=>e.cid===c.id).length;
+    if(n){toast(c.name+'에 직원이 '+n+'명 있어 지우지 않았습니다. 직원 화면에서 소속 회사를 바꾸거나 직원을 먼저 지워 주세요',9000);return}
+    change('회사 지움: '+c.name,()=>{db.companies=db.companies.filter(x=>x!==c)});toast(c.name+' 을(를) 지웠습니다. ↶ 되돌리기로 살릴 수 있습니다');draw()})};
+  openS('<h3>✏ 회사 고치기</h3><div class="note" style="margin-top:0">이름 칸을 바로 고치면 저장됩니다. ▲▼로 순서를 바꿉니다. 바꾼 것은 [↶ 되돌리기]로 되돌릴 수 있습니다.</div><div id="ecL"></div>'+
+    '<div style="display:flex;gap:6px;margin-top:10px"><input id="ecN" placeholder="새 회사 이름" style="flex:1;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:8px"><button class="btn" id="ecA">＋ 더하기</button></div>'+
+    '<div class="foot"><button class="btn" id="ecOk">다 했습니다</button></div>',()=>{
+    const add=()=>{const v=$('#ecN').value.trim();if(!v){toast('회사 이름을 써 주세요');return}if(db.companies.some(c=>c.name===v)){toast('이미 있는 회사입니다');return}
+      change('회사 더함: '+v,()=>db.companies.push({id:'c'+uid(),name:v}));$('#ecN').value='';draw()};
+    $('#ecA').onclick=add;$('#ecN').onkeydown=e=>{if(e.key==='Enter')add()};$('#ecOk').onclick=closeS;draw()})}
 function addCompany(){ask('회사 더하기','회사 이름','',v=>{if(!v){toast('회사 이름을 써 주세요');return}if(db.companies.some(c=>c.name===v)){toast('이미 있는 회사입니다');return}
   const id='c'+uid();change('회사 더함: '+v,()=>db.companies.push({id,name:v}));curC=id;lsS('al_tab',id);closeS()})}
 
