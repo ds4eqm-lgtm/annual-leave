@@ -107,10 +107,16 @@ function parse(raw){
   m=t.match(/(?:월\s*(?:\(\s*일\s*,?\s*시간\s*\)\s*)?급|월\s*급\s*여|기\s*본\s*급|월\s*임\s*금|월\s*급)\s*[:：]?\s*(?:금\s*)?([\d,]{5,})\s*원/);
   if(m){const n=+m[1].replace(/,/g,'');if(n>=100000)out.monthly=String(n)}
   /* Ver0.24 근로시간·휴게시간 (예: 09시 00분부터 18시 00분까지, 휴게시간 12:00~13:00) */
-  const TM=/(오전|오후)?\s*(\d{1,2})\s*(?:시|:|：)\s*(?:(\d{1,2})\s*분?)?/g;
-  const times=seg=>{const o=[];let x;TM.lastIndex=0;while((x=TM.exec(seg))&&o.length<4){let h=+x[2];const mi=+(x[3]||0);if(x[1]==='오후'&&h<12)h+=12;if(h>24||mi>59)continue;o.push(String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0'))}return o};
-  m=t.match(/(?:소\s*정\s*)?근\s*[로무]\s*시\s*간[^\n]{0,120}/);if(m){const T=times(m[0].replace(/^[^\d오]*/,''));if(T.length>=2&&T[0]<T[1]){out.ws=T[0];out.we=T[1]}}
-  m=t.match(/휴\s*게\s*(?:시\s*간)?[^\n]{0,80}/);if(m){const T=times(m[0].replace(/^[^\d오]*/,''));if(T.length>=2&&T[0]<T[1]){out.ls=T[0];out.le=T[1]}}
+  /* Ver0.47: "1일 8시간"의 8시간은 시각이 아님, 줄이 바뀌어도 다음 두 줄까지 봄, "A ~ B" 짝을 먼저 찾음 */
+  const TM=/(오전|오후)?\s*(\d{1,2})\s*(?:시(?!\s*간)|:|：)\s*(?:(\d{1,2})\s*분?)?/g;
+  const tOf=x=>{let h=+x[2];const mi=+(x[3]||0);if(x[1]==='오후'&&h<12)h+=12;if(h>24||mi>59)return null;return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')};
+  const times=seg=>{const o=[];let x;TM.lastIndex=0;while((x=TM.exec(seg))&&o.length<4){const v=tOf(x);if(v)o.push(v)}return o};
+  const pair=seg=>{const R=/((?:오전|오후)?\s*\d{1,2}\s*(?:시(?!\s*간)|:|：)\s*(?:\d{1,2}\s*분?)?)\s*(?:부\s*터|~|∼|〜|-|–|에서)\s*((?:오전|오후)?\s*\d{1,2}\s*(?:시(?!\s*간)|:|：)\s*(?:\d{1,2}\s*분?)?)/;const m=seg.match(R);
+    if(m){const a=times(m[1])[0],b=times(m[2])[0];if(a&&b&&a<b)return [a,b]}const T=times(seg);if(T.length>=2&&T[0]<T[1])return [T[0],T[1]];return null};
+  const segAfter=(re,stop)=>{const m=t.match(re);if(!m)return '';let seg=t.slice(m.index+m[0].length,m.index+m[0].length+200).split('\n').slice(0,3).join(' ');if(stop){const k=seg.search(stop);if(k>=0)seg=seg.slice(0,k)}return seg};
+  let P=pair(segAfter(/(?:소\s*정\s*)?근\s*[로무]\s*시\s*간/,/휴\s*게|근\s*무\s*일|휴\s*일|임\s*금/));if(P){out.ws=P[0];out.we=P[1]}
+  if(!out.ws){P=pair(segAfter(/근\s*로\s*일\s*(?:및|과)?\s*근\s*로\s*시\s*간|근\s*무\s*시\s*간|업\s*무\s*시\s*간|출\s*퇴\s*근/,/휴\s*게/));if(P){out.ws=P[0];out.we=P[1]}}
+  P=pair(segAfter(/휴\s*게\s*(?:시\s*간)?/,/근\s*무\s*일|휴\s*일|임\s*금|\d+\s*\.\s*[가-힣]/));if(P){out.ls=P[0];out.le=P[1]}
   out.found=['name','company','rrn','tel','addr','hire','pos','monthly','ws'].filter(k=>out[k]);
   return out}
 root.DR={kind,text,parse,need};

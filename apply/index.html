@@ -68,7 +68,7 @@ textarea{min-height:70px;resize:vertical}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.46</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.48</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -101,7 +101,7 @@ textarea{min-height:70px;resize:vertical}
     <h3 class="lfS" data-tip="휴가 날짜, 종류, 사유를 적는 칸입니다.&#10;시작일과 끝일을 고르면 (총 N일간)을 저절로 셉니다.">2. 내　용</h3>
     <div class="lf one">
       <div class="lfr" data-tip="쉬는 첫날과 마지막 날을 고르면 (총 N일간)을 저절로 셉니다. 하루만 쉬면 두 날을 같게 둡니다."><span><span class="rq">*</span>휴가 신청기간</span><div class="per"><input id="fF" type="date"> 부터 <input id="fE" type="date"> 까지 <b id="fTot">(총 1일간)</b></div></div>
-      <label data-tip="쉬는 종류를 고릅니다.&#10;연차·반차(0.5일)·반반차(0.25일)·하계휴가·건강검진은 연차에서 뺍니다.&#10;경조사·대체휴무는 연차에서 빼지 않고 따로 셉니다."><span>휴가 구분</span><select id="fK"></select></label>
+      <label data-tip="쉬는 종류를 고릅니다.&#10;연차·반차(0.5일)·하계휴가·건강검진은 연차에서 뺍니다.&#10;반반차·시간차(시간 단위 연차)는 회사 내규상 쓰지 않습니다.&#10;경조사·대체휴무는 연차에서 빼지 않고 따로 셉니다."><span>휴가 구분</span><select id="fK"></select></label>
       <div class="w2" id="halfBox" style="display:none;font-weight:700;color:#1e6e5a"></div>
       <div class="w2 note" data-tip="회사 규칙입니다. 택배 없는 날이나 택배사 사정으로 회사가 쉬는 날에는, 아직 생기지 않은 연차도 미리 당겨 쓸 수 있습니다.">※ 택배 없는 날 등이나 택배사의 이슈로 연차를 미리 사용할 수 있습니다.</div>
       <div class="w2" id="ruleBox" style="display:none;background:#fdecea;border:2px solid #c0392b;border-radius:8px;padding:8px;color:#8b1a10;font-weight:700"></div>
@@ -151,7 +151,7 @@ textarea{min-height:70px;resize:vertical}
 <script src="calc.js"></script>
 <script src="scpick.js"></script>
 <script>
-const VER='0.46',ICON_V='1';
+const VER='0.48',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -177,7 +177,7 @@ function dec(t){try{t=t.replace(/-/g,'+').replace(/_/g,'/');const s=atob(t);retu
 const dot=d=>d?d.replace(/-/g,'.'):'';
 const today=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
 /* 종류 */
-const KIND_L=[['연차','연차 (종일)'],['반차|오전','반차 (오전, 0.5일)'],['반차|오후','반차 (오후, 0.5일)'],['반반차|늦게 출근','반반차 (늦게 출근, 0.25일)'],['반반차|일찍 퇴근','반반차 (일찍 퇴근, 0.25일)'],['하계휴가','하계휴가'],['건강검진','건강검진']].concat(AL.KINDS.filter(k=>!k.cut).map(k=>[k.k,k.k.replace('경조사-','경조사: ')+' ('+(k.cut?'':'연차에서 빼지 않음')+')']));
+const KIND_L=[['연차','연차 (종일)'],['반차|오전','반차 (오전, 0.5일)'],['반차|오후','반차 (오후, 0.5일)'],['하계휴가','하계휴가'],['건강검진','건강검진']].concat(AL.KINDS.filter(k=>!k.cut&&!k.off).map(k=>[k.k,k.k.replace('경조사-','경조사: ')+' ('+(k.cut?'':'연차에서 빼지 않음')+')']));
 $('#fK').innerHTML=KIND_L.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('');
 ['새로고침','오늘가세','현대상사'].concat((QS.get('c')||'').split(',')).filter(Boolean).forEach((c,i,a)=>{if(a.indexOf(c)===i)$('#cList').insertAdjacentHTML('beforeend','<option value="'+esc(c)+'">')});
 const me=JSON.parse(lsG('ap_me')||'{}');$('#fC').value=KEY?KEY.c:(me.c||'');$('#fN').value=KEY?KEY.n:(me.n||'');if(KEY){$('#fC').readOnly=true;$('#fN').readOnly=true}else{$('#lockBox').style.display='block';$('#formBox').style.display='none'}$('#fP').value=(KEY&&KEY.ps)||me.p||'';$('#fT').value=me.t||(KEY&&KEY.tl)||'';$('#fRrn').value=me.rrn||'';$('#fDp').value=(KEY&&KEY.nd)||me.dp||'';$('#fHd').value=(KEY&&KEY.hd)||me.hd||'';$('#fTo').textContent=($('#fC').value||'')+' 귀중';

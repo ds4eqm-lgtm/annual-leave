@@ -35,7 +35,7 @@ function span(s,e){if(!s||!e||e<s)return '';let y=0,m=0;
 
 /* 사용 종류: cut = 연차에서 빼는가 */
 const KINDS=[
-  {k:'연차',days:1,cut:true},{k:'반차',days:0.5,cut:true},{k:'반반차',days:0.25,cut:true},
+  {k:'연차',days:1,cut:true},{k:'반차',days:0.5,cut:true},{k:'반반차',days:0.25,cut:true,off:true},
   {k:'하계휴가',days:1,cut:true},{k:'건강검진',days:1,cut:true},{k:'회사 지정 연차',days:1,cut:true},
   {k:'경조사-본인 결혼',days:5,cut:false},{k:'경조사-배우자 출산',days:5,cut:false},{k:'경조사-자녀 결혼',days:1,cut:false},
   {k:'경조사-배우자·본인 또는 부모 사망',days:5,cut:false},{k:'경조사-조부모·외조부모 사망',days:1,cut:false},
