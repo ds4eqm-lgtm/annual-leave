@@ -70,6 +70,24 @@ function parse(text,names,alt){const t=String(text||'').replace(/\r/g,'').replac
   const mr=one.match(/(?:사\s*유|내\s*용|목\s*적)\s*[:：|]?\s*([^:：|]{1,40}?)(?=\s*(?:비\s*상|연\s*락|업\s*무|인\s*계|위와|신\s*청|$))/);const r=mr?mr[1].trim():'';
   let rr=/[가-힣]/.test(r)?r:'';if(!rr&&alt){const a2=parse(alt,names);if(a2.r)rr=a2.r}
   return {n,c,p,k,am,f,t:to||f,d,r:rr,app:appDate,warn}}
+
+/* Ver0.18 누적 신청서: 같은 양식에 달마다 날짜 줄이 하나씩 늘어나는 것 → 날짜 줄마다 한 건씩 */
+function lineKind(l){if(/반\s*반\s*차/.test(l))return '반반차';if(/반\s*차|오\s*전|오\s*후/.test(l))return '반차';if(/하\s*계|여\s*름/.test(l))return '하계휴가';if(/건\s*강\s*검\s*진/.test(l))return '건강검진';if(/경\s*조/.test(l))return '경조사';if(/대\s*체/.test(l))return '대체휴무';return ''}
+function parseAll(text,names,alt){const base=parse(text,names,alt);const t=String(text||'').replace(/\r/g,'');
+  const yy=(t.match(/(20\d{2})\s*[.\-\/년]/)||[])[1];
+  const lines=t.split('\n').map(l=>l.replace(/[ \t ]+/g,' ').trim()).filter(Boolean);
+  const cand=[];lines.forEach((l,i)=>{if(/신\s*청\s*일|작\s*성\s*일|제\s*출\s*일|위와\s*같이|입\s*사\s*일|생\s*년/.test(l))return;const D=dates(l,yy);if(D.length)cand.push({l,i,D})});
+  const tilde=cand.some(c=>c.D.length>=2&&/[~∼\-]|부\s*터/.test(c.l.slice(c.D[0].e,c.D[1].i)));
+  const multi=cand.length>=3||(cand.length===2&&!tilde&&!/[~∼]\s*$/.test(cand[0].l)&&!/^\s*[~∼]/.test(cand[1].l)&&cand[1].i-cand[0].i===1&&!/기\s*간/.test(cand[0].l));
+  if(!multi)return [base];
+  const out=[];cand.forEach(c=>{const f=c.D[0].v;if(/\?/.test(f))return;let to=f;if(c.D.length>=2&&/[~∼]|부\s*터/.test(c.l.slice(c.D[0].e,c.D[1].i)))to=c.D[1].v;
+    const rest=c.l.slice(0,c.D[0].i)+' '+c.l.slice(c.D[c.D.length-1].e);let k=lineKind(rest)||'연차';
+    let d=0;const md=rest.match(/(\d{1,2}(?:\.\d{1,2})?)\s*일/);if(md&&+md[1]<=40)d=+md[1];
+    if(k==='반차')d=0.5;else if(k==='반반차')d=0.25;else if(!d)d=workDays(f,to)||1;if(d===0.5&&k==='연차')k='반차';if(d===0.25&&k==='연차')k='반반차';
+    const am=/오\s*전/.test(rest)?'오전':/오\s*후/.test(rest)?'오후':'';
+    const rr=(rest.replace(/\d+(\.\d+)?\s*일|반\s*반\s*차|반\s*차|연\s*차|오\s*전|오\s*후|하\s*계\s*휴\s*가|건\s*강\s*검\s*진|^\s*\d+\s*[.)]?/g,' ').match(/[가-힣][가-힣 ]{1,30}/)||[''])[0].trim();
+    out.push({n:base.n,c:base.c,p:base.p,k,am,f,t:to,d,r:rr,app:base.app,warn:['누적 신청서 '+cand.length+'줄 중 하나']})});
+  return out.length?out:[base]}
 function key(it){return [it.n||'',it.f||'',it.k||''].join('|')}
 async function read(file,prog){if(!root.DR)throw new Error('문서 읽는 부품이 없습니다');prog&&prog(0.02,'사진 바로 세우기·흑백으로 다듬기');
   const {blob,thumb}=await prep(file);prog&&prog(0.1,'글자 읽기 준비');
@@ -77,5 +95,5 @@ async function read(file,prog){if(!root.DR)throw new Error('문서 읽는 부품
   const text=await root.DR.text(f2,(p,s)=>prog&&prog(0.1+p*0.45,s==='recognizing text'?'글자 읽는 중 (1차: 표 칸)':'글자 읽기 준비'),'4');
   const alt=await root.DR.text(f2,(p,s)=>prog&&prog(0.55+p*0.45,'글자 읽는 중 (2차: 체크 칸)'),'3');
   return {text,alt,thumb}}
-root.LO={prep,hash,parse,read,key,workDays};
+root.LO={prep,hash,parse,parseAll,read,key,workDays};
 })(this);

@@ -56,7 +56,7 @@ textarea{min-height:70px;resize:vertical}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.16</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.18</span>
   <h1>연차 휴가 신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -119,7 +119,7 @@ textarea{min-height:70px;resize:vertical}
 <script src="calc.js"></script>
 <script src="scpick.js"></script>
 <script>
-const VER='0.16',ICON_V='1';
+const VER='0.18',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -132,7 +132,7 @@ function dec0(t){try{t=t.replace(/-/g,'+').replace(/_/g,'/');const s=atob(t);ret
 const KEY=(()=>{const k=QS.get('k');if(k){const o=dec0(k);if(o&&o.k&&o.n){lsS('ap_key',k);return o}}const s=lsG('ap_key');return s?dec0(s):null})();
 const ED=KEY?(KEY.e==='fy'?'fy':''):(QS.get('e')==='fy'?'fy':'');
 const ROOT='https://ds4eqm-lgtm.github.io/annual-leave/';
-const ADMIN=ROOT+(ED?'fy/':'');
+const ADMIN=ROOT;
 const OFFICIAL=ROOT+'apply/';
 let toastTm;function toast(m,ms){const t=$('#toast');$('#toastT').textContent=m;t.style.display='flex';clearTimeout(toastTm);toastTm=setTimeout(()=>t.style.display='none',Math.max(6000,ms||m.length/7*1000))}
 $('#toastX').onclick=()=>$('#toast').style.display='none';
