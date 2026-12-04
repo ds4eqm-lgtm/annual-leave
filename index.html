@@ -120,7 +120,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.10</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.11</span>
   <h1>연차 유급휴가 계산기</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.&#10;직원 기록은 그대로 남습니다.">⟳ 업데이트</button>
@@ -179,7 +179,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script>
 'use strict';
-const VER='0.10',ICON_V='1';
+const VER='0.11',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -654,7 +654,7 @@ function docOpen(R,defC){const P=R.people;
       lastJob='파일·폴더에서 직원 넣기 (새 '+nNew+'명, 빈 칸 채움 '+nFill+'명)';closeS();toast('새 직원 '+nNew+'명을 넣고, 있는 직원 '+nFill+'명의 빈 칸을 채웠습니다. 잘못 넣었으면 ↶ 되돌리기',10000)}})}
 /* 단추·끌어다 놓기 */
 let docTarget=null; /* null = 목록에서, {draft} = 직원 넣기 창에서 */
-function pickDocs(folder,target){docTarget=target||null;$(folder?'#foldIn':'#docIn').click()}
+function pickDocs(folder,target){docTarget=target||null;if(folder&&window.ALApp&&ALApp.nextFolder)ALApp.nextFolder();$(folder?'#foldIn':'#docIn').click()}
 function defCompany(){return curC!=='all'?curC:(db.companies[0]||{}).id}
 ['#docIn','#foldIn'].forEach(s=>$(s).onchange=()=>{const fs=[...$(s).files];$(s).value='';if(!fs.length)return;const t=docTarget;docTarget=null;docImport(fs,t?t.cid:defCompany(),t?t.draft:null)});
 $('#bImp').onclick=()=>pickDocs(false);$('#bFold').onclick=()=>pickDocs(true);
@@ -669,7 +669,7 @@ document.addEventListener('drop',async ev=>{if(!ev.dataTransfer||![...(ev.dataTr
   docImport(fs,t?t.cid:defCompany(),t?t.draft:null)});
 /* ---------- 인쇄: 연차 관리대장 ---------- */
 function printEmp(e){const r=calcE(e);if(r.err){toast(r.err);return}
-  const w=window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
+  const w=window.ALApp?{document:{write(h){ALApp.print(h.replace(/<script>[\s\S]*?<\/script>/g,''),'연차 관리대장 '+e.name)},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
   const c=(comp(e.cid)||{}).name||'';
   const rows=r.grants.filter(g=>g.ok).map(g=>'<tr><td>'+esc(g.label)+'</td><td>'+AL.dot(g.from)+' ~ '+AL.dot(g.to)+'</td><td>'+AL.dot(g.at)+'</td><td>'+g.days+'</td><td>'+(g.got?n2(g.usedHere):'')+'</td><td>'+(g.got?n2(g.left):'')+'</td><td>~ '+AL.dot(g.exp)+'</td></tr>').join('');
   const us=(e.uses||[]).slice().sort((a,b)=>String(a.d).localeCompare(String(b.d))).map(u=>'<tr><td>'+AL.dot(AL.pd(u.d))+'</td><td>'+esc(u.kind)+'</td><td>'+n2(u.days)+'</td><td>'+(AL.kindOf(u.kind).cut?'연차에서 뺌':'따로 셈')+'</td><td>'+esc(u.memo||'')+'</td></tr>').join('');
@@ -681,7 +681,9 @@ function printEmp(e){const r=calcE(e);if(r.err){toast(r.err);return}
    '<p style="font-size:12px;color:#555">'+AL.dot(AL.pd(today()))+' 출력 · 연차 유급휴가 계산기 Ver'+VER+'</p><p>확인: 본인 ______________ (서명)  담당 ______________ (서명)</p><script>setTimeout(()=>print(),300)<\/script>');w.document.close()}
 
 /* ---------- 백업 · 불러오기 · 엑셀 ---------- */
-function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'application/octet-stream'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{try{URL.revokeObjectURL(a.href);a.remove()}catch(e){}},3000)}
+function dl(name,text,type){
+  if(window.ALApp&&ALApp.save){const fr=new FileReader();fr.onload=()=>{const r=ALApp.save(name,(type||'').split(';')[0],String(fr.result).split(',')[1]||'');toast(r?'모바일 폰 '+r+' 에 저장했습니다':'저장하지 못했습니다',9000)};fr.readAsDataURL(new Blob([text],{type:type||'application/octet-stream'}));return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'application/octet-stream'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{try{URL.revokeObjectURL(a.href);a.remove()}catch(e){}},3000)}
 const stamp=()=>{const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')};
 $('#bBackup').onclick=()=>{job('백업 파일 만들기',30,'기록 모으는 중');
   setTimeout(()=>{const txt=JSON.stringify({app:'annual-leave',ver:VER,at:new Date().toISOString(),db},null,1);job('백업 파일 만들기',80,'파일 내려받기');
@@ -702,7 +704,7 @@ $('#fileIn').onchange=()=>{const f=$('#fileIn').files[0];$('#fileIn').value='';i
   rd.readAsText(f,'utf-8')};
 $('#bOther').textContent=FY?'📅 입사일 기준 판 열기':'📅 회계연도 기준 판 열기';
 $('#bOther').dataset.tip=FY?'입사일 기준(직원마다 입사한 날부터 1년씩)으로 계산하는 판을 새 창으로 엽니다.&#10;두 판의 기록은 따로 저장됩니다. 옮기려면 [💾 내 PC에 백업 저장] → 다른 판에서 [📂 백업에서 되살리기].'.replace(/&#10;/g,'\n'):'모든 직원에게 회계연도 시작일(보통 1월 1일)에 한꺼번에 연차를 주는 회계연도 기준 판을 새 창으로 엽니다.\n주소와 아이콘(FISCAL)이 따로 있고, 기록도 따로 저장됩니다.\n지금 기록을 옮기려면 [💾 내 PC에 백업 저장] → 회계연도 판에서 [📂 백업에서 되살리기].';
-$('#bOther').onclick=()=>window.open('https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'':'fy/'),'_blank');
+$('#bOther').onclick=()=>window.ALApp?ALApp.openUrl('https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'':'fy/')):window.open('https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'':'fy/'),'_blank');
 $('#bCsv').onclick=()=>{const L=db.emps.filter(e=>curC==='all'||e.cid===curC).sort((a,b)=>(a.hire||'').localeCompare(b.hire||''));
   if(!L.length){toast('받을 직원이 없습니다');return}
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
@@ -804,7 +806,7 @@ const SU=OFFICIAL;$('#shareUrl').textContent=SU;
 $('#sCopy').onclick=()=>cp(SU);$('#sKakao').onclick=()=>appSend(SU,'kakao');$('#sFlow').onclick=()=>appSend(SU,'flow');
 $('#sSms').onclick=()=>{cp(SU,'주소를 복사했습니다');if(MOB)location.href='sms:'+(IOS?'&':'?')+'body='+encodeURIComponent(SHARE_TXT(SU));else{location.href='ms-phone:';setTimeout(()=>toast('휴대폰과 연결 앱이 열리면 문자 칸에 붙여넣어(Ctrl+V) 보내 주세요',8000),500)}};
 $('#sQr').onclick=()=>{const q=$('#qr');if(q.innerHTML){q.innerHTML='';return}qrInto(q,SU)};
-$('#sOther').onclick=()=>{cp(SU,'주소를 복사했습니다');if(navigator.share)navigator.share({title:'연차 유급휴가 계산기',text:SHARE_TXT(SU),url:SU}).catch(()=>{})};
+$('#sOther').onclick=()=>{cp(SU,'주소를 복사했습니다');if(window.ALApp){ALApp.shareText(SHARE_TXT(SU));return}if(navigator.share)navigator.share({title:'연차 유급휴가 계산기',text:SHARE_TXT(SU),url:SU}).catch(()=>{})};
 
 /* ---------- 바로가기 (지침 14·19·21·37) ---------- */
 let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
@@ -843,7 +845,9 @@ function runUpd(v){lsS('al_upd_done',v);const fs=['./','index.html','calc.js','s
   Promise.all(fs.map(u=>fetch(u+(u.includes('.')?'?ts='+Date.now():''),{cache:'reload'}).catch(()=>{}).then(()=>{n++;const p=Math.round(n*100/fs.length);updShow('① 새 판 Ver'+v+' 받는 중 '+p+'%',p)})))
    .then(()=>navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}):0).then(fin,fin);setTimeout(fin,8000)}
 (function(){const d=lsG('al_upd_done');if(d&&verCmp(VER,d)>=0){try{localStorage.removeItem('al_upd_done')}catch(x){}updShow('② 설치 100% ✔ 새 판(Ver'+VER+')으로 바뀌었습니다. 직원 기록은 그대로입니다.',100);setTimeout(()=>{$('#upd').style.display='none';jobIdle()},8000)}})();
-$('#bUpdNow').onclick=()=>{if(updRun){toast('이미 새 판으로 바꾸는 중입니다');return}const b=$('#bUpdNow');b.textContent='⟳ 확인 중…';b.disabled=true;const back=()=>{b.textContent='⟳ 업데이트';b.disabled=false};
+/* 모바일 폰 앱판: 바로가기·앱 새 판은 앱이 맡음 */
+if(window.ALApp){$('#bInst').onclick=ev=>{ev.stopImmediatePropagation();ALApp.shortcut()};window.alAppUpd=(t,p)=>updShow(t,p)}
+$('#bUpdNow').onclick=()=>{if(window.ALApp)ALApp.updateNow();if(updRun){toast('이미 새 판으로 바꾸는 중입니다');return}const b=$('#bUpdNow');b.textContent='⟳ 확인 중…';b.disabled=true;const back=()=>{b.textContent='⟳ 업데이트';b.disabled=false};
   getVer().then(j=>{back();if(!j||!j.ver){toast('새 판을 확인하지 못했습니다. 인터넷을 확인해 주세요',7000);return}
     if(verCmp(j.ver,VER)<=0){toast('지금 쓰는 Ver'+VER+'가 최신판입니다',6000);return}
     if(!LIVE){toast('새 판 Ver'+j.ver+'이 있습니다. 인터넷 주소('+OFFICIAL+')로 열면 저절로 바뀝니다',9000);return}updRun=true;runUpd(j.ver)}).catch(()=>{back();toast('새 판을 확인하지 못했습니다. 인터넷을 확인해 주세요',7000)})};
