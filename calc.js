@@ -37,10 +37,24 @@ function span(s,e){if(!s||!e||e<s)return '';let y=0,m=0;
 const KINDS=[
   {k:'연차',days:1,cut:true},{k:'반차',days:0.5,cut:true},{k:'반반차',days:0.25,cut:true,off:true},
   {k:'하계휴가',days:1,cut:true},{k:'건강검진',days:1,cut:true},{k:'병가',days:1,cut:true},{k:'회사 지정 연차',days:1,cut:true},
-  {k:'경조사-본인 결혼',days:5,cut:false},{k:'경조사-배우자 출산',days:5,cut:false},{k:'경조사-자녀 결혼',days:1,cut:false},
+  {k:'경조사-본인 결혼',days:5,cut:false},{k:'경조사-배우자 출산',days:20,cut:false},{k:'경조사-자녀 결혼',days:1,cut:false},
   {k:'경조사-배우자·본인 또는 부모 사망',days:5,cut:false},{k:'경조사-조부모·외조부모 사망',days:1,cut:false},
   {k:'경조사-자녀 및 그 배우자 사망',days:3,cut:false},{k:'경조사-형제·자매 사망',days:1,cut:false},
   {k:'특수건강검진',days:1,cut:false},{k:'업무상 재해 휴업',days:1,cut:false},{k:'대체휴무',days:1,cut:false},{k:'기타(빼지 않음)',days:1,cut:false}];
+/* Ver0.58 참고사항 (법정 휴가): 대표님이 [실시함]을 체크한 것만 사용 종류에 나옴. 모두 연차에서 빼지 않음. att=연차 계산 때 출근으로 봄 (60조 6항) */
+const LEGAL=[
+  {id:'birth',k:'출산전후휴가',days:90,pay:'앞 60일 유급 (다태아 75일)',law:'근로기준법 74조',att:1,m:'90일(다태아 120일). 출산 뒤 45일(다태아 60일) 이상. 우선지원대상기업은 고용보험이 90일분 지원, 회사는 앞 60일 차액만.'},
+  {id:'spouse',k:'경조사-배우자 출산',days:20,pay:'유급',law:'남녀고용평등법 18조의2',must:1,m:'20일. 출산일부터 120일 안에 3회까지 나눠 씀. 경조사 휴가의 배우자 출산을 이 법정 휴가로 봄 (5일→20일).'},
+  {id:'loss',k:'유산·사산휴가',days:5,pay:'앞 60일 유급',law:'근로기준법 74조 3항',att:1,m:'임신 11주 이내 5일, 12~15주 10일, 16~21주 30일, 22~27주 60일, 28주 이상 90일 (유산·사산한 날부터).'},
+  {id:'ivf',k:'난임치료휴가',days:1,pay:'연 6일 중 앞 2일 유급',law:'남녀고용평등법 18조의3',m:'1년에 6일. 본인이 난임 치료(인공수정·체외수정 등)를 받으면 남녀 모두.'},
+  {id:'prenatal',k:'임신 중 정기검진',days:1,pay:'유급 (임금 깎지 않음)',law:'근로기준법 74조의2',m:'임신 28주까지 4주에 1번, 29~36주 2주에 1번, 37주 이후 1주에 1번 정도.'},
+  {id:'period',k:'생리휴가',days:1,pay:'무급',law:'근로기준법 73조',m:'여성 근로자가 청구하면 월 1일.'},
+  {id:'care',k:'가족돌봄휴가',days:1,pay:'무급',law:'남녀고용평등법 22조의2',m:'1년에 10일. 가족의 질병·사고·노령·자녀 양육.'},
+  {id:'parent',k:'육아휴직',days:1,pay:'무급 (고용보험 급여)',law:'남녀고용평등법 19조',att:1,m:'만 8세 이하·초등 2학년 이하 자녀 1명당 1년 (부모 각 3개월 이상 쓰면 1년 6개월).'},
+  {id:'reserve',k:'예비군·민방위 훈련',days:1,pay:'휴무 처리, 임금 깎지 않음',law:'예비군법 10조, 민방위기본법 27조',m:'훈련 받은 날은 휴무. 연차에서 빼지 않음.'},
+  {id:'civic',k:'공민권 행사(투표 등)',days:0,pay:'필요한 시간을 줌',law:'근로기준법 10조',m:'선거 투표 등. 근로자가 청구하면 필요한 시간을 줌.'}];
+LEGAL.forEach(L=>{if(!KINDS.find(x=>x.k===L.k))KINDS.push({k:L.k,days:L.days,cut:false,legal:L.id,att:L.att})});
+KINDS.forEach(x=>{const L=LEGAL.find(l=>l.k===x.k);if(L){x.legal=L.id;if(L.must)x.must=1}});
 function kindOf(k){return KINDS.find(x=>x.k===k)||(/^경조사|대체휴무|빼지 않음|특수건강검진|업무상 재해/.test(k||'')?{k:k,days:1,cut:false}:{k:k||'연차',days:1,cut:true})}
 
 /* e: {hire, leave, noMonths:[1..11 개근 못 한 달], lowYears:{k:개근 달 수}, uses:[{d,kind,days,memo}]}
@@ -166,6 +180,6 @@ function formHtml(q,I){I=I||{};const E=x=>String(x==null?'':x).replace(/[&<>"]/g
   '<tr><th rowspan="3">대체<br>근무<br>연차</th><th>연차유급<br>휴가발생</th><td colspan="4">1분기</td><td colspan="4">2분기</td><td colspan="4">3분기</td><td colspan="4">4분기</td></tr><tr><th style="height:34px">대체근무일</th>'+qrow('w')+'</tr><tr><th style="height:34px">연차유급<br>휴가일</th>'+qrow('d')+'</tr></table><div class="note" style="margin-top:4px">근속연차: 3년 이상 근속하면 2년마다 1일씩 늘어나며, 기본 연차 15일을 합쳐 최대 25일 한도로 줍니다 (근로기준법 제60조 4항).</div>'+
   '<div class="end">위와 같이 연차유급휴가를 신청하오니 허가하여 주시기 바랍니다.</div><div class="dt">'+(blank?'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;년 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;월 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;일':(()=>{const a=q.at?pd(String(q.at).slice(0,10)):new Date();return a.getFullYear()+'년 &nbsp;&nbsp; '+(a.getMonth()+1)+'월 &nbsp;&nbsp; '+a.getDate()+'일'})())+'</div>'+
   '<div class="sg">신 청 인: '+E(q.n)+' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(서명)</div><div class="to">'+E(q.c||'')+' 귀중</div><div style="margin-top:2px;font-size:10px;color:#555;text-align:center">※ 이 신청서는 컴퓨터로 작성·출력하였으며, 서명은 신청인과 결재자가 직접 손으로 합니다.</div></div></body></html>'}
-const api={pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
+const api={LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;
 })(this);
