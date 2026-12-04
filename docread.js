@@ -43,16 +43,20 @@ async function docxText(buf){await need('zip');const z=await JSZip.loadAsync(buf
   return xmlParas(await f.async('string'),'w:p','w:t','w:tc')}
 async function hwpxText(buf){await need('zip');const z=await JSZip.loadAsync(buf);const names=Object.keys(z.files).filter(n=>/Contents\/section\d+\.xml$/i.test(n)).sort((a,b)=>(+a.match(/(\d+)\.xml/i)[1])-(+b.match(/(\d+)\.xml/i)[1]));
   if(!names.length)throw new Error('한글(.hwpx) 문서 모양이 아닙니다');let out=[];for(const n of names)out.push(xmlParas(await z.file(n).async('string'),'hp:p','hp:t','hp:tc'));return out.join('\n')}
-async function pdfText(buf,prog){await need('pdf');const doc=await pdfjsLib.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise;let out=[];
+let DRlay=null;
+async function pdfText(buf,prog){await need('pdf');const doc=await pdfjsLib.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise;let out=[],lay=[];
   for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const tc=await pg.getTextContent();let lastY=null,line='';const L=[];
     tc.items.forEach(it=>{const y=Math.round(it.transform[5]);if(lastY!==null&&Math.abs(y-lastY)>3){L.push(line);line=''}line+=(line&&!/\s$/.test(line)&&!/^\s/.test(it.str)?' ':'')+it.str;lastY=y;if(it.hasEOL){L.push(line);line='';lastY=null}});
-    if(line)L.push(line);out.push(L.join('\n'));if(prog)prog(i/doc.numPages)}
-  return out.join('\n')}
+    if(line)L.push(line);out.push(L.join('\n'));
+    /* Ver0.74 칸 위치대로 줄 맞춘 글 (근로계약서 급여 표: 이름과 금액이 한 줄에) */
+    const G=[];tc.items.filter(it=>String(it.str).trim()).map(it=>({x:it.transform[4],y:it.transform[5],s:it.str})).sort((a,b)=>b.y-a.y||a.x-b.x).forEach(it=>{const g=G.find(g=>Math.abs(g.y-it.y)<=4);if(g)g.a.push(it);else G.push({y:it.y,a:[it]})});
+    lay.push(G.sort((a,b)=>b.y-a.y).map(g=>g.a.sort((a,b)=>a.x-b.x).map(x=>x.s).join('  ')).join('\n'));if(prog)prog(i/doc.numPages)}
+  DRlay=lay.join('\n');return out.join('\n')}
 let ocrW=null;
 async function imgText(file,prog,psm){await need('ocr');if(!ocrW){ocrW=await Tesseract.createWorker('kor+eng',1,{logger:m=>{if(prog&&m&&m.progress!=null)prog(m.progress,m.status)}})}
   const m=String(psm||'3');if(ocrW._psm!==m){await ocrW.setParameters({tessedit_pageseg_mode:m,preserve_interword_spaces:'1'});ocrW._psm=m}
   const r=await ocrW.recognize(file);return r.data.text||''}
-async function text(file,prog,psm){const k=kind(file.name);const buf=k==='img'?null:await file.arrayBuffer();
+async function text(file,prog,psm){DRlay=null;const k=kind(file.name);const buf=k==='img'?null:await file.arrayBuffer();
   if(k==='txt'){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){return new TextDecoder('euc-kr').decode(buf)}}
   if(k==='docx')return docxText(buf);if(k==='hwpx')return hwpxText(buf);if(k==='hwp')return hwpText(buf);
   if(k==='pdf'){const t=await pdfText(buf,prog);if(t.replace(/\s/g,'').length<20)throw new Error('글자가 없는 PDF(스캔본)입니다. 사진처럼 글자 읽기를 하려면 PDF를 사진(.jpg)으로 저장해 불러와 주세요');return t}
@@ -114,10 +118,12 @@ function parse(raw){
   const pair=seg=>{const R=/((?:오전|오후)?\s*\d{1,2}\s*(?:시(?!\s*간)|:|：)\s*(?:\d{1,2}\s*분?)?)\s*(?:부\s*터|~|∼|〜|-|–|에서)\s*((?:오전|오후)?\s*\d{1,2}\s*(?:시(?!\s*간)|:|：)\s*(?:\d{1,2}\s*분?)?)/;const m=seg.match(R);
     if(m){const a=times(m[1])[0],b=times(m[2])[0];if(a&&b&&a<b)return [a,b]}const T=times(seg);if(T.length>=2&&T[0]<T[1])return [T[0],T[1]];return null};
   const segAfter=(re,stop)=>{const m=t.match(re);if(!m)return '';let seg=t.slice(m.index+m[0].length,m.index+m[0].length+200).split('\n').slice(0,3).join(' ');if(stop){const k=seg.search(stop);if(k>=0)seg=seg.slice(0,k)}return seg};
-  let P=pair(segAfter(/(?:소\s*정\s*)?근\s*[로무]\s*시\s*간/,/휴\s*게|근\s*무\s*일|휴\s*일|임\s*금/));if(P){out.ws=P[0];out.we=P[1]}
+  /* Ver0.74 같은 말이 여러 번 나오면 (예: 제4조 [근로시간 및 휴게시간]) 시각이 나오는 곳을 차례로 찾음 */
+  const pairAny=(re,stop)=>{const g=new RegExp(re.source,'g');let m;while((m=g.exec(t))){let seg=t.slice(m.index+m[0].length,m.index+m[0].length+200).split('\n').slice(0,3).join(' ');if(stop){const k=seg.search(stop);if(k>=0)seg=seg.slice(0,k)}const P=pair(seg);if(P)return P;if(g.lastIndex===m.index)g.lastIndex++}return null};
+  let P=pairAny(/(?:소\s*정\s*)?근\s*[로무]\s*시\s*간/,/휴\s*게|근\s*무\s*일|휴\s*일|임\s*금/);if(P){out.ws=P[0];out.we=P[1]}
   if(!out.ws){P=pair(segAfter(/근\s*로\s*일\s*(?:및|과)?\s*근\s*로\s*시\s*간|근\s*무\s*시\s*간|업\s*무\s*시\s*간|출\s*퇴\s*근/,/휴\s*게/));if(P){out.ws=P[0];out.we=P[1]}}
-  P=pair(segAfter(/휴\s*게\s*(?:시\s*간)?/,/근\s*무\s*일|휴\s*일|임\s*금|\d+\s*\.\s*[가-힣]/));if(P){out.ls=P[0];out.le=P[1]}
+  P=pairAny(/휴\s*게\s*(?:시\s*간)?/,/근\s*[로무]\s*시\s*간|근\s*무\s*일|휴\s*일|임\s*금|\d+\s*\.\s*[가-힣]/);if(P){out.ls=P[0];out.le=P[1]}
   out.found=['name','company','rrn','tel','addr','hire','pos','monthly','ws'].filter(k=>out[k]);
   return out}
-root.DR={kind,text,parse,need};
+root.DR={kind,text,parse,need,lay:()=>DRlay};
 })(this);

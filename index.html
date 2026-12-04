@@ -102,6 +102,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 #tip .f{display:flex;gap:6px;justify-content:flex-end;padding:0 8px 8px}
 #tip .f button{border:1px solid #c9b96a;background:#fff;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:13px}
 .holding{background-image:linear-gradient(90deg,rgba(217,130,43,.45),rgba(217,130,43,.45));background-repeat:no-repeat;background-size:0 100%;animation:fill 5s linear forwards}
+@keyframes ctb{50%{background:#c0392b;color:#fff}}#bCt.blink{animation:ctb 1s step-end infinite}
 @keyframes fill{to{background-size:100% 100%}}
 #menu{position:fixed;z-index:350;display:none;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);overflow:hidden;min-width:260px}
 #menu button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:11px 14px;cursor:pointer;font-size:15px}
@@ -125,10 +126,11 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.73</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.74</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
+    <button id="bCt" style="display:none" data-tip="[재계약 때 고칠 직원] 불러온 근로계약서를 살펴보고, 재계약 때 고쳐야 할 점이 있는 직원을 모아 보여 줍니다.&#10;살펴보는 것: 올해·내년 최저임금 미달 위험(기본급+직책수당+식대+피복비+출산보육수당), 약정 연장근로 시간이 실제 근무 시간보다 적은지, 연장근로수당 계산, 5조 ④항 연장근로 1.5배 문구, 전적 문구, 연장근무 동의 칸.&#10;아직 출력하지 않은 직원이 있으면 깜빡입니다. 직원마다 A4 한 장 메모를 출력해 직원 파일에 넣어 두었다가 재계약 때 참고하십시오.">📋 재계약 때 고칠 직원</button>
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.&#10;직원 기록은 그대로 남습니다.">⟳ 업데이트</button>
     <button id="bInst">📌 바탕화면 바로가기</button>
   </div>
@@ -188,10 +190,10 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script src="sync_cfg.js"></script>
 <script src="sync.js"></script>
-<script src="lawcheck.js?v=73"></script>
+<script src="lawcheck.js?v=74"></script>
 <script>
 'use strict';
-const VER='0.73',ICON_V='1';
+const VER='0.74',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -327,7 +329,7 @@ function openAll(){const t=today();const C=db.companies;
       const ids=[...$('#aL').querySelectorAll('[data-ae]')].filter(x=>x.checked).map(x=>x.dataset.ae);if(!ids.length){toast('넣을 직원을 체크해 주세요');return}
       const g='all'+uid();change('회사 전체 연차유급휴가 쓰기: '+AL.dot(AL.pd(d))+' '+(am?am+' ':'')+AL.kLabel(k)+' '+ids.length+'명 ('+r+')',()=>{ids.forEach(id=>{const e=emp(id);if(!e)return;e.uses=e.uses||[];const u={id:uid(),d,kind:k,days:+n,memo:r+' (회사 전체)',grp:g};if(am)u.am=am;e.uses.push(u)})});
       toast(ids.length+'명에게 '+AL.dot(AL.pd(d))+' '+AL.kLabel(k)+'을(를) 넣었습니다. [↶ 되돌리기]로 한 번에 되돌릴 수 있습니다',10000);consPick(d,k,am,r,ids)}})}
-/* Ver0.73 회사 지정일 개별 동의서: 회사 소속별로 한 장씩 (오늘까세 → 새로고침 → 현대상사) */
+/* Ver0.74 회사 지정일 개별 동의서: 회사 소속별로 한 장씩 (오늘까세 → 새로고침 → 현대상사) */
 function consGroups(d,k,am,r,ids){const M={};ids.forEach(id=>{const e=emp(id);if(!e)return;const c=comp(e.cid);const key=c?c.id:'';(M[key]=M[key]||{co:c,L:[]}).L.push({n:e.name,dp:e.dept||'',p:e.pos||''})});
   return Object.values(M).sort((a,b)=>compRank(a.co)-compRank(b.co)).map(g=>({c:g.co?cFull(g.co):'',d,k,am,r,L:g.L.sort((x,y)=>String(x.dp).localeCompare(String(y.dp))||String(x.n).localeCompare(String(y.n)))}))}
 function consPrint(G){const h=AL.consentSheet(G);const w=window.ALApp?{document:{write(x){ALApp.print(x,'개별 동의서')},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
@@ -340,6 +342,38 @@ function consPick(d,k,am,r,ids){const G=consGroups(d,k,am,r,ids);
 /* 이미 넣은 회사 전체 연차유급휴가 (같은 묶음)로 동의서 다시 출력 */
 function consAgain(g){let d,k,am,r;const ids=[];db.emps.forEach(e=>(e.uses||[]).forEach(u=>{if(u.grp===g){ids.push(e.id);d=u.d;k=u.kind;am=u.am||'';r=String(u.memo||'').replace(/ \(회사 전체\)$/,'')}}));if(ids.length)consPick(d,k,am,r,ids)}
 $('#bAll')&&($('#bAll').onclick=openAll);
+/* ---------- Ver0.74 재계약 때 고칠 직원 (근로계약서 검사 AL.ctCheck) ---------- */
+function ctList(){const t=today();return db.emps.filter(e=>e.ct&&e.ct.bad>0&&!e.ctDone&&!(e.leave&&e.leave<t)).sort((a,b)=>compRank(comp(a.cid))-compRank(comp(b.cid))||String(a.name).localeCompare(String(b.name)))}
+function ctBtn(){const b=$('#bCt');if(!b)return;const L=ctList();b.style.display=L.length?'':'none';b.textContent='📋 재계약 때 고칠 직원 '+L.length;b.classList.toggle('blink',L.some(e=>!e.ctPr))}
+function ctMemo(L){const E=esc;const won=n=>Math.round(n||0).toLocaleString('ko-KR');
+  const one=e=>{const c=e.ct,P=c.pay,mv=c.items.some(x=>/^mw/.test(x.k))&&P.car&&(P.base+P.pos+P.meal+P.cloth+P.child+P.car)>=(AL.MW[new Date().getFullYear()+1]||AL.MW[new Date().getFullYear()]||0)*P.hrs;
+    const nb=mv?P.base+P.car:P.base,nc=mv?0:P.car;const inc0=P.base+P.pos+P.meal+P.cloth+P.child,inc1=inc0-P.base+nb;
+    const row=(l,a,b,inc,hl)=>(a||b)?'<tr'+(hl?' class="hl"':'')+'><td>'+l+'</td><td class="n">'+won(a)+'</td><td class="n">'+won(b)+'</td><td>'+inc+'</td></tr>':'';
+    const yr=new Date().getFullYear();const mws=[yr,yr+1].filter(y=>AL.MW[y]).map(y=>y+'년 '+won(AL.MW[y]*P.hrs)+'원').join(', ');
+    return '<div class="sh"><div class="bar">재계약 때 꼭 고칠 것</div><div class="sub">'+(mv?'자가운전보조금 '+won(P.car)+'원을 기본급에 넣기 (월 급여 총액은 그대로)':'근로계약서 고칠 점')+'</div>'+
+    '<table><tr><th style="width:80px">회사</th><td colspan="5">'+E(cFull(comp(e.cid))||'')+'</td></tr><tr><th>성명</th><td>'+E(e.name)+'</td><th style="width:80px">입사일</th><td>'+E(e.hire||'')+'</td><th style="width:80px">재계약일</th><td style="width:120px"></td></tr></table>'+
+    '<h2>1. 고칠 점</h2><ol>'+c.items.filter(x=>x.lv!=='info').map(x=>'<li>'+E(x.t)+'<br><b>→ '+E(x.fix)+'</b></li>').join('')+'</ol>'+
+    '<h2>2. 급여 구성 (월 급여 총액 '+won(P.total||P.base+P.pos+P.meal+P.car+P.cloth+P.child+P.ot)+'원'+(mv?' 그대로':'')+')</h2><table><tr><th>항목</th><th>지금</th><th>재계약 뒤</th><th>최저임금에 들어감</th></tr>'+
+    row('기본급(주휴 포함)',P.base,nb,'예',mv)+row('직책수당',P.pos,P.pos,'예')+row('식대',P.meal,P.meal,'예')+row('자가운전보조금',P.car,nc,'아니오로 볼 위험',mv)+row('피복비',P.cloth,P.cloth,'예')+row('출산보육수당',P.child,P.child,'예')+row('약정 연장근로수당'+(P.otH?' ('+P.otH+'시간 × '+won(P.hourly)+'원)':''),P.ot,P.ot,'아니오')+
+    '<tr><th>최저임금 계산 금액</th><td class="n">'+won(inc0)+'</td><td class="n">'+won(inc1)+'</td><td>기준 '+mws+'</td></tr></table>'+
+    (c.items.some(x=>x.lv==='info')?'<h2>3. 함께 볼 것</h2><ol>'+c.items.filter(x=>x.lv==='info').map(x=>'<li>'+E(x.t)+' → '+E(x.fix)+'</li>').join('')+'</ol>':'')+
+    '<h2>재계약 때 확인할 것</h2>① 그해 최저임금으로 다시 계산 (시급 × '+P.hrs+'시간 ≤ 기본급 + 직책수당 + 식대 + 피복비 + 출산보육수당)<br>② 자가운전보조금을 줄이면 비과세(월 20만 원까지)가 줄어 직원 소득세·4대보험료가 조금 늘어남 → 미리 설명<br>③ 재계약서 사본을 직원에게 주고 교부 확인 서명 받기'+
+    '<table class="sg" style="margin-top:12px"><tr><th style="width:100px">처리한 날</th><td></td><th style="width:100px">처리한 사람</th><td></td><th style="width:60px">확인</th><td style="width:80px"></td></tr></table>'+
+    '<div class="ft">'+E(c.at)+' 근로계약서 검사 ('+E(c.file||'')+') · 연차유급휴가계산기 Ver'+VER+' · 노무사 확인을 권합니다</div></div>'};
+  return '<!doctype html><html><head><meta charset="utf-8"><title>재계약 때 고칠 것</title><style>@page{size:A4;margin:14mm 15mm}body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#111;font-size:12.5px;line-height:1.5;margin:0}.sh{page-break-after:always;max-width:780px;margin:0 auto}.sh:last-child{page-break-after:auto}.bar{background:#c0392b;color:#fff;font-size:26px;font-weight:700;text-align:center;padding:12px;letter-spacing:2px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sub{text-align:center;font-size:15px;margin:6px 0 12px}table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #333;padding:4px 7px}th{background:#f1f1f1;font-weight:400}td.n{text-align:right}tr.hl td{background:#fff3cd;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}h2{font-size:15px;margin:10px 0 3px;border-left:6px solid #c0392b;padding-left:8px}ol{margin:4px 0;padding-left:22px}li{margin:3px 0}.sg td{height:32px}.ft{font-size:10px;color:#555;text-align:center;margin-top:6px}</style></head><body>'+L.map(one).join('')+'</body></html>'}
+function ctPrint(L){const h=ctMemo(L);const w=window.ALApp?{document:{write(x){ALApp.print(x,'재계약 때 고칠 것')},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
+  w.document.write(window.ALApp?h:h.replace('</body>','<script>setTimeout(()=>print(),300)<\/script></body>'));w.document.close();const d=today();L.forEach(e=>e.ctPr=d);save();ctBtn()}
+function openCt(){const L=ctList();const D=db.emps.filter(e=>e.ctDone&&e.ct).slice(0,30);
+  openS('<h3>📋 재계약 때 고칠 직원 ('+L.length+'명)</h3><div class="sec"><div class="note" style="font-size:15px;line-height:1.7">불러온 근로계약서를 살펴보니 재계약 때 고쳐야 할 점이 있는 직원입니다. [🖨 메모 출력]으로 A4 한 장 메모를 출력해 직원 파일에 넣어 두십시오. 출력한 직원은 단추가 더 깜빡이지 않습니다. 재계약을 마치면 [✔ 재계약 끝남]을 누르십시오. 최저임금은 '+Object.keys(AL.MW).slice(-2).map(y=>y+'년 '+AL.MW[y].toLocaleString('ko-KR')+'원').join(', ')+' 기준입니다.</div>'+
+   (L.length?'<div class="foot"><button class="btn" id="ctAll" data-tip="목록의 모든 직원 메모를 한 사람에 한 장씩 이어서 출력합니다 (회사 순서: 오늘까세 → 새로고침 → 현대상사).">🖨 모두 출력 ('+L.length+'장)</button></div>':'')+
+   L.map(e=>'<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0'+(e.ctPr?'':';border-color:#c0392b')+'"><div style="font-size:16px"><b>'+esc(e.name)+'</b> · '+esc((comp(e.cid)||{}).name||'')+(e.ctPr?' <span class="note">'+esc(e.ctPr)+' 출력함</span>':' <span class="neg">아직 출력 안 함</span>')+'</div><ul style="margin:4px 0;padding-left:20px;font-size:14px">'+e.ct.items.filter(x=>x.lv!=='info').map(x=>'<li>'+esc(x.t)+'<br><b>→ '+esc(x.fix)+'</b></li>').join('')+'</ul><div class="foot"><button class="btn" data-ctp="'+e.id+'" data-tip="이 직원의 재계약 메모(A4 한 장)를 출력합니다.">🖨 메모 출력</button><button class="btn gray" data-ctd="'+e.id+'" data-tip="재계약을 마쳐 고칠 점을 고쳤으면 누릅니다. 목록에서 빠지고 아래 [재계약 끝난 직원]으로 옮겨집니다. 새 근로계약서를 불러오면 다시 살펴봅니다.">✔ 재계약 끝남</button></div></div>').join('')+
+   (D.length?'<h4>재계약 끝난 직원</h4>'+D.map(e=>'<div style="font-size:14px;padding:2px 0">'+esc(e.name)+' · '+esc(e.ctDone)+' <button class="btn gray" style="font-size:13px;padding:2px 8px" data-ctu="'+e.id+'" data-tip="잘못 눌렀으면 다시 목록으로 되돌립니다.">↶ 되돌리기</button></div>').join(''):'')+'</div>',
+   ()=>{const B=$('#sbox');if($('#ctAll'))$('#ctAll').onclick=()=>{ctPrint(ctList());openCt()};
+    B.querySelectorAll('[data-ctp]').forEach(b=>b.onclick=()=>{ctPrint([emp(b.dataset.ctp)]);openCt()});
+    B.querySelectorAll('[data-ctd]').forEach(b=>b.onclick=()=>{const e=emp(b.dataset.ctd);change(e.name+' 재계약 끝남',()=>{e.ctDone=today()});ctBtn();openCt()});
+    B.querySelectorAll('[data-ctu]').forEach(b=>b.onclick=()=>{const e=emp(b.dataset.ctu);change(e.name+' 재계약 끝남 되돌림',()=>{delete e.ctDone});ctBtn();openCt()})})}
+$('#bCt')&&($('#bCt').onclick=openCt);
+
 
 
 /* Ver0.17 입사일 판·회계연도 판을 하나로: 같은 브라우저의 회계연도 판 기록(alfy_)을 빠짐없이 옮겨 합침 (한 번) */
@@ -372,7 +406,7 @@ document.addEventListener('change',ev=>{const c=ev.target.closest&&ev.target.clo
   change(e.name+' 사용촉진 '+(k==='p1'?'1차':'2차')+' '+(c.checked?'알렸음':'취소')+' ('+lb+')',()=>{e.promoDone=e.promoDone||{};const d=e.promoDone[lb]=e.promoDone[lb]||{};if(c.checked)d[k]=today();else{delete d[k];delete d['m'+k.slice(1)]}});drawRes(e);if(c.checked)promoSendBox(e,lb,+k.slice(1))});
 /* ---------- 목록 ---------- */
 let curC=(location.hash.match(/c=([^&]+)/)||[])[1];if(curC){curC=decodeURIComponent(curC);const c=db.companies.find(x=>x.name===curC||x.id===curC);curC=c?c.id:'all'}else curC=lsG('al_tab')||'all';
-function render(){compSort();
+function render(){compSort();ctBtn();
   if(curC!=='all'&&!comp(curC))curC='all';
   const cnt=id=>db.emps.filter(e=>(id==='all'||e.cid===id)&&(!e.leave||!$('#hideOut').checked||e.leave>=today())).length;
   $('#tabs').innerHTML='<div class="tab'+(curC==='all'?' on':'')+'" data-c="all" data-tip="모든 회사 직원을 함께 봅니다.">전체<span class="n">'+cnt('all')+'</span></div>'+
@@ -704,8 +738,8 @@ const isFormSheet=t=>/계\s*약\s*서|이\s*력\s*서|인\s*사\s*기\s*록\s*�
 /* 파일 이름에서 사람 이름 (예: 2023년근로계약서-오수현.xlsx) */
 function nameFromFile(n){const b=String(n||'').replace(/\.[^.]+$/,'');const m=b.split(/[^가-힣]+/).filter(isName).filter(x=>!/계약|서류|직원|사원|근로|인사|이력|명부|급여|연차|입사|퇴사|회사|자료|문서|사본|최종|수정|원본/.test(x));return m.length?m[m.length-1]:''}
 /* 문서에서 찾은 것 → 사람 한 명 (계약서의 근로자 연락처 = 개인 연락처) */
-function docPerson(r,f,t,shName){const p=Object.assign(DOC_EMPTY(),r);const a=p.tel,b=p.tel2;p.tel2=a;p.tel=b;
-  if(!p.name)p.name=nameFromFile(f.name);p.src=[fPath(f)+(shName&&shName!==f.name?'':'')];p.dir=fDir(f);p.raw=[fPath(f)+'\n'+t.slice(0,3000)];return p}
+function docPerson(r,f,t,shName){const lay=!shName&&window.DR&&DR.lay&&DR.lay();if(lay){try{const r2=DR.parse(lay);r=Object.assign({},r);Object.keys(r2).forEach(k=>{if(r2[k]&&!r[k])r[k]=r2[k]})}catch(e){}}const p=Object.assign(DOC_EMPTY(),r);const a=p.tel,b=p.tel2;p.tel2=a;p.tel=b;
+  if(!p.name)p.name=nameFromFile(f.name);p.src=[fPath(f)+(shName&&shName!==f.name?'':'')];p.dir=fDir(f);p.raw=[fPath(f)+'\n'+t.slice(0,3000)];try{const c=AL.ctCheck(lay||t);if(c){c.file=fPath(f);c.at=today();p.ct=c}}catch(e){}return p}
 const DOC_EMPTY=()=>({ws:'',we:'',ls:'',le:'',birth:'',name:'',company:'',rrn:'',tel:'',tel2:'',addr:'',hire:'',leave:'',end:'',pos:'',dept:'',job:'',place:'',monthly:'',src:[],raw:[],dir:''});
 /* 엑셀 표 한 장 → 사람들 (칸 이름 저절로 맞춤) */
 function sheetPeople(sh,f){const h=findHead(sh.rows);if(h.score<2)return [];const map=(sh.rows[h.i]||[]).map(guessCol);const seen={};
@@ -715,7 +749,7 @@ function sheetPeople(sh,f){const h=findHead(sh.rows);if(h.score<2)return [];cons
     const p=DOC_EMPTY();p.name=cellStr(o.name);p.company=cellStr(o.company);p.pos=cellStr(o.pos);p.dept=cellStr(o.dept);p.rrn=normRrn(o.rrn);p.tel=normTel(o.tel);p.tel2=normTel(o.tel2);p.addr=cellStr(o.addr);
     p.hire=impDate(o.hire)||'';p.leave=impDate(o.leave)||'';p.src=[fPath(f)];p.dir=fDir(f);p.raw=[sh.name+': '+r.map(cellStr).filter(Boolean).join(' | ')];return p}).filter(p=>p.name)}
 /* 두 사람 정보를 하나로 (빈 칸 채우기, 입사일은 빠른 날) */
-function mergeP(a,b){for(const k of ['name','company','rrn','addr','leave','end','pos','dept','job','place','ws','we','ls','le'])if(!a[k]&&b[k])a[k]=b[k];
+function mergeP(a,b){if(b.ct&&(!a.ct||b.ct.bad>a.ct.bad))a.ct=b.ct;for(const k of ['name','company','rrn','addr','leave','end','pos','dept','job','place','ws','we','ls','le'])if(!a[k]&&b[k])a[k]=b[k];
   if(b.hire&&(!a.hire||b.hire<a.hire))a.hire=b.hire;
   if(b.birth&&!a.birth)a.birth=b.birth;
   if(b.tel2&&!a.tel2&&b.tel2!==a.tel)a.tel2=b.tel2;if(b.tel&&!a.tel&&b.tel!==a.tel2)a.tel=b.tel;
@@ -761,7 +795,7 @@ async function docImport(files,defC,draft){if(!files.length){toast('고른 파�
   if(draft&&R.people.length===1){const p=R.people[0],o=Object.assign({},draft);const filled=[];
     const lab={name:'이름',pos:'직위',dept:'부서',rrn:'주민번호',tel:'전화번호',tel2:'개인 연락처',addr:'주소',hire:'입사일',leave:'퇴사일',ws:'출근 시각',we:'퇴근 시각',ls:'점심 시작',le:'점심 끝'};
     Object.keys(lab).forEach(k=>{if(!o[k]&&p[k]){o[k]=p[k];filled.push(lab[k])}});
-    const mm=memoOf(p);if(mm&&!String(o.memo||'').includes(mm))o.memo=(o.memo?o.memo+' · ':'')+mm;
+    const mm=memoOf(p);if(mm&&!String(o.memo||'').includes(mm))o.memo=(o.memo?o.memo+' · ':'')+mm;if(p.ct)o.ct=p.ct;
     openEmp(null,true,o);jobIdle();toast(filled.length?p.src.length+'개 파일에서 '+filled.join('·')+' 을(를) 채웠습니다. 맞는지 보고 [저장]을 눌러 주세요':'채울 빈 칸이 없었습니다 (이미 모두 적혀 있음)',10000);return}
   docOpen(R,defC);jobIdle()}
 function docOpen(R,defC){const P=R.people;
@@ -795,8 +829,8 @@ function docOpen(R,defC){const P=R.people;
       let nNew=0,nFill=0;
       change('파일·폴더에서 직원 '+pick.length+'명 불러옴',()=>{pick.forEach((p,i)=>{const mm=memoOf(p);
         const x=p.same&&db.emps.find(y=>y.id===p.same.id);
-        if(x){['pos','dept','rrn','tel','tel2','addr','hire','leave'].forEach(k=>{if(!x[k]&&p[k])x[k]=p[k]});['ws','we','ls','le'].forEach(k=>{if(p[k])x[k]=p[k]});if(mm&&!String(x.memo||'').includes(mm))x.memo=(x.memo?x.memo+' · ':'')+mm;nFill++}
-        else{db.emps.push({id:'e'+uid(),cid:p.cid,name:p.name,pos:p.pos,dept:p.dept,rrn:p.rrn,tel:p.tel,tel2:p.tel2,addr:p.addr,hire:p.hire,leave:p.leave||'',ws:p.ws||'',we:p.we||'',ls:p.ls||'',le:p.le||'',memo:mm,uses:[],noMonths:[],lowYears:{}});nNew++}
+        if(x){['pos','dept','rrn','tel','tel2','addr','hire','leave'].forEach(k=>{if(!x[k]&&p[k])x[k]=p[k]});['ws','we','ls','le'].forEach(k=>{if(p[k])x[k]=p[k]});if(mm&&!String(x.memo||'').includes(mm))x.memo=(x.memo?x.memo+' · ':'')+mm;if(p.ct){x.ct=p.ct;delete x.ctPr;delete x.ctDone}nFill++}
+        else{db.emps.push({id:'e'+uid(),cid:p.cid,name:p.name,pos:p.pos,dept:p.dept,rrn:p.rrn,tel:p.tel,tel2:p.tel2,addr:p.addr,hire:p.hire,leave:p.leave||'',ws:p.ws||'',we:p.we||'',ls:p.ls||'',le:p.le||'',memo:mm,uses:[],noMonths:[],lowYears:{},ct:p.ct||undefined});nNew++}
         job('파일·폴더에서 직원 넣기',(i+1)/pick.length*100,p.name)})});
       lastJob='파일·폴더에서 직원 넣기 (새 '+nNew+'명, 빈 칸 채움 '+nFill+'명)';closeS();toast('새 직원 '+nNew+'명을 넣고, 있는 직원 '+nFill+'명의 빈 칸을 채웠습니다. 잘못 넣었으면 ↶ 되돌리기',10000)}})}
 /* 단추·끌어다 놓기 */

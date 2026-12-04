@@ -164,6 +164,32 @@ function consentSheet(G){const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({
     '<div class="dt">'+new Date().getFullYear()+'년 '+(new Date().getMonth()+1)+'월 '+new Date().getDate()+'일</div><div class="to">'+E(g.c)+' 귀중</div>'+
     '<div class="ft">※ 근로기준법 62조의 근로자대표 서면 합의가 없을 때, 직원 한 사람 한 사람의 동의를 받아 두는 서류입니다. 서명은 직원이 직접 손으로 합니다. 3년 이상 보관하십시오.</div></div>'};
   return '<!doctype html><html><head><meta charset="utf-8"><title>개별 동의서</title><style>body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;margin:0;padding:20px;color:#111}.sh{max-width:780px;margin:0 auto 30px;page-break-after:always}.sh:last-child{page-break-after:auto}h1{text-align:center;font-size:24px;letter-spacing:2px;margin:10px 0 18px}table{border-collapse:collapse;width:100%}table.i th,table.i td,table.l th,table.l td{border:1px solid #000;padding:6px 8px;font-size:15px}table.i th{width:90px;font-weight:400;background:#f3f3f3}table.l th{font-weight:400;background:#f3f3f3}table.l td{height:34px;text-align:center}.tx{font-size:14px;line-height:1.7;margin:14px 0}.dt{text-align:center;margin-top:22px;font-size:17px}.to{text-align:right;margin-top:22px;font-size:22px;letter-spacing:2px}.ft{font-size:11px;color:#555;margin-top:14px;text-align:center}@media print{body{padding:0}}</style></head><body>'+G.map(one).join('')+'</body></html>'}
+/* Ver0.74 근로계약서 검사 (재계약 때 고칠 점): 최저임금·연장근로수당·문구 */
+const MW={2024:9860,2025:10030,2026:10320,2027:10700};
+function ctCheck(T0,now){const T=String(T0||'').replace(/\r/g,'');now=now||new Date();const yr=now.getFullYear();
+  const num=x=>+String(x).replace(/[^\d]/g,'');
+  const amt=re=>{const m=T.match(new RegExp('(?:'+re+')[^\\n\\d]{0,40}?(\\d{1,3}(?:,\\d{3})+|\\d{5,})\\s*원'));return m?num(m[1]):0};
+  const pay={base:amt('기본급(?:\\s*\\(주휴\\s*포함\\))?'),pos:amt('직책수당'),meal:amt('식대'),car:amt('자가\\s*운전\\s*보조금?'),cloth:amt('피복비'),child:amt('출산\\s*보육\\s*수당'),ot:amt('연장\\s*근로\\s*수당'),hourly:amt('통상\\s*시급')};
+  let m=T.match(/급여\s*총액[^\d]{0,80}?(\d{1,3}(?:,\d{3})+)\s*원/);pay.total=m?num(m[1]):0;
+  m=T.match(/할증\s*([\d.]+)\s*시간/);pay.otH=m?+m[1]:0;m=T.match(/월\s*평균\s*(\d{3})\s*시간/);pay.hrs=m?+m[1]:209;
+  if(!pay.base)return null;
+  const tm=s=>{const x=String(s).match(/(\d{1,2}):(\d{2})/);return x?+x[1]*60+ +x[2]:null};
+  m=T.match(/주\s*(\d)\s*일[^\n\d]{0,10}(\d{1,2}:\d{2})\s*[~∼\-]\s*(\d{1,2}:\d{2})/);const wk=m?{d:+m[1],s:tm(m[2]),e:tm(m[3])}:null;
+  m=T.match(/휴게\s*시간[^\n\d]{0,10}(\d{1,2}:\d{2})\s*[~∼\-]\s*(\d{1,2}:\d{2})/);const brk=m?tm(m[2])-tm(m[1]):0;
+  const I=[];const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+  const inc=pay.base+pay.pos+pay.meal+pay.cloth+pay.child;
+  [yr,yr+1].forEach(y=>{const w=MW[y];if(!w)return;const need=w*pay.hrs;if(inc<need){const withCar=inc+pay.car;
+    I.push({k:'mw'+y,lv:'bad',t:y+'년 최저임금 미달 위험: 최저임금에 들어가는 돈(기본급+직책수당+식대+피복비+출산보육수당) '+won(inc)+' < '+y+'년 기준 '+won(need)+' (시급 '+w.toLocaleString('ko-KR')+'원 × '+pay.hrs+'시간), '+won(need-inc)+' 모자람',
+      fix:pay.car&&withCar>=need?'자가운전보조금 '+won(pay.car)+'을 기본급에 넣기 (월 급여 총액 그대로): 기본급 '+won(pay.base)+' → '+won(pay.base+pay.car)+', 자가운전보조금 0원':'기본급을 '+won(pay.base+(need-inc))+' 이상으로 올리기'+(pay.car?' (자가운전보조금 '+won(pay.car)+'을 넣어도 모자람)':'')})}});
+  if(wk&&wk.s!=null&&wk.e!=null){const day=(wk.e-wk.s-brk)/60;if(day>8){const needH=Math.round((day-8)*wk.d*365/7/12*1.5*10)/10;const wkH=day*wk.d;
+    if(pay.otH&&pay.otH+0.05<needH)I.push({k:'oth',lv:'bad',t:'약정 연장근로 할증 '+pay.otH+'시간 < 실제 근무로 필요한 '+needH+'시간 (하루 '+day+'시간 × 주 '+wk.d+'일)',fix:'약정 연장근로수당을 '+needH+'시간 × 통상시급 = '+won(needH*pay.hourly)+'으로 올리기'});
+    else if(!pay.ot)I.push({k:'oth',lv:'bad',t:'하루 '+day+'시간 근무인데 연장근로수당이 계약서에 없음',fix:'약정 연장근로수당 '+needH+'시간 × 통상시급 넣기'});
+    if(wkH>52)I.push({k:'w52',lv:'bad',t:'주 '+wkH+'시간 근무 (주 52시간 넘음)',fix:'근무 시간을 줄이기'})}}
+  if(pay.ot&&pay.otH&&pay.hourly&&Math.abs(pay.otH*pay.hourly-pay.ot)>pay.ot*0.01+10)I.push({k:'otc',lv:'warn',t:'연장근로수당 '+won(pay.ot)+'이 할증 '+pay.otH+'시간 × 통상시급 '+won(pay.hourly)+' = '+won(pay.otH*pay.hourly)+'과 다름',fix:'금액을 다시 계산해 맞추기'});
+  if(/약정\s*시간을\s*초과한\s*근로/.test(T)&&!/초과한\s*근로[\s\S]{0,60}(가산|50\s*%|1\.5\s*배|150\s*%)/.test(T))I.push({k:'otw',lv:'bad',t:'5조 ④항: 약정시간을 넘은 연장근로를 "통상임금"만 준다고 되어 있음 (1.5배여야 함)',fix:'"…해당 시간분의 통상임금의 50%를 가산하여 지급하고, …"로 고치기'});
+  if(/전적/.test(T))I.push({k:'tr',lv:'info',t:'3조 ③항: 다른 회사로의 전적을 미리 동의받는 문구 (판례상 옮길 때 그 직원의 따로 동의가 필요)',fix:'"전적은 직원의 동의를 얻어 한다"로 고치기'});
+  if(/동의\s*여부/.test(T))I.push({k:'agr',lv:'info',t:'4조 연장·야간·휴일근무 동의 칸',fix:'□ 동의에 체크하고 직원 서명 받기 (종이 원본 확인)'});
+  return {at:fd(now),pay,wk,brk,items:I,bad:I.filter(x=>x.lv!=='info').length}}
 function formHtml(q,I){I=I||{};const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const D=s=>{if(!s)return '';const d=pd(s);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')};
   const blank=!q.f;const f=blank?new Date():pd(q.f),t=blank?f:pd(q.t||q.f);const n=blank?0:calDays(q.f,q.t);
@@ -199,6 +225,6 @@ function formHtml(q,I){I=I||{};const E=x=>String(x==null?'':x).replace(/[&<>"]/g
   '<tr><th rowspan="3">대체<br>근무<br>연차유급휴가</th><th>연차유급<br>휴가발생</th><td colspan="4">1분기</td><td colspan="4">2분기</td><td colspan="4">3분기</td><td colspan="4">4분기</td></tr><tr><th style="height:34px">대체근무일</th>'+qrow('w')+'</tr><tr><th style="height:34px">연차유급<br>휴가일</th>'+qrow('d')+'</tr></table><div class="note" style="margin-top:4px">근속연차유급휴가: 3년 이상 근속하면 2년마다 1일씩 늘어나며, 기본 연차유급휴가 15일을 합쳐 최대 25일 한도로 줍니다 (근로기준법 제60조 4항).</div>'+
   '<div class="end">위와 같이 연차유급휴가를 신청하오니 허가하여 주시기 바랍니다.</div><div class="dt">'+(blank?'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;년 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;월 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;일':(()=>{const a=q.at?pd(String(q.at).slice(0,10)):new Date();return a.getFullYear()+'년 &nbsp;&nbsp; '+(a.getMonth()+1)+'월 &nbsp;&nbsp; '+a.getDate()+'일'})())+'</div>'+
   '<div class="sg">신 청 인: '+E(q.n)+' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(서명)</div><div class="to">'+E(q.c||'')+' 귀중</div>'+(needCons(q,I)?consBox(q,I,blank,E):'')+'<div style="margin-top:2px;font-size:10px;color:#555;text-align:center">※ 이 신청서는 컴퓨터로 작성·출력하였으며, 서명은 신청인과 결재자가 직접 손으로 합니다.</div></div></body></html>'}
-const api={needCons,consentSheet,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
+const api={MW,ctCheck,needCons,consentSheet,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;
 })(this);
