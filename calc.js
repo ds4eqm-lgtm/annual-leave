@@ -1,0 +1,100 @@
+/* 연차 유급휴가 계산 엔진 (근로기준법 제60조·제61조 + 회사 취업규칙)
+   - 1년 미만(또는 첫해): 1개월 개근마다 1일, 최대 11일. 최초 1년의 근로가 끝나면 소멸(60조 7항 단서)
+   - 1년간 80% 이상 출근: 15일. 3년 이상: 최초 1년을 넘는 계속근로 매 2년마다 1일 가산, 한도 25일
+   - 1년간 80% 미만 출근한 해: 그 해 개근한 달 수만큼 1일씩
+   - 휴가는 근로관계가 발생일에도 이어져 있어야 생김 (대법원 2021다227100, 1년 근로 뒤 366일째)
+   - 날짜 기간 계산은 민법 제160조 (그 달에 같은 날이 없으면 그 달 말일에 끝남)
+   - 사용은 먼저 사라질 휴가부터 뺌 (선입선출) */
+(function(root){
+'use strict';
+const DAY=86400000;
+function pd(s){if(!s)return null;const m=String(s).match(/^(\d{4})-?(\d{1,2})-?(\d{1,2})$/);if(!m)return null;
+  const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));return isNaN(d)?null:d}
+function fd(d){if(!d)return '';const y=d.getUTCFullYear(),m=d.getUTCMonth()+1,a=d.getUTCDate();return y+'-'+(m<10?'0':'')+m+'-'+(a<10?'0':'')+a}
+function dot(d){return d?fd(d).replace(/-/g,'.'):''}
+function addD(d,n){return new Date(d.getTime()+n*DAY)}
+function dim(y,m){return new Date(Date.UTC(y,m+1,0)).getUTCDate()}
+/* 기산일 s부터 n개월 기간이 끝나는 날 (민법 160조) */
+function endOf(s,n){const y=s.getUTCFullYear(),m=s.getUTCMonth()+n,d=s.getUTCDate();
+  const ty=y+Math.floor(m/12),tm=((m%12)+12)%12;
+  if(d<=dim(ty,tm))return addD(new Date(Date.UTC(ty,tm,d)),-1);
+  return new Date(Date.UTC(ty,tm,dim(ty,tm)))}
+/* n개월 기간을 마친 다음 날 = 휴가가 생기는 날 */
+function after(s,n){return addD(endOf(s,n),1)}
+function addMonths(d,n){const y=d.getUTCFullYear(),m=d.getUTCMonth()+n,a=d.getUTCDate(),ty=y+Math.floor(m/12),tm=((m%12)+12)%12;
+  return new Date(Date.UTC(ty,tm,Math.min(a,dim(ty,tm))))}
+/* 몇 해 근무했을 때 받는 연차 (k = 마친 햇수, 1부터) */
+function annualDays(k,cap,base){base=base||15;cap=cap||25;return Math.min(cap,base+Math.floor(Math.max(0,k-1)/2))}
+/* 재직 기간을 "1년 8개월 26일" 처럼 */
+function span(s,e){if(!s||!e||e<s)return '';let y=0,m=0;
+  while(after(s,(y+1)*12)<=addD(e,1))y++;
+  while(after(s,y*12+m+1)<=addD(e,1))m++;
+  const st=after(s,y*12+m),d=Math.round((addD(e,1)-st)/DAY);
+  return (y?y+'년 ':'')+(m?m+'개월 ':'')+d+'일'}
+
+/* 사용 종류: cut = 연차에서 빼는가 */
+const KINDS=[
+  {k:'연차',days:1,cut:true},{k:'반차',days:0.5,cut:true},{k:'반반차',days:0.25,cut:true},
+  {k:'하계휴가',days:1,cut:true},{k:'건강검진',days:1,cut:true},{k:'회사 지정 연차',days:1,cut:true},
+  {k:'경조사-본인 결혼',days:5,cut:false},{k:'경조사-배우자 출산',days:5,cut:false},{k:'경조사-자녀 결혼',days:1,cut:false},
+  {k:'경조사-배우자·본인 또는 부모 사망',days:5,cut:false},{k:'경조사-조부모·외조부모 사망',days:1,cut:false},
+  {k:'경조사-자녀 및 그 배우자 사망',days:3,cut:false},{k:'경조사-형제·자매 사망',days:1,cut:false},
+  {k:'대체휴무',days:1,cut:false},{k:'기타(빼지 않음)',days:1,cut:false}];
+function kindOf(k){return KINDS.find(x=>x.k===k)||(/^경조사|대체휴무|빼지 않음/.test(k||'')?{k:k,days:1,cut:false}:{k:k||'연차',days:1,cut:true})}
+
+/* e: {hire, leave, noMonths:[1..11 개근 못 한 달], lowYears:{k:개근 달 수}, uses:[{d,kind,days,memo}]}
+   opt: {today, cap, base} */
+function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Date();return new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))})();
+  const s=pd(e.hire);if(!s)return {err:'입사일을 넣어 주세요'};
+  const L=pd(e.leave);if(L&&L<s)return {err:'퇴사일이 입사일보다 빠릅니다'};
+  const no=new Set((e.noMonths||[]).map(Number)),low=e.lowYears||{};
+  const lastDay=L||null;
+  const y1end=endOf(s,12); /* 최초 1년이 끝나는 날 */
+  const G=[];
+  /* 첫해 매달 */
+  for(let i=1;i<=11;i++){const from=after(s,i-1),to=endOf(s,i),at=after(s,i);
+    G.push({type:'월',n:i,label:i+'회차',from,to,at,days:no.has(i)?0:1,exp:y1end,why:no.has(i)?'이 달은 개근하지 못함':''})}
+  /* 해마다 (최대 60해까지) */
+  for(let k=1;k<=60;k++){const at=after(s,12*k);if(lastDay&&at>lastDay)break;if(!lastDay&&at>addMonths(today,12*3))break;
+    let days=annualDays(k,opt.cap,opt.base),why='';
+    if(low[k]!=null&&low[k]!==''){days=Math.max(0,Math.min(12,+low[k]||0));why=k+'년째 출근율 80% 미만 → 개근한 달 '+days+'개'}
+    else if(k>=3)why='최초 1년 넘는 근속 '+(k-1)+'년 → 가산 '+Math.floor((k-1)/2)+'일'+(days>=(opt.cap||25)?' (한도 '+(opt.cap||25)+'일)':'');
+    G.push({type:'년',n:k,label:k+'년차 근무 마침',from:after(s,12*(k-1)),to:endOf(s,12*k),at,days,exp:endOf(s,12*(k+1)),why})}
+  const until=lastDay&&lastDay<today?lastDay:today;
+  G.forEach(g=>{g.ok=(!lastDay||g.at<=lastDay); /* 퇴사일(마지막 근무일)까지 근로관계가 이어져야 생김 */
+    g.got=g.ok&&g.at<=today;g.soon=g.ok&&!g.got;g.left=g.got?g.days:0;g.usedHere=0;
+    /* 사용 촉진 통보일 (61조) */
+    if(g.type==='월'){g.p1=addMonths(addD(y1end,1),-3);g.p2=addMonths(addD(y1end,1),-1)}else{g.p1=addMonths(addD(g.exp,1),-6);g.p2=addMonths(addD(g.exp,1),-2)}});
+  const st=pd(e.settled);G.forEach(g=>{g.settled=!!(st&&g.exp<st&&g.ok)});
+  const grants=G.filter(g=>g.ok&&g.days>0&&!g.settled);
+  /* 사용 내역: 날짜 순, 먼저 사라질 휴가부터 */
+  const uses=(e.uses||[]).map((u,i)=>Object.assign({i},u,{dd:pd(u.d),cut:kindOf(u.kind).cut,days:+u.days||0})).filter(u=>u.dd&&!(st&&u.dd<st)).sort((a,b)=>a.dd-b.dd||a.i-b.i);
+  let ahead=0;const cutUses=[];let other=0;const otherBy={};
+  const ev=[];grants.forEach(g=>{if(g.got)ev.push({t:g.at,g})});uses.forEach(u=>ev.push({t:u.dd,u}));
+  ev.sort((a,b)=>a.t-b.t||(a.g?-1:1));
+  ev.forEach(x=>{if(x.g){if(ahead>0){const t=Math.min(ahead,x.g.left);x.g.left-=t;x.g.usedHere+=t;ahead-=t}return}
+    const u=x.u;if(!u.cut){other+=u.days;otherBy[u.kind]=(otherBy[u.kind]||0)+u.days;return}
+    let need=u.days;u.from=[];
+    grants.filter(g=>g.got&&g.at<=u.dd&&g.exp>=u.dd&&g.left>0).sort((a,b)=>a.exp-b.exp||a.at-b.at).forEach(g=>{if(need<=0)return;const t=Math.min(need,g.left);g.left-=t;g.usedHere+=t;need-=t;u.from.push(g.label+' '+t)});
+    if(need>0){ahead+=need;u.from.push('앞당겨 씀 '+need)}cutUses.push(u)});
+  const sum=a=>Math.round(a.reduce((p,c)=>p+c,0)*100)/100;
+  const got=sum(grants.filter(g=>g.got).map(g=>g.days));
+  const soonG=grants.filter(g=>g.soon);
+  const used=sum(cutUses.map(u=>u.days));
+  /* 남은 휴가: 오늘(퇴사자는 퇴사일) 기준 아직 사라지지 않은 것 / 이미 사라진 것 */
+  let live=0,gone=0;grants.filter(g=>g.got).forEach(g=>{if(g.exp<until&&!(lastDay&&g.exp>=lastDay))gone+=g.left;else live+=g.left});
+  const next=soonG[0]||null;
+  const r={hire:s,leave:L,today,until,y1end,span:span(s,lastDay||today),
+    grants:G,uses,cutUses,
+    got,used,remain:Math.round((got-used)*100)/100,live:Math.round((live-ahead)*100)/100,gone:Math.round(gone*100)/100,ahead:Math.round(ahead*100)/100,
+    other,otherBy,next,soonTotal:sum(soonG.slice(0,12).map(g=>g.days)),
+    year:L?null:(()=>{let k=0;while(after(s,12*(k+1))<=today)k++;return k})()};
+  /* 퇴사 정산: 퇴사일까지 남은(사라지지 않은) 연차 = 수당 대상 */
+  if(L){r.pay=r.live;}
+  if(opt.daily){r.dailyWage=+opt.daily;r.money=Math.round((L?r.pay:r.gone)*opt.daily)}
+  return r}
+/* 통상임금 월급 → 1일 통상임금 (주 40시간, 월 209시간 × 8시간) */
+function dailyFromMonthly(m,h){h=h||209;return Math.round((+m||0)/h*8)}
+const api={pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;
+})(this);
