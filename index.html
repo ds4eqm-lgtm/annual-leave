@@ -125,7 +125,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.39</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.40</span>
   <h1>연차 유급휴가 계산기</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.&#10;직원 기록은 그대로 남습니다.">⟳ 업데이트</button>
@@ -144,6 +144,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
     <button class="btn org" id="bImp" data-tip="근로계약서·이력서·근로자 명부 파일을 골라 직원 정보를 저절로 넣습니다.&#10;읽는 파일: 한글(.hwp .hwpx), 워드(.docx), PDF, 엑셀(.xlsx .xls .csv), 사진(.jpg .png, 글자 읽기).&#10;이름·회사·주민번호·전화번호·개인 연락처·주소·입사일(근로개시일)·직위·월급을 찾아 미리 보기에 보여 주고, 확인한 뒤 넣습니다.&#10;여러 파일을 한꺼번에 골라도 되고, 화면 아무 곳에나 끌어다 놓아도 됩니다.&#10;먼저 위에서 회사 탭을 고르면, 계약서에 회사 이름이 없을 때 그 회사로 넣습니다.">📥 파일에서 불러오기</button>
     <button class="btn org" id="bFold" data-tip="직원 서류가 든 폴더를 통째로 고르면, 안쪽 폴더까지 모두 들어가 한글·워드·PDF·엑셀·사진 파일을 하나씩 열어 직원 정보를 찾습니다.&#10;폴더가 직원마다 나뉘어 있으면(예: 홍길동 폴더) 그 안 파일들을 한 사람으로 묶고, 폴더 이름을 이름으로도 씁니다.&#10;읽은 뒤 미리 보기에서 고쳐서 넣습니다. 이미 있는 직원은 빈 칸만 채웁니다.&#10;PC에서는 폴더를 화면에 끌어다 놓아도 됩니다. 모바일 폰은 폴더 고르기가 안 되는 브라우저가 있어, 그때는 파일을 여러 개 골라 주세요.">📁 폴더에서 불러오기</button>
     <button class="btn" id="bReq" style="background:#c46a12" data-tip="직원이 보낸 연차 휴가 신청서를 보고 승인·반려합니다.&#10;승인하면 그 직원의 사용 내역에 저절로 들어가 남은 연차가 바로 바뀌고, 직원에게 남은 연차를 답장으로 보냅니다.&#10;직원에게 신청서 주소(신청서만 쓸 수 있는 화면)를 보내는 단추도 여기 있습니다.">📝 휴가 신청서<span class="n" id="reqN"></span></button>
+    <button class="btn" id="bAll" style="background:#8a5a00" data-tip="택배 없는 날이나 택배사 사정으로 회사가 쉬는 날, 직원 모두에게 연차 사용을 한 번에 넣습니다.&#10;아직 생기지 않은 연차는 앞당겨 쓴 것으로 계산하고, 다음에 생기는 연차에서 뺍니다.">🚚 회사 전체 연차 쓰기</button>
     <button class="btn" id="bPast" style="background:#7a4fa0;font-size:17px" data-tip="예전에 종이로 쓴 연차 휴가 신청서를 사진으로 찍거나 불러와서 사용 내역에 넣습니다.&#10;사진 여러 장을 한꺼번에 골라도 되고, 같은 신청서가 여러 번 찍혀 있거나 이미 넣은 것이면 저절로 한 번만 넣습니다.&#10;사진 글자는 이 기기 안에서만 읽고, 넣기 전에 표에서 고칠 수 있습니다.&#10;">📷 옛 휴가 신청서 사진 올리기</button>
     <label style="display:inline-flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap;flex:0 0 auto" data-tip="체크하면 퇴사한 직원을 목록에서 감춥니다. 감춰도 기록은 그대로 있습니다."><input type="checkbox" id="hideOut" style="width:20px;height:20px"> 퇴사자 감추기</label>
   </div>
@@ -155,6 +156,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
     <button class="btn gray" id="bUndo" data-tip="마지막으로 고친 것을 되돌립니다 (최근 50번까지).">↶ 되돌리기</button>
     <button class="btn gray" id="bHist" data-tip="누가 언제 무엇을 넣고 고치고 지웠는지 이력을 봅니다.">📜 바뀐 이력</button>
     <button class="btn gray" id="bRule" data-tip="이 계산기가 연차를 어떤 기준으로 계산하는지 (취업규칙·근로기준법) 설명을 봅니다.">📘 계산 기준</button>
+    <button class="btn" id="bSync" style="background:#2b5fa8" data-tip="PC와 모바일 폰이 같은 직원 기록을 쓰게 합니다.&#10;기록은 이 기기에서 대표님이 정한 비밀번호로 잠근 뒤, 아무도 읽을 수 없는 암호문으로만 인터넷 저장소에 올라갑니다.&#10;PC와 모바일 폰에 같은 비밀번호를 한 번씩 넣으면, 그 뒤로는 한쪽에서 고치면 다른 쪽도 몇 초 안에 저절로 바뀝니다.">☁ PC·모바일 폰 함께 쓰기</button>
     <button class="btn gray" id="bSet" data-tip="이 기기 사용자 이름, 연차 한도 등 설정입니다.">⚙ 설정</button>
   </div>
   <div id="share">
@@ -169,7 +171,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
       <button class="btn gray" id="sOther" data-tip="모바일 폰의 나눠 주기 창으로 다른 앱에 보냅니다.">다른 앱</button>
     </div>
     <div id="qr" style="margin-top:8px"></div>
-    <div class="note">주소만 나눠 줍니다. 직원 기록은 이 기기에만 저장되므로 주소를 받은 사람에게 기록이 보이지 않습니다. 기록을 옮기려면 [💾 내 PC에 백업 저장]을 쓰세요.</div>
+    <div class="note">주소만 나눠 줍니다. 직원 기록은 이 기기에만 있거나, [☁ PC·모바일 폰 함께 쓰기]를 켰다면 비밀번호로 잠겨 있어 주소를 받은 사람에게 보이지 않습니다. 기록을 옮기려면 [💾 내 PC에 백업 저장]을 쓰세요.</div>
   </div>
 </div>
 <div id="sheet"><div id="sbox"></div></div>
@@ -183,9 +185,11 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
 <script src="calc.js"></script>
 <script src="scpick.js"></script>
+<script src="sync_cfg.js"></script>
+<script src="sync.js"></script>
 <script>
 'use strict';
-const VER='0.39',ICON_V='1';
+const VER='0.40',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -196,7 +200,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function lsK(k){return FY&&/^al_/.test(k)?'alfy_'+k.slice(3):k}
 function lsG(k){try{return localStorage.getItem(lsK(k))}catch(e){return null}}
-function lsS(k,v){try{localStorage.setItem(lsK(k),v);return true}catch(e){return false}}
+function lsS(k,v){try{localStorage.setItem(lsK(k),v);if(k==='al_db'&&!FY&&window.SY)SY.changed();return true}catch(e){return false}}
 const n2=v=>{const x=Math.round((+v||0)*100)/100;return String(x)};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -272,7 +276,46 @@ function maskRrn(r){r=String(r||'').replace(/[^0-9]/g,'');if(!r)return '';if(r.l
 function fmtRrn(r){r=String(r||'').replace(/[^0-9]/g,'');return r.length>6?r.slice(0,6)+'-'+r.slice(6,13):r}
 
 /* ---------- 지금 접속 ---------- */
-function online(){const n=db.set.user||'이 기기';$('#online').innerHTML='지금 접속: <span class="chip" data-tip="지금 이 프로그램을 쓰는 사람입니다. 기록이 이 기기에만 있어서 이 기기만 보입니다. [⚙ 설정]에서 이름을 바꿀 수 있습니다.">🟢 '+esc(n)+'</span>'}
+function online(){const n=db.set.user||'이 기기';let h='지금 접속: <span class="chip" data-tip="지금 이 기기를 쓰는 사람입니다. [⚙ 설정]에서 이름을 바꿀 수 있습니다.">🟢 '+esc(n)+' (이 기기)</span>';
+  if(window.SY&&SY.on()){const W=SY.who||{},now=Date.now();Object.keys(W).filter(k=>k!==SY.devId).sort((a,b)=>W[b].t-W[a].t).forEach(k=>{const w=W[k];const m=Math.round((now-w.t)/60000);h+=' <span class="chip" data-tip="같은 비밀번호로 함께 쓰는 다른 기기입니다. 마지막으로 기록을 맞춘 때를 보여 줍니다.">'+(m<10?'🟢 ':'⚪ ')+esc(w.n||'다른 기기')+' ('+esc(w.k||'')+', '+(m<1?'방금':m<60?m+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전')+')</span>'})}
+  h+=' <span id="syncChip"></span>';$('#online').innerHTML=h;syncDraw()}
+/* 지시 12 (Ver0.40): PC·모바일 폰 함께 쓰기 (비밀번호로 잠근 암호문만 올림) */
+function syncDraw(){const c=$('#syncChip');if(!c||!window.SY)return;if(!SY.ready()){c.innerHTML='';return}
+  if(!SY.on()){c.innerHTML='<span class="chip" style="background:#eee" data-tip="아직 이 기기 기록만 씁니다. [☁ PC·모바일 폰 함께 쓰기]를 누르면 PC와 모바일 폰이 같은 기록을 씁니다.">☁ 함께 쓰기 꺼짐</span>';return}
+  const bad=/틀림|못/.test(SY.state);const p=SY.state==='맞춤'?100:SY.pct;
+  c.innerHTML='<span class="chip" style="background:'+(bad?'#fdecea':SY.state==='맞춤'?'#e7f4ee':'#fff7d6')+'" data-tip="PC·모바일 폰 함께 쓰기 상태입니다.&#10;'+esc(SY.msg||'')+'&#10;마지막으로 맞춘 때: '+esc((SY.lastAt()||'').replace('T',' ').slice(0,16))+'">☁ '+esc(SY.state||'기다림')+(SY.state&&SY.state!=='맞춤'&&!bad?' '+p+'%':'')+(bad?' — '+esc(SY.msg):'')+'</span>';
+  if(SY.busy&&typeof jobSet==='function')try{jobSet('PC·모바일 폰 기록 맞추기: '+SY.msg,p)}catch(e){}}
+function openSync(){if(!SY.ready()){toast('저장소가 아직 정해지지 않았습니다',8000);return}const on=SY.on();
+  openS('<h3>☁ PC·모바일 폰 함께 쓰기</h3><div class="sec"><div class="note" style="font-size:15px;line-height:1.8">PC와 모바일 폰에 <b>같은 비밀번호</b>를 한 번씩 넣으면 두 기기가 같은 직원 기록을 씁니다. 한쪽에서 고치면 몇 초 안에 다른 쪽도 저절로 바뀝니다.<br>기록은 이 기기 안에서 비밀번호로 잠근 뒤 <b>암호문으로만</b> 올라갑니다. 주민번호를 포함해 아무도(Claude도, 저장소 주인도) 비밀번호 없이는 읽을 수 없습니다.<br>처음 켤 때 이 기기 기록과 다른 기기 기록은 빠짐없이 합칩니다 (같은 직원은 하나로, 사용 내역은 모두).<br><b class="neg">비밀번호를 잊으면 인터넷 기록은 열 수 없습니다.</b> 각 기기 안의 기록은 그대로 남습니다. 종이에 적어 안전한 곳에 두십시오.</div>'+
+   (on?'<div style="font-size:16px;margin:8px 0">지금: <b>켜짐</b> · '+esc(SY.state||'')+' · '+esc(SY.msg||'')+'</div><div class="foot" style="flex-wrap:wrap"><button class="btn" id="syNow">⟳ 지금 맞추기</button><button class="btn gray" id="syOff" data-tip="이 기기에서만 함께 쓰기를 끕니다. 이 기기 기록과 인터넷의 잠긴 기록은 지워지지 않습니다.">이 기기에서 끄기</button></div>':
+   '<label style="font-size:16px">비밀번호 (6자 이상, 다른 기기와 똑같이)<input id="syPw" type="password" autocomplete="new-password" style="font-size:18px;width:100%"></label><label style="font-size:16px">한 번 더<input id="syPw2" type="password" autocomplete="new-password" style="font-size:18px;width:100%"></label><label style="font-size:15px"><input type="checkbox" id="sySee"> 비밀번호 보기</label><div class="foot"><button class="btn" id="syGo" style="font-size:17px">🔒 잠그고 함께 쓰기 시작</button></div>')+'</div>',
+   ()=>{if(on){$('#syNow').onclick=async()=>{await SY.go(true);openSync()};$('#syOff').onclick=()=>{SY.stop();online();toast('이 기기에서 함께 쓰기를 껐습니다. 기록은 그대로 있습니다',8000);closeS()};return}
+    $('#sySee').onchange=()=>{const t=$('#sySee').checked?'text':'password';$('#syPw').type=t;$('#syPw2').type=t};
+    $('#syGo').onclick=async()=>{const a=$('#syPw').value,b=$('#syPw2').value;if(a.length<6){toast('비밀번호는 6자 이상으로 해 주세요',8000);return}if(a!==b){toast('두 칸의 비밀번호가 다릅니다',8000);return}
+      $('#syGo').disabled=true;$('#syGo').textContent='이 비밀번호 기록을 찾는 중…';let ex=false;try{ex=await SY.exists(a)}catch(e){toast(e.message+' (인터넷을 확인해 주세요)',9000);$('#syGo').disabled=false;$('#syGo').textContent='🔒 잠그고 함께 쓰기 시작';return}
+      if(!ex&&!$('#syNew')){$('#syGo').disabled=false;$('#syGo').textContent='🔒 잠그고 함께 쓰기 시작';const d=document.createElement('div');d.id='syNew';d.className='sec';d.style.border='2px solid #c0392b';
+        d.innerHTML='<div style="font-size:16px;line-height:1.7"><b>이 비밀번호로 잠긴 기록이 아직 없습니다.</b><br>처음 켜는 기기라면 [처음 만들기]를 누르십시오. <b>다른 기기에서 이미 켜셨다면 비밀번호가 다른 것</b>이니 [다시 넣기]를 누르고 그 기기와 똑같이 넣어 주십시오.</div><div class="foot"><button class="btn" id="syMk">처음 만들기</button><button class="btn gray" id="syRe">다시 넣기</button></div>';
+        $('#syGo').parentNode.after(d);$('#syRe').onclick=()=>{d.remove();$('#syPw').value='';$('#syPw2').value='';$('#syPw').focus()};$('#syMk').onclick=()=>{d.remove();go2()};return}
+      go2();async function go2(){$('#syGo').disabled=true;$('#syGo').textContent='잠그고 맞추는 중…';try{await SY.start(a)}catch(e){toast(e.message,9000)}
+      online();if(/틀림/.test(SY.state)){toast('비밀번호가 다른 기기와 다릅니다. 다시 넣어 주세요',10000);SY.stop();openSync();return}
+      toast(/맞춤/.test(SY.state)?'✔ 함께 쓰기를 켰습니다. 다른 기기에도 같은 비밀번호를 넣어 주세요':SY.msg,10000);openSync()}}})}
+$('#bSync')&&($('#bSync').onclick=openSync);
+/* 지시 40 (Ver0.40): 택배 없는 날 등 회사 전체 연차 쓰기 (아직 안 생긴 연차는 앞당겨 씀) */
+function openAll(){const t=today();const C=db.companies;
+  openS('<h3>🚚 회사 전체 연차 쓰기</h3><div class="sec"><div class="note" style="font-size:15px;line-height:1.7">택배 없는 날 등이나 택배사의 이슈로 연차를 미리 사용할 수 있습니다. 고른 날 재직 중인 직원 모두에게 연차 사용을 한 번에 넣습니다. 아직 생기지 않은 연차는 <b>앞당겨 쓴 것</b>으로 계산되어 다음에 생기는 연차에서 빠집니다.</div>'+
+   '<div class="grid"><label>날짜<input type="date" id="aD" value="'+t+'"></label><label>종류<select id="aK"><option value="회사 지정 연차|1|">회사 지정 연차 (하루)</option><option value="연차|1|">연차 (하루)</option><option value="반차|0.5|오전">오전 반차</option><option value="반차|0.5|오후">오후 반차</option></select></label><label class="w2">까닭<input id="aR" value="택배 없는 날"></label>'+
+   '<label class="w2">회사<select id="aC"><option value="">모든 회사</option>'+C.map(c=>'<option value="'+c.id+'">'+esc(cFull(c))+'</option>').join('')+'</select></label></div><div id="aL"></div>'+
+   '<div class="note neg" style="line-height:1.7">법으로 볼 점: 회사가 정한 날에 모두 연차를 쓰게 하려면 근로기준법 62조에 따라 <b>근로자대표와 서면 합의</b>가 있어야 합니다 (합의가 없으면 직원 본인이 동의한 사람만 넣으십시오). 앞당겨 쓴 연차는 직원이 그 연차가 생기기 전에 퇴사해도 임금에서 마음대로 빼면 안 되고, 미리 서면으로 정해 둔 경우에만 정산할 수 있습니다.</div>'+
+   '<div class="foot"><button class="btn" id="aGo">✔ 체크한 직원 모두에게 넣기</button></div></div>',
+   ()=>{const draw=()=>{const d=$('#aD').value,c=$('#aC').value;const L=db.emps.filter(e=>(!c||e.cid===c)&&e.hire&&e.hire<=d&&(!e.leave||e.leave>=d));
+      $('#aL').innerHTML='<h4>넣을 직원 ('+L.length+'명) <label style="font-weight:400;font-size:14px"><input type="checkbox" id="aAll" checked> 모두</label></h4><div style="max-height:300px;overflow:auto">'+(L.map(e=>{const has=(e.uses||[]).some(u=>u.d===d);return '<label style="display:block;font-size:15px;padding:3px 0"><input type="checkbox" data-ae="'+e.id+'"'+(has?'':' checked')+'> '+esc((comp(e.cid)||{}).name||'')+' · '+esc(e.name)+(e.dept?' ('+esc(e.dept)+')':'')+(has?' <span class="neg">이 날 이미 사용이 있음</span>':'')+'</label>'}).join('')||'<div class="note">이 날 재직 중인 직원이 없습니다</div>')+'</div>';
+      if($('#aAll'))$('#aAll').onchange=()=>$('#aL').querySelectorAll('[data-ae]').forEach(x=>x.checked=$('#aAll').checked)};
+    ['aD','aC'].forEach(i=>$('#'+i).onchange=draw);draw();
+    $('#aGo').onclick=()=>{const d=$('#aD').value;if(!d){toast('날짜를 골라 주세요');return}const [k,n,am]=$('#aK').value.split('|');const r=$('#aR').value.trim()||'회사 전체 연차';
+      const ids=[...$('#aL').querySelectorAll('[data-ae]')].filter(x=>x.checked).map(x=>x.dataset.ae);if(!ids.length){toast('넣을 직원을 체크해 주세요');return}
+      const g='all'+uid();change('회사 전체 연차 쓰기: '+AL.dot(AL.pd(d))+' '+(am?am+' ':'')+k+' '+ids.length+'명 ('+r+')',()=>{ids.forEach(id=>{const e=emp(id);if(!e)return;e.uses=e.uses||[];const u={id:uid(),d,kind:k,days:+n,memo:r+' (회사 전체)',grp:g};if(am)u.am=am;e.uses.push(u)})});
+      toast(ids.length+'명에게 '+AL.dot(AL.pd(d))+' '+k+'을(를) 넣었습니다. 아직 안 생긴 연차는 앞당겨 쓴 것으로 계산합니다. [↶ 되돌리기]로 한 번에 되돌릴 수 있습니다',10000);closeS()}})}
+$('#bAll')&&($('#bAll').onclick=openAll);
 
 
 /* Ver0.17 입사일 판·회계연도 판을 하나로: 같은 브라우저의 회계연도 판 기록(alfy_)을 빠짐없이 옮겨 합침 (한 번) */
@@ -1064,7 +1107,7 @@ function openRules(){const R=rules();const t=today();const up=[];let d=t,g=0;whi
    '<label class="w2" data-tip="공휴일 말고 회사가 따로 쉬는 날(예: 창립기념일). 6자리 261231 또는 2026-12-31, 쉼표로 나눕니다.">회사 쉬는 날 더하기<input id="ruOff" value="'+esc(R.off.join(', '))+'"></label>'+
    '<label class="w2" data-tip="공휴일이지만 회사가 일하는 날. 이 날은 쉬는 날로 세지 않습니다.">공휴일이지만 일하는 날<input id="ruWork" value="'+esc(R.work.join(', '))+'"></label></div>'+
    '<div class="foot"><button class="btn" id="ruSave">저장</button></div></div>'+
-   '<div class="note" style="font-weight:700;color:#8b1a10">① 휴일 뒤 첫 영업일(대체공휴일 포함)은 관리자 승인이 필요합니다.<br>② 월요일은 1년에 '+R.once+'번만 쉴 수 있고, 그 이상은 관리자 허가가 필요합니다. 쓴 월요일은 노란색으로 표시됩니다.<br>③ 같은 부서는 회사가 달라도 같은 날 한 명만 쉴 수 있습니다.</div><h4>앞으로 막히는 날 (휴일 뒤 첫 영업일)</h4><div class="note">'+(up.join('<br>')||'없음')+'</div><h4>들어 있는 공휴일</h4><div class="note">'+hol+'<br>2027년 뒤 공휴일은 새 판에서 더해 드립니다. 그 사이 생긴 임시공휴일은 [회사 쉬는 날 더하기]에 넣어 주세요.</div>'+
+   '<div class="note" style="font-weight:700;color:#8b1a10">① 휴일 뒤 첫 영업일(대체공휴일 포함)은 관리자 승인이 필요합니다.<br>② 월요일은 1년에 '+R.once+'번만 쉴 수 있고, 그 이상은 관리자 허가가 필요합니다. 쓴 월요일은 노란색으로 표시됩니다.<br>③ 같은 부서는 회사가 달라도 같은 날 한 명만 쉴 수 있습니다.<br>④ 택배 없는 날 등이나 택배사의 이슈로 연차를 미리 사용할 수 있습니다 ([🚚 회사 전체 연차 쓰기]).</div><h4>앞으로 막히는 날 (휴일 뒤 첫 영업일)</h4><div class="note">'+(up.join('<br>')||'없음')+'</div><h4>들어 있는 공휴일</h4><div class="note">'+hol+'<br>2027년 뒤 공휴일은 새 판에서 더해 드립니다. 그 사이 생긴 임시공휴일은 [회사 쉬는 날 더하기]에 넣어 주세요.</div>'+
    '<div class="warn">직원 신청서는 대표님이 보낸 전용 주소(또는 답장)에 그때까지의 같은 부서 쉬는 날이 들어 있어 그 날을 막습니다. 그 뒤에 들어온 신청은 승인할 때 이 화면의 규칙으로 다시 막습니다.</div>',
    ()=>{const dl=v=>v.split(/[,\s]+/).map(x=>x.trim()).filter(Boolean).map(x=>/^\d{6}$/.test(x)?'20'+x.slice(0,2)+'-'+x.slice(2,4)+'-'+x.slice(4):/^\d{8}$/.test(x)?x.slice(0,4)+'-'+x.slice(4,6)+'-'+x.slice(6):x.replace(/\./g,'-')).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x));
     $('#ruSave').onclick=()=>{change('휴가 규칙 고침',()=>{const r=rules();r.one=$('#ruOne').value.split(',').map(x=>x.trim()).filter(Boolean);r.run=+$('#ruRun').value;r.wk=false;r.once=+$('#ruOnce').value;r.off=dl($('#ruOff').value);r.work=dl($('#ruWork').value)});toast('저장했습니다. 직원 전용 주소를 다시 보내면 새 규칙이 신청서에 들어갑니다',9000);openRules()}})}
@@ -1203,6 +1246,7 @@ function pastCommit(){const go=pastRows.filter(r=>r.on);if(!go.length){toast('�
     if(db.photoH.length>3000)db.photoH.splice(0,db.photoH.length-3000)});
   pastRows=pastRows.filter(r=>!r.on);pastDraw();toast(n+'줄을 사용 내역에 넣었습니다'+(sk?' (이미 있거나 겹친 '+sk+'줄은 건너뜀)':'')+'. ↶ 되돌리기로 되돌릴 수 있습니다',9000)}
 $('#bPast').onclick=pastOpen;
+if(window.SY)SY.boot();
 window.ALAPP={db:()=>db,render,openEmp,calcE,openReqs,reqTake,pastOpen,pastFiles,pastRows:()=>pastRows};
 </script>
 </body>

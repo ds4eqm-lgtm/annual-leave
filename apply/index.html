@@ -68,7 +68,7 @@ textarea{min-height:70px;resize:vertical}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.39</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.40</span>
   <h1>연차 유급휴가 신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -103,6 +103,7 @@ textarea{min-height:70px;resize:vertical}
       <div class="lfr" data-tip="쉬는 첫날과 마지막 날을 고르면 (총 N일간)을 저절로 셉니다. 하루만 쉬면 두 날을 같게 둡니다."><span><span class="rq">*</span>휴가 신청기간</span><div class="per"><input id="fF" type="date"> 부터 <input id="fE" type="date"> 까지 <b id="fTot">(총 1일간)</b></div></div>
       <label data-tip="쉬는 종류를 고릅니다.&#10;연차·반차(0.5일)·반반차(0.25일)·하계휴가·건강검진은 연차에서 뺍니다.&#10;경조사·대체휴무는 연차에서 빼지 않고 따로 셉니다."><span>휴가 구분</span><select id="fK"></select></label>
       <div class="w2" id="halfBox" style="display:none;font-weight:700;color:#1e6e5a"></div>
+      <div class="w2 note" data-tip="회사 규칙입니다. 택배 없는 날이나 택배사 사정으로 회사가 쉬는 날에는, 아직 생기지 않은 연차도 미리 당겨 쓸 수 있습니다.">※ 택배 없는 날 등이나 택배사의 이슈로 연차를 미리 사용할 수 있습니다.</div>
       <div class="w2" id="ruleBox" style="display:none;background:#fdecea;border:2px solid #c0392b;border-radius:8px;padding:8px;color:#8b1a10;font-weight:700"></div>
       <label data-tip="연차에서 뺄 일수입니다. 토·일·공휴일을 빼고 저절로 셉니다."><span>연차에서 뺄 일수</span><input id="fD" type="number" step="0.25" min="0" inputmode="decimal"></label>
       <label data-tip="쉬는 까닭입니다 (예: 개인 사유, 병원, 가족 행사)."><span>사　유</span><input id="fR" placeholder="개인 사유"></label>
@@ -150,7 +151,7 @@ textarea{min-height:70px;resize:vertical}
 <script src="calc.js"></script>
 <script src="scpick.js"></script>
 <script>
-const VER='0.39',ICON_V='1';
+const VER='0.40',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
