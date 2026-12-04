@@ -125,7 +125,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.31</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.33</span>
   <h1>연차 유급휴가 계산기</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.&#10;직원 기록은 그대로 남습니다.">⟳ 업데이트</button>
@@ -185,7 +185,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script>
 'use strict';
-const VER='0.31',ICON_V='1';
+const VER='0.33',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -227,7 +227,7 @@ try{db=JSON.parse(lsG('al_db')||'null')}catch(e){db=null}
 if(!db||!db.emps){db=SEED()}
 db.set=Object.assign({cap:25,base:15,user:''},db.set||{});db.hist=db.hist||[];
 /* Ver0.2: 기본 회사에 현대상사 더하기 (한 번만, 이미 있으면 그대로) */
-/* Ver0.31 회사 이름 오늘가스 → 오늘가세 (대표님이 바로잡음) */
+/* Ver0.33 회사 이름 오늘가스 → 오늘가세 (대표님이 바로잡음) */
 if(!db.set.gaseFix){db.set.gaseFix=1;db.companies.forEach(c=>{if(c.name==='오늘가스')c.name='오늘가세';if(c.full==='오늘가스')c.full='오늘가세'});(db.reqs||[]).forEach(r=>{if(r.c==='오늘가스')r.c='오늘가세'});lsS('al_db',JSON.stringify(db))}
 if(!db.set.fullSeed){db.set.fullSeed=1;const F={'현대상사':'현대상사 인더스트리 주식회사','새로고침':'주식회사 새로고침','오늘가세':'오늘가세'};db.companies.forEach(c=>{if(!c.full&&F[c.name])c.full=F[c.name]});lsS('al_db',JSON.stringify(db))}
 if(!db.set.seed2){db.set.seed2=1;if(!db.companies.some(c=>c.name==='현대상사')){const i=db.companies.findIndex(c=>c.name==='오늘가세');db.companies.splice(i>=0?i+1:db.companies.length,0,{id:'c3'+(db.companies.some(c=>c.id==='c3')?uid():''),name:'현대상사'})}lsS('al_db',JSON.stringify(db))}
@@ -391,7 +391,7 @@ function openEmp(id,isNew,preset){
    '<label data-tip="이 직원이 속한 회사입니다. 회사는 목록 위 [＋ 회사]로 더합니다.">소속 회사<select data-f="cid">'+copts+'</select>'+(draft?'':'<button type="button" class="btn sm org noprint" id="bMove" style="margin-top:4px" data-tip="이 직원을 다른 회사로 옮깁니다 (예: 새로고침 → 오늘가세).&#10;입사일과 근속은 그대로 이어지고, 쌓인 연차와 사용 내역도 그대로 따라갑니다.&#10;옮긴 날짜와 회사가 [회사 이동 이력]에 남습니다.">🏢 회사 옮기기</button><div id="mvBox"></div>')+(e.moves&&e.moves.length?'<div class="note">회사 이동 이력: '+e.moves.map(m=>AL.dot(AL.pd(m.d))+' '+esc(m.fn)+' → '+esc(m.tn)).join(', ')+'</div>':'')+'</label>'+
    field('name','이름',e.name,'data-tip="직원 이름"')+field('pos','직위',e.pos,'placeholder="예: 대리"')+field('dept','부서',e.dept,'placeholder="예: 영업"')+
    '<div class="w2" style="grid-column:1/-1;border:1px dashed var(--line);border-radius:8px;padding:6px 8px" data-tip="근로계약서의 근무 시간입니다. 계약서를 불러오면 저절로 채웁니다.&#10;이 시간으로 오전 반차·오후 반차·반반차의 시각을 정합니다.&#10;점심이 없으면 점심 칸을 비워 두세요.&#10;반차 나누는 시각을 따로 정하려면 [반차 나누는 시각]에 적으세요 (예: 13:30)."><b>근무 시간 (반차 기준)</b><div class="grid" style="margin-top:4px">'+field('ws','출근',e.ws,'placeholder="09:00" inputmode="numeric"')+field('we','퇴근',e.we,'placeholder="18:00" inputmode="numeric"')+field('ls','점심 시작',e.ls,'placeholder="12:00 (없으면 비움)" inputmode="numeric"')+field('le','점심 끝',e.le,'placeholder="13:00" inputmode="numeric"')+field('hs','반차 나누는 시각',e.hs,'placeholder="저절로 (예: 13:30)" inputmode="numeric"')+'</div><div class="note" id="halfT" style="white-space:pre-line">'+esc(halfText(e))+'</div></div>'+
-   '<label data-tip="주민등록번호. 이 기기에만 저장되고 목록·엑셀·인쇄에는 뒤 6자리를 가립니다.&#10;👁 를 누르면 10초 동안 전부 보입니다.">주민번호<span class="rr"><input data-f="rrn" id="rrnI" value="'+esc(maskRrn(e.rrn))+'" data-real="'+esc(e.rrn||'')+'" placeholder="900101-1234567" inputmode="numeric" autocomplete="off"><button type="button" id="rrnEye">👁</button></span></label>'+
+   '<label data-tip="주민등록번호. 고용노동부에 노무 처리를 할 때 참고 자료가 됩니다.&#10;이 기기에만 저장되고 목록·엑셀·인쇄에는 뒤 6자리를 가립니다.&#10;👁 를 누르면 10초 동안 전부 보입니다.">주민번호<span class="rr"><input data-f="rrn" id="rrnI" value="'+esc(maskRrn(e.rrn))+'" data-real="'+esc(e.rrn||'')+'" placeholder="900101-1234567" inputmode="numeric" autocomplete="off"><button type="button" id="rrnEye">👁</button></span></label>'+
    field('tel','전화번호 (회사·업무)',e.tel,'inputmode="tel" placeholder="010-0000-0000"')+
    field('tel2','개인 연락처',e.tel2||'','inputmode="tel" placeholder="개인 휴대폰 등"')+
    field('addr','주소',e.addr||'','placeholder="선택"','w2')+
@@ -999,7 +999,7 @@ function appSend2(t,u){cp(u,'주소를 복사했습니다');if(window.ALApp&&ALA
   if(MOB&&AND){location.href='intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT='+encodeURIComponent(t)+';package=com.kakao.talk;end';return}
   if(!MOB){tryScheme('kakaotalk://');setTimeout(()=>toast('주소를 복사했습니다. PC 카카오톡 대화방에 붙여넣어(Ctrl+V) 보내 주세요',8000),400)}}
 $('#bReq').onclick=openReqs;reqCount();
-/* ---------- Ver0.31 반차·반반차 시각 (근로계약서 근무 시간 기준) ---------- */
+/* ---------- Ver0.33 반차·반반차 시각 (근로계약서 근무 시간 기준) ---------- */
 const tmN=v=>{const m=String(v||'').replace(/[^\d:]/g,'').match(/^(\d{1,2}):?(\d{2})?$/);if(!m)return null;const h=+m[1],mi=+(m[2]||0);return h<=24&&mi<60?h*60+mi:null};
 const tmS=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 /* 일한 시간을 분으로 셀 때 점심은 빼고, 출근부터 w분 일한 시각 */
@@ -1035,7 +1035,7 @@ function deptBusy(e,skipU,skipR){const R=rules(),k=AL.oneDept(e.dept,R),out={};i
     (x.uses||[]).forEach(u=>{if(u.id===skipU||!cutK(u.kind))return;AL.workList(String(u.d),String(u.to||u.d),R).forEach(d=>{if(d>=t0)(out[d]=out[d]||[]).push(x.name)})})});
   (db.reqs||[]).forEach(q=>{if(q.st!=='wait'||q.id===skipR||!cutK(q.k))return;const x=q.eid?emp(q.eid):reqFind(q);if(!x||x.id===e.id||AL.oneDept(x.dept,R)!==k)return;AL.workList(q.f,q.t||q.f,R).forEach(d=>{if(d>=t0)(out[d]=out[d]||[]).push(x.name+'(신청 중)')})});
   return out}
-/* Ver0.31 휴일 뒤 첫 영업일: 한 사람이 1년에 once번까지는 쉬어도 됨 */
+/* Ver0.33 휴일 뒤 첫 영업일: 한 사람이 1년에 once번까지는 쉬어도 됨 */
 function abUsed(e,skipU){const R=rules(),c={};(e.uses||[]).forEach(u=>{if(u.id===skipU||!cutK(u.kind))return;AL.workList(String(u.d),String(u.to||u.d),R).forEach(d=>{if(AL.afterBreak(d,R)){const y=d.slice(0,4);c[y]=(c[y]||0)+1}})});return c}
 function ruleCheck(e,f,t,skipU,skipR){const R=rules(),I=[];const L=AL.workList(f,t||f,R);const B=deptBusy(e,skipU,skipR);const C=abUsed(e,skipU);
   L.forEach(d=>{const a=AL.afterBreak(d,R);const y=d.slice(0,4);if(a&&(C[y]||0)<R.once){C[y]=(C[y]||0)+1;return void(B[d]&&I.push(AL.dot(AL.pd(d))+': 같은 부서('+esc(e.dept)+') '+B[d].join(', ')+' 님이 쉽니다'))}if(a)I.push(AL.dot(AL.pd(d))+': 휴일 뒤 첫 영업일은 1년에 '+R.once+'번만 쉴 수 있는데 '+y+'년에 이미 썼습니다 (휴일 '+AL.dot(AL.pd(a.from))+' ~ '+AL.dot(AL.pd(a.to))+' 뒤)');if(false)I.push(AL.dot(AL.pd(d))+': 연휴('+AL.dot(AL.pd(a.from))+' ~ '+AL.dot(AL.pd(a.to))+', '+a.n+'일) 뒤 첫 영업일');

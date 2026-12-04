@@ -68,7 +68,7 @@ textarea{min-height:70px;resize:vertical}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.31</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.33</span>
   <h1>연차 휴가 신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -90,7 +90,7 @@ textarea{min-height:70px;resize:vertical}
     <h3 class="lfS">1. 대상자 인적사항</h3>
     <div class="lf">
       <label data-tip="이름입니다. 관리자에게 받은 주소로 열면 저절로 채워집니다."><span><span class="rq">*</span>성　명</span><input id="fN" placeholder="홍길동"></label>
-      <label data-tip="주민등록번호 13자리입니다. 연차 계산과 본인 확인에 씁니다.&#10;이 모바일 폰(PC)과 대표님께만 갑니다."><span><span class="rq">*</span>주민등록번호</span><input id="fRrn" inputmode="numeric" placeholder="900101-1234567" autocomplete="off"></label>
+      <label data-tip="주민등록번호 13자리입니다. 고용노동부에 노무 처리를 할 때 참고 자료가 됩니다.&#10;이 모바일 폰(PC)과 대표님께만 갑니다."><span><span class="rq">*</span>주민등록번호</span><input id="fRrn" inputmode="numeric" placeholder="900101-1234567" autocomplete="off"></label>
       <label data-tip="부서 이름입니다 (예: 영업부, 기획부). 같은 부서는 같은 날 한 명만 쉴 수 있어 꼭 적어야 합니다."><span><span class="rq">*</span>부 서 명</span><input id="fDp" placeholder="영업부"></label>
       <label data-tip="직책입니다 (예: 대리, 주임). 없으면 비워도 됩니다."><span>직　　책</span><input id="fP" placeholder="대리"></label>
       <label data-tip="입사한 날입니다. 연차 계산에 꼭 필요합니다."><span><span class="rq">*</span>입사일자</span><input id="fHd" type="date"></label>
@@ -109,6 +109,7 @@ textarea{min-height:70px;resize:vertical}
     </div>
     <h3 class="lfS">3. 연차일자</h3>
     <div class="note">신청시 연차사용일 누적하여 기입 / 연차발생시 백색 칸으로 변경 / 월요일 휴무 사용시 노랑색 칸으로 변경(1년 1회). 이 표는 [🖨 인쇄]를 누르면 대표님 기록대로 채워져 나옵니다.</div>
+    <div class="note" style="color:#1e6e5a;font-weight:700">근속연차: 3년 이상 근속하면 2년마다 1일씩 늘어나며, 기본 연차 15일을 합쳐 최대 25일 한도로 줍니다 (근로기준법 제60조 4항).</div>
     <div id="ytBox" class="ytb"></div>
     <div class="lfEnd">위와 같이 휴가를 신청하오니 허가하여 주시기 바랍니다.</div>
     <div class="lfTo" id="fTo"></div>
@@ -147,7 +148,7 @@ textarea{min-height:70px;resize:vertical}
 <script src="calc.js"></script>
 <script src="scpick.js"></script>
 <script>
-const VER='0.31',ICON_V='1';
+const VER='0.33',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -179,7 +180,7 @@ $('#fK').innerHTML=KIND_L.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</o
 const me=JSON.parse(lsG('ap_me')||'{}');$('#fC').value=KEY?KEY.c:(me.c||'');$('#fN').value=KEY?KEY.n:(me.n||'');if(KEY){$('#fC').readOnly=true;$('#fN').readOnly=true}else{$('#lockBox').style.display='block';$('#formBox').style.display='none'}$('#fP').value=(KEY&&KEY.ps)||me.p||'';$('#fT').value=me.t||(KEY&&KEY.tl)||'';$('#fRrn').value=me.rrn||'';$('#fDp').value=(KEY&&KEY.nd)||me.dp||'';$('#fHd').value=(KEY&&KEY.hd)||me.hd||'';$('#fTo').textContent=($('#fC').value||'')+' 귀중';
 $('#fF').value=today();$('#fE').value=today();
 function kindBase(v){return v.split('|')[0]}
-/* Ver0.23 휴가 규칙 (대표님이 보낸 전용 주소·답장에 든 규칙) + Ver0.31 반차 시각 */
+/* Ver0.23 휴가 규칙 (대표님이 보낸 전용 주소·답장에 든 규칙) + Ver0.33 반차 시각 */
 const d6=x=>x&&/^\d{6}$/.test(x)?'20'+x.slice(0,2)+'-'+x.slice(2,4)+'-'+x.slice(4):'';
 let RS=(()=>{let o=null;try{o=JSON.parse(lsG('ap_rule')||'null')}catch(e){}const k=KEY&&KEY.bt?KEY:null;if(k&&(!o||String(k.bt)>=String(o.bt||'')))o={bt:k.bt,rr:k.rr,b:k.b,dp:k.dp,hf:k.hf,ab:k.ab,yt:k.yt};return o||{}})();
 function ruleR(){const r=RS.rr||{};return {once:r.once==null?1:+r.once,run:r.run||3,wk:!!r.wk,off:String(r.off||'').split(',').map(d6).filter(Boolean),work:String(r.work||'').split(',').map(d6).filter(Boolean)}}
@@ -199,7 +200,7 @@ $('#fK').onchange=()=>{dTouched=false;autoDays()};$('#fF').onchange=()=>{dTouche
 ['fC','fN','fP','fT','fR','fM','fRrn','fDp','fHd'].forEach(k=>{$('#'+k).oninput=draw;$('#'+k).onchange=draw});
 /* Ver0.28 꼭 채울 칸(*)을 위에서부터 차례로 채워야 다음 칸이 열림 */
 const SEQ=['fN','fRrn','fDp','fP','fHd','fT','fF','fE','fK','fD','fR','fM'];
-const NEED={fN:v=>v.trim().length>=2||'성명을 적어 주세요',fRrn:v=>/^\d{6}-?[1-8]\d{6}$/.test(v.replace(/\s/g,''))||'주민등록번호 13자리를 적어 주세요 (예: 900101-1234567)',fDp:v=>!!v.trim()||'부서명을 적어 주세요 (예: 영업부, 기획부)',
+const NEED={fN:v=>v.trim().length>=2||'성명을 적어 주세요',fRrn:v=>/^\d{6}-?[1-8]\d{6}$/.test(v.replace(/\s/g,''))||'주민등록번호 13자리를 적어 주세요 (예: 900101-1234567). 고용노동부 노무 처리에 참고 자료가 됩니다',fDp:v=>!!v.trim()||'부서명을 적어 주세요 (예: 영업부, 기획부)',
   fHd:v=>/^\d{4}-\d{2}-\d{2}$/.test(v)||'입사일자를 넣어 주세요',fT:v=>v.replace(/\D/g,'').length>=9||'휴가중 연락처를 적어 주세요 (사용촉진 통보도 이 번호로 갑니다)',fF:v=>!!v||'휴가 시작일을 넣어 주세요',fE:v=>(!!v&&v>=$('#fF').value)||'휴가 끝나는 날을 넣어 주세요'};
 let gateMsg='';function gate(){let bad=-1;for(let i=0;i<SEQ.length;i++){const id=SEQ[i],f=NEED[id];if(f){const r=f($('#'+id).value||'');if(r!==true){bad=i;gateMsg=r;break}}}
   SEQ.forEach((id,i)=>{const el=$('#'+id);if(el.readOnly)return;el.disabled=bad>=0&&i>bad;el.style.outline=(i===bad)?'2px solid #c0392b':''});
