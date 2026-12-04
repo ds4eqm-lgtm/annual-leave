@@ -1,4 +1,4 @@
-/* 연차 유급휴가 계산 엔진 (근로기준법 제60조·제61조 + 회사 취업규칙)
+/* 연차유급휴가 계산 엔진 (근로기준법 제60조·제61조 + 회사 취업규칙)
    - 1년 미만(또는 첫해): 1개월 개근마다 1일, 최대 11일. 최초 1년의 근로가 끝나면 소멸(60조 7항 단서)
    - 1년간 80% 이상 출근: 15일. 3년 이상: 최초 1년을 넘는 계속근로 매 2년마다 1일 가산, 한도 25일
    - 1년간 80% 미만 출근한 해: 그 해 개근한 달 수만큼 1일씩
@@ -130,7 +130,7 @@ function workList(f,t,R){const out=[];if(!f)return out;t=t&&t>=f?t:f;let d=f,g=0
 /* 같은 부서(한 명만 쉬는 부서)인가: 띄어쓰기·'부'·'팀' 빼고 비교 */
 function deptKey(x){return String(x||'').replace(/\s/g,'').replace(/(부|팀|파트)$/,'')}
 function oneDept(dept,R){const k=deptKey(dept);if(!k)return '';const L=(R&&R.one)||['기획부','영업부'];const m=L.find(x=>deptKey(x)===k);return m?deptKey(m):''}
-/* Ver0.27 회사 휴가 신청서 양식 그대로 (결재란·1.대상자 인적사항·2.내용·3.연차일자·귀중) */
+/* Ver0.27 회사 연차유급휴가신청서 양식 그대로 (결재란·1.대상자 인적사항·2.내용·3.연차일자·귀중) */
 function calDays(f,t){if(!f)return 0;t=t&&t>=f?t:f;return Math.round((pd(t)-pd(f))/864e5)+1}
 function formHtml(q,I){I=I||{};const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const D=s=>{if(!s)return '';const d=pd(s);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')};
@@ -145,7 +145,7 @@ function formHtml(q,I){I=I||{};const E=x=>String(x==null?'':x).replace(/[&<>"]/g
   const S=JSON.parse(JSON.stringify(I.sub||{w:[[],[],[],[]],d:[[],[],[],[]]}));if(q.f&&!I.ok&&/대체/.test(q.k||'')){const x=pd(q.f);const L=S.d[Math.floor(x.getMonth()/3)];const l=(x.getMonth()+1)+'/'+x.getDate();if(!L.includes(l))L.push(l)}
   const qrow=k=>[0,1,2,3].map(i=>{const L=S[k][i]||[];let h='';for(let j=0;j<4;j++)h+='<td class="c w">'+(L[j]?'<span class="cd">'+E(L[j])+'</span>':'')+'</td>';return h}).join('');
   const kind=(q.k||'')+(q.am?' ('+q.am+(q.ht?', '+q.ht:'')+')':'');
-  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>연차 유급휴가 신청서 '+E(q.n||'')+'</title><style>'+
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>연차유급휴가신청서 '+E(q.n||'')+'</title><style>'+
   'body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;margin:0;padding:24px;color:#111}.pg{max-width:780px;margin:0 auto}'+
   '.top{display:flex;justify-content:space-between;align-items:flex-start}.top h1{font-size:30px;letter-spacing:4px;margin:50px 0 0 40px;font-weight:700}'+
   '.ap{border-collapse:collapse;border:2px solid #000}.ap td,.ap th{border:1px solid #000;text-align:center;font-weight:400}.ap th{padding:4px 18px;font-size:15px;white-space:nowrap}.ap .g{width:26px;font-size:15px;line-height:2}.ap td{height:64px;width:90px}'+
@@ -154,7 +154,7 @@ function formHtml(q,I){I=I||{};const E=x=>String(x==null?'':x).replace(/[&<>"]/g
   'table.y{border-collapse:collapse;width:100%;border:2.5px solid #000;table-layout:fixed}table.y th,table.y td{border:1px solid #000;font-size:12px;text-align:center;font-weight:400;height:30px;padding:0}table.y .h1{width:34px}table.y .h2{width:70px}'+
   '.c.b{background:#c9dcef}.c.w{background:#fff}.c.y{background:#fff27a}.cd{font-size:10px}'+
   '.end{text-align:center;margin-top:40px;font-size:17px;letter-spacing:2px}.dt{text-align:center;margin-top:30px;font-size:17px}.sg{text-align:right;margin-top:34px;font-size:17px;padding-right:20px}.to{text-align:right;margin-top:40px;font-size:26px;letter-spacing:2px}'+
-  '@media print{body{padding:0}}</style></head><body><div class="pg"><div class="top"><h1>연차 유급휴가 신청서</h1><table class="ap"><tr><td class="g" rowspan="2">결<br>재</td><th>담당</th><th>대표이사</th></tr><tr><td>'+(I.ok?'':'')+'</td><td>'+(I.ok?'<span style="color:#c0392b">승인</span>':'')+'</td></tr></table></div>'+
+  '@media print{body{padding:0}}</style></head><body><div class="pg"><div class="top"><h1>연차유급휴가신청서</h1><table class="ap"><tr><td class="g" rowspan="2">결<br>재</td><th>담당</th><th>대표이사</th></tr><tr><td>'+(I.ok?'':'')+'</td><td>'+(I.ok?'<span style="color:#c0392b">승인</span>':'')+'</td></tr></table></div>'+
   '<h3>1. 대상자 인적사항</h3><table class="t"><tr><th><span class="r">*</span>성&nbsp;&nbsp;&nbsp;명</th><td>'+E(q.n)+'</td><th><span class="r">*</span>주민등록번호</th><td>'+E(q.rrn||'')+'</td></tr>'+
   '<tr><th><span class="r">*</span>부 서 명</th><td>'+E(q.dp||'')+'</td><th>직&nbsp;&nbsp;&nbsp;&nbsp;책</th><td>'+E(q.p||'')+'</td></tr>'+
   '<tr><th><span class="r">*</span>입사일자</th><td>'+E(D(q.hd))+'</td><th><span class="r">*</span>휴가중연락처</th><td>'+E(q.tel||'')+'</td></tr></table>'+

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <base href="../">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>연차 유급휴가 신청서</title>
+<title>연차유급휴가신청서</title>
 <meta name="theme-color" content="#c46a12">
 <link rel="manifest" href="apply/manifest.json">
 <link rel="icon" href="apply/favicon.ico?v=1">
@@ -68,8 +68,8 @@ textarea{min-height:70px;resize:vertical}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.40</span>
-  <h1>연차 유급휴가 신청서</h1>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.45</span>
+  <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
     <button id="bInst" data-tip="이 신청서를 모바일 폰 홈 화면이나 PC 바탕화면에 바로가기로 만듭니다.&#10;켤 때 같이 시작, 시작 화면 고정, 작업 표시줄(홈 화면) 고정, 바탕화면 바로가기 가운데 골라 체크합니다.">📌 바탕화면 바로가기</button>
@@ -85,7 +85,7 @@ textarea{min-height:70px;resize:vertical}
     <div>이 신청서는 대표님(관리자)이 공유해 준 직원만 쓸 수 있습니다. 관리자에게 받은 본인 전용 주소(카톡·문자)를 눌러 열어 주세요. 한 번 열면 다음부터는 이 화면에서 바로 쓸 수 있습니다.</div>
   </div>
   <div class="card" id="formBox">
-    <div class="lfTop"><h2 class="lfH" data-tip="휴가 신청서입니다. 회사에서 쓰던 종이 양식과 같은 모양입니다.&#10;칸을 모두 채우고 아래 [카카오톡으로 신청] 등을 누르면 대표님께 갑니다.&#10;[🖨 인쇄]를 누르면 이 양식 그대로 종이로 나옵니다.">연차 유급휴가 신청서</h2><table class="lfAp" data-tip="결재란입니다. 담당자와 대표이사가 확인하고 서명하는 칸입니다.&#10;직원은 비워 둡니다. 대표님이 승인하면 대표이사 칸에 [승인]이 찍혀 인쇄됩니다."><tr><td rowspan="2" class="g">결<br>재</td><th data-tip="담당: 휴가 신청을 먼저 확인하는 담당자 서명 칸입니다.">담당</th><th data-tip="대표이사: 휴가를 허가하는 대표이사 서명 칸입니다. 대표님이 승인하면 [승인]으로 표시됩니다.">대표이사</th></tr><tr><td></td><td></td></tr></table></div>
+    <div class="lfTop"><h2 class="lfH" data-tip="연차유급휴가신청서입니다. 회사에서 쓰던 종이 양식과 같은 모양입니다.&#10;칸을 모두 채우고 아래 [카카오톡으로 신청] 등을 누르면 대표님께 갑니다.&#10;[🖨 인쇄]를 누르면 이 양식 그대로 종이로 나옵니다.">연차유급휴가신청서</h2><table class="lfAp" data-tip="결재란입니다. 담당자와 대표이사가 확인하고 서명하는 칸입니다.&#10;직원은 비워 둡니다. 대표님이 승인하면 대표이사 칸에 [승인]이 찍혀 인쇄됩니다."><tr><td rowspan="2" class="g">결<br>재</td><th data-tip="담당: 휴가 신청을 먼저 확인하는 담당자 서명 칸입니다.">담당</th><th data-tip="대표이사: 휴가를 허가하는 대표이사 서명 칸입니다. 대표님이 승인하면 [승인]으로 표시됩니다.">대표이사</th></tr><tr><td></td><td></td></tr></table></div>
     <div class="note" style="margin:6px 0"><span class="rq">*</span> 표시 칸을 위에서부터 차례로 채워야 다음 칸으로 넘어갑니다. 연차 계산과 사용촉진 통보에 꼭 필요한 칸입니다.</div>
     <h3 class="lfS" data-tip="휴가를 쓰는 사람의 인적사항입니다.&#10;* 표시 칸(성명·주민등록번호·부서명·입사일자·휴가중연락처)은 꼭 채워야 다음 칸으로 넘어갑니다.&#10;직책은 비워도 됩니다.">1. 대상자 인적사항</h3>
     <div class="lf">
@@ -126,7 +126,7 @@ textarea{min-height:70px;resize:vertical}
       <button class="btn gray" id="bCopy" data-tip="신청서 글을 복사만 합니다.">복사</button>
       <button class="btn gray" id="bPrint" data-tip="결재란이 있는 종이 신청서로 인쇄하거나 PDF로 저장합니다.">🖨 인쇄</button>
     </div>
-    <div class="note">이 화면에서는 신청서만 쓸 수 있습니다. 다른 직원의 기록이나 연차 계산기는 보이지 않습니다. 신청서를 보내면 관리자가 승인하고, 승인 답장의 링크를 누르면 내 남은 연차가 이 화면에 보입니다.</div>
+    <div class="note">이 화면에서는 신청서만 쓸 수 있습니다. 다른 직원의 기록이나 연차유급휴가계산기는 보이지 않습니다. 신청서를 보내면 관리자가 승인하고, 승인 답장의 링크를 누르면 내 남은 연차가 이 화면에 보입니다.</div>
   </div>
   <div class="card">
     <h2>내 신청 기록</h2>
@@ -151,7 +151,7 @@ textarea{min-height:70px;resize:vertical}
 <script src="calc.js"></script>
 <script src="scpick.js"></script>
 <script>
-const VER='0.40',ICON_V='1';
+const VER='0.45',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -215,7 +215,7 @@ function ytShow(){const el=$('#ytBox');if(!el)return;const h=AL.formHtml(req(),y
 function ytInfo(){const y=RS.yt||{};return Object.assign({},y,{R:ruleR()})}
 function req(){const v=$('#fK').value;return {rrn:$('#fRrn').value.replace(/\s/g,''),dp:$('#fDp').value.trim(),hd:$('#fHd').value,v:1,kc:KEY?KEY.k:'',id:(me.id||'')+Date.now().toString(36),c:$('#fC').value.trim(),n:$('#fN').value.trim(),p:$('#fP').value.trim(),tel:$('#fT').value.trim(),k:kindBase(v),am:v.split('|')[1]||'',f:$('#fF').value,t:$('#fE').value,d:+$('#fD').value||0,ht:(halfShow()||'').replace(/ \(근무 시간.*$/,'').replace(/^[^:]*: /,''),r:$('#fR').value.trim(),m:$('#fM').value.trim(),at:new Date().toISOString(),e:ED}}
 function kindTxt(q){return q.k+(q.am?' ('+q.am+(q.ht?', '+q.ht:'')+')':'')}
-function reqText(q){return '[연차 유급휴가 신청서]\n회사: '+q.c+'\n성명: '+q.n+(q.p?' ('+q.p+')':'')+'\n부서명: '+(q.dp||'')+'\n주민등록번호: '+String(q.rrn||'').replace(/\D/g,'').replace(/^(\d{6})(\d)\d*$/,'$1-$2******')+'\n입사일자: '+dot(q.hd||'')+'\n종류: '+kindTxt(q)+'\n휴가 신청기간: '+dot(q.f)+(q.t!==q.f?' ~ '+dot(q.t):'')+' (총 '+AL.calDays(q.f,q.t)+'일간, 연차 '+q.d+'일)\n사유: '+(q.r||'-')+(q.m?'\n인계: '+q.m:'')+(q.tel?'\n휴가 중 연락처: '+q.tel:'')+'\n신청일: '+dot(q.at.slice(0,10))+'\n\n▶ 관리자 확인·승인 (눌러서 열기)\n'+ADMIN+'?req='+enc(q)}
+function reqText(q){return '[연차유급휴가신청서]\n회사: '+q.c+'\n성명: '+q.n+(q.p?' ('+q.p+')':'')+'\n부서명: '+(q.dp||'')+'\n주민등록번호: '+String(q.rrn||'').replace(/\D/g,'').replace(/^(\d{6})(\d)\d*$/,'$1-$2******')+'\n입사일자: '+dot(q.hd||'')+'\n종류: '+kindTxt(q)+'\n휴가 신청기간: '+dot(q.f)+(q.t!==q.f?' ~ '+dot(q.t):'')+' (총 '+AL.calDays(q.f,q.t)+'일간, 연차 '+q.d+'일)\n사유: '+(q.r||'-')+(q.m?'\n인계: '+q.m:'')+(q.tel?'\n휴가 중 연락처: '+q.tel:'')+'\n신청일: '+dot(q.at.slice(0,10))+'\n\n▶ 관리자 확인·승인 (눌러서 열기)\n'+ADMIN+'?req='+enc(q)}
 function monShow(){const L=$('#fF').value?AL.workList($('#fF').value,$('#fE').value||$('#fF').value,ruleR()):[];const M=L.filter(d=>AL.pd(d).getDay()===1);['fF','fE'].forEach(i=>{const d=$('#'+i).value;$('#'+i).style.background=d&&AL.pd(d).getDay()===1?'#fff27a':''});let b=$('#monBox');if(!b){b=document.createElement('div');b.id='monBox';b.className='w2';b.style.cssText='display:none;background:#fff27a;border:2px solid #d4b400;border-radius:8px;padding:8px;font-weight:700';$('#ruleBox').after(b)}b.style.display=M.length?'block':'none';b.textContent=M.length?'🟨 월요일('+M.map(d=>dot(d).slice(5)).join(', ')+')이 들어 있습니다. 월요일은 물량이 가장 많아 1년에 한 번만 쉴 수 있고, 연차일자에 노란색으로 표시됩니다.':''}
 function rrnH(r){r=String(r||'').replace(/\D/g,'');if(r.length<13)return '';const t=r+'|'+(KEY?KEY.k:'');let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16)+(h1>>>0).toString(16)}
 function balShow(){const b=$('#balBox');const h=rrnH($('#fRrn').value);if(!h){b.style.display='none';return}b.style.display='block';
@@ -239,7 +239,7 @@ function sendText(txt,app,title){cp(txt,app==='copy'?'복사했습니다. 보낼
     location.href=AND?'intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT='+encodeURIComponent(txt)+';package='+pkg+';end':(app==='kakao'?'kakaotalk://launch':'flow://');return}
   if(app==='kakao'){tryScheme('kakaotalk://');setTimeout(()=>toast('신청서를 복사했습니다. PC 카카오톡 대표님 대화방에 붙여넣어(Ctrl+V) 보내 주세요',8000),400)}
   else{window.open('https://flow.team/main.act','_blank');setTimeout(()=>toast('신청서를 복사했습니다. 플로우 대화방에 붙여넣어(Ctrl+V) 보내 주세요',8000),400)}}
-function go(app){if(!KEY){toast('관리자에게 받은 본인 전용 주소로 열어 주세요',8000);return}const q=req();if(!check(q))return;job('신청서 보내기',60,app);keep(q);sendText(reqText(q),app,'연차 휴가 신청서');lastJob='신청서 보냄 ('+dot(q.f)+')';setTimeout(jobIdle,1500)}
+function go(app){if(!KEY){toast('관리자에게 받은 본인 전용 주소로 열어 주세요',8000);return}const q=req();if(!check(q))return;job('신청서 보내기',60,app);keep(q);sendText(reqText(q),app,'연차유급휴가신청서');lastJob='신청서 보냄 ('+dot(q.f)+')';setTimeout(jobIdle,1500)}
 $('#bKakao').onclick=()=>go('kakao');$('#bSms').onclick=()=>go('sms');$('#bFlow').onclick=()=>go('flow');$('#bOther').onclick=()=>go('other');$('#bCopy').onclick=()=>go('copy');
 $('#bPrint').onclick=()=>{const q=req();if(!check(q))return;const h=AL.formHtml(q,ytInfo());const w=window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다');return}w.document.write(h.replace('</body>','<script>setTimeout(()=>print(),300)<\/script></body>'));w.document.close()};
 /* 내 신청 기록 + 관리자 답장 (?ans=) */
@@ -253,15 +253,15 @@ function drawMine(){const L=JSON.parse(lsG('ap_list')||'[]');const st={wait:['wa
 drawMine();autoDays();
 /* Ver0.21 연차 사용촉진 통보 받음 확인 (?pn=) */
 (function(){const t=QS.get('pn');if(!t)return;const o=dec(t);if(!o)return;const b=$('#pnBox');b.style.display='block';$('#lockBox').style.display='none';
-  const k=+o.k;b.innerHTML='<h2>📨 연차 유급휴가 사용 '+(k===1?'촉구 (1차)':'시기 지정 (2차)')+'</h2><div>'+esc(o.c||'')+' · <b>'+esc(o.n||'')+'</b> 님</div><div style="margin-top:6px">남은 연차 <span class="left">'+esc(o.x)+'일</span> ('+esc(o.l||'')+')</div><div>사용 기한: <b>'+dot(o.e)+'</b>까지</div>'+
+  const k=+o.k;b.innerHTML='<h2>📨 연차유급휴가 사용 '+(k===1?'촉구 (1차)':'시기 지정 (2차)')+'</h2><div>'+esc(o.c||'')+' · <b>'+esc(o.n||'')+'</b> 님</div><div style="margin-top:6px">남은 연차 <span class="left">'+esc(o.x)+'일</span> ('+esc(o.l||'')+')</div><div>사용 기한: <b>'+dot(o.e)+'</b>까지</div>'+
    (k===1?'<div class="note" style="margin-top:8px">근로기준법 제61조에 따라 알려 드립니다. 이 통보를 받은 날부터 10일 안에 남은 연차를 쓸 날짜를 정해 회사에 알려 주십시오. 알려 주지 않으면 회사가 쓸 날을 정해 알려 드리며, 기한까지 쓰지 않은 연차는 사라지고 수당이 지급되지 않습니다.</div>':'<div style="margin-top:8px">회사가 정한 사용일: <b>'+esc(o.d||'')+'</b></div><div class="note">정한 날에 쓰지 않은 연차는 기한이 지나면 사라지고 수당이 지급되지 않습니다.</div>')+
    '<div style="margin-top:10px;font-weight:700">받으셨으면 아래 단추로 회사에 확인을 보내 주십시오.</div><div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn" id="pnK" style="background:#f7e600;color:#3a1d1d">💬 카카오톡으로 확인 보내기</button><button class="btn" id="pnS">📱 문자로 확인 보내기</button><button class="btn gray" id="pnC">복사</button></div>';
   const txt=()=>'[연차 사용촉진 '+k+'차 통보 받음 확인]\n'+(o.c||'')+' '+(o.n||'')+'\n'+(o.l||'')+' 남은 '+o.x+'일, 기한 '+dot(o.e)+'\n받은 시각: '+new Date().toLocaleString('ko-KR')+'\n\n▶ 관리자 기록에 남기기 (눌러서 열기)\n'+ADMIN+'?pna='+enc({i:o.i,l:o.l,k,n:o.n,at:new Date().toISOString()});
   $('#pnK').onclick=()=>sendText(txt(),'kakao','사용촉진 통보 확인');$('#pnS').onclick=()=>sendText(txt(),'sms');$('#pnC').onclick=()=>sendText(txt(),'copy');
   b.scrollIntoView({behavior:'smooth'})})();
 /* 주소 나눠 주기 */
-const SU=OFFICIAL;$('#shareUrl').textContent=SU;const ST='연차 휴가 신청서 '+SU;
-$('#sCopy').onclick=()=>cp(SU,'주소를 복사했습니다');$('#sKakao').onclick=()=>sendText(ST,'kakao','연차 휴가 신청서');$('#sFlow').onclick=()=>sendText(ST,'flow','연차 휴가 신청서');$('#sSms').onclick=()=>sendText(ST,'sms');$('#sOther').onclick=()=>sendText(ST,'other','연차 휴가 신청서');
+const SU=OFFICIAL;$('#shareUrl').textContent=SU;const ST='연차유급휴가신청서 '+SU;
+$('#sCopy').onclick=()=>cp(SU,'주소를 복사했습니다');$('#sKakao').onclick=()=>sendText(ST,'kakao','연차유급휴가신청서');$('#sFlow').onclick=()=>sendText(ST,'flow','연차유급휴가신청서');$('#sSms').onclick=()=>sendText(ST,'sms');$('#sOther').onclick=()=>sendText(ST,'other','연차유급휴가신청서');
 $('#sQr').onclick=()=>{const q=$('#qr');if(q.innerHTML){q.innerHTML='';return}const run=()=>new QRCode(q,{text:SU,width:240,height:240});if(window.QRCode)run();else{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=run;document.head.appendChild(s)}};
 /* 설명: PC는 2초 머무르면, 모바일 폰은 1초 길게 누르면 */
 let tipT=null,hov=null;function showTip(el,x,y){if(lsG('ap_tip_off')===today())return;const t=$('#tip');$('#tipB').textContent=el.dataset.tip;t.style.display='block';const w=Math.min(340,innerWidth-20);t.style.left=Math.max(10,Math.min(x+12,innerWidth-w-10))+'px';t.style.top=Math.max(10,Math.min(y+14,innerHeight-t.offsetHeight-10))+'px'}
@@ -277,7 +277,7 @@ function phoneShortcut(){const u=OFFICIAL;if(instEv){instEv.prompt();instEv=null
   if(AND){location.href='intent://'+u.replace(/^https:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
   if(IOS){toast('사파리 아래 [공유] → [홈 화면에 추가]를 누르면 아이콘이 생깁니다',10000);return}
   toast('브라우저 주소창 오른쪽 [설치] 단추를 누르면 바탕화면에 생깁니다',8000)}
-SCP.init({name:'연차 휴가 신청서',url:OFFICIAL,ico:ROOT+'apply/favicon.ico?v='+ICON_V,key:'alap',file:'annual-leave-apply',iconV:ICON_V,btn:$('#bInst'),toast,prompt:()=>{if(instEv){instEv.prompt();instEv=null;return true}return false},phone:phoneShortcut});
+SCP.init({name:'연차유급휴가신청서',url:OFFICIAL,ico:ROOT+'apply/favicon.ico?v='+ICON_V,key:'alap',file:'annual-leave-apply',iconV:ICON_V,btn:$('#bInst'),toast,prompt:()=>{if(instEv){instEv.prompt();instEv=null;return true}return false},phone:phoneShortcut});
 if(window.ALApp){$('#bInst').onclick=ev=>{ev.stopImmediatePropagation();ALApp.shortcut()}}
 /* 묻지 않고 저절로 업데이트 */
 function verCmp(a,b){const x=String(a).split('.').map(n=>+n||0),y=String(b).split('.').map(n=>+n||0);for(let i=0;i<2;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)?1:-1}return 0}
@@ -285,7 +285,7 @@ function updShow(t,p){$('#upd').style.display='block';$('#updT').textContent=t;$
 let updRun=false;function checkUpd(force){if(updRun||!LIVE)return Promise.resolve(0);return fetch(ROOT+'apply/version.json?ts='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||verCmp(j.ver,VER)<=0)return 0;
   const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!force){updShow('새 판 Ver'+j.ver+'이 있습니다. 적던 것을 마치면 저절로 바뀝니다',0);setTimeout(()=>checkUpd(),5000);return 1}
   updRun=true;let p=0;updShow('① 새 판 Ver'+j.ver+' 받는 중 0%',0);return fetch('apply/index.html?ts='+Date.now(),{cache:'reload'}).then(()=>fetch('calc.js?ts='+Date.now(),{cache:'reload'})).catch(()=>{}).then(()=>{const t=setInterval(()=>{p+=20;updShow('① 새 판 100% 받음 ✔ → ② 설치 중 '+p+'%',p);if(p>=100){clearInterval(t);location.reload()}},150);return 1})}).catch(()=>0)}
-$('#bUpdNow').onclick=()=>{const b=$('#bUpdNow');b.textContent='⟳ 확인 중…';checkUpd(true).then(n=>{b.textContent='⟳ 업데이트';if(!n)toast('지금 쓰는 연차 휴가 신청서 Ver'+VER+'이 최신판입니다')})};
+$('#bUpdNow').onclick=()=>{const b=$('#bUpdNow');b.textContent='⟳ 확인 중…';checkUpd(true).then(n=>{b.textContent='⟳ 업데이트';if(!n)toast('지금 쓰는 연차유급휴가신청서 Ver'+VER+'이 최신판입니다')})};
 setTimeout(()=>checkUpd(),2500);addEventListener('focus',()=>checkUpd());
 if('serviceWorker' in navigator&&LIVE)navigator.serviceWorker.register('apply/sw.js').catch(()=>{});
 </script>
