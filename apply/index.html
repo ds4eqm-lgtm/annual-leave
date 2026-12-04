@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>연차 휴가 신청서</title>
+<meta name="theme-color" content="#c46a12">
+<link rel="manifest" href="apply/manifest.json">
+<link rel="icon" href="apply/favicon.ico?v=1">
+<link rel="apple-touch-icon" href="apply/apple-touch-icon.png?v=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="휴가신청">
+<style>
+:root{--g:#c46a12;--g2:#fbeedd;--bg:#f6f1ea;--ink:#211a12;--mu:#6a6056;--line:#e2d4c2;--red:#c0392b;--grn:#1e6e5a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:17px}
+button,input,select,textarea{font-family:inherit;font-size:17px}
+header{position:sticky;top:0;z-index:50;background:var(--g);color:#fff;padding:8px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header img{width:34px;height:34px;border-radius:8px}
+#ver{font-size:13px;background:rgba(255,255,255,.2);padding:3px 7px;border-radius:6px}
+header h1{font-size:19px;margin:0;flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .hb{display:flex;gap:6px;margin-left:auto}
+header .hb button{background:#fff;color:var(--g);border:0;border-radius:8px;padding:7px 10px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+#upd{display:none;background:#fff8dc;border-bottom:1px solid #e8d58a;padding:8px 12px;font-size:15px}
+.bar{height:8px;background:#eee;border-radius:5px;margin-top:5px;overflow:hidden}#updB{height:100%;width:0;background:var(--g)}
+#job{background:#fff;border-bottom:1px solid var(--line);padding:6px 12px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#job .t{flex:1;min-width:200px}#job .bar{flex:0 0 120px;margin:0}#jobB{height:100%;width:100%;background:var(--g)}
+#mem{color:var(--mu);white-space:nowrap}
+.wrap{max-width:760px;margin:0 auto;padding:10px 12px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.card h2{font-size:19px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--mu)}
+.grid label.w2{grid-column:1/-1}
+input,select,textarea{border:1px solid var(--line);border-radius:9px;padding:10px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:70px;resize:vertical}
+.btn{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer;background:var(--g);color:#fff}
+.btn.gray{background:#e8e1d8;color:var(--ink)}.btn.grn{background:var(--grn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sum{background:var(--g2);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:16px;white-space:pre-wrap}
+.note{font-size:14px;color:var(--mu);margin-top:8px}
+.mine{border-top:1px solid var(--line);padding:9px 0;font-size:15px}.mine:first-child{border-top:0}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:13px;margin-left:6px;background:#eee}
+.tag.ok{background:#d6f0e4;color:#14583f}.tag.no{background:#fbe0dc;color:#8b2a1d}.tag.wait{background:#fff1c2;color:#7a5600}
+.left{font-size:26px;font-weight:800;color:var(--grn)}
+#share h3{font-size:17px;margin:0 0 8px}.mono{font-family:Consolas,monospace;font-size:13px;background:#f3eee7;padding:6px 8px;border-radius:6px;word-break:break-all}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#2a241d;color:#fff;padding:11px 14px;border-radius:12px;display:none;gap:10px;align-items:center;z-index:99;max-width:94vw;font-size:15px}
+#toast button{background:#fff;color:#222;border:0;border-radius:7px;padding:5px 9px;font-weight:700}
+#tip{position:fixed;display:none;z-index:98;max-width:340px;background:#fffdf5;border:2px solid var(--g);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:15px}
+#tip .b{padding:10px 12px;white-space:pre-wrap}#tip .f{display:flex;gap:6px;justify-content:flex-end;padding:0 8px 8px}#tip .f button{border:0;border-radius:7px;padding:5px 9px;background:#eee}
+@media (max-width:560px){.grid{grid-template-columns:1fr}header .hb button{padding:6px 8px;font-size:14px}}
+@media print{header,#job,#upd,.noprint,#share,#toast,#tip{display:none!important}body{background:#fff}.card{border:0}}
+</style>
+</head>
+<body>
+<header>
+  <img src="apply/icon-192.png?v=1" alt="">
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.14</span>
+  <h1>연차 휴가 신청서</h1>
+  <div class="hb">
+    <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
+    <button id="bInst" data-tip="이 신청서를 모바일 폰 홈 화면이나 PC 바탕화면에 바로가기로 만듭니다.&#10;켤 때 같이 시작, 시작 화면 고정, 작업 표시줄(홈 화면) 고정, 바탕화면 바로가기 가운데 골라 체크합니다.">📌 바탕화면 바로가기</button>
+  </div>
+</header>
+<div id="upd"><span id="updT"></span><div class="bar"><div id="updB"></div></div></div>
+<div id="job"><span class="t" id="jobT" data-tip="지금 이 화면이 하고 있는 일과 몇 % 했는지입니다.">지금 하는 일: 기다리는 중</span><div class="bar"><div id="jobB"></div></div><span id="jobP">100%</span><span id="mem" data-tip="앱 작업 공간(메모리)을 얼마나 쓰고 있는지입니다.">앱 작업 공간 -</span></div>
+<div class="wrap">
+  <div class="card" id="ansBox" style="display:none"></div>
+  <div class="card">
+    <h2>연차 휴가 신청서 쓰기</h2>
+    <div class="grid">
+      <label data-tip="다니는 회사 이름입니다. 한 번 적으면 다음부터 저절로 채워집니다.">회사<input id="fC" list="cList" placeholder="예: 새로고침"><datalist id="cList"></datalist></label>
+      <label data-tip="이름을 적습니다. 관리자 계산기에 적힌 이름과 글자 하나까지 똑같아야 바로 찾습니다.">이름<input id="fN" placeholder="홍길동"></label>
+      <label data-tip="부서나 직위입니다 (없으면 비워도 됩니다).">부서·직위<input id="fP" placeholder="영업 / 대리"></label>
+      <label data-tip="휴가 동안 연락받을 번호입니다 (없으면 비워도 됩니다).">휴가 중 연락처<input id="fT" inputmode="tel" placeholder="010-0000-0000"></label>
+      <label class="w2" data-tip="쉬는 종류를 고릅니다.&#10;연차·반차(0.5일)·반반차(0.25일)·하계휴가·건강검진은 연차에서 뺍니다.&#10;경조사·대체휴무는 연차에서 빼지 않고 따로 셉니다.">종류<select id="fK"></select></label>
+      <label data-tip="쉬는 첫날입니다. 달력 단추나 6자리(261210)로 넣어도 됩니다.">시작일<input id="fF" type="date"></label>
+      <label data-tip="쉬는 마지막 날입니다. 하루만 쉬면 시작일과 같게 둡니다.&#10;반차·반반차는 하루만 고를 수 있습니다.">끝일<input id="fE" type="date"></label>
+      <label data-tip="쉬는 일수입니다. 연차는 토·일을 빼고 저절로 셉니다.&#10;공휴일이 끼어 있으면 직접 고쳐 주세요.">일수<input id="fD" type="number" step="0.25" min="0" inputmode="decimal"></label>
+      <label data-tip="쉬는 까닭입니다 (예: 개인 사정, 병원, 가족 행사).">사유<input id="fR" placeholder="개인 사정"></label>
+      <label class="w2" data-tip="업무를 맡아 줄 사람이나 남길 말입니다 (없으면 비워도 됩니다).">업무 인계·남길 말<textarea id="fM" placeholder="예: 거래처 전화는 김대리님께 부탁드렸습니다."></textarea></label>
+    </div>
+    <div class="sum" id="sum"></div>
+    <div class="row noprint">
+      <button class="btn" id="bKakao" style="background:#fee500;color:#191919" data-tip="신청서를 복사하고 로그인된 카카오톡을 엽니다.&#10;대표님(관리자) 대화방에 붙여 보내면, 관리자가 링크를 눌러 계산기에서 바로 확인·승인합니다.">카카오톡으로 신청</button>
+      <button class="btn" id="bSms" data-tip="신청서가 들어간 문자 보내기 화면을 엽니다.">문자로 신청</button>
+      <button class="btn gray" id="bFlow" data-tip="신청서를 복사하고 플로우를 엽니다.">플로우</button>
+      <button class="btn gray" id="bOther" data-tip="모바일 폰의 나눠 주기 창으로 다른 앱에 보냅니다.">다른 앱</button>
+      <button class="btn gray" id="bCopy" data-tip="신청서 글을 복사만 합니다.">복사</button>
+      <button class="btn gray" id="bPrint" data-tip="결재란이 있는 종이 신청서로 인쇄하거나 PDF로 저장합니다.">🖨 인쇄</button>
+    </div>
+    <div class="note">이 화면에서는 신청서만 쓸 수 있습니다. 다른 직원의 기록이나 연차 계산기는 보이지 않습니다. 신청서를 보내면 관리자가 승인하고, 승인 답장의 링크를 누르면 내 남은 연차가 이 화면에 보입니다.</div>
+  </div>
+  <div class="card">
+    <h2>내 신청 기록</h2>
+    <div id="mine"></div>
+  </div>
+  <div class="card" id="share">
+    <h3>주소 나눠 주기</h3>
+    <div class="mono" id="shareUrl"></div>
+    <div class="row">
+      <button class="btn gray" id="sCopy" data-tip="이 신청서 주소를 복사합니다.">주소 복사</button>
+      <button class="btn" id="sKakao" style="background:#fee500;color:#191919" data-tip="주소를 복사하고 로그인된 카카오톡을 엽니다.">카카오톡</button>
+      <button class="btn" id="sFlow" style="background:#6449fc" data-tip="주소를 복사하고 플로우를 엽니다.">플로우</button>
+      <button class="btn" id="sSms" data-tip="주소가 들어간 문자 보내기 화면을 엽니다.">문자</button>
+      <button class="btn gray" id="sQr" data-tip="QR 그림을 띄웁니다. 모바일 폰 카메라로 찍으면 바로 열립니다.">QR</button>
+      <button class="btn gray" id="sOther" data-tip="모바일 폰의 나눠 주기 창으로 다른 앱에 보냅니다.">다른 앱</button>
+    </div>
+    <div id="qr" style="margin-top:8px"></div>
+  </div>
+</div>
+<div id="toast"><span id="toastT"></span><button id="toastX">닫기</button></div>
+<div id="tip"><div class="b" id="tipB"></div><div class="f"><button id="tipCopy">복사</button><button id="tipX">닫기</button></div></div>
+<script src="calc.js"></script>
+<script src="scpick.js"></script>
+<script>
+const VER='0.14',ICON_V='1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsS(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+const UA=navigator.userAgent,AND=/Android/i.test(UA),IOS=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),MOB=AND||IOS;
+const LIVE=location.protocol==='https:';
+const QS=new URLSearchParams(location.search);
+const ED=QS.get('e')==='fy'||lsG('ap_e')==='fy'?'fy':'';if(QS.get('e'))lsS('ap_e',ED);
+const ROOT='https://ds4eqm-lgtm.github.io/annual-leave/';
+const ADMIN=ROOT+(ED?'fy/':'');
+const OFFICIAL=ROOT+'apply/'+(ED?'?e=fy':'');
+let toastTm;function toast(m,ms){const t=$('#toast');$('#toastT').textContent=m;t.style.display='flex';clearTimeout(toastTm);toastTm=setTimeout(()=>t.style.display='none',Math.max(6000,ms||m.length/7*1000))}
+$('#toastX').onclick=()=>$('#toast').style.display='none';
+let lastJob='';function job(n,p,st){$('#jobT').textContent='지금 하는 일: '+n+(st?' · 지금 단계: '+st:'');$('#jobB').style.width=p+'%';$('#jobP').textContent=Math.round(p)+'%'}
+function jobIdle(){job('기다리는 중 (마지막: '+(lastJob||'없음')+')',100)}
+setInterval(()=>{const m=performance.memory;if(m)$('#mem').textContent='앱 작업 공간 '+Math.round(m.usedJSHeapSize/m.jsHeapSizeLimit*100)+'%'},3000);
+/* 글 ↔ 링크 (서버 없이 신청서를 링크 안에 담음) */
+function enc(o){const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function dec(t){try{t=t.replace(/-/g,'+').replace(/_/g,'/');const s=atob(t);return JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))))}catch(e){return null}}
+const dot=d=>d?d.replace(/-/g,'.'):'';
+const today=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
+/* 종류 */
+const KIND_L=[['연차','연차 (종일)'],['반차|오전','반차 (오전, 0.5일)'],['반차|오후','반차 (오후, 0.5일)'],['반반차','반반차 (2시간, 0.25일)'],['하계휴가','하계휴가'],['건강검진','건강검진']].concat(AL.KINDS.filter(k=>!k.cut).map(k=>[k.k,k.k.replace('경조사-','경조사: ')+' ('+(k.cut?'':'연차에서 빼지 않음')+')']));
+$('#fK').innerHTML=KIND_L.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('');
+['새로고침','오늘가스','현대상사'].concat((QS.get('c')||'').split(',')).filter(Boolean).forEach((c,i,a)=>{if(a.indexOf(c)===i)$('#cList').insertAdjacentHTML('beforeend','<option value="'+esc(c)+'">')});
+const me=JSON.parse(lsG('ap_me')||'{}');$('#fC').value=QS.get('c')&&!QS.get('c').includes(',')?QS.get('c'):(me.c||'');$('#fN').value=me.n||'';$('#fP').value=me.p||'';$('#fT').value=me.t||'';
+$('#fF').value=today();$('#fE').value=today();
+function kindBase(v){return v.split('|')[0]}
+function workDays(a,b){const s=new Date(a+'T00:00:00'),e=new Date(b+'T00:00:00');if(!(s<=e))return 0;let n=0;for(const d=new Date(s);d<=e;d.setDate(d.getDate()+1)){const w=d.getDay();if(w&&w<6)n++}return n}
+let dTouched=false;$('#fD').oninput=()=>dTouched=true;
+function autoDays(){const k=kindBase($('#fK').value);const half=/^반/.test(k);if(half){$('#fE').value=$('#fF').value;$('#fE').disabled=true}else $('#fE').disabled=false;
+  if($('#fE').value<$('#fF').value)$('#fE').value=$('#fF').value;
+  if(!dTouched){const kd=AL.kindOf(k);$('#fD').value=k==='반차'?0.5:k==='반반차'?0.25:kd.cut?workDays($('#fF').value,$('#fE').value):(AL.KINDS.find(x=>x.k===k)||{days:1}).days}
+  draw()}
+$('#fK').onchange=()=>{dTouched=false;autoDays()};$('#fF').onchange=()=>{dTouched=false;autoDays()};$('#fE').onchange=()=>{dTouched=false;autoDays()};
+['fC','fN','fP','fT','fR','fM'].forEach(k=>$('#'+k).oninput=draw);
+function req(){const v=$('#fK').value;return {v:1,id:(me.id||'')+Date.now().toString(36),c:$('#fC').value.trim(),n:$('#fN').value.trim(),p:$('#fP').value.trim(),tel:$('#fT').value.trim(),k:kindBase(v),am:v.split('|')[1]||'',f:$('#fF').value,t:$('#fE').value,d:+$('#fD').value||0,r:$('#fR').value.trim(),m:$('#fM').value.trim(),at:new Date().toISOString(),e:ED}}
+function kindTxt(q){return q.k+(q.am?' ('+q.am+')':'')}
+function reqText(q){return '[연차 휴가 신청서]\n회사: '+q.c+'\n이름: '+q.n+(q.p?' ('+q.p+')':'')+'\n종류: '+kindTxt(q)+'\n날짜: '+dot(q.f)+(q.t!==q.f?' ~ '+dot(q.t):'')+' ('+q.d+'일)\n사유: '+(q.r||'-')+(q.m?'\n인계: '+q.m:'')+(q.tel?'\n휴가 중 연락처: '+q.tel:'')+'\n신청일: '+dot(q.at.slice(0,10))+'\n\n▶ 관리자 확인·승인 (눌러서 열기)\n'+ADMIN+'?req='+enc(q)}
+function draw(){const q=req();$('#sum').textContent=reqText(q).split('\n\n▶')[0];jobIdle()}
+function check(q){if(!q.c){toast('회사를 적어 주세요');$('#fC').focus();return false}if(!q.n){toast('이름을 적어 주세요');$('#fN').focus();return false}if(!q.f){toast('시작일을 넣어 주세요');return false}if(!(q.d>0)){toast('일수를 넣어 주세요');$('#fD').focus();return false}return true}
+function keep(q){const m={c:q.c,n:q.n,p:q.p,t:q.tel,id:me.id||Math.random().toString(36).slice(2,6)};lsS('ap_me',JSON.stringify(m));Object.assign(me,m);
+  const L=JSON.parse(lsG('ap_list')||'[]');L.unshift({id:q.id,k:kindTxt(q),f:q.f,t:q.t,d:q.d,at:q.at,st:'wait'});lsS('ap_list',JSON.stringify(L.slice(0,60)));drawMine()}
+function cp(t,msg){const done=()=>toast(msg||'복사했습니다. 보낼 곳에 붙여넣어 주세요');
+  const old=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok};
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,()=>old()?done():toast('복사가 막혀 있습니다',6000));return}old()?done():toast('복사가 막혀 있습니다',6000)}
+function tryScheme(h){try{const f=document.createElement('iframe');f.style.display='none';f.src=h;document.body.appendChild(f);setTimeout(()=>f.remove(),2000)}catch(e){}}
+function sendText(txt,app,title){cp(txt,app==='copy'?'복사했습니다. 보낼 곳에 붙여넣어 주세요':'글을 복사했습니다');if(app==='copy')return;
+  if(app==='sms'){if(MOB)location.href='sms:'+(IOS?'&':'?')+'body='+encodeURIComponent(txt);else{location.href='ms-phone:';setTimeout(()=>toast('휴대폰과 연결 앱이 열리면 문자 칸에 붙여넣어(Ctrl+V) 보내 주세요',8000),500)}return}
+  if(app==='other'){if(window.ALApp&&ALApp.shareText){ALApp.shareText(txt);return}if(navigator.share)navigator.share({title,text:txt}).catch(()=>{});else toast('복사했습니다. 보낼 앱에 붙여넣어 주세요');return}
+  const pkg=app==='kakao'?'com.kakao.talk':'com.webcash.bizplay.collabo';
+  if(MOB){if(window.ALApp&&ALApp.shareText){ALApp.shareText(txt);return}
+    if(navigator.share&&!/KAKAOTALK/i.test(UA)){navigator.share({title,text:txt}).catch(()=>{});return}
+    location.href=AND?'intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT='+encodeURIComponent(txt)+';package='+pkg+';end':(app==='kakao'?'kakaotalk://launch':'flow://');return}
+  if(app==='kakao'){tryScheme('kakaotalk://');setTimeout(()=>toast('신청서를 복사했습니다. PC 카카오톡 대표님 대화방에 붙여넣어(Ctrl+V) 보내 주세요',8000),400)}
+  else{window.open('https://flow.team/main.act','_blank');setTimeout(()=>toast('신청서를 복사했습니다. 플로우 대화방에 붙여넣어(Ctrl+V) 보내 주세요',8000),400)}}
+function go(app){const q=req();if(!check(q))return;job('신청서 보내기',60,app);keep(q);sendText(reqText(q),app,'연차 휴가 신청서');lastJob='신청서 보냄 ('+dot(q.f)+')';setTimeout(jobIdle,1500)}
+$('#bKakao').onclick=()=>go('kakao');$('#bSms').onclick=()=>go('sms');$('#bFlow').onclick=()=>go('flow');$('#bOther').onclick=()=>go('other');$('#bCopy').onclick=()=>go('copy');
+$('#bPrint').onclick=()=>{const q=req();if(!check(q))return;const w=window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다');return}
+  w.document.write('<!doctype html><meta charset="utf-8"><title>연차 휴가 신청서 '+esc(q.n)+'</title><style>body{font-family:"Malgun Gothic",sans-serif;margin:40px;color:#111}h1{text-align:center;letter-spacing:8px}table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #555;padding:10px;font-size:15px}th{background:#f1f1f1;width:22%}.ap td{height:70px;text-align:center}</style><h1>연차 휴가 신청서</h1>'+
+   '<table class="ap" style="width:60%;margin-left:auto"><tr><th style="width:33%">담당</th><th style="width:33%">팀장</th><th>대표</th></tr><tr><td></td><td></td><td></td></tr></table>'+
+   '<table><tr><th>회사</th><td>'+esc(q.c)+'</td><th>부서·직위</th><td>'+esc(q.p)+'</td></tr><tr><th>이름</th><td>'+esc(q.n)+'</td><th>휴가 중 연락처</th><td>'+esc(q.tel)+'</td></tr><tr><th>종류</th><td colspan="3">'+esc(kindTxt(q))+'</td></tr><tr><th>기간</th><td colspan="3">'+dot(q.f)+(q.t!==q.f?' ~ '+dot(q.t):'')+' ('+q.d+'일)</td></tr><tr><th>사유</th><td colspan="3">'+esc(q.r)+'</td></tr><tr><th>업무 인계</th><td colspan="3" style="height:80px">'+esc(q.m)+'</td></tr></table>'+
+   '<p style="text-align:center;margin-top:30px">위와 같이 연차 휴가를 신청합니다.</p><p style="text-align:center">'+dot(today())+'</p><p style="text-align:right;margin-top:30px">신청인: '+esc(q.n)+' (서명)</p><script>setTimeout(()=>print(),300)<\/script>');w.document.close()};
+/* 내 신청 기록 + 관리자 답장 (?ans=) */
+function drawMine(){const L=JSON.parse(lsG('ap_list')||'[]');const st={wait:['wait','답을 기다리는 중'],ok:['ok','승인'],no:['no','반려']};
+  $('#mine').innerHTML=L.length?L.map(x=>'<div class="mine">'+dot(x.f)+(x.t!==x.f?' ~ '+dot(x.t):'')+' · '+esc(x.k)+' '+x.d+'일<span class="tag '+st[x.st][0]+'">'+st[x.st][1]+'</span>'+(x.left!=null?'<br>승인 뒤 남은 연차: <b>'+x.left+'일</b>':'')+(x.why?'<br>관리자 말: '+esc(x.why):'')+'</div>').join(''):'<div class="note">아직 보낸 신청서가 없습니다.</div>'}
+(function(){const a=QS.get('ans');if(!a)return;const o=dec(a);if(!o)return;const L=JSON.parse(lsG('ap_list')||'[]');const x=L.find(y=>y.id===o.id);
+  if(x){x.st=o.ok?'ok':'no';x.left=o.left;x.why=o.why||''}else L.unshift({id:o.id,k:o.k||'연차',f:o.f||'',t:o.t||o.f||'',d:o.d||0,at:'',st:o.ok?'ok':'no',left:o.left,why:o.why||''});lsS('ap_list',JSON.stringify(L));
+  const b=$('#ansBox');b.style.display='block';b.innerHTML='<h2>'+(o.ok?'✔ 신청이 승인되었습니다':'✖ 신청이 반려되었습니다')+'</h2><div>'+esc(o.n||'')+' · '+dot(o.f)+(o.t&&o.t!==o.f?' ~ '+dot(o.t):'')+' '+esc(o.k||'')+' '+(o.d||'')+'일</div>'+(o.left!=null?'<div style="margin-top:8px">남은 연차 <span class="left">'+o.left+'일</span></div>'+(o.used!=null?'<div class="note">지금까지 쓴 연차 '+o.used+'일 · 생긴 연차 '+o.got+'일 ('+esc(o.b||'')+')</div>':''):'')+(o.why?'<div class="note">관리자 말: '+esc(o.why)+'</div>':'');
+  try{history.replaceState(null,'',location.pathname+(ED?'?e=fy':''))}catch(e){}})();
+drawMine();autoDays();
+/* 주소 나눠 주기 */
+const SU=OFFICIAL;$('#shareUrl').textContent=SU;const ST='연차 휴가 신청서 '+SU;
+$('#sCopy').onclick=()=>cp(SU,'주소를 복사했습니다');$('#sKakao').onclick=()=>sendText(ST,'kakao','연차 휴가 신청서');$('#sFlow').onclick=()=>sendText(ST,'flow','연차 휴가 신청서');$('#sSms').onclick=()=>sendText(ST,'sms');$('#sOther').onclick=()=>sendText(ST,'other','연차 휴가 신청서');
+$('#sQr').onclick=()=>{const q=$('#qr');if(q.innerHTML){q.innerHTML='';return}const run=()=>new QRCode(q,{text:SU,width:240,height:240});if(window.QRCode)run();else{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=run;document.head.appendChild(s)}};
+/* 설명: PC는 2초 머무르면, 모바일 폰은 1초 길게 누르면 */
+let tipT=null,hov=null;function showTip(el,x,y){const t=$('#tip');$('#tipB').textContent=el.dataset.tip;t.style.display='block';const w=Math.min(340,innerWidth-20);t.style.left=Math.max(10,Math.min(x+12,innerWidth-w-10))+'px';t.style.top=Math.max(10,Math.min(y+14,innerHeight-t.offsetHeight-10))+'px'}
+$('#tipX').onclick=()=>$('#tip').style.display='none';$('#tipCopy').onclick=()=>cp($('#tipB').textContent,'설명을 복사했습니다');
+document.addEventListener('mouseover',e=>{if(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents)return;const el=e.target.closest('[data-tip]');if(el===hov)return;hov=el;clearTimeout(tipT);if(el){const x=e.clientX,y=e.clientY;tipT=setTimeout(()=>showTip(el,x,y),2000)}});
+let lp=null;document.addEventListener('touchstart',e=>{const el=e.target.closest('[data-tip]');if(!el)return;const p=e.touches[0];lp={el,x:p.clientX,y:p.clientY,did:false};lp.t=setTimeout(()=>{if(lp){lp.did=true;showTip(el,lp.x,lp.y)}},1000)},{passive:true});
+document.addEventListener('touchmove',e=>{if(lp){const p=e.touches[0];if(Math.abs(p.clientX-lp.x)>12||Math.abs(p.clientY-lp.y)>12){clearTimeout(lp.t);lp=null}}},{passive:true});
+document.addEventListener('touchend',e=>{if(!lp)return;clearTimeout(lp.t);if(lp.did&&e.cancelable)e.preventDefault();lp=null});
+/* 바로가기 (지침 21·37) */
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
+function phoneShortcut(){const u=OFFICIAL;if(instEv){instEv.prompt();instEv=null;return}
+  if(/KAKAOTALK/i.test(UA)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
+  if(AND){location.href='intent://'+u.replace(/^https:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return}
+  if(IOS){toast('사파리 아래 [공유] → [홈 화면에 추가]를 누르면 아이콘이 생깁니다',10000);return}
+  toast('브라우저 주소창 오른쪽 [설치] 단추를 누르면 바탕화면에 생깁니다',8000)}
+SCP.init({name:'연차 휴가 신청서',url:OFFICIAL,ico:ROOT+'apply/favicon.ico?v='+ICON_V,key:'alap',file:'annual-leave-apply',iconV:ICON_V,btn:$('#bInst'),toast,prompt:()=>{if(instEv){instEv.prompt();instEv=null;return true}return false},phone:phoneShortcut});
+if(window.ALApp){$('#bInst').onclick=ev=>{ev.stopImmediatePropagation();ALApp.shortcut()}}
+/* 묻지 않고 저절로 업데이트 */
+function verCmp(a,b){const x=String(a).split('.').map(n=>+n||0),y=String(b).split('.').map(n=>+n||0);for(let i=0;i<2;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)?1:-1}return 0}
+function updShow(t,p){$('#upd').style.display='block';$('#updT').textContent=t;$('#updB').style.width=p+'%';job('업데이트',p,t)}
+let updRun=false;function checkUpd(force){if(updRun||!LIVE)return Promise.resolve(0);return fetch(ROOT+'apply/version.json?ts='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||verCmp(j.ver,VER)<=0)return 0;
+  const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!force){updShow('새 판 Ver'+j.ver+'이 있습니다. 적던 것을 마치면 저절로 바뀝니다',0);setTimeout(()=>checkUpd(),5000);return 1}
+  updRun=true;let p=0;updShow('① 새 판 Ver'+j.ver+' 받는 중 0%',0);return fetch('apply/index.html?ts='+Date.now(),{cache:'reload'}).then(()=>fetch('calc.js?ts='+Date.now(),{cache:'reload'})).catch(()=>{}).then(()=>{const t=setInterval(()=>{p+=20;updShow('① 새 판 100% 받음 ✔ → ② 설치 중 '+p+'%',p);if(p>=100){clearInterval(t);location.reload()}},150);return 1})}).catch(()=>0)}
+$('#bUpdNow').onclick=()=>{const b=$('#bUpdNow');b.textContent='⟳ 확인 중…';checkUpd(true).then(n=>{b.textContent='⟳ 업데이트';if(!n)toast('지금 쓰는 연차 휴가 신청서 Ver'+VER+'이 최신판입니다')})};
+setTimeout(()=>checkUpd(),2500);addEventListener('focus',()=>checkUpd());
+if('serviceWorker' in navigator&&LIVE)navigator.serviceWorker.register('apply/sw.js').catch(()=>{});
+</script>
+</body>
+</html>
