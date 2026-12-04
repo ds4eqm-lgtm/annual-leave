@@ -114,6 +114,22 @@ function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Da
   return r}
 /* 통상임금 월급 → 1일 통상임금 (주 40시간, 월 209시간 × 8시간) */
 function dailyFromMonthly(m,h){h=h||209;return Math.round((+m||0)/h*8)}
-const api={pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly};
+/* Ver0.23 휴가 규칙: 공휴일(대체공휴일·임시공휴일 포함)과 연휴 뒤 첫 영업일 */
+const HOL={'2026-01-01':'새해','2026-02-16':'설','2026-02-17':'설','2026-02-18':'설','2026-03-01':'3·1절','2026-03-02':'대체공휴일','2026-05-01':'노동절','2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거','2026-06-06':'현충일','2026-07-17':'제헌절','2026-08-15':'광복절','2026-08-17':'대체공휴일','2026-09-24':'추석','2026-09-25':'추석','2026-09-26':'추석','2026-10-03':'개천절','2026-10-05':'대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절',
+ '2027-01-01':'새해','2027-02-06':'설','2027-02-07':'설','2027-02-08':'설','2027-02-09':'대체공휴일','2027-03-01':'3·1절','2027-05-01':'노동절','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-07-17':'제헌절','2027-08-15':'광복절','2027-08-16':'대체공휴일','2027-09-14':'추석','2027-09-15':'추석','2027-09-16':'추석','2027-10-03':'개천절','2027-10-04':'대체공휴일','2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'};
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function addDay(s,n){const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)}
+/* 쉬는 날인가 (토·일·공휴일·회사가 더한 쉬는 날). 회사가 뺀 날(일하는 날)은 쉬는 날이 아님 */
+function isOff(s,R){R=R||{};if((R.work||[]).includes(s))return false;const w=pd(s).getDay();return w===0||w===6||!!HOL[s]||(R.off||[]).includes(s)}
+function holName(s,R){return HOL[s]||((R&&R.off||[]).includes(s)?'회사 쉬는 날':'')}
+/* 연휴(쉬는 날이 run일 이상 이어짐) 바로 뒤 첫 영업일이면 그 연휴 [시작,끝] 을 돌려줌 */
+function afterBreak(s,R){R=R||{};const run=R.run||3;if(isOff(s,R))return null;let n=0,d=addDay(s,-1),hol=false;while(isOff(d,R)&&n<30){if(HOL[d]||(R.off||[]).includes(d))hol=true;n++;d=addDay(d,-1)}
+  if(n>=run&&(hol||R.wk))return {from:addDay(s,-n),to:addDay(s,-1),n};if(R.wk&&n>=2)return {from:addDay(s,-n),to:addDay(s,-1),n};return null}
+/* 휴가 기간 안의 영업일 목록 */
+function workList(f,t,R){const out=[];if(!f)return out;t=t&&t>=f?t:f;let d=f,g=0;while(d<=t&&g++<400){if(!isOff(d,R))out.push(d);d=addDay(d,1)}return out}
+/* 같은 부서(한 명만 쉬는 부서)인가: 띄어쓰기·'부'·'팀' 빼고 비교 */
+function deptKey(x){return String(x||'').replace(/\s/g,'').replace(/(부|팀|파트)$/,'')}
+function oneDept(dept,R){const k=deptKey(dept);if(!k)return '';const L=(R&&R.one)||['기획부','영업부'];const m=L.find(x=>deptKey(x)===k);return m?deptKey(m):''}
+const api={pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;
 })(this);

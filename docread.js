@@ -106,7 +106,12 @@ function parse(raw){
   /* 월 임금 */
   m=t.match(/(?:월\s*(?:\(\s*일\s*,?\s*시간\s*\)\s*)?급|월\s*급\s*여|기\s*본\s*급|월\s*임\s*금|월\s*급)\s*[:：]?\s*(?:금\s*)?([\d,]{5,})\s*원/);
   if(m){const n=+m[1].replace(/,/g,'');if(n>=100000)out.monthly=String(n)}
-  out.found=['name','company','rrn','tel','addr','hire','pos','monthly'].filter(k=>out[k]);
+  /* Ver0.24 근로시간·휴게시간 (예: 09시 00분부터 18시 00분까지, 휴게시간 12:00~13:00) */
+  const TM=/(오전|오후)?\s*(\d{1,2})\s*(?:시|:|：)\s*(?:(\d{1,2})\s*분?)?/g;
+  const times=seg=>{const o=[];let x;TM.lastIndex=0;while((x=TM.exec(seg))&&o.length<4){let h=+x[2];const mi=+(x[3]||0);if(x[1]==='오후'&&h<12)h+=12;if(h>24||mi>59)continue;o.push(String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0'))}return o};
+  m=t.match(/(?:소\s*정\s*)?근\s*[로무]\s*시\s*간[^\n]{0,120}/);if(m){const T=times(m[0].replace(/^[^\d오]*/,''));if(T.length>=2&&T[0]<T[1]){out.ws=T[0];out.we=T[1]}}
+  m=t.match(/휴\s*게\s*(?:시\s*간)?[^\n]{0,80}/);if(m){const T=times(m[0].replace(/^[^\d오]*/,''));if(T.length>=2&&T[0]<T[1]){out.ls=T[0];out.le=T[1]}}
+  out.found=['name','company','rrn','tel','addr','hire','pos','monthly','ws'].filter(k=>out[k]);
   return out}
 root.DR={kind,text,parse,need};
 })(this);
