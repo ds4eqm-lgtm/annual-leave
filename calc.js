@@ -130,6 +130,42 @@ function workList(f,t,R){const out=[];if(!f)return out;t=t&&t>=f?t:f;let d=f,g=0
 /* 같은 부서(한 명만 쉬는 부서)인가: 띄어쓰기·'부'·'팀' 빼고 비교 */
 function deptKey(x){return String(x||'').replace(/\s/g,'').replace(/(부|팀|파트)$/,'')}
 function oneDept(dept,R){const k=deptKey(dept);if(!k)return '';const L=(R&&R.one)||['기획부','영업부'];const m=L.find(x=>deptKey(x)===k);return m?deptKey(m):''}
-const api={pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
+/* Ver0.27 회사 휴가 신청서 양식 그대로 (결재란·1.대상자 인적사항·2.내용·3.연차일자·귀중) */
+function calDays(f,t){if(!f)return 0;t=t&&t>=f?t:f;return Math.round((pd(t)-pd(f))/864e5)+1}
+function formHtml(q,I){I=I||{};const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const D=s=>{if(!s)return '';const d=pd(s);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')};
+  const f=pd(q.f),t=pd(q.t||q.f);const n=calDays(q.f,q.t);
+  const per=f.getFullYear()+'년 '+(f.getMonth()+1)+'월 '+f.getDate()+'일부터 '+(t.getFullYear()!==f.getFullYear()?t.getFullYear()+'년 ':'')+(t.getMonth()+1)+'월 '+t.getDate()+'일까지 (총 '+n+'일간'+(q.d&&q.d!==n?', 연차 '+q.d+'일':'')+')';
+  const cell=(x,cls)=>'<td class="c '+(cls||'')+'">'+(x?'<span class="cd">'+E(x.l)+'</span>':'')+'</td>';
+  const row=(L,N,G)=>{let h='';for(let i=0;i<N;i++){const x=L[i];h+=cell(x,x?(x.y?'y':'w'):(i<(G||0)?'w':'b'))}return h};
+  const B=JSON.parse(JSON.stringify(I.base||{dates:[]})),X=JSON.parse(JSON.stringify(I.ext||{dates:[]}));B.dates=B.dates||[];X.dates=X.dates||[];
+  if(q.f&&!I.ok&&kindOf(q.k).cut&&I.base){const RR=I.R||{wk:true};const has=new Set(B.dates.concat(X.dates).map(x=>x.l.split(' ')[0]));let dd=+q.d||0;
+    workList(q.f,q.t||q.f,RR).forEach(d=>{const x=pd(d),l=(x.getMonth()+1)+'/'+x.getDate();if(has.has(l))return;const c={l:l+(dd>0&&dd<1?(dd==0.5?' 반':' 반반'):''),y:afterBreak(d,RR)?1:0};if(B.dates.length<(B.got||0))B.dates.push(c);else X.dates.push(c)});
+    let nb=+B.left||0,nx=+X.left||0;if(nb>=dd)nb-=dd;else{nx=Math.max(0,nx-(dd-nb));nb=0}B.left=Math.round(nb*100)/100;X.left=Math.round(nx*100)/100}
+  const S=JSON.parse(JSON.stringify(I.sub||{w:[[],[],[],[]],d:[[],[],[],[]]}));if(q.f&&!I.ok&&/대체/.test(q.k||'')){const x=pd(q.f);const L=S.d[Math.floor(x.getMonth()/3)];const l=(x.getMonth()+1)+'/'+x.getDate();if(!L.includes(l))L.push(l)}
+  const qrow=k=>[0,1,2,3].map(i=>{const L=S[k][i]||[];let h='';for(let j=0;j<4;j++)h+='<td class="c w">'+(L[j]?'<span class="cd">'+E(L[j])+'</span>':'')+'</td>';return h}).join('');
+  const kind=q.k+(q.am?' ('+q.am+(q.ht?', '+q.ht:'')+')':'');
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>휴가 신청서 '+E(q.n)+'</title><style>'+
+  'body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;margin:0;padding:24px;color:#111}.pg{max-width:780px;margin:0 auto}'+
+  '.top{display:flex;justify-content:space-between;align-items:flex-start}.top h1{font-size:34px;letter-spacing:10px;margin:50px 0 0 120px;font-weight:700}'+
+  '.ap{border-collapse:collapse;border:2px solid #000}.ap td,.ap th{border:1px solid #000;text-align:center;font-weight:400}.ap th{padding:4px 18px;font-size:15px;white-space:nowrap}.ap .g{width:26px;font-size:15px;line-height:2}.ap td{height:64px;width:90px}'+
+  'h3{font-size:17px;margin:22px 0 6px;font-weight:700}table.t{border-collapse:collapse;width:100%;border:2.5px solid #000}table.t th,table.t td{border:1px solid #000;padding:7px 9px;font-size:15px}table.t th{font-weight:400;text-align:center;white-space:nowrap;width:110px}'+
+  '.r{color:#c0392b;font-weight:700}.ct{text-align:center}.note{font-size:11px;margin:0 0 4px}'+
+  'table.y{border-collapse:collapse;width:100%;border:2.5px solid #000;table-layout:fixed}table.y th,table.y td{border:1px solid #000;font-size:12px;text-align:center;font-weight:400;height:30px;padding:0}table.y .h1{width:34px}table.y .h2{width:70px}'+
+  '.c.b{background:#c9dcef}.c.w{background:#fff}.c.y{background:#fff27a}.cd{font-size:10px}'+
+  '.end{text-align:center;margin-top:40px;font-size:17px;letter-spacing:2px}.dt{text-align:center;margin-top:30px;font-size:17px}.sg{text-align:right;margin-top:34px;font-size:17px;padding-right:20px}.to{text-align:right;margin-top:40px;font-size:26px;letter-spacing:2px}'+
+  '@media print{body{padding:0}}</style></head><body><div class="pg"><div class="top"><h1>휴가 신청서</h1><table class="ap"><tr><td class="g" rowspan="2">결<br>재</td><th>담당</th><th>대표이사</th></tr><tr><td>'+(I.ok?'':'')+'</td><td>'+(I.ok?'<span style="color:#c0392b">승인</span>':'')+'</td></tr></table></div>'+
+  '<h3>1. 대상자 인적사항</h3><table class="t"><tr><th><span class="r">*</span>성&nbsp;&nbsp;&nbsp;명</th><td>'+E(q.n)+'</td><th><span class="r">*</span>주민등록번호</th><td>'+E(q.rrn||'')+'</td></tr>'+
+  '<tr><th><span class="r">*</span>부 서 명</th><td>'+E(q.dp||'')+'</td><th>직&nbsp;&nbsp;&nbsp;&nbsp;책</th><td>'+E(q.p||'')+'</td></tr>'+
+  '<tr><th><span class="r">*</span>입사일자</th><td>'+E(D(q.hd))+'</td><th><span class="r">*</span>휴가중연락처</th><td>'+E(q.tel||'')+'</td></tr></table>'+
+  '<h3>2. 내&nbsp;&nbsp;&nbsp;&nbsp;용</h3><table class="t"><tr><th style="height:44px"><span class="r">*</span>휴가 신청기간</th><td class="ct">'+E(per)+'</td></tr><tr><th style="height:44px">휴가 구분</th><td class="ct">'+E(kind)+'</td></tr><tr><th style="height:44px">사&nbsp;&nbsp;유</th><td class="ct">'+E(q.r||'')+(q.m?'<div style="font-size:12px;color:#555">인계: '+E(q.m)+'</div>':'')+'</td></tr></table>'+
+  '<h3>3. 연차일자</h3><div class="note">신청시 연차사용일 누적하여 기입 / 연차발생시 백색 칸으로 변경 / 월요일 휴무 사용시 노랑색 칸으로 변경(1년 1회)</div>'+
+  '<table class="y"><colgroup><col class="h1"><col class="h2">'+'<col>'.repeat(16)+'</colgroup>'+
+  '<tr><th rowspan="2">기본<br>연차</th><th>잔여연차일</th><td colspan="16" style="text-align:left;padding-left:12px">'+(B.left!=null?E(B.left)+'일 / '+E(B.got||0)+'일':'일 / &nbsp;&nbsp;일')+'</td></tr><tr><th style="height:44px">휴가일</th>'+row(B.dates,16,B.got)+'</tr>'+
+  '<tr><th rowspan="2">근속<br>연차</th><th>잔여연차일</th><td colspan="16" style="text-align:left;padding-left:12px">'+(X.left!=null&&X.got?E(X.left)+'일 / '+E(X.got)+'일':'일 / &nbsp;&nbsp;일')+'</td></tr><tr><th style="height:44px">휴가일</th>'+row(X.dates,16,X.got)+'</tr>'+
+  '<tr><th rowspan="3">대체<br>근무<br>연차</th><th>휴가발생</th><td colspan="4">1분기</td><td colspan="4">2분기</td><td colspan="4">3분기</td><td colspan="4">4분기</td></tr><tr><th style="height:34px">대체근무일</th>'+qrow('w')+'</tr><tr><th style="height:34px">휴가일</th>'+qrow('d')+'</tr></table>'+
+  '<div class="end">위와 같이 휴가를 신청하오니 허가하여 주시기 바랍니다.</div><div class="dt">'+(()=>{const a=q.at?pd(String(q.at).slice(0,10)):new Date();return a.getFullYear()+'년 &nbsp;&nbsp; '+(a.getMonth()+1)+'월 &nbsp;&nbsp; '+a.getDate()+'일'})()+'</div>'+
+  '<div class="sg">신 청 인: '+E(q.n)+' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(서명)</div><div class="to">'+E(q.c||'')+' 귀중</div></div></body></html>'}
+const api={pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;
 })(this);
