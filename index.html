@@ -22,6 +22,7 @@ header img{width:34px;height:34px;border-radius:8px}
 header h1{font-size:19px;margin:0;flex:1;min-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .hb{display:flex;gap:6px;margin-left:auto}
 header .hb button{background:#fff;color:var(--g);border:0;border-radius:8px;padding:7px 10px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+/* 0.90 */.syHint{background:#eaf1fb;border:2px solid #2b5fa8;border-radius:10px;padding:12px;margin:0 0 12px;font-size:16px;line-height:1.7;color:#123}
 #upd{display:none;background:#fff8dc;border-bottom:1px solid #e8d58a;padding:8px 12px;font-size:15px}
 #upd .bar{height:8px;background:#eee;border-radius:5px;margin-top:5px;overflow:hidden}#updB{height:100%;width:0;background:var(--org)}
 #job{background:#fff;border-bottom:1px solid var(--line);padding:6px 12px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -104,6 +105,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 .holding{background-image:linear-gradient(90deg,rgba(217,130,43,.45),rgba(217,130,43,.45));background-repeat:no-repeat;background-size:0 100%;animation:fill 5s linear forwards}
 #sbox input:placeholder-shown,#sbox select.ept{background:#fffbe6}.bkt{border-collapse:collapse}.bkt th,.bkt td{border:1px solid #ddd;padding:4px 6px;white-space:nowrap}.bkt th{background:#f3f3f3}.bkt select,.bkt input{font-size:14px;padding:4px;border:1px solid #bbb;border-radius:6px}#sbox input::placeholder{color:#b0a27a;font-style:italic}
 @keyframes ctb{50%{background:#c0392b;color:#fff}}#bCt.blink{animation:ctb 1s step-end infinite}
+@keyframes syb{50%{background:#f39c12;color:#000}}#bSync.blink{animation:syb 1.2s step-end infinite}
 @keyframes fill{to{background-size:100% 100%}}
 #menu{position:fixed;z-index:350;display:none;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);overflow:hidden;min-width:260px}
 #menu button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:11px 14px;cursor:pointer;font-size:15px}
@@ -127,12 +129,12 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.88</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.90</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
     <button id="bCt" style="display:none" data-tip="[재계약 때 고칠 직원] 불러온 근로계약서를 살펴보고, 재계약 때 고쳐야 할 점이 있는 직원을 모아 보여 줍니다.&#10;살펴보는 것: 올해·내년 최저임금 미달 위험(기본급+직책수당+식대+피복비+출산보육수당), 약정 연장근로 시간이 실제 근무 시간보다 적은지, 연장근로수당 계산, 5조 ④항 연장근로 1.5배 문구, 전적 문구, 연장근무 동의 칸.&#10;아직 출력하지 않은 직원이 있으면 깜빡입니다. 직원마다 A4 한 장 메모를 출력해 직원 파일에 넣어 두었다가 재계약 때 참고하십시오.">📋 재계약 때 고칠 직원</button>
-    <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.&#10;직원 기록은 그대로 남습니다.">⟳ 업데이트</button>
+    <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;누르면 단추와 위쪽 띠에 &quot;확인 중 N%&quot;가 나오고, 새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;지금 Ver0.xx이 가장 새 판입니다&quot;라고 띠와 아래 알림에 9초 동안 보여 드립니다.&#10;직원 기록은 그대로 남습니다.">⟳ 업데이트</button>
     <button id="bInst">📌 바탕화면 바로가기</button>
   </div>
 </header>
@@ -191,10 +193,10 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script src="sync_cfg.js"></script>
 <script src="sync.js"></script>
-<script src="lawcheck.js?v=88"></script>
+<script src="lawcheck.js?v=90"></script>
 <script>
 'use strict';
-const VER='0.88',ICON_V='1';
+const VER='0.90',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -293,16 +295,16 @@ function online(){const n=db.set.user||'이 기기';let h='지금 접속: <span 
   if(window.SY&&SY.on()){const W=SY.who||{},now=Date.now();Object.keys(W).filter(k=>k!==SY.devId).sort((a,b)=>W[b].t-W[a].t).forEach(k=>{const w=W[k];const m=Math.round((now-w.t)/60000);h+=' <span class="chip" data-tip="같은 비밀번호로 함께 쓰는 다른 기기입니다. 마지막으로 기록을 맞춘 때를 보여 줍니다.">'+(m<10?'🟢 ':'⚪ ')+esc(w.n||'다른 기기')+' ('+esc(w.k||'')+', '+(m<1?'방금':m<60?m+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전')+')</span>'})}
   h+=' <span id="syncChip"></span>';$('#online').innerHTML=h;syncDraw()}
 /* 지시 12 (Ver0.40): PC·모바일 폰 함께 쓰기 (비밀번호로 잠근 암호문만 올림) */
-function syncDraw(){const c=$('#syncChip');if(!c||!window.SY)return;if(!SY.ready()){c.innerHTML='';return}
+function syncDraw(){if(typeof syncNudge==='function')syncNudge();const c=$('#syncChip');if(!c||!window.SY)return;if(!SY.ready()){c.innerHTML='';return}
   if(!SY.on()){c.innerHTML='<span class="chip" style="background:#eee" data-tip="아직 이 기기 기록만 씁니다. [☁ PC·모바일 폰 함께 쓰기]를 누르면 PC와 모바일 폰이 같은 기록을 씁니다.">☁ 함께 쓰기 꺼짐</span>';return}
   const bad=/틀림|못/.test(SY.state);const p=SY.state==='맞춤'?100:SY.pct;
   c.innerHTML='<span class="chip" style="background:'+(bad?'#fdecea':SY.state==='맞춤'?'#e7f4ee':'#fff7d6')+'" data-tip="PC·모바일 폰 함께 쓰기 상태입니다.&#10;'+esc(SY.msg||'')+'&#10;마지막으로 맞춘 때: '+esc((SY.lastAt()||'').replace('T',' ').slice(0,16))+'">☁ '+esc(SY.state||'기다림')+(SY.state&&SY.state!=='맞춤'&&!bad?' '+p+'%':'')+(bad?' — '+esc(SY.msg):'')+'</span>';
   if(SY.busy&&typeof jobSet==='function')try{jobSet('PC·모바일 폰 기록 맞추기: '+SY.msg,p)}catch(e){}}
 function openSync(){if(!SY.ready()){toast('저장소가 아직 정해지지 않았습니다',8000);return}const on=SY.on();
   openS('<h3>☁ PC·모바일 폰 함께 쓰기</h3><div class="sec"><div class="note" style="font-size:15px;line-height:1.8">PC와 모바일 폰에 <b>같은 비밀번호</b>를 한 번씩 넣으면 두 기기가 같은 직원 기록을 씁니다. 한쪽에서 고치면 몇 초 안에 다른 쪽도 저절로 바뀝니다.<br>기록은 이 기기 안에서 비밀번호로 잠근 뒤 <b>암호문으로만</b> 올라갑니다. 주민번호를 포함해 아무도(Claude도, 저장소 주인도) 비밀번호 없이는 읽을 수 없습니다.<br>처음 켤 때 이 기기 기록과 다른 기기 기록은 빠짐없이 합칩니다 (같은 직원은 하나로, 사용 내역은 모두).<br><b class="neg">비밀번호를 잊으면 인터넷 기록은 열 수 없습니다.</b> 각 기기 안의 기록은 그대로 남습니다. 종이에 적어 안전한 곳에 두십시오.</div>'+
-   (on?'<div style="font-size:16px;margin:8px 0">지금: <b>켜짐</b> · '+esc(SY.state||'')+' · '+esc(SY.msg||'')+'</div><div class="foot" style="flex-wrap:wrap"><button class="btn" id="syNow">⟳ 지금 맞추기</button><button class="btn gray" id="syOff" data-tip="이 기기에서만 함께 쓰기를 끕니다. 이 기기 기록과 인터넷의 잠긴 기록은 지워지지 않습니다.">이 기기에서 끄기</button></div>':
-   '<label style="font-size:16px">비밀번호 (6자 이상, 다른 기기와 똑같이)<input id="syPw" type="password" autocomplete="new-password" style="font-size:18px;width:100%"></label><label style="font-size:16px">한 번 더<input id="syPw2" type="password" autocomplete="new-password" style="font-size:18px;width:100%"></label><label style="font-size:15px"><input type="checkbox" id="sySee"> 비밀번호 보기</label><div class="foot"><button class="btn" id="syGo" style="font-size:17px">🔒 잠그고 함께 쓰기 시작</button></div>')+'</div>',
-   ()=>{if(on){$('#syNow').onclick=async()=>{await SY.go(true);openSync()};$('#syOff').onclick=()=>{SY.stop();online();toast('이 기기에서 함께 쓰기를 껐습니다. 기록은 그대로 있습니다',8000);closeS()};return}
+   (on?'<div style="font-size:16px;margin:8px 0">지금: <b>켜짐</b> · '+esc(SY.state||'')+' · '+esc(SY.msg||'')+'</div><div class="sec" style="border:2px solid #2b5fa8"><b style="font-size:16px">🔗 다른 대표님 기기 한 번에 연결하기</b><div class="note" style="font-size:15px;line-height:1.7">아래 QR을 모바일 폰 카메라로 찍거나, [연결 주소 복사] 뒤 다른 PC 주소창에 붙여 넣으면 비밀번호를 치지 않아도 그 기기가 같은 기록으로 연결됩니다. 한 번만 하면 그 뒤로는 저절로 맞춰집니다.<br><b class="neg">이 주소와 QR에는 비밀번호가 들어 있습니다. 대표님 기기에서만 여시고 직원에게는 절대 보내지 마십시오.</b> (직원용 연차유급휴가신청서 주소에서는 직원 기록이 보이지 않습니다.)</div><div class="foot" style="flex-wrap:wrap"><button class="btn" id="syQr">📱 연결 QR 보기</button><button class="btn" id="syLink">📋 연결 주소 복사</button></div><div id="syQrBox" style="margin-top:8px"></div></div><div class="foot" style="flex-wrap:wrap"><button class="btn" id="syNow">⟳ 지금 맞추기</button><button class="btn gray" id="syOff" data-tip="이 기기에서만 함께 쓰기를 끕니다. 이 기기 기록과 인터넷의 잠긴 기록은 지워지지 않습니다.">이 기기에서 끄기</button></div>':
+   '<div class="note" style="font-size:15px;line-height:1.7;background:#fff7d6;padding:8px;border-radius:8px"><b>순서</b><br>① 직원을 넣은 기기(PC)에서 먼저 이 창을 열고 비밀번호를 정해 [🔒 잠그고 함께 쓰기 시작]<br>② 그 기기 이 창의 [📱 연결 QR 보기] 또는 [📋 연결 주소 복사]로 이 기기를 연결 (또는 여기에 같은 비밀번호 넣기)<br>이미 다른 기기에서 켜셨다면 아래에 그 비밀번호를 똑같이 넣으면 됩니다.</div><label style="font-size:16px">비밀번호 (6자 이상, 다른 기기와 똑같이)<input id="syPw" type="password" autocomplete="new-password" style="font-size:18px;width:100%"></label><label style="font-size:16px">한 번 더<input id="syPw2" type="password" autocomplete="new-password" style="font-size:18px;width:100%"></label><label style="font-size:15px"><input type="checkbox" id="sySee"> 비밀번호 보기</label><div class="foot"><button class="btn" id="syGo" style="font-size:17px">🔒 잠그고 함께 쓰기 시작</button></div>')+'</div>',
+   ()=>{if(on){$('#syQr').onclick=()=>{const q=$('#syQrBox');if(q.innerHTML){q.innerHTML='';return}qrInto(q,syLinkUrl())};$('#syLink').onclick=()=>{cp(syLinkUrl(),'연결 주소를 복사했습니다. 대표님의 다른 PC 주소창에 붙여 넣으세요. 직원에게는 보내지 마십시오')};$('#syNow').onclick=async()=>{await SY.go(true);openSync()};$('#syOff').onclick=()=>{SY.stop();online();toast('이 기기에서 함께 쓰기를 껐습니다. 기록은 그대로 있습니다',8000);closeS()};return}
     $('#sySee').onchange=()=>{const t=$('#sySee').checked?'text':'password';$('#syPw').type=t;$('#syPw2').type=t};
     $('#syGo').onclick=async()=>{const a=$('#syPw').value,b=$('#syPw2').value;if(a.length<6){toast('비밀번호는 6자 이상으로 해 주세요',8000);return}if(a!==b){toast('두 칸의 비밀번호가 다릅니다',8000);return}
       $('#syGo').disabled=true;$('#syGo').textContent='이 비밀번호 기록을 찾는 중…';let ex=false;try{ex=await SY.exists(a)}catch(e){toast(e.message+' (인터넷을 확인해 주세요)',9000);$('#syGo').disabled=false;$('#syGo').textContent='🔒 잠그고 함께 쓰기 시작';return}
@@ -313,6 +315,22 @@ function openSync(){if(!SY.ready()){toast('저장소가 아직 정해지지 않�
       online();if(/틀림/.test(SY.state)){toast('비밀번호가 다른 기기와 다릅니다. 다시 넣어 주세요',10000);SY.stop();openSync();return}
       toast(/맞춤/.test(SY.state)?'✔ 함께 쓰기를 켰습니다. 다른 기기에도 같은 비밀번호를 넣어 주세요':SY.msg,10000);openSync()}}})}
 $('#bSync')&&($('#bSync').onclick=openSync);
+/* 0.90: 연결 주소(#sy=…)로 다른 대표님 기기를 한 번에 연결. # 뒤는 인터넷으로 보내지지 않음 */
+function syB64(t){return btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function syUnB64(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return decodeURIComponent(escape(atob(t)))}
+function syLinkUrl(){let pw='';try{pw=(JSON.parse(localStorage.getItem('al_sync')||'{}')||{}).pw||''}catch(e){}return OFFICIAL+'#sy='+syB64(pw)}
+function syHashCheck(){const m=location.hash.match(/[#&]sy=([A-Za-z0-9_-]+)/);if(!m)return;let pw='';try{pw=syUnB64(m[1])}catch(e){}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}
+  if(!pw||!window.SY||!SY.ready())return;
+  openS('<h3>☁ 대표님 기록과 연결</h3><div class="sec"><div style="font-size:16px;line-height:1.8">이 기기를 다른 대표님 기기와 <b>같은 직원 기록</b>으로 연결합니다.<br>이 기기에 이미 있는 기록도 빠짐없이 합쳐집니다 (같은 직원은 하나로).<br>대표님 기기가 아니면 [연결하지 않기]를 누르세요.</div><div class="foot"><button class="btn" id="syHy" style="font-size:17px">✔ 연결하기</button><button class="btn gray" id="syHn">연결하지 않기</button></div><div id="syHp" style="font-size:15px"></div></div>',
+   ()=>{$('#syHn').onclick=()=>closeS();$('#syHy').onclick=async()=>{$('#syHy').disabled=true;$('#syHp').textContent='연결하는 중…';
+     try{if(SY.on())SY.stop();await SY.start(pw)}catch(e){toast(e.message,10000)}online();
+     if(/틀림/.test(SY.state)){SY.stop();toast('연결 주소의 비밀번호가 맞지 않습니다. 직원을 넣은 기기에서 연결 주소를 다시 받아 주세요',12000);closeS();return}
+     closeS();render();toast(/맞춤/.test(SY.state)?'✔ 연결했습니다. 이제 이 기기도 같은 직원 기록을 봅니다 ('+db.emps.length+'명)':SY.msg,12000)}})}
+setTimeout(syHashCheck,600);window.addEventListener('hashchange',syHashCheck);
+/* 0.90: 함께 쓰기가 꺼져 있으면 단추를 반짝여 알림 */
+function syncNudge(){const b=$('#bSync');if(b&&window.SY&&SY.ready())b.classList.toggle('blink',!SY.on())}
+setTimeout(syncNudge,800);setInterval(syncNudge,15000);
 /* 지시 40 (Ver0.40): 택배 없는 날 등 회사 전체 연차유급휴가 쓰기 (아직 안 생긴 연차유급휴가는 앞당겨 사용함) */
 function openAll(){const t=today();const C=db.companies;
   openS('<h3>🚚 회사 전체 연차유급휴가 쓰기</h3><div class="sec"><div class="note" style="font-size:15px;line-height:1.7">택배 없는 날 등이나 택배사의 이슈로 연차유급휴가를 미리 사용할 수 있습니다. 고른 날 재직 중인 직원 모두에게 연차유급휴가 사용을 한 번에 넣습니다. 아직 생기지 않은 연차유급휴가는 <b>앞당겨 사용한 것</b>으로 계산되어 다음에 생기는 연차유급휴가에서 빠집니다.</div>'+
@@ -464,7 +482,7 @@ function render(){compSort();ctSeed83();ctFix88();ctBtn();
   const L=db.emps.filter(e=>(curC==='all'||e.cid===curC)&&(!e.leave||!$('#hideOut').checked||e.leave>=today()))
     .filter(e=>!q||[e.name,e.pos,e.dept,e.tel,e.tel2,(comp(e.cid)||{}).name,cFull(comp(e.cid))].join(' ').toLowerCase().includes(q))
     .sort((a,b)=>(a.hire||'9').localeCompare(b.hire||'9')||String(a.name).localeCompare(String(b.name),'ko'));
-  if(!L.length){$('#list').innerHTML='<div class="empty">'+(db.emps.length?'찾는 직원이 없습니다.':'아직 직원이 없습니다.<br>[＋ 직원 넣기]를 눌러 회사·이름·입사일을 넣으면 연차유급휴가가 바로 계산됩니다.<br>저장 없이 계산만 하려면 [⚡ 빠른 계산]을 누르세요.')+'</div>';jobIdle();return}
+  if(!L.length){$('#list').innerHTML='<div class="empty">'+(db.emps.length?'찾는 직원이 없습니다.':(window.SY&&SY.ready()&&!SY.on()?'<div class="syHint">다른 PC나 모바일 폰에서 넣은 직원이 여기 안 보이나요?<br>기록은 기기마다 따로 들어 있습니다. 직원을 넣은 기기와 <b>같은 기록</b>을 보려면 아래 단추를 누르세요.<br><button class="btn" style="background:#2b5fa8;font-size:17px;margin-top:6px" onclick="openSync()">☁ 다른 기기 기록과 같게 보기</button></div>':'')+'아직 직원이 없습니다.<br>[＋ 직원 넣기]를 눌러 회사·이름·입사일을 넣으면 연차유급휴가가 바로 계산됩니다.<br>저장 없이 계산만 하려면 [⚡ 빠른 계산]을 누르세요.')+'</div>';jobIdle();return}
   const rows=L.map(e=>{const r=calcE(e);return {e,r}});
   const both=L.map(e=>calcBoth(e));
   const cell=(x,k,b)=>'<td class="num'+(b.best===k?' best':'')+'">'+n2(x.curGot)+'</td><td class="num left'+(x.live<0?' neg':'')+(b.best===k?' best':'')+'">'+n2(x.live)+'</td>';
@@ -1128,10 +1146,17 @@ function runUpd(v){lsS('al_upd_done',v);const fs=['./','index.html','calc.js','s
 /* 모바일 폰 앱판: 바로가기·앱 새 판은 앱이 맡음 */
 if(window.ALApp){$('#bInst').onclick=ev=>{ev.stopImmediatePropagation();ALApp.shortcut()};window.alAppUpd=(t,p)=>updShow(t,p)}
 $('#bLaw').onclick=()=>{if(!window.LC){toast('법 규정 검토 부품을 받지 못했습니다. 인터넷 연결을 확인해 주세요',8000);return}const I=LC.open();const b=I.filter(x=>x.r==='bad').length,w=I.filter(x=>x.r==='warn').length;lastJob='법 규정 검토 (법과 다름 '+b+'건, 고칠 점 '+w+'건)';setTimeout(jobIdle,5000)};
-$('#bUpdNow').onclick=()=>{if(window.ALApp)ALApp.updateNow();if(updRun){toast('이미 새 판으로 바꾸는 중입니다');return}const b=$('#bUpdNow');b.textContent='⟳ 확인 중…';b.disabled=true;const back=()=>{b.textContent='⟳ 업데이트';b.disabled=false};
-  getVer().then(j=>{back();if(!j||!j.ver){toast('새 판을 확인하지 못했습니다. 인터넷을 확인해 주세요',7000);return}
-    if(verCmp(j.ver,VER)<=0){toast('지금 쓰는 Ver'+VER+'가 최신판입니다',6000);return}
-    if(!LIVE){toast('새 판 Ver'+j.ver+'이 있습니다. 인터넷 주소('+OFFICIAL+')로 열면 저절로 바뀝니다',9000);return}updRun=true;runUpd(j.ver)}).catch(()=>{back();toast('새 판을 확인하지 못했습니다. 인터넷을 확인해 주세요',7000)})};
+/* 0.89: [⟳ 업데이트]를 누르면 확인 % 와 결과를 눈에 띄게 보여 줌 */
+let updHide=0;
+function updSay(t,p,ms){clearTimeout(updHide);updShow(t,p);if(ms)updHide=setTimeout(()=>{if(!updRun){$('#upd').style.display='none';jobIdle()}},ms)}
+$('#bUpdNow').onclick=()=>{if(window.ALApp)try{ALApp.updateNow()}catch(x){}if(updRun){toast('이미 새 판으로 바꾸는 중입니다');return}const b=$('#bUpdNow');b.textContent='⟳ 확인 중 0%';b.disabled=true;
+  let p=0;const tk=setInterval(()=>{p=Math.min(90,p+15);b.textContent='⟳ 확인 중 '+p+'%';updSay('새 판이 있는지 확인하는 중 '+p+'% (지금 Ver'+VER+')',p)},200);
+  updSay('새 판이 있는지 확인하는 중 0% (지금 Ver'+VER+')',0);
+  const end=(bt,t,ms)=>{clearInterval(tk);b.textContent=bt;setTimeout(()=>{b.textContent='⟳ 업데이트';b.disabled=false},5000);updSay(t,100,ms);toast(t,ms)};
+  Promise.all([getVer(),new Promise(r=>setTimeout(r,1200))]).then(([j])=>{if(!j||!j.ver){end('⚠ 확인 못 함','새 판을 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.',9000);return}
+    if(verCmp(j.ver,VER)<=0){end('✔ 최신판','확인 100% ✔ 지금 Ver'+VER+'이 가장 새 판입니다. 바꿀 것이 없습니다.',9000);return}
+    if(!LIVE){end('새 판 있음','새 판 Ver'+j.ver+'이 있습니다. 인터넷 주소('+OFFICIAL+')로 열면 저절로 바뀝니다.',10000);return}
+    clearInterval(tk);b.textContent='⟳ 바꾸는 중';updRun=true;runUpd(j.ver)}).catch(()=>end('⚠ 확인 못 함','새 판을 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.',9000))};
 setInterval(()=>checkUpd(),30*60000);checkUpd(true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()});
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
