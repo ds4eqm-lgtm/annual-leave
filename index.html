@@ -127,7 +127,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.78</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.79</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -191,10 +191,10 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script src="sync_cfg.js"></script>
 <script src="sync.js"></script>
-<script src="lawcheck.js?v=78"></script>
+<script src="lawcheck.js?v=79"></script>
 <script>
 'use strict';
-const VER='0.78',ICON_V='1';
+const VER='0.79',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -330,7 +330,7 @@ function openAll(){const t=today();const C=db.companies;
       const ids=[...$('#aL').querySelectorAll('[data-ae]')].filter(x=>x.checked).map(x=>x.dataset.ae);if(!ids.length){toast('넣을 직원을 체크해 주세요');return}
       const g='all'+uid();change('회사 전체 연차유급휴가 쓰기: '+AL.dot(AL.pd(d))+' '+(am?am+' ':'')+AL.kLabel(k)+' '+ids.length+'명 ('+r+')',()=>{ids.forEach(id=>{const e=emp(id);if(!e)return;e.uses=e.uses||[];const u={id:uid(),d,kind:k,days:+n,memo:r+' (회사 전체)',grp:g};if(am)u.am=am;e.uses.push(u)})});
       toast(ids.length+'명에게 '+AL.dot(AL.pd(d))+' '+AL.kLabel(k)+'을(를) 넣었습니다. [↶ 되돌리기]로 한 번에 되돌릴 수 있습니다',10000);consPick(d,k,am,r,ids)}})}
-/* Ver0.78 회사 지정일 개별 동의서: 회사 소속별로 한 장씩 (오늘까세 → 새로고침 → 현대상사) */
+/* Ver0.73 회사 지정일 개별 동의서: 회사 소속별로 한 장씩 (오늘까세 → 새로고침 → 현대상사) */
 function consGroups(d,k,am,r,ids){const M={};ids.forEach(id=>{const e=emp(id);if(!e)return;const c=comp(e.cid);const key=c?c.id:'';(M[key]=M[key]||{co:c,L:[]}).L.push({n:e.name,dp:e.dept||'',p:e.pos||''})});
   return Object.values(M).sort((a,b)=>compRank(a.co)-compRank(b.co)).map(g=>({c:g.co?cFull(g.co):'',d,k,am,r,L:g.L.sort((x,y)=>String(x.dp).localeCompare(String(y.dp))||String(x.n).localeCompare(String(y.n)))}))}
 function consPrint(G){const h=AL.consentSheet(G);const w=window.ALApp?{document:{write(x){ALApp.print(x,'개별 동의서')},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
@@ -345,28 +345,28 @@ function consAgain(g){let d,k,am,r;const ids=[];db.emps.forEach(e=>(e.uses||[]).
 $('#bAll')&&($('#bAll').onclick=openAll);
 /* Ver0.76 직원 정보 한꺼번에 넣기 (이미 넣은 직원 포함): 부서·출근·퇴근·점심·주민번호·전화번호 */
 function openBulk(){const t=today();const L=db.emps.filter(e=>!(e.leave&&e.leave<t)).sort((a,b)=>compRank(comp(a.cid))-compRank(comp(b.cid))||String(a.name).localeCompare(String(b.name)));
-  const dsel=(e)=>'<select data-b="dept" class="'+(e.dept?'':'ept')+'"><option value="">(고르기)</option>'+deptList(e.dept).map(d=>'<option'+(d===e.dept?' selected':'')+'>'+esc(d)+'</option>').join('')+'<option value="__add">＋ 부서 추가</option></select>';
+  const dsel=(e,k)=>optSelHtml(k||'dept',e[k||'dept']||'','data-b="'+(k||'dept')+'"');
   const tsel=(e,k)=>'<select data-b="'+k+'" class="'+(e[k]?'':'ept')+'">'+tmOpts(e[k]||'',/^l/.test(k)?'(없음)':'(고르기)')+'</select>';
-  openS('<h3>📝 직원 정보 한꺼번에 넣기 ('+L.length+'명)</h3><div class="sec"><div class="note" style="font-size:15px;line-height:1.7">부서와 시각은 드롭다운에서 고르고, 주민번호·전화번호는 칸을 눌러 적으십시오. 고치는 즉시 저장됩니다 (잘못 고쳤으면 [↶ 되돌리기]). <b style="background:#fffbe6">노란 칸</b>은 아직 비어 있는 칸입니다. 주민번호는 가려서 보여 주며, 새로 적으면 바뀝니다.</div>'+
+  openS('<h3>📝 직원 정보 한꺼번에 넣기 ('+L.length+'명)</h3><div class="sec"><div class="note" style="font-size:15px;line-height:1.7">직위·부서와 시각은 드롭다운에서 고르고, 주민번호·전화번호는 칸을 눌러 적으십시오. 고치는 즉시 저장됩니다 (잘못 고쳤으면 [↶ 되돌리기]). <b style="background:#fffbe6">노란 칸</b>은 아직 비어 있는 칸입니다. 주민번호는 가려서 보여 주며, 새로 적으면 바뀝니다.</div>'+
    '<div id="bkAdd" style="display:none;gap:6px;align-items:center;margin:6px 0"><span id="bkAddT" style="font-size:15px"></span><input id="bkAddN" placeholder="새 부서 이름 (예: 물류부)" style="flex:1"><button class="btn" id="bkAddGo">더하기</button><button class="btn gray" id="bkAddNo">그만두기</button></div>'+
-   '<div style="overflow:auto;max-height:65vh"><table class="bkt" id="bkT" style="min-width:980px;font-size:14px"><tr><th>회사</th><th>이름</th><th>부서</th><th>출근</th><th>퇴근</th><th>점심 시작</th><th>점심 끝</th><th>주민번호</th><th>전화번호</th></tr>'+
-   L.map(e=>'<tr data-e="'+e.id+'"><td>'+esc((comp(e.cid)||{}).name||'')+'</td><td><b>'+esc(e.name)+'</b></td><td>'+dsel(e)+'</td><td>'+tsel(e,'ws')+'</td><td>'+tsel(e,'we')+'</td><td>'+tsel(e,'ls')+'</td><td>'+tsel(e,'le')+'</td><td><input data-b="rrn" inputmode="numeric" autocomplete="off" style="width:200px" placeholder="'+(e.rrn?esc(maskRrn(e.rrn))+' (입력됨)':'예: 900101-1234567')+'"></td><td><input data-b="tel" inputmode="tel" style="width:140px" value="'+esc(e.tel||e.tel2||'')+'" placeholder="예: 010-0000-0000"></td></tr>').join('')+'</table></div></div>',
+   '<div style="overflow:auto;max-height:65vh"><table class="bkt" id="bkT" style="min-width:1080px;font-size:14px"><tr><th>회사</th><th>이름</th><th>직위</th><th>부서</th><th>출근</th><th>퇴근</th><th>점심 시작</th><th>점심 끝</th><th>주민번호</th><th>전화번호</th></tr>'+
+   L.map(e=>'<tr data-e="'+e.id+'"><td>'+esc((comp(e.cid)||{}).name||'')+'</td><td><b>'+esc(e.name)+'</b></td><td>'+dsel(e,'pos')+'</td><td>'+dsel(e)+'</td><td>'+tsel(e,'ws')+'</td><td>'+tsel(e,'we')+'</td><td>'+tsel(e,'ls')+'</td><td>'+tsel(e,'le')+'</td><td><input data-b="rrn" inputmode="numeric" autocomplete="off" style="width:200px" placeholder="'+(e.rrn?esc(maskRrn(e.rrn))+' (입력됨)':'예: 900101-1234567')+'"></td><td><input data-b="tel" inputmode="tel" style="width:140px" value="'+esc(e.tel||e.tel2||'')+'" placeholder="예: 010-0000-0000"></td></tr>').join('')+'</table></div></div>',
    ()=>{const T=$('#bkT');let addSel=null;
-    const put=(e,k,v,el)=>{const lab={dept:'부서',ws:'출근',we:'퇴근',ls:'점심 시작',le:'점심 끝',rrn:'주민번호',tel:'전화번호'}[k];
+    const put=(e,k,v,el)=>{const lab={pos:'직위',dept:'부서',ws:'출근',we:'퇴근',ls:'점심 시작',le:'점심 끝',rrn:'주민번호',tel:'전화번호'}[k];
       if(k==='rrn'){const d=v.replace(/[^0-9]/g,'');if(!d)return;if(d.length!==13)toast('주민번호는 13자리입니다 (지금 '+d.length+'자리). 그대로 저장합니다',7000);v=d}
       const f=k==='tel'&&!e.tel&&e.tel2&&v===e.tel2?null:k;if(!f)return;
       change(e.name+' '+lab+' 고침',()=>{e[f]=v});if(el){el.classList.toggle('ept',!v);if(k==='rrn'){el.value='';el.placeholder=maskRrn(v)+' (입력됨)'}}toast(e.name+' '+lab+' 저장했습니다',3000)};
     T.querySelectorAll('[data-b]').forEach(el=>el.onchange=()=>{const e=emp(el.closest('tr').dataset.e);const k=el.dataset.b;
-      if(k==='dept'&&el.value==='__add'){addSel=el;$('#bkAdd').style.display='flex';$('#bkAddT').textContent=e.name+':';$('#bkAddN').focus();return}
+      if((k==='dept'||k==='pos')&&el.value==='__add'){addSel=el;$('#bkAdd').style.display='flex';$('#bkAddT').textContent=e.name+' 새 '+OPTK[k].lab+':';$('#bkAddN').placeholder='새 '+OPTK[k].lab+' 이름 (예: '+OPTK[k].ex+')';$('#bkAddN').focus();return}
       put(e,k,el.value.trim(),el)});
-    const add=()=>{const v=$('#bkAddN').value.trim();if(!v){toast('새 부서 이름을 적어 주세요');return}if(!deptList().includes(v))db.set.depts=(db.set.depts&&db.set.depts.length?db.set.depts:['기획부','영업부']).concat(v);
-      T.querySelectorAll('select[data-b="dept"]').forEach(x=>{if(![...x.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;x.insertBefore(o,x.querySelector('option[value="__add"]'))}});
-      if(addSel){addSel.value=v;put(emp(addSel.closest('tr').dataset.e),'dept',v,addSel)}$('#bkAdd').style.display='none';$('#bkAddN').value='';addSel=null};
+    const add=()=>{const v=$('#bkAddN').value.trim();if(!addSel)return;const k=addSel.dataset.b;if(!v){toast('새 '+OPTK[k].lab+' 이름을 적어 주세요');return}optAdd(k,v);
+      T.querySelectorAll('select[data-b="'+k+'"]').forEach(x=>{if(![...x.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;x.insertBefore(o,x.querySelector('option[value="__add"]'))}});
+      addSel.value=v;put(emp(addSel.closest('tr').dataset.e),k,v,addSel);$('#bkAdd').style.display='none';$('#bkAddN').value='';addSel=null};
     $('#bkAddGo').onclick=add;$('#bkAddN').onkeydown=ev=>{if(ev.key==='Enter')add()};
-    $('#bkAddNo').onclick=()=>{if(addSel){const e=emp(addSel.closest('tr').dataset.e);addSel.value=e.dept||''}$('#bkAdd').style.display='none';addSel=null}})}
+    $('#bkAddNo').onclick=()=>{if(addSel){const e=emp(addSel.closest('tr').dataset.e);addSel.value=e[addSel.dataset.b]||''}$('#bkAdd').style.display='none';addSel=null}})}
 $('#bBulk')&&($('#bBulk').onclick=openBulk);
 
-/* ---------- Ver0.78 재계약 때 고칠 직원 (근로계약서 검사 AL.ctCheck) ---------- */
+/* ---------- Ver0.74 재계약 때 고칠 직원 (근로계약서 검사 AL.ctCheck) ---------- */
 function ctList(){const t=today();return db.emps.filter(e=>e.ct&&e.ct.bad>0&&!e.ctDone&&!(e.leave&&e.leave<t)).sort((a,b)=>compRank(comp(a.cid))-compRank(comp(b.cid))||String(a.name).localeCompare(String(b.name)))}
 function ctBtn(){const b=$('#bCt');if(!b)return;const L=ctList();b.style.display=L.length?'':'none';b.textContent='📋 재계약 때 고칠 직원 '+L.length;b.classList.toggle('blink',L.some(e=>!e.ctPr))}
 function ctMemo(L){const E=esc;const won=n=>Math.round(n||0).toLocaleString('ko-KR');
@@ -518,20 +518,26 @@ function addCompany(){ask('회사 더하기','회사 이름','',v=>{if(!v){toast
   const id='c'+uid();change('회사 더함: '+v,()=>db.companies.push({id,name:v}));curC=id;lsS('al_tab',id);closeS()})}
 
 /* ---------- 직원 상세 ---------- */
-/* Ver0.78 부서 칸 = 드롭다운 (기본 기획부·영업부, [＋ 부서 추가]로 더함, db.set.depts) */
-function deptList(cur){const L=(db.set.depts&&db.set.depts.length?db.set.depts:['기획부','영업부']).slice();db.emps.forEach(x=>{if(x.dept&&!L.includes(x.dept))L.push(x.dept)});if(cur&&!L.includes(cur))L.push(cur);return L}
-function deptField(v){v=v||'';return '<label data-tip="부서를 목록에서 고릅니다. 목록에 없으면 맨 아래 [＋ 부서 추가]를 골라 새 부서 이름을 적고 [더하기]를 누르십시오. 더한 부서는 다음부터 모든 직원의 목록에 나옵니다.&#10;기획부·영업부는 같은 날 한 사람만 연차유급휴가를 사용하는 규칙(휴가 규칙 ①)에 쓰입니다.">부서<select id="eDeptS">'+
-  '<option value=""'+(v?'':' selected')+'>(고르기)</option>'+deptList(v).map(d=>'<option'+(d===v?' selected':'')+'>'+esc(d)+'</option>').join('')+'<option value="__add">＋ 부서 추가</option></select>'+
-  '<span id="eDeptA" style="display:none;gap:4px;margin-top:4px"><input id="eDeptN" placeholder="새 부서 이름 (예: 물류부)" style="flex:1;min-width:0"><button type="button" class="btn" id="eDeptGo" style="padding:4px 10px">더하기</button></span><input type="hidden" data-f="dept" value="'+esc(v)+'"></label>'}
-function deptWire(box){const S=box.querySelector('#eDeptS');if(!S)return;const H=box.querySelector('[data-f="dept"]'),A=box.querySelector('#eDeptA'),N=box.querySelector('#eDeptN');let last=S.value;
+/* Ver0.75 부서 칸, Ver0.79 직위 칸 = 드롭다운 (목록 + [＋ 추가], db.set.depts / db.set.poss) */
+const OPTK={dept:{set:'depts',def:['기획부','영업부'],lab:'부서',ex:'물류부',tip:'부서를 목록에서 고릅니다. 목록에 없으면 맨 아래 [＋ 부서 추가]를 골라 새 부서 이름을 적고 [더하기]를 누르십시오. 더한 부서는 다음부터 모든 직원의 목록에 나옵니다.&#10;기획부·영업부는 같은 날 한 사람만 연차유급휴가를 사용하는 규칙(휴가 규칙 ①)에 쓰입니다.'},
+  pos:{set:'poss',def:['수습사원','사원','주임','대리','과장','차장','부장','이사','대표'],lab:'직위',ex:'팀장',tip:'직위(직급)를 목록에서 고릅니다. 목록은 낮은 직급부터 수습사원 → 사원 → 주임 → 대리 → 과장 → 차장 → 부장 → 이사 → 대표 순서입니다.&#10;목록에 없으면 맨 아래 [＋ 직위 추가]를 골라 새 직위를 적고 [더하기]를 누르십시오. 더한 직위는 모든 직원의 목록에 나옵니다.'}};
+function optBase(k){const c=OPTK[k];return db.set[c.set]&&db.set[c.set].length?db.set[c.set]:c.def}
+function optList(k,cur){const L=optBase(k).slice();db.emps.forEach(x=>{if(x[k]&&!L.includes(x[k]))L.push(x[k])});if(cur&&!L.includes(cur))L.push(cur);return L}
+function optAdd(k,v){if(!optList(k).includes(v)||!optBase(k).includes(v)){db.set[OPTK[k].set]=optBase(k).concat(v);save(OPTK[k].lab+' 더함: '+v,true)}}
+const deptList=cur=>optList('dept',cur);
+function optSelHtml(k,v,attr){return '<select '+attr+' class="'+(v?'':'ept')+'"><option value=""'+(v?'':' selected')+'>(고르기)</option>'+optList(k,v).map(d=>'<option'+(d===v?' selected':'')+'>'+esc(d)+'</option>').join('')+'<option value="__add">＋ '+OPTK[k].lab+' 추가</option></select>'}
+function optField(k,v){v=v||'';const c=OPTK[k];return '<label data-tip="'+c.tip+'">'+c.lab+optSelHtml(k,v,'id="oS_'+k+'"')+
+  '<span id="oA_'+k+'" style="display:none;gap:4px;margin-top:4px"><input id="oN_'+k+'" placeholder="새 '+c.lab+' 이름 (예: '+c.ex+')" style="flex:1;min-width:0"><button type="button" class="btn" id="oG_'+k+'" style="padding:4px 10px">더하기</button></span><input type="hidden" data-f="'+k+'" value="'+esc(v)+'"></label>'}
+const deptField=v=>optField('dept',v);
+function optWire(box,k){const S=box.querySelector('#oS_'+k);if(!S)return;const H=box.querySelector('[data-f="'+k+'"]'),A=box.querySelector('#oA_'+k),N=box.querySelector('#oN_'+k);let last=S.value;const lab=OPTK[k].lab;
   const setV=v=>{H.value=v;H.dispatchEvent(new Event('change'))};
-  S.onchange=()=>{if(S.value==='__add'){A.style.display='flex';N.focus();return}A.style.display='none';last=S.value;setV(S.value)};
-  const add=()=>{const v=N.value.trim();if(!v){toast('새 부서 이름을 적어 주세요');N.focus();return}
-    const L=deptList();if(!L.includes(v)){db.set.depts=(db.set.depts&&db.set.depts.length?db.set.depts:['기획부','영업부']).concat(v);save('부서 더함: '+v,true)}
+  S.onchange=()=>{if(S.value==='__add'){A.style.display='flex';N.focus();return}A.style.display='none';last=S.value;S.classList.toggle('ept',!S.value);setV(S.value)};
+  const add=()=>{const v=N.value.trim();if(!v){toast('새 '+lab+' 이름을 적어 주세요');N.focus();return}optAdd(k,v);
     if(![...S.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;S.insertBefore(o,S.querySelector('option[value="__add"]'))}
-    S.value=v;last=v;A.style.display='none';N.value='';setV(v);toast(v+' 부서를 더했습니다',5000)};
-  box.querySelector('#eDeptGo').onclick=add;N.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();add()}if(ev.key==='Escape'){A.style.display='none';S.value=last}}}
-/* Ver0.78 출근·퇴근·점심 시각 = 드롭다운 (05:00~23:30, 30분 간격, 다른 시각이면 그대로 목록에 더함) */
+    S.value=v;last=v;S.classList.remove('ept');A.style.display='none';N.value='';setV(v);toast(v+' '+lab+'을(를) 더했습니다',5000)};
+  box.querySelector('#oG_'+k).onclick=add;N.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();add()}if(ev.key==='Escape'){A.style.display='none';S.value=last}}}
+function deptWire(box){optWire(box,'dept');optWire(box,'pos')}
+/* Ver0.77 출근·퇴근·점심 시각 = 드롭다운 (05:00~23:30, 30분 간격, 다른 시각이면 그대로 목록에 더함) */
 const TM_OPT=(()=>{const o=[];for(let m=300;m<=1410;m+=30)o.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return o})();
 const TM_TIP={ws:'출근 시각을 고릅니다 (30분 간격). 근로계약서를 불러오면 저절로 채웁니다.&#10;반차 시각을 나누는 기준이 됩니다.',we:'퇴근 시각을 고릅니다 (30분 간격).&#10;출근~퇴근에서 점심을 뺀 시간이 하루 일하는 시간입니다.',ls:'점심(휴게) 시작 시각을 고릅니다. 점심이 없으면 (점심 없음)을 고르십시오.',le:'점심(휴게) 끝 시각을 고릅니다. 점심이 없으면 (점심 없음)을 고르십시오.'};
 function tmOpts(v,none){v=v||'';const L=TM_OPT.slice();if(v&&!L.includes(v)){L.push(v);L.sort()}return '<option value=""'+(v?'':' selected')+'>'+none+'</option>'+L.map(t=>'<option'+(t===v?' selected':'')+'>'+t+'</option>').join('')}
@@ -546,7 +552,7 @@ function openEmp(id,isNew,preset){
   (draft?'<div class="drop" id="eDrop" data-tip="이 직원의 폴더나 근로계약서·이력서·명부 파일을 여기에 끌어다 놓거나 아래 단추로 고르세요.&#10;파일을 열어 이름·주민번호·전화번호·주소·입사일 등을 찾아 아래 빈 칸에 채웁니다 (이미 적은 칸은 그대로 둡니다).&#10;회사는 위 소속 회사 칸에서 고른 회사로 넣습니다.&#10;파일에 여러 사람이 있으면 사람 고르기 화면이 나옵니다.">📂 이 직원 폴더나 근로계약서를 여기에 끌어다 놓으세요<div class="r"><button class="btn org sm" type="button" id="eFold">📁 폴더에서 가져오기</button><button class="btn org sm" type="button" id="eFile">📄 파일에서 가져오기</button></div></div>':'')+
   '<div class="grid">'+
    '<label data-tip="이 직원이 속한 회사입니다. 회사는 목록 위 [＋ 회사]로 더합니다.">소속 회사<select data-f="cid">'+copts+'</select>'+(draft?'':'<button type="button" class="btn sm org noprint" id="bMove" style="margin-top:4px" data-tip="이 직원을 다른 회사로 옮깁니다 (예: 오늘까세 → 새로고침).&#10;입사일과 근속은 그대로 이어지고, 쌓인 연차유급휴가와 사용 내역도 그대로 따라갑니다.&#10;옮긴 날짜와 회사가 [회사 이동 이력]에 남습니다.">🏢 회사 옮기기</button><div id="mvBox"></div>')+(e.moves&&e.moves.length?'<div class="note">회사 이동 이력: '+e.moves.map(m=>AL.dot(AL.pd(m.d))+' '+esc(m.fn)+' → '+esc(m.tn)).join(', ')+'</div>':'')+'</label>'+
-   field('name','이름',e.name,'data-tip="직원 이름"')+field('pos','직위',e.pos,'placeholder="예: 대리"')+deptField(e.dept)+
+   field('name','이름',e.name,'data-tip="직원 이름"')+optField('pos',e.pos)+deptField(e.dept)+
    '<div class="w2" style="grid-column:1/-1;border:1px dashed var(--line);border-radius:8px;padding:6px 8px" data-tip="근로계약서의 근무 시간입니다. 계약서를 불러오면 저절로 채웁니다.&#10;이 시간으로 오전 반차·오후 반차·반반차의 시각을 정합니다.&#10;점심이 없으면 점심 칸을 비워 두세요.&#10;반차 나누는 시각을 따로 정하려면 [반차 나누는 시각]에 적으세요 (예: 13:30)."><b>근무 시간 (반차 기준)</b><div class="grid" style="margin-top:4px">'+tmField('ws','출근',e.ws)+tmField('we','퇴근',e.we)+tmField('ls','점심 시작',e.ls)+tmField('le','점심 끝',e.le)+field('hs','반차 나누는 시각',e.hs,'placeholder="저절로 (예: 13:30)" inputmode="numeric"')+'</div><div class="note" id="halfT" style="white-space:pre-line">'+esc(halfText(e))+'</div></div>'+
    '<label data-tip="주민등록번호. 고용노동부에 노무 처리를 할 때 참고 자료가 됩니다.&#10;이 기기에만 저장되고 목록·엑셀·인쇄에는 뒤 6자리를 가립니다.&#10;👁 를 누르면 10초 동안 전부 보입니다.">주민번호<span class="rr"><input data-f="rrn" id="rrnI" value="'+esc(maskRrn(e.rrn))+'" data-real="'+esc(e.rrn||'')+'" placeholder="예: 900101-1234567 (눌러서 입력)" inputmode="numeric" autocomplete="off"><button type="button" id="rrnEye">👁</button></span></label>'+
    field('tel','전화번호 (회사·업무)',e.tel,'inputmode="tel" placeholder="예: 010-0000-0000 (눌러서 입력)"')+
