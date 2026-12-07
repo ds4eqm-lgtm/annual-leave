@@ -127,7 +127,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.77</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.78</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -191,10 +191,10 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script src="sync_cfg.js"></script>
 <script src="sync.js"></script>
-<script src="lawcheck.js?v=77"></script>
+<script src="lawcheck.js?v=78"></script>
 <script>
 'use strict';
-const VER='0.77',ICON_V='1';
+const VER='0.78',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -330,7 +330,7 @@ function openAll(){const t=today();const C=db.companies;
       const ids=[...$('#aL').querySelectorAll('[data-ae]')].filter(x=>x.checked).map(x=>x.dataset.ae);if(!ids.length){toast('넣을 직원을 체크해 주세요');return}
       const g='all'+uid();change('회사 전체 연차유급휴가 쓰기: '+AL.dot(AL.pd(d))+' '+(am?am+' ':'')+AL.kLabel(k)+' '+ids.length+'명 ('+r+')',()=>{ids.forEach(id=>{const e=emp(id);if(!e)return;e.uses=e.uses||[];const u={id:uid(),d,kind:k,days:+n,memo:r+' (회사 전체)',grp:g};if(am)u.am=am;e.uses.push(u)})});
       toast(ids.length+'명에게 '+AL.dot(AL.pd(d))+' '+AL.kLabel(k)+'을(를) 넣었습니다. [↶ 되돌리기]로 한 번에 되돌릴 수 있습니다',10000);consPick(d,k,am,r,ids)}})}
-/* Ver0.77 회사 지정일 개별 동의서: 회사 소속별로 한 장씩 (오늘까세 → 새로고침 → 현대상사) */
+/* Ver0.78 회사 지정일 개별 동의서: 회사 소속별로 한 장씩 (오늘까세 → 새로고침 → 현대상사) */
 function consGroups(d,k,am,r,ids){const M={};ids.forEach(id=>{const e=emp(id);if(!e)return;const c=comp(e.cid);const key=c?c.id:'';(M[key]=M[key]||{co:c,L:[]}).L.push({n:e.name,dp:e.dept||'',p:e.pos||''})});
   return Object.values(M).sort((a,b)=>compRank(a.co)-compRank(b.co)).map(g=>({c:g.co?cFull(g.co):'',d,k,am,r,L:g.L.sort((x,y)=>String(x.dp).localeCompare(String(y.dp))||String(x.n).localeCompare(String(y.n)))}))}
 function consPrint(G){const h=AL.consentSheet(G);const w=window.ALApp?{document:{write(x){ALApp.print(x,'개별 동의서')},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
@@ -366,7 +366,7 @@ function openBulk(){const t=today();const L=db.emps.filter(e=>!(e.leave&&e.leave
     $('#bkAddNo').onclick=()=>{if(addSel){const e=emp(addSel.closest('tr').dataset.e);addSel.value=e.dept||''}$('#bkAdd').style.display='none';addSel=null}})}
 $('#bBulk')&&($('#bBulk').onclick=openBulk);
 
-/* ---------- Ver0.77 재계약 때 고칠 직원 (근로계약서 검사 AL.ctCheck) ---------- */
+/* ---------- Ver0.78 재계약 때 고칠 직원 (근로계약서 검사 AL.ctCheck) ---------- */
 function ctList(){const t=today();return db.emps.filter(e=>e.ct&&e.ct.bad>0&&!e.ctDone&&!(e.leave&&e.leave<t)).sort((a,b)=>compRank(comp(a.cid))-compRank(comp(b.cid))||String(a.name).localeCompare(String(b.name)))}
 function ctBtn(){const b=$('#bCt');if(!b)return;const L=ctList();b.style.display=L.length?'':'none';b.textContent='📋 재계약 때 고칠 직원 '+L.length;b.classList.toggle('blink',L.some(e=>!e.ctPr))}
 function ctMemo(L){const E=esc;const won=n=>Math.round(n||0).toLocaleString('ko-KR');
@@ -472,6 +472,18 @@ let curEmp=null;
 function openS(html,after){$('#sbox').innerHTML='<button class="btn gray sm noprint" id="sX">닫기 ✕</button>'+html;$('#sheet').classList.add('on');$('#sX').onclick=closeS;if(after)after();$('#sheet').scrollTop=0}
 function closeS(){$('#sheet').classList.remove('on');window._draftNow=null;curEmp=null;render()}
 $('#sheet').addEventListener('mousedown',e=>{if(e.target.id==='sheet')closeS()});
+/* Ver0.78 직원 지우기: 동명이인 고려 (고유 번호 id로 이 한 사람만 지움, 누구인지 보여 주고 같은 이름이 또 있으면 알림) */
+function empCard(x,hl){const c=comp(x.cid);const n=(x.uses||[]).length;return '<div style="border:'+(hl?'2px solid #c0392b':'1px solid var(--line)')+';border-radius:8px;padding:6px 10px;margin:4px 0;font-size:15px;line-height:1.7">'+(hl?'<b style="color:#c0392b">지울 직원</b> · ':'')+'<b>'+esc(x.name)+'</b> · '+esc(c?cFull(c):'회사 없음')+(x.dept?' · '+esc(x.dept):'')+(x.pos?' · '+esc(x.pos):'')+'<br>입사일 '+(x.hire?AL.dot(AL.pd(x.hire)):'없음')+(x.leave?' · 퇴사일 '+AL.dot(AL.pd(x.leave)):'')+(x.rrn?' · 주민번호 '+esc(maskRrn(x.rrn)):'')+(x.tel||x.tel2?' · 전화 '+esc(x.tel||x.tel2):'')+' · 사용 기록 '+n+'건</div>'}
+function delEmp(e){const same=db.emps.filter(x=>x.id!==e.id&&x.name===e.name);
+  openS('<h3>🗑 직원 지우기</h3><div class="sec">'+empCard(e,true)+
+   (same.length?'<div class="note neg" style="font-size:15px;line-height:1.7;margin-top:8px">⚠ 이름이 같은 직원(동명이인)이 '+same.length+'명 더 있습니다. 아래 직원은 <b>지우지 않습니다</b>. 위 빨간 칸의 직원 한 사람만 지웁니다.</div>'+same.map(x=>empCard(x,false)).join(''):'')+
+   '<label style="display:block;margin-top:10px;font-size:15px">지우려면 이름 <b>'+esc(e.name)+'</b> 을(를) 똑같이 써 주세요 (↶ 되돌리기로 살릴 수 있습니다)<input id="delN" autocomplete="off" style="width:100%;font-size:17px"></label>'+
+   '<div class="foot"><button class="btn" id="delGo" style="background:#c0392b" data-tip="위 빨간 칸의 직원 한 사람만 지웁니다. 이름이 같은 다른 직원은 그대로 둡니다.">🗑 이 직원만 지우기</button><button class="btn gray" id="delNo">취소</button></div></div>',
+   ()=>{$('#delN').focus();$('#delNo').onclick=()=>openEmp(e.id);
+    const go=()=>{if($('#delN').value.trim()!==e.name){toast('이름이 달라 지우지 않았습니다');$('#delN').focus();return}
+      const id=e.id;change('직원 지움: '+e.name+(same.length?' ('+((comp(e.cid)||{}).name||'')+', 입사 '+(e.hire||'-')+')':''),()=>{db.emps=db.emps.filter(x=>x.id!==id)});closeS();
+      toast(e.name+' 을(를) 지웠습니다'+(same.length?' (이름이 같은 다른 직원 '+same.length+'명은 그대로 있습니다)':'')+'. ↶ 되돌리기로 살릴 수 있습니다',9000)};
+    $('#delGo').onclick=go;$('#delN').onkeydown=ev=>{if(ev.key==='Enter')go()}})}
 function ask(title,label,val,cb){openS('<h3>'+esc(title)+'</h3><div class="grid"><label class="w2">'+esc(label)+'<input id="askI" value="'+esc(val||'')+'"></label></div><div class="foot"><button class="btn" id="askOk">확인</button><button class="btn gray" id="askNo">취소</button></div>',()=>{
   const i=$('#askI');i.focus();i.select();const ok=()=>{const v=i.value.trim();cb(v)};$('#askOk').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()};$('#askNo').onclick=closeS})}
 
@@ -506,7 +518,7 @@ function addCompany(){ask('회사 더하기','회사 이름','',v=>{if(!v){toast
   const id='c'+uid();change('회사 더함: '+v,()=>db.companies.push({id,name:v}));curC=id;lsS('al_tab',id);closeS()})}
 
 /* ---------- 직원 상세 ---------- */
-/* Ver0.77 부서 칸 = 드롭다운 (기본 기획부·영업부, [＋ 부서 추가]로 더함, db.set.depts) */
+/* Ver0.78 부서 칸 = 드롭다운 (기본 기획부·영업부, [＋ 부서 추가]로 더함, db.set.depts) */
 function deptList(cur){const L=(db.set.depts&&db.set.depts.length?db.set.depts:['기획부','영업부']).slice();db.emps.forEach(x=>{if(x.dept&&!L.includes(x.dept))L.push(x.dept)});if(cur&&!L.includes(cur))L.push(cur);return L}
 function deptField(v){v=v||'';return '<label data-tip="부서를 목록에서 고릅니다. 목록에 없으면 맨 아래 [＋ 부서 추가]를 골라 새 부서 이름을 적고 [더하기]를 누르십시오. 더한 부서는 다음부터 모든 직원의 목록에 나옵니다.&#10;기획부·영업부는 같은 날 한 사람만 연차유급휴가를 사용하는 규칙(휴가 규칙 ①)에 쓰입니다.">부서<select id="eDeptS">'+
   '<option value=""'+(v?'':' selected')+'>(고르기)</option>'+deptList(v).map(d=>'<option'+(d===v?' selected':'')+'>'+esc(d)+'</option>').join('')+'<option value="__add">＋ 부서 추가</option></select>'+
@@ -519,7 +531,7 @@ function deptWire(box){const S=box.querySelector('#eDeptS');if(!S)return;const H
     if(![...S.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;S.insertBefore(o,S.querySelector('option[value="__add"]'))}
     S.value=v;last=v;A.style.display='none';N.value='';setV(v);toast(v+' 부서를 더했습니다',5000)};
   box.querySelector('#eDeptGo').onclick=add;N.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();add()}if(ev.key==='Escape'){A.style.display='none';S.value=last}}}
-/* Ver0.77 출근·퇴근·점심 시각 = 드롭다운 (05:00~23:30, 30분 간격, 다른 시각이면 그대로 목록에 더함) */
+/* Ver0.78 출근·퇴근·점심 시각 = 드롭다운 (05:00~23:30, 30분 간격, 다른 시각이면 그대로 목록에 더함) */
 const TM_OPT=(()=>{const o=[];for(let m=300;m<=1410;m+=30)o.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return o})();
 const TM_TIP={ws:'출근 시각을 고릅니다 (30분 간격). 근로계약서를 불러오면 저절로 채웁니다.&#10;반차 시각을 나누는 기준이 됩니다.',we:'퇴근 시각을 고릅니다 (30분 간격).&#10;출근~퇴근에서 점심을 뺀 시간이 하루 일하는 시간입니다.',ls:'점심(휴게) 시작 시각을 고릅니다. 점심이 없으면 (점심 없음)을 고르십시오.',le:'점심(휴게) 끝 시각을 고릅니다. 점심이 없으면 (점심 없음)을 고르십시오.'};
 function tmOpts(v,none){v=v||'';const L=TM_OPT.slice();if(v&&!L.includes(v)){L.push(v);L.sort()}return '<option value=""'+(v?'':' selected')+'>'+none+'</option>'+L.map(t=>'<option'+(t===v?' selected':'')+'>'+t+'</option>').join('')}
@@ -598,8 +610,7 @@ function openEmp(id,isNew,preset){
       $('#bSaveNew').onclick=()=>{const o=get();if(!o.name){toast('이름을 써 주세요');return}if(!o.hire){toast('입사일을 넣어 주세요');return}
         Object.assign(e,o);change('직원 넣음: '+e.name+' ('+((comp(e.cid)||{}).name||'')+')',()=>db.emps.push(e));toast(e.name+' 저장했습니다. 사용 내역을 넣으면 남은 연차유급휴가에서 뺍니다');openEmp(e.id)};
       $('#bCancel').onclick=closeS}
-    else{$('#bDel').onclick=()=>{ask('직원 지우기',e.name+' 을(를) 지우려면 이름을 똑같이 써 주세요 (↶ 되돌리기로 살릴 수 있습니다)','',v=>{if(v!==e.name){toast('이름이 달라 지우지 않았습니다');openEmp(e.id);return}
-        change('직원 지움: '+e.name,()=>{db.emps=db.emps.filter(x=>x.id!==e.id)});closeS();toast(e.name+' 을(를) 지웠습니다. ↶ 되돌리기로 살릴 수 있습니다',8000)})};
+    else{$('#bDel').onclick=()=>delEmp(e);
       $('#bPrint').onclick=()=>printEmp(e);$('#bPastE').onclick=()=>pastOpen(e.id);
       $('#bMove').onclick=()=>{const mb=$('#mvBox');if(mb.innerHTML){mb.innerHTML='';return}
         mb.innerHTML='<div class="sec" style="margin-top:6px"><div class="grid"><label>옮길 회사<select id="mvC">'+db.companies.filter(c=>c.id!==e.cid).map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select></label><label>옮긴 날<input type="date" id="mvD" value="'+today()+'"></label></div><div class="foot" style="margin:6px 0 0"><button class="btn" id="mvGo">옮기기</button><button class="btn gray" id="mvNo">취소</button></div><div class="note">입사일·근속·연차유급휴가·사용 내역은 그대로 이어집니다.</div></div>';
@@ -798,6 +809,8 @@ function mergeP(a,b){if(b.ct&&(!a.ct||b.ct.bad>a.ct.bad))a.ct=b.ct;for(const k o
   if(b.tel2&&!a.tel2&&b.tel2!==a.tel)a.tel2=b.tel2;if(b.tel&&!a.tel&&b.tel!==a.tel2)a.tel=b.tel;
   [b.tel,b.tel2].forEach(t=>{if(!t||t===a.tel||t===a.tel2)return;if(!a.tel2)a.tel2=t;else if(!a.tel)a.tel=t});
   a.src=a.src.concat(b.src.filter(s=>!a.src.includes(s)));a.raw=a.raw.concat(b.raw);return a}
+/* Ver0.78 동명이인: 같은 회사·같은 이름이어도 주민번호나 입사일이 다르면 다른 사람, 후보가 둘 이상이면 고르지 않음 */
+function sameFind(p){const L=db.emps.filter(x=>x.cid===p.cid&&x.name===p.name&&!(x.rrn&&p.rrn&&x.rrn!==p.rrn)&&!(x.hire&&p.hire&&x.hire!==p.hire));if(L.length<=1)return L[0]||null;return L.find(x=>x.rrn&&p.rrn&&x.rrn===p.rrn)||null}
 const sameP=(a,b)=>a.name&&b.name&&a.name===b.name&&!(a.rrn&&b.rrn&&a.rrn!==b.rrn);
 /* 파일들을 모두 열어 사람 목록 만들기 */
 async function harvest(files,title){files=files.filter(f=>!/(^|\/)(~\$|\.)|Thumbs\.db$|desktop\.ini$/i.test(fPath(f)));
@@ -842,7 +855,7 @@ async function docImport(files,defC,draft){if(!files.length){toast('고른 파�
     openEmp(null,true,o);jobIdle();toast(filled.length?p.src.length+'개 파일에서 '+filled.join('·')+' 을(를) 채웠습니다. 맞는지 보고 [저장]을 눌러 주세요':'채울 빈 칸이 없었습니다 (이미 모두 적혀 있음)',10000);return}
   docOpen(R,defC);jobIdle()}
 function docOpen(R,defC){const P=R.people;
-  P.forEach(p=>{const c=findComp(p.company);p.cid=c?c.id:defC;p.cmatch=!!c;p.same=db.emps.find(x=>x.cid===p.cid&&x.name===p.name&&!(x.rrn&&p.rrn&&x.rrn!==p.rrn))||null;p.ok=!!p.name&&(!!p.hire||!!p.same)});
+  P.forEach(p=>{const c=findComp(p.company);p.cid=c?c.id:defC;p.cmatch=!!c;p.same=sameFind(p);p.ok=!!p.name&&(!!p.hire||!!p.same)});
   const copts=sel=>db.companies.map(c=>'<option value="'+c.id+'"'+(c.id===sel?' selected':'')+'>'+esc(c.name)+'</option>').join('');
   const inp=(i,k,v,w,tip)=>'<input data-pi="'+i+'" data-pk="'+k+'" value="'+esc(v||'')+'" style="width:'+w+'px;padding:5px" data-tip="'+tip+'">';
   openS('<h3>📁 파일·폴더에서 찾은 직원 '+P.length+'명</h3>'+
@@ -863,7 +876,7 @@ function docOpen(R,defC){const P=R.people;
     const box=$('#sbox');
     box.querySelectorAll('[data-pk]').forEach(el=>el.onchange=()=>{const p=P[+el.dataset.pi],k=el.dataset.pk;let v=el.value.trim();
       if(k==='hire'){const n=normDate(v);if(v&&n===null){toast('날짜를 2025.03.05 처럼 넣어 주세요');return}p.hire=n||'';el.value=p.hire?AL.dot(AL.pd(p.hire)):''}else if(k==='tel'||k==='tel2'){p[k]=normTel(v);el.value=p[k]}else p[k]=v;
-      if(k==='cid'||k==='name'){p.same=db.emps.find(x=>x.cid===p.cid&&x.name===p.name&&!(x.rrn&&p.rrn&&x.rrn!==p.rrn))||null}});
+      if(k==='cid'||k==='name'){p.same=sameFind(p)}});
     box.querySelectorAll('[data-raw]').forEach(b=>b.onclick=()=>{const p=P[+b.dataset.raw];$('#rawBox').innerHTML='<h4 style="margin:12px 0 4px">'+esc(p.name||'')+' 원문</h4><pre style="white-space:pre-wrap;max-height:320px;overflow:auto;background:#f6f6f6;padding:8px;font-size:13px">'+esc(p.raw.join('\n\n────────\n\n').replace(/\d{6}\s*-\s*[1-8]\d{6}/g,m=>m.slice(0,8)+'******'))+'</pre>';$('#rawBox').scrollIntoView({behavior:'smooth'})});
     $('#dNo').onclick=closeS;
     $('#dGo').onclick=()=>{const pick=[...box.querySelectorAll('[data-ci]')].filter(c=>c.checked).map(c=>P[+c.dataset.ci]);
