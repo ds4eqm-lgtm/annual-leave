@@ -138,7 +138,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.115</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.116</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -199,14 +199,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=115"></script>
-<script src="scpick.js?v=115"></script>
-<script src="sync_cfg.js?v=115"></script>
-<script src="sync.js?v=115"></script>
-<script src="lawcheck.js?v=115"></script>
+<script src="calc.js?v=116"></script>
+<script src="scpick.js?v=116"></script>
+<script src="sync_cfg.js?v=116"></script>
+<script src="sync.js?v=116"></script>
+<script src="lawcheck.js?v=116"></script>
 <script>
 'use strict';
-const VER='0.115',ICON_V='1';
+const VER='0.116',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -285,7 +285,7 @@ function basisOf(e){const c=comp(e.cid)||{};const b=e._basis||(FY?'fy':c.basis)|
 function basisName(e){const b=basisOf(e);return b.basis==='fy'?'평소 관리: 회계연도 기준 ('+b.fyM+'월 1일 시작)':'평소 관리: 입사일 기준'}
 function calcE(e){return AL.calc(e,Object.assign(opt(),basisOf(e)))}
 /* Ver0.13: 입사일 기준·회계연도 기준을 늘 함께 셈. 퇴사 정산은 근로자에게 유리한(남은 연차유급휴가가 많은) 쪽 */
-/* 0.114 이름에 5초 (모바일 폰 1초 길게) → 이 직원 연차유급휴가 풀이: 언제 몇 일 생기고, 언제까지 사용하고, 사용촉진은 언제 */
+/* 0.114 이름에 마우스 3초(0.116부터) (모바일 폰 1초 길게) → 이 직원 연차유급휴가 풀이: 언제 몇 일 생기고, 언제까지 사용하고, 사용촉진은 언제 */
 function leaveExplain(e,b){const D=x=>AL.dot(x),md=x=>D(x).slice(5),t0=today();const out=[];
   out.push(e.name+(e.pos?' '+e.pos:'')+' · '+D(AL.pd(e.hire))+' 입사'+(e.leave?' · '+D(AL.pd(e.leave))+' 퇴사':'')+' · 오늘 '+D(AL.pd(t0)));
   const one=(r,title)=>{if(!r||r.err){out.push('','['+title+'] '+(r&&r.err||'계산할 수 없음'));return}
@@ -1186,7 +1186,7 @@ $('#bRule').onclick=()=>openS('<h3>📘 계산 기준</h3><div class="note" styl
  '10. 기간 계산은 민법 160조를 따릅니다 (1월 31일 입사처럼 그 달에 같은 날이 없으면 그 달 말일에 한 달이 끝남).<br>'+
  '<span style="color:var(--mu)">회계연도(1월 1일) 기준으로 주는 회사는 결과가 다를 수 있습니다. 이 계산기는 취업규칙 예시와 같은 입사일 기준입니다.</span></div>');
 
-/* ---------- 설명 띄우기: PC 5초 머무름 (Ver0.38) / 모바일 폰 1초 길게 누름 · 5초 누르면 고치기 ---------- */
+/* ---------- 설명 띄우기: PC 3초 머무름 (Ver0.116, 전에는 5초) / 모바일 폰 1초 길게 누름 · 5초 누르면 고치기 ---------- */
 let tipT=null,tipPinned=false,tipEl=null;
 function tipOff(){return lsG('al_tip_off')===today()}
 function showTip(el,x,y){if(tipOff())return;const t=el.getAttribute('data-tip');if(!t)return;const b=$('#tip');$('#tipB').textContent=t;b.style.display='block';tipEl=el;
@@ -1200,7 +1200,7 @@ $('#tipCopy').onclick=()=>{cp($('#tipB').textContent,'설명을 복사했습니�
   h.addEventListener('mousedown',st);h.addEventListener('touchstart',st,{passive:true});addEventListener('mousemove',mv);addEventListener('touchmove',mv,{passive:true});addEventListener('mouseup',()=>d=null);addEventListener('touchend',()=>d=null)})();
 let hoverEl=null;
 document.addEventListener('mouseover',e=>{if(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents)return;const el=e.target.closest('[data-tip]');if(el===hoverEl)return;hoverEl=el;clearTimeout(tipT);if(!tipPinned)hideTip();
-  if(el){const x=e.clientX,y=e.clientY;tipT=setTimeout(()=>showTip(el,x,y),5000)}});
+  if(el){const x=e.clientX,y=e.clientY;tipT=setTimeout(()=>showTip(el,x,y),3000)}});
 document.addEventListener('mousedown',e=>{if(!e.target.closest('#tip')){clearTimeout(tipT);if(!tipPinned)hideTip()}});
 /* 누르고 있기 (마우스·손가락 같음): 1초 = 설명(모바일 폰) 또는 분류 메뉴, 5초 = 고치기 */
 let pr=null;
