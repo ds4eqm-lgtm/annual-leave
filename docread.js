@@ -97,13 +97,13 @@ function parse(raw){
   /* 주소 (근로자 쪽) */
   out.addr=wIdx>=0?pick(val(worker,'addr')):'';
   /* 입사일: 근로개시일 → 계약기간 시작 → 입사일 */
-  let m=t.match(new RegExp('최\\s*초\\s*입\\s*사\\s*일[\\s:：|]*'+DATE_RE));if(m)out.hire=dateOf(m[1]);
+  let m=t.match(new RegExp('최\\s*초\\s*입\\s*사\\s*일[\\s:：|]*'+DATE_RE));if(m){out.hire=dateOf(m[1]);out.hireLab='최초 입사일'}
   if(!out.hire)m=t.match(new RegExp('근\\s*로\\s*개\\s*시\\s*일[\\s:：|]*'+DATE_RE));
-  if(m&&!out.hire)out.hire=dateOf(m[1]);
+  if(m&&!out.hire){out.hire=dateOf(m[1]);out.hireLab='근로개시일'}
   m=t.match(new RegExp('(?:근\\s*로\\s*계\\s*약\\s*기\\s*간|계\\s*약\\s*기\\s*간|근\\s*로\\s*조\\s*건\\s*적\\s*용\\s*기\\s*간)[\\s:：|]*'+DATE_RE+'[\\s|]*(?:부터|~|-)?[\\s|~]*'+DATE_RE+'?'));
-  if(m){if(!out.hire)out.hire=dateOf(m[1]);if(m[2])out.end=dateOf(m[2])}
-  if(!out.hire){m=t.match(new RegExp('(?:입\\s*사\\s*일(?:\\s*자)?|채\\s*용\\s*일|근\\s*무\\s*시\\s*작\\s*일|고\\s*용\\s*일)[\\s:：|]*'+DATE_RE));if(m)out.hire=dateOf(m[1])}
-  if(!out.hire){m=t.match(new RegExp(DATE_RE+'\\s*부\\s*터'));if(m)out.hire=dateOf(m[1])}
+  if(m){if(!out.hire){out.hire=dateOf(m[1]);out.hireLab='계약기간 시작'}if(m[2])out.end=dateOf(m[2])}
+  if(!out.hire){m=t.match(new RegExp('(?:입\\s*사\\s*일(?:\\s*자)?|채\\s*용\\s*일|근\\s*무\\s*시\\s*작\\s*일|고\\s*용\\s*일)[\\s:：|]*'+DATE_RE));if(m){out.hire=dateOf(m[1]);out.hireLab='입사일'}}
+  if(!out.hire){m=t.match(new RegExp(DATE_RE+'\\s*부\\s*터'));if(m){out.hire=dateOf(m[1]);out.hireLab='…부터'}}
   /* 직위·업무·근무장소 */
   out.birth=dateOf(pick(val(worker,'birth'))||pick(val(t,'birth')));out.dept=pick(val(worker,'dept')).slice(0,20);
   out.pos=pick(val(t,'pos')).slice(0,20);out.job=(val(t,'job').map(v=>v.replace(/^[:：\s]+/,'')).find(v=>/[가-힣]{2}/.test(v))||'').replace(/^[:：\s]+/,'').slice(0,40);out.place=pick(val(t,'place')).slice(0,40);
@@ -123,6 +123,8 @@ function parse(raw){
   let P=pairAny(/(?:소\s*정\s*)?근\s*[로무]\s*시\s*간/,/휴\s*게|근\s*무\s*일|휴\s*일|임\s*금/);if(P){out.ws=P[0];out.we=P[1]}
   if(!out.ws){P=pair(segAfter(/근\s*로\s*일\s*(?:및|과)?\s*근\s*로\s*시\s*간|근\s*무\s*시\s*간|업\s*무\s*시\s*간|출\s*퇴\s*근/,/휴\s*게/));if(P){out.ws=P[0];out.we=P[1]}}
   P=pairAny(/휴\s*게\s*(?:시\s*간)?/,/근\s*[로무]\s*시\s*간|근\s*무\s*일|휴\s*일|임\s*금|\d+\s*\.\s*[가-힣]/);if(P){out.ls=P[0];out.le=P[1]}
+  /* 0.93: 직위·부서가 숫자뿐이면 잘못 읽은 것 (엑셀 다른 칸 번호) */if(/^[\d\s.,\-]*$/.test(out.pos))out.pos='';if(/^[\d\s.,\-]*$/.test(out.dept))out.dept='';
+  /* 0.93: 고용승계 메모 */{const g=t.match(/[^\n|]*고\s*용\s*승\s*계[^\n|]*/);if(g)out.succ=g[0].replace(/\s+/g,' ').trim().slice(0,60)}
   /* 0.91: 1950년 전이나 2년 뒤 날짜는 잘못 읽은 것 → 비움 */const yOk=d=>{const y=+String(d).slice(0,4);return y>=1950&&y<=new Date().getFullYear()+2};if(out.hire&&!yOk(out.hire))out.hire='';if(out.end&&!yOk(out.end))out.end='';
   out.found=['name','company','rrn','tel','addr','hire','pos','monthly','ws'].filter(k=>out[k]);
   return out}

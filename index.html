@@ -23,7 +23,8 @@ header h1{font-size:19px;margin:0;flex:1;min-width:150px;white-space:nowrap;over
 header .hb{display:flex;gap:6px;margin-left:auto}
 header .hb button{background:#fff;color:var(--g);border:0;border-radius:8px;padding:7px 10px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
 /* 0.90 */.syHint{background:#eaf1fb;border:2px solid #2b5fa8;border-radius:10px;padding:12px;margin:0 0 12px;font-size:16px;line-height:1.7;color:#123}
-.tbl th,.tbl td:nth-child(-n+6){white-space:nowrap}.tbl td.badd{background:#fdecea;color:#c0392b;font-weight:bold}
+.tbl th,.tbl td{white-space:nowrap!important;word-break:keep-all!important}.tbl td.cn{max-width:150px;overflow:hidden;text-overflow:ellipsis}.tbl td.badd{background:#fdecea;color:#c0392b;font-weight:bold}
+.hc{border-collapse:collapse;width:100%;font-size:14px}.hc th,.hc td{border:1px solid #ddd;padding:4px 6px;white-space:nowrap}.hc tr.hcb td{background:#fdecea}
 #upd{display:none;background:#fff8dc;border-bottom:1px solid #e8d58a;padding:8px 12px;font-size:15px}
 #upd .bar{height:8px;background:#eee;border-radius:5px;margin-top:5px;overflow:hidden}#updB{height:100%;width:0;background:var(--org)}
 #job{background:#fff;border-bottom:1px solid var(--line);padding:6px 12px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -130,7 +131,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.92</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.94</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -162,6 +163,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
     <button class="btn gray" id="bCsv" data-tip="지금 고른 회사 탭 직원들의 연차유급휴가 현황(발생·사용·남음·정산)과 사용 내역을 엑셀에서 열리는 표 파일로 이 기기의 다운로드 폴더에 저장합니다.&#10;누구에게 보내는 것이 아니라 인쇄·결재·보관용입니다. 주민번호는 뒷자리를 가립니다.">📊 엑셀 표로 저장</button>
     <button class="btn gray" id="bUndo" data-tip="마지막으로 고친 것을 되돌립니다 (최근 50번까지).">↶ 되돌리기</button>
     <button class="btn gray" id="bHist" data-tip="누가 언제 무엇을 넣고 고치고 지웠는지 이력을 봅니다.">📜 바뀐 이력</button>
+    <button class="btn gray" id="bHChk" data-tip="[입사일 점검] 모든 직원의 입사일·직위·부서가 이상하지 않은지 살펴봅니다.&#10;① 이상한 해(1900년 등), 같은 회사 다른 직원과 입사일이 똑같은 것, 숫자만 있는 직위·부서를 빨갛게 보여 줍니다.&#10;② [계약서로 대조하기]로 근로계약서 폴더를 고르면, 계약서의 최초 입사일과 지금 적힌 입사일이 다른 직원을 목록으로 보여 주고, 체크한 것만 바꿉니다.">🔍 입사일 점검</button>
     <button class="btn gray" id="bRule" data-tip="이 계산기가 연차유급휴가를 어떤 기준으로 계산하는지 (취업규칙·근로기준법) 설명을 봅니다.">📘 계산 기준</button>
     <button class="btn" id="bSync" style="background:#2b5fa8" data-tip="PC와 모바일 폰이 같은 직원 기록을 쓰게 합니다.&#10;기록은 이 기기에서 대표님이 정한 비밀번호로 잠근 뒤, 아무도 읽을 수 없는 암호문으로만 인터넷 저장소에 올라갑니다.&#10;PC와 모바일 폰에 같은 비밀번호를 한 번씩 넣으면, 그 뒤로는 한쪽에서 고치면 다른 쪽도 몇 초 안에 저절로 바뀝니다.">☁ PC·모바일 폰 함께 쓰기</button>
     <button class="btn gray" id="bSet" data-tip="이 기기 사용자 이름, 연차유급휴가 한도 등 설정입니다.">⚙ 설정</button>
@@ -194,10 +196,10 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script src="sync_cfg.js"></script>
 <script src="sync.js"></script>
-<script src="lawcheck.js?v=92"></script>
+<script src="lawcheck.js?v=94"></script>
 <script>
 'use strict';
-const VER='0.92',ICON_V='1';
+const VER='0.94',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -491,7 +493,7 @@ function render(){compSort();ctSeed83();ctFix88();ctBtn();
   const prTxt=r=>{const P=(r.promo||[]).filter(p=>p.left>0);if(!P.length||r.leave)return '-';const p=P[0];return p.st==='전'?'1차 '+AL.dot(p.p1):p.st==='1차'?'<span class="tag q">1차 통보할 때</span>':p.st==='2차'?'<span class="tag q">2차 통보할 때</span>':'-'};
   let h='<div class="tbl" style="overflow:auto"><table><tr><th rowspan="2">회사</th><th rowspan="2">이름</th><th rowspan="2">직위</th><th rowspan="2">입사일</th><th rowspan="2">퇴사일</th><th rowspan="2">재직</th><th rowspan="2" class="num" data-tip="연차유급휴가에서 뺀 사용 일수 (반차 0.5, 반반차 0.25, 하계휴가·건강검진(일반)·병가 포함, 특수건강검진·업무상 재해 휴업은 빼지 않음). 두 기준 모두 같은 사용 일수를 뺍니다.">사용</th><th colspan="2" class="bh'+(FY?'':' mainb')+'" data-tip="입사일 기준: 직원마다 입사한 날부터 1년씩 셉니다 (법 기본).">입사일 기준</th><th colspan="2" class="bh'+(FY?' mainb':'')+'" data-tip="회계연도 기준: 모든 직원이 같은 날(보통 1월 1일)에 함께 받습니다. 입사한 다음 해 첫날에는 일한 날만큼 나눠서 줍니다.">회계연도 기준</th><th rowspan="2" data-tip="근로자에게 유리한 쪽(남은 연차유급휴가가 더 많은 쪽)입니다.&#10;퇴사자는 이 쪽으로 정산합니다 (고용노동부 해석).">유리한 쪽</th><th rowspan="2" data-tip="연차유급휴가 사용촉진 (근로기준법 61조): 남은 연차유급휴가가 있으면 기한 6개월 전(첫해 월 연차유급휴가는 3개월 전) 1차, 2개월 전(첫해는 1개월 전) 2차로 직원에게 쓰라고 알려야 합니다.&#10;두 번 다 알렸는데도 안 쓰고 사라진 연차유급휴가는 수당을 주지 않아도 됩니다.">사용촉진</th><th rowspan="2">다음 발생</th></tr><tr><th class="num" data-tip="입사일 기준으로 올해(지금 사용할 수 있는 기한 안) 생긴 연차유급휴가. 한 해 쓰고 마무리하며 다음 해로 넘기지 않습니다.">올해 생김</th><th class="num" data-tip="입사일 기준 올해 남은 연차유급휴가 (올해 생김 − 올해 쓴 것)">올해 남음</th><th class="num" data-tip="회계연도 기준으로 올해 생긴 연차유급휴가 (1월 1일에 생겨 12월 31일에 마무리)">올해 생김</th><th class="num" data-tip="회계연도 기준 올해 남은 연차유급휴가">올해 남음</th></tr>';
   rows.forEach(({e},i)=>{const b=both[i],r=b.r,out=e.leave&&e.leave<today();
-    h+='<tr class="row'+(out?' out':'')+'" data-e="'+e.id+'"><td>'+esc(cBody(e.cid))+'</td><td><b data-hold="ename:'+e.id+'">'+esc(e.name||'(이름 없음)')+'</b>'+(out?'<span class="tag q">퇴사</span>':'')+(e.settled?'<span class="tag ok" data-tip="연차유급휴가 정산을 끝냄 ('+AL.dot(AL.pd(e.settled))+')">정산 끝</span>':out?'<span class="tag q" data-tip="퇴사했지만 연차유급휴가 정산이 아직 남아 있습니다">정산 남음</span>':'')+'</td><td>'+esc(e.pos||'')+'</td>'+(hireBad(e)?'<td class="badd" data-tip="입사일이 이상합니다 ('+esc(e.hire||'')+'). 근로계약서를 불러올 때 잘못 읽었을 수 있습니다. 이름을 눌러 직원 창에서 바른 입사일로 고쳐 주세요. 그 전까지 이 직원의 연차유급휴가 계산은 맞지 않습니다.">⚠ '+AL.dot(AL.pd(e.hire))+'</td>':'<td>'+AL.dot(AL.pd(e.hire))+'</td>')+'<td>'+AL.dot(AL.pd(e.leave))+'</td><td>'+esc(r.span||'')+'</td>'+
+    h+='<tr class="row'+(out?' out':'')+'" data-e="'+e.id+'"><td class="cn" data-tip="'+esc(cBody(e.cid))+'">'+esc(cName(e.cid)||cBody(e.cid))+'</td><td><b data-hold="ename:'+e.id+'">'+esc(e.name||'(이름 없음)')+'</b>'+(out?'<span class="tag q">퇴사</span>':'')+(e.settled?'<span class="tag ok" data-tip="연차유급휴가 정산을 끝냄 ('+AL.dot(AL.pd(e.settled))+')">정산 끝</span>':out?'<span class="tag q" data-tip="퇴사했지만 연차유급휴가 정산이 아직 남아 있습니다">정산 남음</span>':'')+'</td><td>'+esc(e.pos||'')+'</td>'+(hireBad(e)?'<td class="badd" data-tip="입사일이 이상합니다 ('+esc(e.hire||'')+'). 근로계약서를 불러올 때 잘못 읽었을 수 있습니다. 이름을 눌러 직원 창에서 바른 입사일로 고쳐 주세요. 그 전까지 이 직원의 연차유급휴가 계산은 맞지 않습니다.">⚠ '+AL.dot(AL.pd(e.hire))+'</td>':'<td>'+AL.dot(AL.pd(e.hire))+'</td>')+'<td>'+AL.dot(AL.pd(e.leave))+'</td><td>'+esc(r.span||'')+'</td>'+
       (r.err||b.h.err||b.f.err?'<td colspan="8" class="neg">'+esc(r.err||b.h.err||b.f.err)+'</td>':'<td class="num">'+n2(r.used)+'</td>'+cell(b.h,'h',b)+cell(b.f,'f',b)+'<td>'+(b.pay!=null?'<b>'+BN[b.best]+'</b><br>정산 '+n2(b.pay)+'일':b.h.live===b.f.live?'같음':BN[b.best]+' +'+n2(Math.abs(b.h.live-b.f.live)))+'</td><td>'+prTxt(r)+'</td><td>'+(r.next?AL.dot(r.next.at)+' +'+r.next.days:(out?'퇴사':'-'))+'</td>')+'</tr>'});
   h+='</table></div><div class="cards">';
   rows.forEach(({e},i)=>{const b=both[i],r=b.r,out=e.leave&&e.leave<today();
@@ -845,7 +847,7 @@ const isFormSheet=t=>/계\s*약\s*서|이\s*력\s*서|인\s*사\s*기\s*록\s*�
 function nameFromFile(n){const b=String(n||'').replace(/\.[^.]+$/,'');const m=b.split(/[^가-힣]+/).filter(isName).filter(x=>!/계약|서류|직원|사원|근로|인사|이력|명부|급여|연차|입사|퇴사|회사|자료|문서|사본|최종|수정|원본/.test(x));return m.length?m[m.length-1]:''}
 /* 문서에서 찾은 것 → 사람 한 명 (계약서의 근로자 연락처 = 개인 연락처) */
 function docPerson(r,f,t,shName){const lay=!shName&&window.DR&&DR.lay&&DR.lay();if(lay){try{const r2=DR.parse(lay);r=Object.assign({},r);Object.keys(r2).forEach(k=>{if(r2[k]&&!r[k])r[k]=r2[k]})}catch(e){}}const p=Object.assign(DOC_EMPTY(),r);const a=p.tel,b=p.tel2;p.tel2=a;p.tel=b;
-  if(!p.name)p.name=nameFromFile(f.name);p.src=[fPath(f)+(shName&&shName!==f.name?'':'')];p.dir=fDir(f);p.raw=[fPath(f)+'\n'+t.slice(0,3000)];try{const c=AL.ctCheck(lay||t);if(c){c.file=fPath(f);c.at=today();p.ct=c}if(p.ws||p.we){if(!p.ct)p.ct={items:[],bad:0,at:today(),file:fPath(f)};p.ct.tm={ws:p.ws||'',we:p.we||'',ls:p.ls||'',le:p.le||''}}}catch(e){}return p}
+  if(p.hire)p.hireFrom=(shName?shName.replace(/^.* · /,'')+' 시트':String(f.name))+' 「'+(p.hireLab||'날짜')+'」';delete p.hireLab;if(!p.name)p.name=nameFromFile(f.name);p.src=[fPath(f)+(shName&&shName!==f.name?'':'')];p.dir=fDir(f);p.raw=[fPath(f)+'\n'+t.slice(0,3000)];try{const c=AL.ctCheck(lay||t);if(c){c.file=fPath(f);c.at=today();p.ct=c}if(p.ws||p.we){if(!p.ct)p.ct={items:[],bad:0,at:today(),file:fPath(f)};p.ct.tm={ws:p.ws||'',we:p.we||'',ls:p.ls||'',le:p.le||''}}}catch(e){}return p}
 const DOC_EMPTY=()=>({ws:'',we:'',ls:'',le:'',birth:'',name:'',company:'',rrn:'',tel:'',tel2:'',addr:'',hire:'',leave:'',end:'',pos:'',dept:'',job:'',place:'',monthly:'',src:[],raw:[],dir:''});
 /* 엑셀 표 한 장 → 사람들 (칸 이름 저절로 맞춤) */
 function sheetPeople(sh,f){const h=findHead(sh.rows);if(h.score<2)return [];const map=(sh.rows[h.i]||[]).map(guessCol);const seen={};
@@ -874,10 +876,11 @@ async function harvest(files,title){files=files.filter(f=>!/(^|\/)(~\$|\.)|Thumb
     job(title,base,(i+1)+'/'+use.length+' '+fPath(f)+' 읽는 중');
     try{if(k==='sheet'){const shs=await readImpFile(f,i,use.length);
         /* Ver0.81 계약서 엑셀(시트 하나라도 계약서 모양) = 파일 하나에 직원 한 명. 다른 시트(임금표 등)의 칸 이름을 직원으로 읽지 않음 */
-        if(shs.some(sh=>isFormSheet(sheetText(sh)))){const L=shs.map(sh=>{const t=sheetText(sh);return docPerson(DR.parse(t),f,t,sh.name)}).filter(p=>p.name||p.rrn||p.hire);
+        if(shs.some(sh=>isFormSheet(sheetText(sh)))){const L=shs.map(sh=>{const t=sheetText(sh);const p=docPerson(DR.parse(t),f,t,sh.name);p._form=isFormSheet(t);p._sn=sh.name.replace(/^.* · /,'');return p}).filter(p=>p.name||p.rrn||p.hire);
           if(!L.length){errs.push(fPath(f)+': 직원 정보를 찾지 못했습니다');continue}
-          const fn=nameFromFile(f.name);const main=L.find(p=>fn&&p.name===fn)||L.find(p=>p.rrn&&isName(p.name))||L.find(p=>isName(p.name))||L[0];if(fn&&!isName(main.name))main.name=fn;
-          L.forEach(p=>{if(p!==main&&(!p.name||p.name===main.name||!isName(p.name)))mergeP(main,p)});docs.push(main);continue}
+          /* 0.93: 계약서 모양 시트를 먼저 (시트 이름에 직원 이름 → 이름 같음 → 계약서 시트 아무거나). 급여대장·급여명세서 시트의 입사일·직위·부서는 쓰지 않음 */
+          const fn=nameFromFile(f.name),F=L.filter(p=>p._form);const main=(fn&&F.find(p=>p._sn.replace(/\s/g,'').includes(fn)))||F.find(p=>fn&&p.name===fn)||F.find(p=>p.rrn&&isName(p.name))||F.find(p=>isName(p.name))||F[0]||L.find(p=>fn&&p.name===fn)||L[0];if(fn&&!isName(main.name))main.name=fn;
+          L.forEach(p=>{if(p===main)return;if(p._form){if(p.name===main.name){const h=main.hire,hf=main.hireFrom;mergeP(main,p);if(h){main.hire=h;main.hireFrom=hf}}else if(!p.name||!isName(p.name)){/* 0.93: 이름 없는 빈 양식 시트(기간제 등)는 연락처·주소만 (입사일·직위·부서는 다른 사람 값일 수 있음) */['rrn','tel','tel2','addr'].forEach(k=>{if(!main[k]&&p[k])main[k]=p[k]});if(!main.ct&&p.ct)main.ct=p.ct}}else if(!p.name||p.name===main.name){['rrn','tel','tel2','addr'].forEach(k=>{if(!main[k]&&p[k])main[k]=p[k]});if(!main.ct&&p.ct)main.ct=p.ct}});L.forEach(p=>{delete p._form;delete p._sn});docs.push(main);continue}
         shs.forEach(sh=>{const ps=sheetPeople(sh,f),t=sheetText(sh);
           if(isFormSheet(t)||!ps.length){const p=docPerson(DR.parse(t),f,t,sh.name);if(p.name||p.rrn||p.hire)docs.push(p);else if(ps.length)ps.forEach(x=>sheetsP.push(x));else errs.push(fPath(f)+' · '+sh.name+': 직원 정보를 찾지 못했습니다')}
           else ps.forEach(x=>sheetsP.push(x))});continue}
@@ -896,7 +899,7 @@ async function harvest(files,title){files=files.filter(f=>!/(^|\/)(~\$|\.)|Thumb
   job(title,100,'다 읽음: '+use.length+'개 파일에서 '+all.length+'명');
   return {people:all,errs,read:use.length,skip}}
 function findComp(name){if(!name)return null;const n=name.replace(/\s|\(주\)|주식회사|㈜/g,'');if(!n)return null;return db.companies.find(c=>{const m=c.name.replace(/\s|\(주\)|주식회사|㈜/g,'');return m&&(m===n||n.includes(m)||m.includes(n))})||null}
-function memoOf(p){return [p.birth&&!p.rrn?'생년월일 '+AL.dot(AL.pd(p.birth)):'',p.end?'계약기간 끝 '+AL.dot(AL.pd(p.end)):'',p.job?'업무: '+p.job:'',p.place?'근무장소: '+p.place:''].filter(Boolean).join(' · ')}
+function memoOf(p){return [p.succ?p.succ:'',p.birth&&!p.rrn?'생년월일 '+AL.dot(AL.pd(p.birth)):'',p.end?'계약기간 끝 '+AL.dot(AL.pd(p.end)):'',p.job?'업무: '+p.job:'',p.place?'근무장소: '+p.place:''].filter(Boolean).join(' · ')}
 /* 파일·폴더 고르기 → 읽기 → 미리 보기. defC: 먼저 고른 회사, draft: 직원 넣기 창에서 부른 경우 그 창 값 */
 async function docImport(files,defC,draft){if(!files.length){toast('고른 파일이 없습니다');return}
   if(!draft&&files.every(f=>/\.(xlsx|xls|xlsm|csv|tsv)$/i.test(f.name))&&files.length<=3){ /* 엑셀만 → 칸 맞추기 화면 */
@@ -916,7 +919,7 @@ async function docImport(files,defC,draft){if(!files.length){toast('고른 파�
   if(draft&&R.people.length===1){const p=R.people[0],o=Object.assign({},draft);const filled=[];
     const lab={name:'이름',pos:'직위',dept:'부서',rrn:'주민번호',tel:'전화번호',tel2:'개인 연락처',addr:'주소',hire:'입사일',leave:'퇴사일',ws:'출근 시각',we:'퇴근 시각',ls:'점심 시작',le:'점심 끝'};
     Object.keys(lab).forEach(k=>{if(!o[k]&&p[k]){o[k]=p[k];filled.push(lab[k])}});
-    const mm=memoOf(p);if(mm&&!String(o.memo||'').includes(mm))o.memo=(o.memo?o.memo+' · ':'')+mm;if(p.ct)o.ct=p.ct;
+    const mm=memoOf(p);if(mm&&!String(o.memo||'').includes(mm))o.memo=(o.memo?o.memo+' · ':'')+mm;if(p.ct)o.ct=p.ct;if(p.hireFrom&&o.hire===p.hire)o.hireFrom=p.hireFrom;
     openEmp(null,true,o);jobIdle();toast(filled.length?p.src.length+'개 파일에서 '+filled.join('·')+' 을(를) 채웠습니다. 맞는지 보고 [저장]을 눌러 주세요':'채울 빈 칸이 없었습니다 (이미 모두 적혀 있음)',10000);return}
   docOpen(R,defC);jobIdle()}
 function docOpen(R,defC){const P=R.people;
@@ -951,14 +954,42 @@ function docOpen(R,defC){const P=R.people;
       change('파일·폴더에서 직원 '+pick.length+'명 불러옴',()=>{pick.forEach((p,i)=>{const mm=memoOf(p);
         const x=p.same&&db.emps.find(y=>y.id===p.same.id);
         if(x){['pos','dept','rrn','tel','tel2','addr','hire','leave'].forEach(k=>{if(!x[k]&&p[k])x[k]=p[k]});['ws','we','ls','le'].forEach(k=>{if(p[k])x[k]=p[k]});if(mm&&!String(x.memo||'').includes(mm))x.memo=(x.memo?x.memo+' · ':'')+mm;if(p.ct){x.ct=p.ct;delete x.ctPr;delete x.ctDone}nFill++}
-        else{db.emps.push({id:'e'+uid(),cid:p.cid,name:p.name,pos:p.pos,dept:p.dept,rrn:p.rrn,tel:p.tel,tel2:p.tel2,addr:p.addr,hire:p.hire,leave:p.leave||'',ws:p.ws||'',we:p.we||'',ls:p.ls||'',le:p.le||'',memo:mm,uses:[],noMonths:[],lowYears:{},ct:p.ct||undefined});nNew++}
+        else{db.emps.push({id:'e'+uid(),cid:p.cid,name:p.name,pos:p.pos,dept:p.dept,rrn:p.rrn,tel:p.tel,tel2:p.tel2,addr:p.addr,hire:p.hire,hireFrom:p.hireFrom||'',leave:p.leave||'',ws:p.ws||'',we:p.we||'',ls:p.ls||'',le:p.le||'',memo:mm,uses:[],noMonths:[],lowYears:{},ct:p.ct||undefined});nNew++}
         job('파일·폴더에서 직원 넣기',(i+1)/pick.length*100,p.name)})});
       lastJob='파일·폴더에서 직원 넣기 (새 '+nNew+'명, 빈 칸 채움 '+nFill+'명)';closeS();toast('새 직원 '+nNew+'명을 넣고, 있는 직원 '+nFill+'명의 빈 칸을 채웠습니다. 잘못 넣었으면 ↶ 되돌리기',10000)}})}
 /* 단추·끌어다 놓기 */
 let docTarget=null; /* null = 목록에서, {draft} = 직원 넣기 창에서 */
+/* 0.93: 입사일 점검 + 계약서로 대조 */
+function numOnly(v){return !!v&&/^[\d\s.,\-]+$/.test(String(v))}
+function hireIssues(e){const I=[];if(hireBad(e))I.push('입사일 해가 이상함');if(!e.hire)I.push('입사일 없음');
+  const tw=db.emps.filter(x=>x!==e&&x.cid===e.cid&&x.hire&&x.hire===e.hire&&x.name!==e.name);if(tw.length)I.push('같은 회사 '+tw.map(x=>x.name).join('·')+'와 입사일이 똑같음 (다른 직원 값이 들어갔는지 확인)');
+  if(numOnly(e.pos))I.push('직위가 숫자 "'+e.pos+'"');if(numOnly(e.dept))I.push('부서가 숫자 "'+e.dept+'"');
+  if(e.ct&&e.ct.tm===undefined&&!e.ct.file)0;return I}
+function openHireChk(rows){const E=esc;const L=db.emps.slice().sort((a,b)=>compRank(comp(a.cid))-compRank(comp(b.cid))||String(a.name).localeCompare(String(b.name)));
+  const bad=L.filter(e=>hireIssues(e).length);
+  let h='<h3>🔍 입사일 점검 (전 직원 '+L.length+'명)</h3><div class="note" style="font-size:15px;line-height:1.7">빨간 줄 = 살펴볼 것. 이름을 누르면 그 직원 창으로 가서 고칠 수 있습니다. 근로계약서와 한 명씩 맞춰 보려면 [📂 계약서 폴더로 대조하기]를 누르세요 (계약서 파일은 읽기만 하고 고르신 것만 바꿉니다).</div>'+
+   '<div class="foot" style="flex-wrap:wrap"><button class="btn" id="hcF" style="background:#2b5fa8">📂 계약서 폴더로 대조하기</button><button class="btn" id="hcD" style="background:#2b5fa8">📄 계약서 파일로 대조하기</button></div>';
+  if(rows)h+=rows;
+  h+='<div class="sec"><b>살펴볼 직원 '+bad.length+'명</b>'+(bad.length?'':' — 이상한 곳이 없습니다 ✔')+'</div><div style="overflow:auto"><table class="hc"><tr><th>회사</th><th>이름</th><th>입사일</th><th>읽은 곳</th><th>직위</th><th>부서</th><th>살펴볼 점</th></tr>'+
+   L.map(e=>{const I=hireIssues(e);return '<tr'+(I.length?' class="hcb"':'')+'><td>'+E(cName(e.cid))+'</td><td><button class="btn sm gray" data-hce="'+e.id+'">✏ '+E(e.name||'')+'</button></td><td>'+AL.dot(AL.pd(e.hire))+'</td><td style="font-size:13px">'+E(e.hireFrom||'')+'</td><td>'+E(e.pos||'')+'</td><td>'+E(e.dept||'')+'</td><td>'+E(I.join(' / '))+'</td></tr>'}).join('')+'</table></div>';
+  openS(h,()=>{$('#hcF').onclick=()=>pickDocs(true,'hchk');$('#hcD').onclick=()=>pickDocs(false,'hchk');
+    document.querySelectorAll('[data-hce]').forEach(b=>b.onclick=()=>openEmp(b.dataset.hce));
+    const ap=$('#hcGo');if(ap)ap.onclick=()=>{const ck=[...document.querySelectorAll('[data-hcx]:checked')];if(!ck.length){toast('바꿀 것을 체크해 주세요');return}
+      change('계약서와 대조해 '+ck.length+'칸 바꿈',()=>ck.forEach(c=>{const [id,k]=c.dataset.hcx.split('|');const e=db.emps.find(x=>x.id===id);if(!e)return;e[k]=c.dataset.v;if(k==='hire'&&c.dataset.from)e.hireFrom=c.dataset.from}));render();toast('✔ '+ck.length+'칸 바꿨습니다. ↶ 되돌리기로 되돌릴 수 있습니다',9000);openHireChk()}})}
+function cName(cid){const c=comp(cid);return c?c.name:''}
+async function hireCompare(files){let R;try{R=await harvest(files,'계약서로 입사일 대조')}catch(e){jobIdle();toast('읽지 못했습니다: '+(e.message||e),12000);return}jobIdle();
+  const E=esc;let n=0,rows='',miss=[];
+  R.people.forEach(p=>{const c=findComp(p.company);const C=db.emps.filter(x=>x.name===p.name&&(!c||x.cid===c.id)&&!(x.rrn&&p.rrn&&x.rrn!==p.rrn));
+    if(C.length!==1){miss.push(p.name+(C.length>1?' (같은 이름 '+C.length+'명)':' (없음)'));return}const e=C[0];
+    [['hire','입사일'],['pos','직위'],['dept','부서']].forEach(([k,lb])=>{const v=p[k]||'';if(v===(e[k]||''))return;if(!v&&!(k!=='hire'&&numOnly(e[k])))return;if(k!=='hire'&&!numOnly(e[k])&&e[k])return;
+      n++;rows+='<tr class="hcb"><td><input type="checkbox" data-hcx="'+e.id+'|'+k+'" data-v="'+E(v)+'" data-from="'+E(k==='hire'?p.hireFrom||'':'')+'" checked></td><td>'+E(cName(e.cid))+'</td><td>'+E(e.name)+'</td><td>'+lb+'</td><td>'+E(k==='hire'?AL.dot(AL.pd(e[k])):e[k]||'(빈칸)')+'</td><td><b>'+E(k==='hire'?AL.dot(AL.pd(v)):v||'(비움)')+'</b></td><td style="font-size:13px">'+E(k==='hire'?p.hireFrom||'':(p.src||[])[0]||'')+'</td></tr>'})});
+  const h='<div class="sec" style="border:2px solid #2b5fa8"><b>계약서 '+R.read+'개, '+R.people.length+'명 대조 → 다른 곳 '+n+'칸</b>'+(n?'<div style="overflow:auto"><table class="hc"><tr><th>바꿈</th><th>회사</th><th>이름</th><th>칸</th><th>지금</th><th>계약서</th><th>읽은 곳</th></tr>'+rows+'</table></div><div class="foot"><button class="btn" id="hcGo">✔ 체크한 것 계약서 값으로 바꾸기</button></div>':' — 모두 계약서와 같습니다 ✔')+
+    (miss.length?'<div class="note">직원 목록에서 못 찾은 계약서: '+E(miss.join(', '))+'</div>':'')+(R.errs.length?'<div class="note">못 읽은 파일 '+R.errs.length+'개: '+E(R.errs.slice(0,5).join(' / '))+'</div>':'')+'</div>';
+  openHireChk(h)}
+$('#bHChk').onclick=()=>openHireChk();
 function pickDocs(folder,target){docTarget=target||null;if(folder&&window.ALApp&&ALApp.nextFolder)ALApp.nextFolder();$(folder?'#foldIn':'#docIn').click()}
 function defCompany(){return curC!=='all'?curC:(db.companies[0]||{}).id}
-['#docIn','#foldIn'].forEach(s=>$(s).onchange=()=>{const fs=[...$(s).files];$(s).value='';if(!fs.length)return;const t=docTarget;docTarget=null;docImport(fs,t?t.cid:defCompany(),t?t.draft:null)});
+['#docIn','#foldIn'].forEach(s=>$(s).onchange=()=>{const fs=[...$(s).files];$(s).value='';if(!fs.length)return;const t=docTarget;docTarget=null;if(t==='hchk'){hireCompare(fs);return}docImport(fs,t?t.cid:defCompany(),t?t.draft:null)});
 $('#bImp').onclick=()=>pickDocs(false);$('#bFold').onclick=()=>pickDocs(true);
 let dragN=0;
 document.addEventListener('dragenter',ev=>{if([...(ev.dataTransfer.types||[])].includes('Files')){dragN++;document.body.classList.add('dragging')}});
