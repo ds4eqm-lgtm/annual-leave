@@ -95,7 +95,7 @@ function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Da
   G.forEach(g=>{g.ok=(!lastDay||g.at<=lastDay); /* 퇴사일(마지막 근무일)까지 근로관계가 이어져야 생김 */
     g.got=g.ok&&g.at<=today;g.soon=g.ok&&!g.got;g.left=g.got?g.days:0;g.usedHere=0;
     /* 사용 촉진 통보일 (61조) */
-    if(g.type==='월'){g.p1=addMonths(addD(y1end,1),-3);g.p2=addMonths(addD(y1end,1),-1)}else{g.p1=addMonths(addD(g.exp,1),-6);g.p2=addMonths(addD(g.exp,1),-2)}});
+    if(g.type==='월'){g.p1=addMonths(addD(y1end,1),-3);g.p2=addD(addMonths(addD(y1end,1),-1),-1)}else{g.p1=addMonths(addD(g.exp,1),-6);g.p2=addD(addMonths(addD(g.exp,1),-2),-1)}});
   const st=pd(e.settled);G.forEach(g=>{g.settled=!!(st&&g.at<st&&g.ok)});
   const grants=G.filter(g=>g.ok&&g.days>0&&!g.settled);
   /* 사용 내역: 날짜 순, 먼저 사라질 연차유급휴가부터 */
