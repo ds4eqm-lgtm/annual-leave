@@ -131,7 +131,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.97</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.98</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -197,10 +197,10 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script src="sync_cfg.js"></script>
 <script src="sync.js"></script>
-<script src="lawcheck.js?v=97"></script>
+<script src="lawcheck.js?v=98"></script>
 <script>
 'use strict';
-const VER='0.97',ICON_V='1';
+const VER='0.98',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -614,7 +614,7 @@ function openEmp(id,isNew,preset){
   '<div class="sec"><h4>사용 내역</h4>'+
    '<div class="addu noprint"><label>날짜<span class="dt"><input id="uD" value="'+AL.dot(AL.pd(today()))+'" inputmode="numeric"><button type="button" data-pick="uD">📅</button></span></label>'+
    '<label data-tip="여러 날을 한 번에 쓸 때 마지막 날을 넣으면, 토·일을 뺀 날 수를 일수 칸에 저절로 넣습니다. 공휴일은 일수 칸에서 직접 빼 주세요.">끝 날짜 (여러 날, 선택)<span class="dt"><input id="uE" inputmode="numeric" placeholder="하루면 비움"><button type="button" data-pick="uE">📅</button></span></label>'+
-   '<label>구분<select id="uK">'+AL.PICK.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('')+'</select></label>'+
+   '<label>구분<span style="display:flex;gap:4px"><select id="uK">'+AL.PICK.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('')+'</select><button type="button" class="btn sm gray" id="uKAdd" data-tip="[＋ 구분 추가] 목록에 없는 연차유급휴가 구분을 더합니다.&#10;이름, 며칠로 치는지, 연차유급휴가에서 빼는지를 적으면 직원 창과 직원용 연차유급휴가신청서 목록에 함께 나옵니다.">＋ 구분 추가</button></span></label>'+
    '<label>일수<input id="uN" type="number" step="0.25" min="0" value="1" inputmode="decimal"></label>'+
    '<label class="m">메모<input id="uM" placeholder="예: 개인 사정"></label>'+
    '<button class="btn" id="uAdd" data-tip="이 사용을 더하고, 남은 연차유급휴가에서 저절로 뺍니다.&#10;반차 0.5 (반반차·시간차는 회사 내규상 사용하지 않음). 경조사·대체휴무는 연차유급휴가에서 빼지 않고 따로 셉니다.">더하기</button></div>'+
@@ -673,6 +673,13 @@ function openEmp(id,isNew,preset){
         $('#mvNo').onclick=()=>mb.innerHTML='';
         $('#mvGo').onclick=()=>{const to=$('#mvC').value,d=$('#mvD').value||today();const fn=(comp(e.cid)||{}).name||'',tn=(comp(to)||{}).name||'';if(!to)return;
           change(e.name+' 회사 옮김: '+fn+' → '+tn+' ('+AL.dot(AL.pd(d))+')',()=>{e.moves=e.moves||[];e.moves.push({d,from:e.cid,to,fn,tn});e.cid=to});toast(e.name+' 님을 '+tn+'(으)로 옮겼습니다. 근속과 연차유급휴가는 그대로 이어집니다',8000);openEmp(e.id)}}}
+    $('#uKAdd').onclick=()=>{const box=document.createElement('div');box.className='sec';box.style.border='2px solid #2b5fa8';
+      box.innerHTML='<b>＋ 구분 추가</b><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:6px"><label>이름<input id="kxN" placeholder="예: 창립기념일 휴무" style="font-size:16px"></label><label>며칠로 셈<input id="kxD" type="number" step="0.25" min="0" value="1" style="width:80px;font-size:16px"></label><label style="font-size:15px"><input type="checkbox" id="kxC" checked> 연차유급휴가에서 뺌</label><button class="btn" id="kxGo">더하기</button></div>';
+      if($('#kxBox'))$('#kxBox').remove();box.id='kxBox';$('#uK').closest('.addu').after(box);$('#kxN').focus();
+      $('#kxGo').onclick=()=>{const n=$('#kxN').value.trim(),d=+$('#kxD').value;if(!n){toast('구분 이름을 적어 주세요');return}if(!(d>=0)){toast('며칠로 칠지 숫자로 적어 주세요');return}
+        if(AL.PICK.some(x=>x[0]===n)||AL.KINDS.some(x=>x.k===n)){toast('이미 있는 구분입니다');return}const row=[n,d,$('#kxC').checked?1:0];
+        change('연차유급휴가 구분 더함: '+n+' '+d+'일',()=>{(db.set.kinds=db.set.kinds||[]).push(row)});AL.addKinds([row]);
+        $('#uK').insertAdjacentHTML('beforeend','<option value="'+esc(n)+'">'+esc(AL.PICK[AL.PICK.length-1][1])+'</option>');$('#uK').value=n;$('#uN').value=d;box.remove();toast('구분 "'+n+'"을(를) 더했습니다. 직원용 신청서에는 다음에 보내는 주소부터 나옵니다',9000)}};
     $('#uK').onchange=()=>{$('#uN').value=AL.kindOf($('#uK').value.split('|')[0]).days};
     $('#uAdd').onclick=()=>{const d=normDate($('#uD').value),n=+$('#uN').value;if(!d){toast('날짜를 2025.03.05 처럼 넣어 주세요');return}if(!(n>0)){toast('일수를 넣어 주세요 (반차 0.5)');return}
       const ed=normDate($('#uE').value);const kv=$('#uK').value.split('|');const u={id:uid(),d,kind:kv[0],days:n,memo:$('#uM').value.trim()};if(kv[1])u.am=kv[1];if(ed&&ed>d)u.to=ed;
@@ -1219,7 +1226,7 @@ setInterval(()=>checkUpd(),30*60000);checkUpd(true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()});
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
-job('화면 열기',60,'기록 불러오는 중');render();memShow();
+AL.addKinds(db.set.kinds||[]);job('화면 열기',60,'기록 불러오는 중');render();memShow();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 /* ---------- Ver0.14 연차유급휴가신청서 (직원은 apply/ 화면만, 신청서는 링크 안에 담겨 와서 이 기기 기록과 연동) ---------- */
@@ -1361,7 +1368,7 @@ function openLegal(){const L=legalSet();
   AL.LEGAL.map((x,i)=>'<label style="display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0" data-tip="'+esc(x.k)+': '+esc(x.m)+'&#10;법: '+esc(x.law)+'"><input type="checkbox" data-lg="'+x.id+'" style="width:22px;height:22px;margin-top:2px"'+(L[x.id]||x.must?' checked':'')+(x.must?' disabled':'')+'><span><b>'+(i+1)+'. '+esc(x.k.replace('경조사-','')+(x.id==='spouse'?'휴가':''))+'</b> · '+esc(x.pay)+(x.att?' · 연차유급휴가 셀 때 출근으로 봄':'')+(x.must?' <b style="color:#c62828">· 법 의무 (늘 켜짐, 경조사 5일→20일로 고침)</b>':'')+'<br><span class="note">'+esc(x.m)+' ('+esc(x.law)+')</span><br><span style="font-weight:700;color:var(--g)">'+(L[x.id]||x.must?'☑ 실시함':'☐ 실시함')+'</span></span></label>').join(''),
   ()=>{$('#sbox').querySelectorAll('[data-lg]').forEach(c=>c.onchange=()=>{const id=c.dataset.lg,x=AL.LEGAL.find(l=>l.id===id);change((c.checked?'참고사항 실시함: ':'참고사항 실시 안 함: ')+x.k,()=>{if(c.checked)legalSet()[id]=1;else delete legalSet()[id]});openLegal();toast(c.checked?x.k+'를 사용 종류에 넣었습니다 (연차유급휴가에서 빼지 않음)':x.k+'를 사용 종류에서 뺐습니다 (예전 기록은 그대로)',7000)})})}
 function ruleLink(e){const R=rules();const B=deptBusy(e);const b=Object.keys(B).sort().slice(0,300).map(d=>d.slice(2).replace(/-/g,'')).join(',');
-  const h=halfInfo(e);const C=abUsed(e);return {rh:rrnH(e),sm:empSum(e),tl:e.tel||e.tel2||'',nd:e.dept||'',ps:e.pos||'',hd:e.hire||'',yt:formInfo(e),ab:Object.keys(C).map(y=>y+':'+C[y]).join(','),hf:h?{a:tmS(h.S)+'~'+tmS(h.amIn),a2:h.brk?tmS(h.brk[0])+'~'+tmS(h.brk[1]):'',p:tmS(h.mid),p2:h.skip!=null&&h.skip<h.mid?tmS(h.skip):'',q1:tmS(h.q1),q3:tmS(h.q3),w:tmS(h.S)+'~'+tmS(h.E)}:null,lg:Object.keys(legalSet()).join(','),dp:AL.oneDept(e.dept,R)?e.dept:'',rr:{run:R.run,wk:R.wk?1:0,once:R.once,off:R.off.map(d=>d.slice(2).replace(/-/g,'')).join(','),work:R.work.map(d=>d.slice(2).replace(/-/g,'')).join(',')},b,bt:today()}}
+  const h=halfInfo(e);const C=abUsed(e);return {rh:rrnH(e),sm:empSum(e),tl:e.tel||e.tel2||'',nd:e.dept||'',ps:e.pos||'',hd:e.hire||'',yt:formInfo(e),ab:Object.keys(C).map(y=>y+':'+C[y]).join(','),hf:h?{a:tmS(h.S)+'~'+tmS(h.amIn),a2:h.brk?tmS(h.brk[0])+'~'+tmS(h.brk[1]):'',p:tmS(h.mid),p2:h.skip!=null&&h.skip<h.mid?tmS(h.skip):'',q1:tmS(h.q1),q3:tmS(h.q3),w:tmS(h.S)+'~'+tmS(h.E)}:null,lg:Object.keys(legalSet()).join(','),kx:db.set.kinds||[],dp:AL.oneDept(e.dept,R)?e.dept:'',rr:{run:R.run,wk:R.wk?1:0,once:R.once,off:R.off.map(d=>d.slice(2).replace(/-/g,'')).join(','),work:R.work.map(d=>d.slice(2).replace(/-/g,'')).join(',')},b,bt:today()}}
 function runOpts(R){const a=(R.runO||[1,3]).slice();if(!a.includes(+R.run))a.push(+R.run);return a.sort((x,y)=>x-y)}
 function onceOpts(R){const a=(R.onceO||[0,1,2,3]).slice();if(!a.includes(+R.once))a.push(+R.once);return a.sort((x,y)=>x-y)}
 function openRules(){const R=rules();const t=today();const up=[];let d=t,g=0;while(up.length<12&&g++<400){const a=AL.afterBreak(d,R);if(a)up.push(AL.dot(AL.pd(d))+' (휴일 '+AL.dot(AL.pd(a.from))+(a.to!==a.from?' ~ '+AL.dot(AL.pd(a.to)):'')+' 뒤)');d=AL.addDay(d,1)}
