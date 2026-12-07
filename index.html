@@ -127,7 +127,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.80</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.81</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -191,10 +191,10 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script src="sync_cfg.js"></script>
 <script src="sync.js"></script>
-<script src="lawcheck.js?v=80"></script>
+<script src="lawcheck.js?v=81"></script>
 <script>
 'use strict';
-const VER='0.80',ICON_V='1';
+const VER='0.81',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -786,7 +786,9 @@ function sheetPeople(sh,f){const h=findHead(sh.rows);if(h.score<2)return [];cons
   if(!m2.includes('name'))return [];
   return sh.rows.slice(h.i+1).filter(r=>r.some(c=>String(c).trim())).map(r=>{const o={};m2.forEach((k,ci)=>{if(k&&r[ci]!==''&&r[ci]!=null)o[k]=r[ci]});
     const p=DOC_EMPTY();p.name=cellStr(o.name);p.company=cellStr(o.company);p.pos=cellStr(o.pos);p.dept=cellStr(o.dept);p.rrn=normRrn(o.rrn);p.tel=normTel(o.tel);p.tel2=normTel(o.tel2);p.addr=cellStr(o.addr);
-    p.hire=impDate(o.hire)||'';p.leave=impDate(o.leave)||'';p.src=[fPath(f)];p.dir=fDir(f);p.raw=[sh.name+': '+r.map(cellStr).filter(Boolean).join(' | ')];return p}).filter(p=>p.name)}
+    p.hire=impDate(o.hire)||'';p.leave=impDate(o.leave)||'';p.src=[fPath(f)];p.dir=fDir(f);p.raw=[sh.name+': '+r.map(cellStr).filter(Boolean).join(' | ')];return p}).filter(p=>p.name&&looksName(p.name))}
+/* Ver0.81 표에서 읽은 이름이 사람 이름처럼 보이는지 (성명·부서·지급 같은 칸 이름, 숫자는 빼기) */
+const looksName=n=>{n=String(n||'').replace(/\s+/g,'');return /^[가-힣]{2,5}$/.test(n)&&!/^(성명|이름|부서|직위|직급|입사일|퇴사일|지급|임금|항목|합계|공제|수당|기본급|매월|근태|차감|세부|대표|사원|비고|번호|날짜|일자|연락처|주소|구분|내역|금액|시간|소계|총액)/.test(n)};
 /* 두 사람 정보를 하나로 (빈 칸 채우기, 입사일은 빠른 날) */
 function mergeP(a,b){if(b.ct&&(!a.ct||b.ct.bad>a.ct.bad))a.ct=b.ct;for(const k of ['name','company','rrn','addr','leave','end','pos','dept','job','place','ws','we','ls','le'])if(!a[k]&&b[k])a[k]=b[k];
   if(b.hire&&(!a.hire||b.hire<a.hire))a.hire=b.hire;
@@ -804,6 +806,11 @@ async function harvest(files,title){files=files.filter(f=>!/(^|\/)(~\$|\.)|Thumb
   for(let i=0;i<use.length;i++){const f=use[i],k=DR.kind(f.name),base=i/use.length*100,step=100/use.length;
     job(title,base,(i+1)+'/'+use.length+' '+fPath(f)+' 읽는 중');
     try{if(k==='sheet'){const shs=await readImpFile(f,i,use.length);
+        /* Ver0.81 계약서 엑셀(시트 하나라도 계약서 모양) = 파일 하나에 직원 한 명. 다른 시트(임금표 등)의 칸 이름을 직원으로 읽지 않음 */
+        if(shs.some(sh=>isFormSheet(sheetText(sh)))){const L=shs.map(sh=>{const t=sheetText(sh);return docPerson(DR.parse(t),f,t,sh.name)}).filter(p=>p.name||p.rrn||p.hire);
+          if(!L.length){errs.push(fPath(f)+': 직원 정보를 찾지 못했습니다');continue}
+          const fn=nameFromFile(f.name);const main=L.find(p=>fn&&p.name===fn)||L.find(p=>p.rrn&&isName(p.name))||L.find(p=>isName(p.name))||L[0];if(fn&&!isName(main.name))main.name=fn;
+          L.forEach(p=>{if(p!==main&&(!p.name||p.name===main.name||!isName(p.name)))mergeP(main,p)});docs.push(main);continue}
         shs.forEach(sh=>{const ps=sheetPeople(sh,f),t=sheetText(sh);
           if(isFormSheet(t)||!ps.length){const p=docPerson(DR.parse(t),f,t,sh.name);if(p.name||p.rrn||p.hire)docs.push(p);else if(ps.length)ps.forEach(x=>sheetsP.push(x));else errs.push(fPath(f)+' · '+sh.name+': 직원 정보를 찾지 못했습니다')}
           else ps.forEach(x=>sheetsP.push(x))});continue}
@@ -832,6 +839,12 @@ async function docImport(files,defC,draft){if(!files.length){toast('고른 파�
   let R;try{R=await harvest(files,'파일·폴더에서 직원 찾기')}catch(e){jobIdle();toast('읽지 못했습니다: '+(e.message||e),12000);return}
   lastJob='파일·폴더에서 직원 찾기 ('+R.read+'개 파일, '+R.people.length+'명)';
   if(!R.people.length){jobIdle();openS('<h3>📁 직원 정보를 찾지 못했습니다</h3><div class="note">'+R.read+'개 파일을 읽었지만 이름·입사일·주민번호를 찾지 못했습니다.'+(R.skip?' 읽을 수 없는 종류의 파일 '+R.skip+'개는 건너뛰었습니다.':'')+'</div>'+(R.errs.length?'<div class="tw"><table>'+R.errs.map(x=>'<tr><td>'+esc(x)+'</td></tr>').join('')+'</table></div>':''));return}
+  /* Ver0.81 계약서 파일 하나 = 직원 한 명: 표 없이 바로 직원 창 (예전 방식) */
+  if(!draft&&R.people.length===1&&files.length===1){const p=R.people[0];const c=findComp(p.company);p.cid=c?c.id:defC;const x=sameFind(p);
+    const lab={name:'이름',pos:'직위',dept:'부서',rrn:'주민번호',tel:'전화번호',tel2:'개인 연락처',addr:'주소',hire:'입사일',leave:'퇴사일',ws:'출근 시각',we:'퇴근 시각',ls:'점심 시작',le:'점심 끝'};
+    if(x){const filled=[];change(x.name+' 계약서에서 빈 칸 채움',()=>{Object.keys(lab).forEach(k=>{if(k!=='name'&&!x[k]&&p[k]){x[k]=p[k];filled.push(lab[k])}});if(p.ct){x.ct=p.ct;delete x.ctPr;delete x.ctDone}const mm=memoOf(p);if(mm&&!String(x.memo||'').includes(mm))x.memo=(x.memo?x.memo+' · ':'')+mm});
+      jobIdle();openEmp(x.id);toast(x.name+' (이미 있는 직원): '+(filled.length?filled.join('·')+' 을(를) 계약서에서 채웠습니다':'채울 빈 칸이 없었습니다')+'. ↶ 되돌리기로 되돌릴 수 있습니다',10000);return}
+    draft={cid:p.cid}}
   /* 직원 넣기 창에서 한 사람만 나오면 그 창 빈 칸에 바로 채움 */
   if(draft&&R.people.length===1){const p=R.people[0],o=Object.assign({},draft);const filled=[];
     const lab={name:'이름',pos:'직위',dept:'부서',rrn:'주민번호',tel:'전화번호',tel2:'개인 연락처',addr:'주소',hire:'입사일',leave:'퇴사일',ws:'출근 시각',we:'퇴근 시각',ls:'점심 시작',le:'점심 끝'};
