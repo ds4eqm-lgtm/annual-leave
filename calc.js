@@ -168,6 +168,12 @@ function consentSheet(G){const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({
   return '<!doctype html><html><head><meta charset="utf-8"><title>개별 동의서</title><style>body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;margin:0;padding:20px;color:#111}.sh{max-width:780px;margin:0 auto 30px;page-break-after:always}.sh:last-child{page-break-after:auto}h1{text-align:center;font-size:24px;letter-spacing:2px;margin:10px 0 18px}table{border-collapse:collapse;width:100%}table.i th,table.i td,table.l th,table.l td{border:1px solid #000;padding:6px 8px;font-size:15px}table.i th{width:90px;font-weight:400;background:#f3f3f3}table.l th{font-weight:400;background:#f3f3f3}table.l td{height:34px;text-align:center}.tx{font-size:14px;line-height:1.7;margin:14px 0}.dt{text-align:center;margin-top:22px;font-size:17px}.to{text-align:right;margin-top:22px;font-size:22px;letter-spacing:2px}.ft{font-size:11px;color:#555;margin-top:14px;text-align:center}@media print{body{padding:0}}</style></head><body>'+G.map(one).join('')+'</body></html>'}
 /* Ver0.74 근로계약서 검사 (재계약 때 고칠 점): 최저임금·연장근로수당·문구 */
 const MW={2024:9860,2025:10030,2026:10320,2027:10700};
+/* 0.119 계약서 날짜(계약일): ① 계약일·작성일·체결일 칸 ② 날짜만 있는 줄(서명 위 날짜) 가운데 마지막 ③ 계약기간 시작일. 'YYYY-MM-DD' 또는 '' */
+function ctDate(T0){const T=String(T0||'').replace(/\r/g,'');const DR='((?:19|20)\\d{2})\\s*[.\\-/년]\\s*(\\d{1,2})\\s*[.\\-/월]\\s*(\\d{1,2})\\s*일?';
+  const ok=m=>{if(!m)return '';const y=+m[1],mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>31)return '';return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')};
+  let m=T.match(new RegExp('(?:계약\\s*체결\\s*일|계약\\s*일자?|작성\\s*일자?|체결\\s*일자?)[^\\d\\n]{0,15}'+DR));if(ok(m))return ok(m);
+  const L=T.split('\n').map(x=>x.trim()).filter(x=>new RegExp('^[^\\d가-힣]*'+DR+'[^\\d가-힣]*$').test(x));if(L.length){const r=ok(L[L.length-1].match(new RegExp(DR)));if(r)return r}
+  m=T.match(new RegExp('계약\\s*기간[^\\d\\n]{0,20}'+DR));return ok(m)}
 function ctCheck(T0,now){const T=String(T0||'').replace(/\r/g,'');now=now||new Date();const yr=now.getFullYear();
   const num=x=>+String(x).replace(/[^\d]/g,'');
   /* 0.92: 엑셀 계약서는 금액이 430478.26 처럼 소수·'원' 없이 올 수 있음 → 소수 반올림, '원' 없어도 읽기 */
@@ -251,6 +257,6 @@ function autoDash(root,sel){root.addEventListener('focusout',ev=>{const t=ev.tar
 function rrnBad(v){const d=String(v||'').replace(/\D/g,'');if(!d)return '';if(d.length!==13)return '13자리가 아닙니다 ('+d.length+'자리)';const g=+d[6];if(g<1||g>8)return '7번째 숫자(성별)는 1~8이어야 합니다';
   const c=g<=2||g===5||g===6?1900:2000;const y=c+ +d.slice(0,2),m=+d.slice(2,4),dd=+d.slice(4,6);const t=new Date(Date.UTC(y,m-1,dd));if(m<1||m>12||t.getUTCMonth()!==m-1||t.getUTCDate()!==dd)return '생년월일 '+d.slice(0,6)+'은(는) 없는 날짜입니다';
   if(t>new Date())return '생년월일이 오늘보다 뒤입니다';return ''}
-const api={telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
+const api={ctDate,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;
 })(this);
