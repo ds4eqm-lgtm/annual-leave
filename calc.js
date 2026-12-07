@@ -168,7 +168,8 @@ function consentSheet(G){const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({
 const MW={2024:9860,2025:10030,2026:10320,2027:10700};
 function ctCheck(T0,now){const T=String(T0||'').replace(/\r/g,'');now=now||new Date();const yr=now.getFullYear();
   const num=x=>+String(x).replace(/[^\d]/g,'');
-  const amt=re=>{const m=T.match(new RegExp('(?:'+re+')[^\\n\\d]{0,40}?(\\d{1,3}(?:,\\d{3})+|\\d{5,})\\s*원'));return m?num(m[1]):0};
+  /* 0.92: 엑셀 계약서는 금액이 430478.26 처럼 소수·'원' 없이 올 수 있음 → 소수 반올림, '원' 없어도 읽기 */
+  const amt=re=>{const R='(?:'+re+')[^\\n\\d]{0,40}?(\\d{1,3}(?:,\\d{3})+|\\d{4,})(\\.\\d+)?';let m=T.match(new RegExp(R+'\\s*원'))||T.match(new RegExp(R+'(?![\\d.,]|\\s*시간)'));return m?Math.round(+(num(m[1])+(m[2]||''))):0};
   const pay={base:amt('기본급(?:\\s*\\(주휴\\s*포함\\))?'),pos:amt('직책수당'),meal:amt('식대'),car:amt('자가\\s*운전\\s*보조금?'),cloth:amt('피복비'),child:amt('출산\\s*보육\\s*수당'),ot:amt('연장\\s*근로\\s*수당'),hourly:amt('통상\\s*시급')};
   let m=T.match(/급여\s*총액[^\d]{0,80}?(\d{1,3}(?:,\d{3})+)\s*원/);pay.total=m?num(m[1]):0;
   m=T.match(/할증\s*([\d.]+)\s*시간/);pay.otH=m?+m[1]:0;m=T.match(/월\s*평균\s*(\d{3})\s*시간/);pay.hrs=m?+m[1]:209;
