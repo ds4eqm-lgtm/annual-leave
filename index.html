@@ -127,7 +127,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.84</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.86</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -191,10 +191,10 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script src="sync_cfg.js"></script>
 <script src="sync.js"></script>
-<script src="lawcheck.js?v=84"></script>
+<script src="lawcheck.js?v=86"></script>
 <script>
 'use strict';
-const VER='0.84',ICON_V='1';
+const VER='0.86',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -347,7 +347,12 @@ $('#bAll')&&($('#bAll').onclick=openAll);
 
 /* ---------- Ver0.74 재계약 때 고칠 직원 (근로계약서 검사 AL.ctCheck) ---------- */
 /* Ver0.82 직접 적은 "재계약 때 고칠 점"(e.ctNotes)을 맨 앞에, 계약서 검사 결과(e.ct)를 뒤에 */
-function ctItems(e){return (e.ctNotes||[]).map(n=>({k:'note',lv:'bad',t:n.t,fix:n.fix||'재계약서에 실제와 맞게 고치기',own:1})).concat(e.ct?e.ct.items:[])}
+/* Ver0.86 직원 창의 출퇴근·점심 시각이 불러온 계약서 시각과 다르면 자동으로 고칠 점 */
+function ctTm(e){const c=e.ct;if(!c)return null;if(c.tm)return c.tm;if(c.wk&&c.wk.s!=null){const f=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');return {ws:f(c.wk.s),we:f(c.wk.e),ls:'',le:''}}return null}
+function ctTmItem(e){const C=ctTm(e);if(!C)return [];const lab={ws:'출근',we:'퇴근',ls:'점심 시작',le:'점심 끝'};const own=(e.ctNotes||[]).map(n=>n.t).join(' ');
+  const d=Object.keys(lab).filter(k=>e[k]&&C[k]&&e[k]!==C[k]&&!own.includes('실제 '+lab[k]+' '+e[k]));if(!d.length)return [];
+  return [{k:'tm',lv:'bad',t:d.map(k=>'실제 '+lab[k]+' '+e[k]+', 계약서 '+C[k]).join(' / '),fix:'재계약서 근무 시간을 실제('+(e.ws||C.ws)+'~'+(e.we||C.we)+(e.ls&&e.le?', 점심 '+e.ls+'~'+e.le:'')+')대로 고치고, 하루 8시간을 넘으면 연장근로수당도 다시 계산'}]}
+function ctItems(e){return ctTmItem(e).concat((e.ctNotes||[]).map(n=>({k:'note',lv:'bad',t:n.t,fix:n.fix||'재계약서에 실제와 맞게 고치기',own:1})),e.ct?e.ct.items:[])}
 const ctBad=e=>ctItems(e).filter(x=>x.lv!=='info').length;
 const ctSoon=e=>!!(e.ctDue&&e.ctDue<=AL.addDay(today(),30));
 /* Ver0.84 알림은 출력해도 계속 (깜빡임), 직원마다 [🔕 알림 끄기]로만 끔 (e.ctMute). 꺼도 재계약 예정일 30일 전이면 다시 깜빡임 */
@@ -545,8 +550,8 @@ function optWire(box,k){const S=box.querySelector('#oS_'+k);if(!S)return;const H
     S.value=v;last=v;S.classList.remove('ept');A.style.display='none';N.value='';setV(v);toast(v+' '+lab+'을(를) 더했습니다',5000)};
   box.querySelector('#oG_'+k).onclick=add;N.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();add()}if(ev.key==='Escape'){A.style.display='none';S.value=last}}}
 function deptWire(box){optWire(box,'dept');optWire(box,'pos')}
-/* Ver0.77 출근·퇴근·점심 시각 = 드롭다운 (05:00~23:30, 30분 간격, 다른 시각이면 그대로 목록에 더함) */
-const TM_OPT=(()=>{const o=[];for(let m=300;m<=1410;m+=30)o.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return o})();
+/* Ver0.77 출근·퇴근·점심 시각 = 드롭다운 (Ver0.85: 00:00~23:30 24시간, 30분 간격, 다른 시각이면 그대로 목록에 더함) */
+const TM_OPT=(()=>{const o=[];for(let m=0;m<=1410;m+=30)o.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return o})();
 const TM_TIP={ws:'출근 시각을 고릅니다 (30분 간격). 근로계약서를 불러오면 저절로 채웁니다.&#10;반차 시각을 나누는 기준이 됩니다.',we:'퇴근 시각을 고릅니다 (30분 간격).&#10;출근~퇴근에서 점심을 뺀 시간이 하루 일하는 시간입니다.',ls:'점심(휴게) 시작 시각을 고릅니다. 점심이 없으면 (점심 없음)을 고르십시오.',le:'점심(휴게) 끝 시각을 고릅니다. 점심이 없으면 (점심 없음)을 고르십시오.'};
 function tmOpts(v,none){v=v||'';const L=TM_OPT.slice();if(v&&!L.includes(v)){L.push(v);L.sort()}return '<option value=""'+(v?'':' selected')+'>'+none+'</option>'+L.map(t=>'<option'+(t===v?' selected':'')+'>'+t+'</option>').join('')}
 function tmField(k,label,v){const none=/^l/.test(k)?'(점심 없음)':'(고르기)';return '<label data-tip="'+TM_TIP[k]+'">'+label+'<select data-f="'+k+'" class="'+(v?'':'ept')+'">'+tmOpts(v,none)+'</select></label>'}
@@ -808,7 +813,7 @@ const isFormSheet=t=>/계\s*약\s*서|이\s*력\s*서|인\s*사\s*기\s*록\s*�
 function nameFromFile(n){const b=String(n||'').replace(/\.[^.]+$/,'');const m=b.split(/[^가-힣]+/).filter(isName).filter(x=>!/계약|서류|직원|사원|근로|인사|이력|명부|급여|연차|입사|퇴사|회사|자료|문서|사본|최종|수정|원본/.test(x));return m.length?m[m.length-1]:''}
 /* 문서에서 찾은 것 → 사람 한 명 (계약서의 근로자 연락처 = 개인 연락처) */
 function docPerson(r,f,t,shName){const lay=!shName&&window.DR&&DR.lay&&DR.lay();if(lay){try{const r2=DR.parse(lay);r=Object.assign({},r);Object.keys(r2).forEach(k=>{if(r2[k]&&!r[k])r[k]=r2[k]})}catch(e){}}const p=Object.assign(DOC_EMPTY(),r);const a=p.tel,b=p.tel2;p.tel2=a;p.tel=b;
-  if(!p.name)p.name=nameFromFile(f.name);p.src=[fPath(f)+(shName&&shName!==f.name?'':'')];p.dir=fDir(f);p.raw=[fPath(f)+'\n'+t.slice(0,3000)];try{const c=AL.ctCheck(lay||t);if(c){c.file=fPath(f);c.at=today();p.ct=c}}catch(e){}return p}
+  if(!p.name)p.name=nameFromFile(f.name);p.src=[fPath(f)+(shName&&shName!==f.name?'':'')];p.dir=fDir(f);p.raw=[fPath(f)+'\n'+t.slice(0,3000)];try{const c=AL.ctCheck(lay||t);if(c){c.file=fPath(f);c.at=today();p.ct=c}if(p.ws||p.we){if(!p.ct)p.ct={items:[],bad:0,at:today(),file:fPath(f)};p.ct.tm={ws:p.ws||'',we:p.we||'',ls:p.ls||'',le:p.le||''}}}catch(e){}return p}
 const DOC_EMPTY=()=>({ws:'',we:'',ls:'',le:'',birth:'',name:'',company:'',rrn:'',tel:'',tel2:'',addr:'',hire:'',leave:'',end:'',pos:'',dept:'',job:'',place:'',monthly:'',src:[],raw:[],dir:''});
 /* 엑셀 표 한 장 → 사람들 (칸 이름 저절로 맞춤) */
 function sheetPeople(sh,f){const h=findHead(sh.rows);if(h.score<2)return [];const map=(sh.rows[h.i]||[]).map(guessCol);const seen={};
