@@ -69,7 +69,7 @@ textarea{min-height:70px;resize:vertical}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.104</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.105</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -157,7 +157,7 @@ textarea{min-height:70px;resize:vertical}
 <script src="calc.js"></script>
 <script src="scpick.js"></script>
 <script>
-const VER='0.104',ICON_V='1';
+const VER='0.105',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -210,11 +210,12 @@ $('#fK').onchange=()=>{dTouched=false;autoDays();try{draw()}catch(e){gate()}};$(
 /* Ver0.28 꼭 채울 칸(*)을 위에서부터 차례로 채워야 다음 칸이 열림 */
 AL.autoDash(document,{rrn:'#fRrn',tel:'#fT'});
 const SEQ=['fN','fRrn','fDp','fP','fHd','fT','fK','fF','fE','fD','fR','fM']; /* 0.100 구분을 먼저 고를 수 있게 (회사 지정 연차유급휴가는 회사 쉬는 날도 됨) */
-const NEED={fN:v=>v.trim().length>=2||'성명을 적어 주세요',fRrn:v=>(/^\d{6}-?[1-8]\d{6}$/.test(v.replace(/\s/g,''))?(RS.rh&&rrnH(v)!==RS.rh?'주민등록번호가 대표님 기록과 다릅니다. 본인 주민등록번호를 다시 확인해 주세요':true):false)||'주민등록번호 13자리를 적어 주세요 (예: 900101-1234567). 고용노동부 노무 처리에 참고 자료가 됩니다',fDp:v=>!!v.trim()||'부서명을 적어 주세요 (예: 영업부, 기획부)',
+const NEED={fN:v=>v.trim().length>=2||'성명을 적어 주세요',fRrn:v=>(AL.rrnBad(v)?'주민등록번호가 이상합니다: '+AL.rrnBad(v)+'. 다시 확인해 주세요':/^\d{6}-?[1-8]\d{6}$/.test(v.replace(/\s/g,''))?(RS.rh&&rrnH(v)!==RS.rh?'주민등록번호가 대표님 기록과 다릅니다. 본인 주민등록번호를 다시 확인해 주세요':true):false)||'주민등록번호 13자리를 적어 주세요 (예: 900101-1234567). 고용노동부 노무 처리에 참고 자료가 됩니다',fDp:v=>!!v.trim()||'부서명을 적어 주세요 (예: 영업부, 기획부)',
   fHd:v=>/^\d{4}-\d{2}-\d{2}$/.test(v)||'입사일자를 넣어 주세요',fT:v=>v.replace(/\D/g,'').length>=9||'연차유급휴가 중 연락처를 적어 주세요 (사용촉진 통보도 이 번호로 갑니다)',fF:v=>!v?'연차유급휴가 시작일을 넣어 주세요':(offIn(v,v).length?'시작일 '+offIn(v,v)[0]+'은(는) 쉬는 날입니다. 일하는 날로 다시 골라 주세요':true),fE:v=>!(v&&v>=$('#fF').value)?'연차유급휴가 끝나는 날을 넣어 주세요':(()=>{const L=offIn($('#fF').value,v);return L.length?'신청 기간에 쉬는 날이 들어 있습니다: '+L.join(', ')+'. 쉬는 날은 빼고 일하는 날만 골라 주세요 (쉬는 날 앞뒤로 나눠 따로 신청)':true})()};
 /* 0.100 신청 기간 안 휴무일(토·일·공휴일·회사 쉬는 날) 찾기 */
 function offIn(a,b){const R=ruleR();if(/회사 지정/.test(($('#fK')||{}).value||''))R.off=[]; /* 회사 지정 연차유급휴가는 회사가 정한 쉬는 날에 쓰는 것이라 막지 않음 */const W=['일','월','화','수','목','금','토'],o=[];if(!a||!b||b<a)return o;let d=a,g=0;while(d<=b&&g++<400){if(AL.isOff(d,R)){const w=AL.pd(d).getDay();o.push(AL.dot(AL.pd(d))+'('+W[w]+(AL.holName(d,R)?' '+AL.holName(d,R):'')+')')}d=AL.addDay(d,1)}return o}
 let gateMsg='';function gate(){let bad=-1;for(let i=0;i<SEQ.length;i++){const id=SEQ[i],f=NEED[id];if(f){const r=f($('#'+id).value||'');if(r!==true){bad=i;gateMsg=r;break}}}
+  {const rr=$('#fRrn'),dg=rr.value.replace(/\D/g,'');if(dg.length>=13)rr.classList.toggle('rrnBad',SEQ[bad]==='fRrn')} /* 0.105 이상한 주민등록번호는 빨갛게 깜박임 */
   SEQ.forEach((id,i)=>{const el=$('#'+id);if(el.readOnly)return;el.disabled=bad>=0&&i>bad;el.style.outline=(i===bad)?'2px solid #c0392b':''});
   if(bad>=0&&$('#fE').disabled===false&&SEQ[bad]!=='fE'){}
   ['bPrint','bKakao','bSms','bFlow','bOther','bCopy'].forEach(b=>{const x=$('#'+b);if(x)x.disabled=bad>=0});
