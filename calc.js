@@ -237,12 +237,20 @@ function fmtTel(v){const d=String(v||'').replace(/\D/g,'').slice(0,11);if(!d)ret
   if(d.length<=3)return d;if(d.length<=6)return d.slice(0,3)+'-'+d.slice(3);if(d.length<=10)return d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4);return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7)}
 function rrnBlink(t){if(/\*/.test(t.value||'')){t.classList.remove('rrnBad');return}const d=String(t.value||'').replace(/\D/g,'');const bad=(d.length>=13||(d.length>=1&&document.activeElement!==t))&&rrnBad(t.value);t.classList.toggle('rrnBad',!!bad);t.title='';t.dataset.bad=bad||''}
 if(typeof document!=='undefined'&&!document.getElementById('rrnBadCss')){const st=document.createElement('style');st.id='rrnBadCss';st.textContent='@keyframes rrnb{50%{background:#e74c3c;color:#fff;border-color:#c0392b}}.rrnBad{animation:rrnb .8s step-end infinite;outline:3px solid #c0392b!important;background:#fdecea}';(document.head||document.documentElement).appendChild(st)}
-function autoDash(root,sel){root.addEventListener('focusout',ev=>{const t=ev.target;if(t&&t.matches&&t.matches(sel.rrn))setTimeout(()=>rrnBlink(t),0)},true);root.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.matches||!t.matches(sel.rrn+','+sel.tel))return;if(/[^\d\s\-*]/.test(t.value))return;if(/\*/.test(t.value))return;
-  if(t.matches(sel.rrn))rrnBlink(t);const atEnd=t.selectionStart==null||t.selectionStart>=t.value.length;if(!atEnd||(ev.inputType||'').startsWith('delete'))return;const v=t.matches(sel.rrn)?fmtRrn(t.value):fmtTel(t.value);if(v!==t.value){t.value=v;try{t.setSelectionRange(v.length,v.length)}catch(e){}}},true)}
+/* 0.107 전화번호: 숫자만 이어 쳐도, 붙여 넣어도, 중간을 고쳐도, 미리 채워진 값도 하이픈 자동 */
+function telFix(v){const s=String(v==null?'':v);if(!s.trim())return '';return s.split(/\s*[\/,]\s*/).map(x=>{if(/[^\d\s\-.()+]/.test(x)||/^\+/.test(x.trim()))return x.trim();const d=x.replace(/\D/g,'');return d.length>=8&&d.length<=11?fmtTel(d):x.trim()}).filter(Boolean).join(' / ')}
+function dashAll(root,sel){(root||document).querySelectorAll(sel.tel).forEach(t=>{if(document.activeElement===t)return;const v=telFix(t.value);if(v!==t.value)t.value=v})}
+function autoDash(root,sel){root.addEventListener('focusout',ev=>{const t=ev.target;if(!t||!t.matches)return;if(t.matches(sel.rrn))setTimeout(()=>rrnBlink(t),0);if(t.matches(sel.tel)){const v=telFix(t.value);if(v!==t.value){t.value=v;t.dispatchEvent(new Event('change',{bubbles:true}))}}},true);
+  root.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.matches||!t.matches(sel.rrn+','+sel.tel))return;if(/[^\d\s\-*]/.test(t.value))return;if(/\*/.test(t.value))return;
+  if(t.matches(sel.rrn))rrnBlink(t);const del=(ev.inputType||'').startsWith('delete');const pos=t.selectionStart==null?t.value.length:t.selectionStart;const nd=t.value.slice(0,pos).replace(/\D/g,'').length;
+  if(del&&pos>=t.value.length)return;const v=t.matches(sel.rrn)?fmtRrn(t.value):fmtTel(t.value);if(v===t.value)return;t.value=v;let i=0,c=0;while(i<v.length&&c<nd){if(/\d/.test(v[i]))c++;i++}try{t.setSelectionRange(i,i)}catch(e){}},true);
+  /* 미리 채워진 값(대표님 기록·저장값)도 하이픈 넣기: 처음 + 새 칸이 생길 때 */
+  const run=()=>dashAll(root.nodeType===9?root:document,sel);run();setTimeout(run,0);
+  if(typeof MutationObserver!=='undefined'){let q=0;new MutationObserver(()=>{if(q)return;q=1;setTimeout(()=>{q=0;run()},30)}).observe(root.nodeType===9?root.documentElement:root,{childList:true,subtree:true})}}
 /* 0.105 주민등록번호 형식 검사: 13자리, 생년월일이 있는 날, 7번째 1~8 (2020.10 뒤 번호는 끝자리 검증식이 없어 쓰지 않음) */
 function rrnBad(v){const d=String(v||'').replace(/\D/g,'');if(!d)return '';if(d.length!==13)return '13자리가 아닙니다 ('+d.length+'자리)';const g=+d[6];if(g<1||g>8)return '7번째 숫자(성별)는 1~8이어야 합니다';
   const c=g<=2||g===5||g===6?1900:2000;const y=c+ +d.slice(0,2),m=+d.slice(2,4),dd=+d.slice(4,6);const t=new Date(Date.UTC(y,m-1,dd));if(m<1||m>12||t.getUTCMonth()!==m-1||t.getUTCDate()!==dd)return '생년월일 '+d.slice(0,6)+'은(는) 없는 날짜입니다';
   if(t>new Date())return '생년월일이 오늘보다 뒤입니다';return ''}
-const api={rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
+const api={telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;
 })(this);

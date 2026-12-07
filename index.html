@@ -138,7 +138,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.106</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.107</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -204,10 +204,10 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script src="sync_cfg.js"></script>
 <script src="sync.js"></script>
-<script src="lawcheck.js?v=106"></script>
+<script src="lawcheck.js?v=107"></script>
 <script>
 'use strict';
-const VER='0.106',ICON_V='1';
+const VER='0.107',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -478,7 +478,9 @@ document.addEventListener('change',ev=>{const c=ev.target.closest&&ev.target.clo
   change(e.name+' 사용촉진 '+(k==='p1'?'1차':'2차')+' '+(c.checked?'알렸음':'취소')+' ('+lb+')',()=>{e.promoDone=e.promoDone||{};const d=e.promoDone[lb]=e.promoDone[lb]||{};if(c.checked)d[k]=today();else{delete d[k];delete d['m'+k.slice(1)]}});drawRes(e);if(c.checked)promoSendBox(e,lb,+k.slice(1))});
 /* ---------- 목록 ---------- */
 let curC=(location.hash.match(/c=([^&]+)/)||[])[1];if(curC){curC=decodeURIComponent(curC);const c=db.companies.find(x=>x.name===curC||x.id===curC);curC=c?c.id:'all'}else curC=lsG('al_tab')||'all';
-function render(){compSort();ctSeed83();ctFix88();ctBtn();
+/* 0.107 저장된 전화번호에 하이픈 (한 번) */
+function telFix107(){if(db.set.tel107)return;db.set.tel107=1;let n=0;db.emps.forEach(e=>['tel','tel2'].forEach(k=>{if(e[k]){const v=AL.telFix(e[k]);if(v!==e[k]){e[k]=v;n++}}}));if(n)save('전화번호 '+n+'건에 하이픈(-) 넣음',true)}
+function render(){compSort();ctSeed83();ctFix88();telFix107();ctBtn();
   if(curC!=='all'&&!comp(curC))curC='all';
   const cnt=id=>db.emps.filter(e=>(id==='all'||e.cid===id)&&(!e.leave||!$('#hideOut').checked||e.leave>=today())).length;
   $('#tabs').innerHTML='<div class="tab'+(curC==='all'?' on':'')+'" data-c="all" data-tip="모든 회사 직원을 함께 봅니다.">전체<span class="n">'+cnt('all')+'</span></div>'+
@@ -650,6 +652,7 @@ function openEmp(id,isNew,preset){
     box.querySelectorAll('[data-f]').forEach(i=>{
       i.addEventListener('change',()=>{const k=i.dataset.f;let v=i.value.trim();
         if(i.dataset.date){if(v&&normDate(v)===null){toast('날짜를 2025.03.05 처럼 넣어 주세요');i.value=e[k]?AL.dot(AL.pd(e[k])):'';return}v=normDate(v)||'';i.value=v?AL.dot(AL.pd(v)):''}
+        if(k==='tel'||k==='tel2'){v=AL.telFix(v);i.value=v}
         if(k==='rrn'){const d=v.replace(/[^0-9]/g,'');if(/\*/.test(v))return;if(d&&d.length!==13)toast('주민번호는 13자리입니다 (지금 '+d.length+'자리). 그대로 저장합니다',7000);i.dataset.real=d;v=d;i.value=maskRrn(d)}
         commit(k,v)});
       if(i.dataset.f==='rrn'){i.addEventListener('focus',()=>{i.value=fmtRrn(i.dataset.real)});i.addEventListener('blur',()=>{setTimeout(()=>{if(!/\*/.test(i.value))i.value=maskRrn(i.dataset.real)},50)})}
@@ -789,7 +792,7 @@ function guessCol(h){h=String(h||'').replace(/\s+/g,' ').trim();if(!h)return '';
 /* 맨 위 15줄 가운데 아는 칸 이름이 가장 많은 줄 = 머리줄 */
 function findHead(rows){let best=-1,bi=0;for(let i=0;i<Math.min(15,rows.length);i++){const ks=new Set(rows[i].map(guessCol).filter(Boolean));const sc=ks.size+(ks.has('name')?2:0);if(sc>best){best=sc;bi=i}}return {i:bi,score:best}}
 function normRrn(v){const d=String(v||'').replace(/[^0-9*]/g,'');return d}
-function normTel(v){const d=String(v||'').replace(/[^0-9]/g,'');if(/^0?10\d{8}$/.test(d)){const x=d.length===10?'0'+d:d;return x.slice(0,3)+'-'+x.slice(3,7)+'-'+x.slice(7)}return String(v||'').trim()}
+function normTel(v){return AL.telFix(cellStr?cellStr(v):v)} /* 0.107 모든 번호 하이픈 (010, 02, 031, 1588 …) */
 function impDate(v){v=cellStr(v);if(!v)return '';if(/^\d{5}(\.\d+)?$/.test(v)){const d=new Date(Date.UTC(1899,11,30)+Math.floor(+v)*86400000);return AL.fd(d)}return normDate(v.replace(/\s*\(.*\)$/,''))||null}
 async function readImpFile(f,i,n){job('근로자 파일 읽기',i/n*100,f.name+' 여는 중');
   const buf=await f.arrayBuffer();const sheets=[];
@@ -1375,7 +1378,7 @@ function openLegal(){const L=legalSet();
   AL.LEGAL.map((x,i)=>'<label style="display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0" data-tip="'+esc(x.k)+': '+esc(x.m)+'&#10;법: '+esc(x.law)+'"><input type="checkbox" data-lg="'+x.id+'" style="width:22px;height:22px;margin-top:2px"'+(L[x.id]||x.must?' checked':'')+(x.must?' disabled':'')+'><span><b>'+(i+1)+'. '+esc(x.k.replace('경조사-','')+(x.id==='spouse'?'휴가':''))+'</b> · '+esc(x.pay)+(x.att?' · 연차유급휴가 셀 때 출근으로 봄':'')+(x.must?' <b style="color:#c62828">· 법 의무 (늘 켜짐, 경조사 5일→20일로 고침)</b>':'')+'<br><span class="note">'+esc(x.m)+' ('+esc(x.law)+')</span><br><span style="font-weight:700;color:var(--g)">'+(L[x.id]||x.must?'☑ 실시함':'☐ 실시함')+'</span></span></label>').join(''),
   ()=>{$('#sbox').querySelectorAll('[data-lg]').forEach(c=>c.onchange=()=>{const id=c.dataset.lg,x=AL.LEGAL.find(l=>l.id===id);change((c.checked?'참고사항 실시함: ':'참고사항 실시 안 함: ')+x.k,()=>{if(c.checked)legalSet()[id]=1;else delete legalSet()[id]});openLegal();toast(c.checked?x.k+'를 사용 종류에 넣었습니다 (연차유급휴가에서 빼지 않음)':x.k+'를 사용 종류에서 뺐습니다 (예전 기록은 그대로)',7000)})})}
 function ruleLink(e){const R=rules();const B=deptBusy(e);const b=Object.keys(B).sort().slice(0,300).map(d=>d.slice(2).replace(/-/g,'')).join(',');
-  const h=halfInfo(e);const C=abUsed(e);return {rh:rrnH(e),sm:empSum(e),tl:e.tel||e.tel2||'',nd:e.dept||'',ps:e.pos||'',hd:e.hire||'',yt:formInfo(e),ab:Object.keys(C).map(y=>y+':'+C[y]).join(','),hf:h?{a:tmS(h.S)+'~'+tmS(h.amIn),a2:h.brk?tmS(h.brk[0])+'~'+tmS(h.brk[1]):'',p:tmS(h.mid),p2:h.skip!=null&&h.skip<h.mid?tmS(h.skip):'',q1:tmS(h.q1),q3:tmS(h.q3),w:tmS(h.S)+'~'+tmS(h.E)}:null,lg:Object.keys(legalSet()).join(','),kx:db.set.kinds||[],dp:AL.oneDept(e.dept,R)?e.dept:'',rr:{run:R.run,wk:R.wk?1:0,once:R.once,off:R.off.map(d=>d.slice(2).replace(/-/g,'')).join(','),work:R.work.map(d=>d.slice(2).replace(/-/g,'')).join(',')},b,bt:today()}}
+  const h=halfInfo(e);const C=abUsed(e);return {rh:rrnH(e),sm:empSum(e),tl:AL.telFix(e.tel||e.tel2||''),nd:e.dept||'',ps:e.pos||'',hd:e.hire||'',yt:formInfo(e),ab:Object.keys(C).map(y=>y+':'+C[y]).join(','),hf:h?{a:tmS(h.S)+'~'+tmS(h.amIn),a2:h.brk?tmS(h.brk[0])+'~'+tmS(h.brk[1]):'',p:tmS(h.mid),p2:h.skip!=null&&h.skip<h.mid?tmS(h.skip):'',q1:tmS(h.q1),q3:tmS(h.q3),w:tmS(h.S)+'~'+tmS(h.E)}:null,lg:Object.keys(legalSet()).join(','),kx:db.set.kinds||[],dp:AL.oneDept(e.dept,R)?e.dept:'',rr:{run:R.run,wk:R.wk?1:0,once:R.once,off:R.off.map(d=>d.slice(2).replace(/-/g,'')).join(','),work:R.work.map(d=>d.slice(2).replace(/-/g,'')).join(',')},b,bt:today()}}
 function runOpts(R){const a=(R.runO||[1,3]).slice();if(!a.includes(+R.run))a.push(+R.run);return a.sort((x,y)=>x-y)}
 function onceOpts(R){const a=(R.onceO||[0,1,2,3]).slice();if(!a.includes(+R.once))a.push(+R.once);return a.sort((x,y)=>x-y)}
 function openRules(){const R=rules();const t=today();const up=[];let d=t,g=0;while(up.length<12&&g++<400){const a=AL.afterBreak(d,R);if(a)up.push(AL.dot(AL.pd(d))+' (휴일 '+AL.dot(AL.pd(a.from))+(a.to!==a.from?' ~ '+AL.dot(AL.pd(a.to)):'')+' 뒤)');d=AL.addDay(d,1)}
