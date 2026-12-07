@@ -131,7 +131,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.95</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.96</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -197,10 +197,10 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script src="sync_cfg.js"></script>
 <script src="sync.js"></script>
-<script src="lawcheck.js?v=95"></script>
+<script src="lawcheck.js?v=96"></script>
 <script>
 'use strict';
-const VER='0.95',ICON_V='1';
+const VER='0.96',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -991,6 +991,7 @@ async function hireCompare(files){let R;try{R=await harvest(files,'계약서로 
 $('#bHChk').onclick=()=>openHireChk();
 /* 0.95: 올해 이전 연차유급휴가 한꺼번에 마무리 (e.settled + e.closeLog) */
 const PREV_WHY=[['used','모두 사용함','올해 이전 연차유급휴가는 모두 사용했습니다.'],['paid','남은 것 수당 지급함','사용하지 않은 것은 연차유급휴가 미사용 수당으로 지급했습니다.'],['promo','사용촉진 2번 하고 소멸','61조 사용촉진(서면 1차·2차)을 했는데도 사용하지 않아 수당 없이 소멸했습니다.']];
+function prevWhys(){return PREV_WHY.concat((db.set.prevWhy||[]).map(t=>['c:'+t,t,'직접 더한 까닭']))}
 function prevLeft(e,cut){try{const r=AL.calc(Object.assign({},e,{settled:''}),Object.assign(opt(),basisOf(e)));const c=AL.pd(cut);return Math.round(r.grants.filter(g=>g.got&&g.ok&&g.at<c).reduce((a,g)=>a+g.left,0)*100)/100}catch(x){return 0}}
 function openPrev(only){const E=esc;const y=new Date().getFullYear();let cut=y+'-01-01';
   const L=(only?[only]:db.emps.filter(e=>(curC==='all'||e.cid===curC)&&!(e.leave&&e.leave<cut))).slice().sort((a,b)=>compRank(comp(a.cid))-compRank(comp(b.cid))||String(a.name).localeCompare(String(b.name)));
@@ -998,13 +999,14 @@ function openPrev(only){const E=esc;const y=new Date().getFullYear();let cut=y+'
     $('#pvT').innerHTML='<tr><th>처리</th><th>회사</th><th>이름</th><th>입사일</th><th>그 전에 남아 있던 것</th><th>지금</th></tr>'+rows};
   openS('<h3>📦 올해 이전 연차유급휴가 마무리'+(only?' — '+E(only.name):'')+'</h3>'+
    '<div class="sec"><label style="font-size:16px">이 날 전에 생긴 연차유급휴가와 사용 내역을 처리 끝으로 합니다 <input id="pvD" value="'+AL.dot(AL.pd(cut))+'" inputmode="numeric" style="width:130px;font-size:16px"></label>'+
-   '<div style="font-size:16px;margin-top:8px"><b>처리 까닭</b><br>'+PREV_WHY.map((w,i)=>'<label style="display:block;margin:4px 0"><input type="radio" name="pvW" value="'+w[0]+'"'+(i?'':' checked')+'> '+w[1]+' <span class="sub">— '+w[2]+'</span></label>').join('')+'</div></div>'+
+   '<div style="font-size:16px;margin-top:8px"><b>처리 까닭</b><br>'+prevWhys().map((w,i)=>'<label style="display:block;margin:4px 0"><input type="radio" name="pvW" value="'+esc(w[0])+'"'+(i?'':' checked')+'> '+w[1]+' <span class="sub">— '+w[2]+'</span></label>').join('')+'<div style="margin-top:6px"><input id="pvNew" placeholder="예: 퇴사 정산 때 함께 지급함" style="width:60%;font-size:16px"> <button class="btn sm" id="pvAdd" data-tip="[＋ 까닭 더하기] 목록에 없는 처리 까닭을 직접 적어 더합니다. 더한 까닭은 다음에도 목록에 남습니다.">＋ 까닭 더하기</button></div></div></div>'+
    '<div class="sec" style="border:2px solid #c0392b;font-size:15px;line-height:1.7"><b>⚖ 법으로 볼 점</b><br>· 사용하지 않은 연차유급휴가는 1년이 지나면 쉬는 권리는 사라지지만, 회사가 61조 사용촉진(남은 날 서면 알림 2번)을 하지 않았다면 <b>그만큼 수당을 줘야 합니다</b> (임금이라 3년 동안 청구할 수 있음).<br>· 직원과 "합의"만으로 이 수당을 없앨 수는 없습니다. 미리 포기시키는 약속은 무효입니다.<br>· 그래서 까닭은 ① 실제로 모두 사용함 ② 남은 것 수당 지급함 ③ 사용촉진 2번 하고 소멸 가운데서 고르게 했습니다. 빨간 줄은 그 전에 남은 날이 있는 직원이니 ②나 ③인지 확인하세요.</div>'+
    '<div style="overflow:auto"><table class="hc" id="pvT"></table></div><div class="foot"><button class="btn" id="pvGo" style="font-size:17px">✔ 체크한 직원 처리 끝으로 하기</button><button class="btn gray" id="pvAll">모두 체크/풀기</button></div>',
    ()=>{draw();$('#pvD').onchange=()=>{const v=normDate($('#pvD').value);if(!v){toast('날짜를 2026.01.01 처럼 넣어 주세요');return}cut=v;$('#pvD').value=AL.dot(AL.pd(v));draw()};
+    $('#pvAdd').onclick=()=>{const t=$('#pvNew').value.trim();if(!t){toast('더할 까닭을 적어 주세요');return}if(prevWhys().some(w=>w[1]===t)){toast('이미 있는 까닭입니다');return}const d=$('#pvD').value,ck=[...document.querySelectorAll('[data-pv]')].filter(x=>!x.checked).map(x=>x.dataset.pv);change('올해 이전 마무리 까닭 더함: '+t,()=>{(db.set.prevWhy=db.set.prevWhy||[]).push(t)});openPrev(only);$('#pvD').value=d;$('#pvD').onchange();ck.forEach(id=>{const c=document.querySelector('[data-pv="'+id+'"]');if(c)c.checked=false});const r=[...document.querySelectorAll('[name=pvW]')].find(x=>x.value==='c:'+t);if(r)r.checked=true;toast('까닭 "'+t+'"을(를) 더했습니다',6000)};
     $('#pvAll').onclick=()=>{const c=[...document.querySelectorAll('[data-pv]')];const on=!c.every(x=>x.checked);c.forEach(x=>x.checked=on)};
     $('#pvGo').onclick=()=>{const ids=[...document.querySelectorAll('[data-pv]:checked')].map(x=>x.dataset.pv);if(!ids.length){toast('처리할 직원을 체크해 주세요');return}
-      const w=PREV_WHY.find(x=>x[0]===(document.querySelector('[name=pvW]:checked')||{}).value)||PREV_WHY[0];
+      const w=prevWhys().find(x=>x[0]===(document.querySelector('[name=pvW]:checked')||{}).value)||PREV_WHY[0];
       const leftN=ids.map(id=>db.emps.find(e=>e.id===id)).filter(e=>e&&prevLeft(e,cut)>0);
       if(w[0]==='used'&&leftN.length&&!$('#pvOk')){const d=document.createElement('div');d.className='sec';d.style.border='2px solid #c0392b';d.innerHTML='<b>'+esc(leftN.map(e=>e.name).join(', '))+'</b> 은(는) 그 전에 남은 날이 있습니다. 정말 "모두 사용함"이면 [그래도 처리]를 누르세요. 수당을 줬거나 사용촉진을 했다면 위에서 까닭을 바꿔 주세요.<div class="foot"><button class="btn" id="pvOk">그래도 처리</button></div>';$('#pvGo').parentNode.before(d);$('#pvOk').onclick=()=>$('#pvGo').onclick();return}
       change('올해 이전 연차유급휴가 마무리 '+ids.length+'명 ('+w[1]+', '+AL.dot(AL.pd(cut))+' 전)',()=>ids.forEach(id=>{const e=db.emps.find(x=>x.id===id);if(!e)return;const left=prevLeft(e,cut);if(!e.settled||e.settled<cut)e.settled=cut;(e.closeLog=e.closeLog||[]).push({d:cut,w:w[0],t:w[1],left,at:new Date().toISOString().slice(0,10)})}));
