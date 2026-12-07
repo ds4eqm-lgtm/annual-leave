@@ -131,7 +131,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.98</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.99</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -197,10 +197,10 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script src="sync_cfg.js"></script>
 <script src="sync.js"></script>
-<script src="lawcheck.js?v=98"></script>
+<script src="lawcheck.js?v=99"></script>
 <script>
 'use strict';
-const VER='0.98',ICON_V='1';
+const VER='0.99',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1378,7 +1378,7 @@ function openRules(){const R=rules();const t=today();const up=[];let d=t,g=0;whi
    '<label data-tip="휴일(공휴일·대체공휴일·회사 쉬는 날) 바로 뒤 첫 영업일은 관리자 승인이 필요합니다. 여기서는 며칠 이상 이어 쉰 뒤부터 막을지 고릅니다.&#10;목록에 없으면 맨 아래 [＋ 직접 더하기]를 골라 날 수를 넣고 [더하기]를 누릅니다.&#10;평범한 주말(토·일)만 쉰 뒤의 월요일은 이 규칙이 아니라 아래 월요일 규칙을 따릅니다.">휴일 뒤 첫 영업일<select id="ruRun">'+runOpts(R).map(n=>'<option value="'+n+'"'+(R.run==n?' selected':'')+'>'+(n<=1?'휴일 하루만 있어도 막음':'휴일 끼어 '+n+'일 이상 쉰 뒤만')+'</option>').join('')+'<option value="add">＋ 직접 더하기</option></select><span id="ruRunAdd" style="display:none;margin-top:4px"><input id="ruRunN" type="number" min="1" max="30" placeholder="며칠 이상 (예: 4)" style="width:9em"> <button class="btn sm" id="ruRunGo" type="button">더하기</button></span></label>'+
    '<label data-tip="월요일은 물량이 가장 많아 한 사람이 1년에 이만큼만 쉴 수 있습니다. 그보다 많으면 막고 관리자 허가가 필요하다고 알립니다. 사용한 월요일은 신청서 연차유급휴가일자에 노란 칸으로 표시됩니다.&#10;목록에 없으면 [＋ 직접 더하기]로 횟수를 더합니다.">월요일 휴무<select id="ruOnce">'+onceOpts(R).map(n=>'<option value="'+n+'"'+(R.once==n?' selected':'')+'>1년에 '+n+'번</option>').join('')+'<option value="add">＋ 직접 더하기</option></select><span id="ruOnceAdd" style="display:none;margin-top:4px"><input id="ruOnceN" type="number" min="0" max="52" placeholder="1년에 몇 번 (예: 4)" style="width:9em"> <button class="btn sm" id="ruOnceGo" type="button">더하기</button></span></label>'+
    '<div class="w2" style="border:1px dashed var(--line);border-radius:8px;padding:6px 8px" data-tip="공휴일 말고 회사가 따로 쉬는 날입니다. 날짜와 까닭(드롭다운)을 고르고 [＋ 더하기]를 누릅니다. 까닭이 목록에 없으면 [직접 쓰기]를 고릅니다.&#10;더한 날은 아래에 나오며 ✕로 뺍니다. [저장]을 눌러야 적용됩니다."><b>회사 쉬는 날 더하기</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><input type="date" id="ruOffD"><select id="ruOffR"><option>창립기념일</option><option>근로자의 날</option><option>택배 없는 날</option><option>여름 휴가</option><option>연말 휴무</option><option>설·추석 앞뒤 휴무</option><option value="__">직접 쓰기</option></select><input id="ruOffT" placeholder="까닭을 적어 주세요" style="display:none"><button class="btn sm" id="ruOffGo" type="button">＋ 더하기</button></div><div id="ruOffL" style="margin-top:6px"></div></div>'+
-   '<div class="w2" style="border:1px dashed var(--line);border-radius:8px;padding:6px 8px" data-tip="공휴일이지만 회사가 일하는 날입니다. 이 날은 쉬는 날로 세지 않습니다.&#10;드롭다운에서 앞으로 있는 공휴일을 고르거나, 목록에 없으면 [날짜 직접 고르기]로 날짜를 넣고 [＋ 더하기]를 누릅니다.&#10;더한 날은 아래에 나오며 ✕로 뺍니다. [저장]을 눌러야 적용됩니다."><b>공휴일이지만 일하는 날</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><select id="ruWorkS">'+Object.keys(AL.HOL).filter(x=>x>=t).slice(0,40).map(x=>'<option value="'+x+'">'+AL.dot(AL.pd(x))+' '+esc(AL.HOL[x])+'</option>').join('')+'<option value="__">날짜 직접 고르기</option></select><input type="date" id="ruWorkD" style="display:none"><button class="btn sm" id="ruWorkGo" type="button">＋ 더하기</button></div><div id="ruWorkL" style="margin-top:6px"></div></div></div>'+
+   '<div class="w2" style="border:1px dashed var(--line);border-radius:8px;padding:6px 8px" data-tip="공휴일이지만 회사가 일하는 날입니다. 이 날은 쉬는 날로 세지 않습니다.&#10;드롭다운에서 앞으로 있는 공휴일을 고르거나, 목록에 없으면 [날짜 직접 고르기]로 날짜를 넣고 [＋ 더하기]를 누릅니다.&#10;더한 날은 아래에 나오며 ✕로 뺍니다. [저장]을 눌러야 적용됩니다."><b>공휴일이지만 일하는 날</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><select id="ruWorkS"><option value="" selected>없음 (고르지 않음)</option>'+Object.keys(AL.HOL).filter(x=>x>=t).slice(0,40).map(x=>'<option value="'+x+'">'+AL.dot(AL.pd(x))+' '+esc(AL.HOL[x])+'</option>').join('')+'<option value="__">날짜 직접 고르기</option></select><input type="date" id="ruWorkD" style="display:none"><button class="btn sm" id="ruWorkGo" type="button">＋ 더하기</button></div><div id="ruWorkL" style="margin-top:6px"></div></div></div>'+
    '<div class="foot"><button class="btn" id="ruSave">저장</button></div></div>'+
    '<div class="note" style="font-weight:700;color:#8b1a10">① 휴일 뒤 첫 영업일(대체공휴일 포함)은 관리자 승인이 필요합니다.<br>② 월요일은 1년에 '+R.once+'번만 쉴 수 있고, 그 이상은 관리자 허가가 필요합니다. 사용한 월요일은 노란색으로 표시됩니다.<br>③ 같은 부서는 회사가 달라도 같은 날 한 명만 쉴 수 있습니다.<br>④ 택배 없는 날 등이나 택배사의 이슈로 연차유급휴가를 미리 사용할 수 있습니다 ([🚚 회사 전체 연차유급휴가 쓰기]).<br>⑤ 반반차·시간차(시간 단위 연차유급휴가)는 회사 내규상 사용하지 않습니다. 연차유급휴가는 반차(0.5일)까지만 나누어 사용합니다.</div><h4>앞으로 막히는 날 (휴일 뒤 첫 영업일)</h4><div class="note">'+(up.join('<br>')||'없음')+'</div><h4>들어 있는 공휴일</h4><div class="note">'+hol+'<br>2027년 뒤 공휴일은 새 판에서 더해 드립니다. 그 사이 생긴 임시공휴일은 [회사 쉬는 날 더하기]에 넣어 주세요.</div>'+
    '<div class="warn">직원 신청서는 대표님이 보낸 전용 주소(또는 답장)에 그때까지의 같은 부서 쉬는 날이 들어 있어 그 날을 막습니다. 그 뒤에 들어온 신청은 승인할 때 이 화면의 규칙으로 다시 막습니다.</div>',
@@ -1397,7 +1397,7 @@ function openRules(){const R=rules();const t=today();const up=[];let d=t,g=0;whi
     $('#ruOffR').onchange=()=>{$('#ruOffT').style.display=$('#ruOffR').value==='__'?'inline-block':'none'};
     $('#ruOffGo').onclick=()=>{const d=$('#ruOffD').value;if(!d){toast('날짜를 골라 주세요');return}const why=$('#ruOffR').value==='__'?$('#ruOffT').value.trim():$('#ruOffR').value;if(!ST.off.includes(d))ST.off.push(d);ST.offN[d]=why;drawL();toast(AL.dot(AL.pd(d))+' '+why+' 더했습니다. [저장]을 눌러야 적용됩니다',6000)};
     $('#ruWorkS').onchange=()=>{$('#ruWorkD').style.display=$('#ruWorkS').value==='__'?'inline-block':'none'};
-    $('#ruWorkGo').onclick=()=>{const d=$('#ruWorkS').value==='__'?$('#ruWorkD').value:$('#ruWorkS').value;if(!d){toast('날짜를 골라 주세요');return}if(!ST.work.includes(d))ST.work.push(d);drawL();toast(AL.dot(AL.pd(d))+' 일하는 날로 더했습니다. [저장]을 눌러야 적용됩니다',6000)};
+    $('#ruWorkGo').onclick=()=>{const d=$('#ruWorkS').value==='__'?$('#ruWorkD').value:$('#ruWorkS').value;if(!d){toast('없음을 골랐습니다. 더할 공휴일을 고르면 [＋ 더하기]로 넣습니다');return}if(!ST.work.includes(d))ST.work.push(d);drawL();toast(AL.dot(AL.pd(d))+' 일하는 날로 더했습니다. [저장]을 눌러야 적용됩니다',6000)};
     $('#ruSave').onclick=()=>{if($('#ruRun').value==='add'||$('#ruOnce').value==='add'){toast('[직접 더하기]에 숫자를 넣고 [더하기]를 먼저 눌러 주세요',7000);return}change('연차유급휴가 규칙 고침',()=>{const r=rules();r.one=$('#ruOne').value.split(',').map(x=>x.trim()).filter(Boolean);r.run=+$('#ruRun').value;r.wk=false;r.once=+$('#ruOnce').value;r.off=ST.off.slice().sort();r.offN=ST.offN;r.work=ST.work.slice().sort();r.runO=ST.runO;r.onceO=ST.onceO});toast('저장했습니다. 직원 전용 주소를 다시 보내면 새 규칙이 신청서에 들어갑니다',9000);openRules()}})}
 /* ---------- Ver0.21·0.22 연차유급휴가 사용촉진 통보 보내기 + 날짜 되면 저절로 보내기 ---------- */
 const PT1='[{회사}] 연차유급휴가 사용 촉구 (1차)\n{이름} 님, 근로기준법 제61조에 따라 알려 드립니다.\n남은 연차유급휴가: {남은}일 ({회차})\n사용 기한: {기한}까지\n이 문자를 받은 날부터 10일 안에 남은 연차유급휴가를 사용할 날짜를 정해 회사에 알려 주십시오. 알려 주지 않으면 회사가 사용할 날을 정해 알려 드리며, 기한까지 쓰지 않은 연차유급휴가는 사라지고 수당이 지급되지 않습니다.\n받으셨으면 아래 주소를 눌러 확인해 주십시오.\n{확인주소}';
