@@ -41,6 +41,8 @@ const KINDS=[
   {k:'경조사-배우자·본인 또는 부모 사망',days:5,cut:false},{k:'경조사-조부모·외조부모 사망',days:1,cut:false},
   {k:'경조사-자녀 및 그 배우자 사망',days:3,cut:false},{k:'경조사-형제·자매 사망',days:1,cut:false},
   {k:'특수건강검진',days:1,cut:false},{k:'업무상 재해 휴업',days:1,cut:false},{k:'대체휴무',days:1,cut:false},{k:'기타(빼지 않음)',days:1,cut:false}];
+/* 0.97 대표님 지시: 새로 고르는 구분은 이 넷만 (예전 기록의 다른 종류는 그대로 보임) */
+const PICK=[['연차','연차유급휴가 (종일, 1일)'],['반차|오전','반차 (오전, 0.5일)'],['반차|오후','반차 (오후, 0.5일)'],['회사 지정 연차','회사 지정 연차유급휴가 (택배 없는 날 등, 개별 동의서 함께 출력)']];
 /* Ver0.58 참고사항 (법정 휴가): 대표님이 [실시함]을 체크한 것만 사용 종류에 나옴. 모두 연차유급휴가에서 빼지 않음. att=연차유급휴가 계산 때 출근으로 봄 (60조 6항) */
 const LEGAL=[
   {id:'birth',k:'출산전후휴가',days:90,pay:'앞 60일 유급 (다태아 75일)',law:'근로기준법 74조',att:1,m:'90일(다태아 120일). 출산 뒤 45일(다태아 60일) 이상. 우선지원대상기업은 고용보험이 90일분 지원, 회사는 앞 60일 차액만.'},
@@ -226,6 +228,6 @@ function formHtml(q,I){I=I||{};const E=x=>String(x==null?'':x).replace(/[&<>"]/g
   '<tr><th rowspan="3">대체<br>근무<br>연차유급휴가</th><th>연차유급<br>휴가발생</th><td colspan="4">1분기</td><td colspan="4">2분기</td><td colspan="4">3분기</td><td colspan="4">4분기</td></tr><tr><th style="height:34px">대체근무일</th>'+qrow('w')+'</tr><tr><th style="height:34px">연차유급<br>휴가일</th>'+qrow('d')+'</tr></table><div class="note" style="margin-top:4px">근속연차유급휴가: 3년 이상 근속하면 2년마다 1일씩 늘어나며, 기본 연차유급휴가 15일을 합쳐 최대 25일 한도로 줍니다 (근로기준법 제60조 4항).</div>'+
   '<div class="end">위와 같이 연차유급휴가를 신청하오니 허가하여 주시기 바랍니다.</div><div class="dt">'+(blank?'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;년 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;월 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;일':(()=>{const a=q.at?pd(String(q.at).slice(0,10)):new Date();return a.getFullYear()+'년 &nbsp;&nbsp; '+(a.getMonth()+1)+'월 &nbsp;&nbsp; '+a.getDate()+'일'})())+'</div>'+
   '<div class="sg">신 청 인: '+E(q.n)+' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(서명)</div><div class="to">'+E(q.c||'')+' 귀중</div>'+(needCons(q,I)?consBox(q,I,blank,E):'')+'<div style="margin-top:2px;font-size:10px;color:#555;text-align:center">※ 이 신청서는 컴퓨터로 작성·출력하였으며, 서명은 신청인과 결재자가 직접 손으로 합니다.</div></div></body></html>'}
-const api={MW,ctCheck,needCons,consentSheet,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
+const api={PICK,MW,ctCheck,needCons,consentSheet,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;
 })(this);

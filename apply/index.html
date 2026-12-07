@@ -68,7 +68,7 @@ textarea{min-height:70px;resize:vertical}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.96</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.97</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -156,7 +156,7 @@ textarea{min-height:70px;resize:vertical}
 <script src="calc.js"></script>
 <script src="scpick.js"></script>
 <script>
-const VER='0.96',ICON_V='1';
+const VER='0.97',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -189,7 +189,7 @@ function kindBase(v){return v.split('|')[0]}
 /* Ver0.23 연차유급휴가 규칙 (대표님이 보낸 전용 주소·답장에 든 규칙) + Ver0.37 반차 시각 */
 const d6=x=>x&&/^\d{6}$/.test(x)?'20'+x.slice(0,2)+'-'+x.slice(2,4)+'-'+x.slice(4):'';
 let RS=(()=>{let o=null;try{o=JSON.parse(lsG('ap_rule')||'null')}catch(e){}const k=KEY&&KEY.bt?KEY:null;if(k&&(!o||String(k.bt)>=String(o.bt||'')))o={bt:k.bt,rr:k.rr,b:k.b,dp:k.dp,hf:k.hf,ab:k.ab,yt:k.yt,rh:k.rh,sm:k.sm,lg:k.lg};return o||{}})();
-const KIND_L=[['연차','연차유급휴가 (종일)'],['반차|오전','반차 (오전, 0.5일)'],['반차|오후','반차 (오후, 0.5일)'],['하계휴가','하계휴가'],['건강검진','건강검진 (일반)'],['병가','병가 (연차유급휴가에서 뺌)'],['회사 지정 연차','회사 지정 연차유급휴가 (택배 없는 날 등, 개별 동의서 함께 출력)']].concat(AL.KINDS.filter(k=>!k.cut&&!k.off&&(!k.legal||k.must||String(RS.lg||'').split(',').includes(k.legal))).map(k=>[k.k,(k.must?'배우자 출산휴가 (법정 20일, 유급)':k.k.replace('경조사-','경조사: '))+' ('+(k.k==='업무상 재해 휴업'||k.att?'연차유급휴가에서 빼지 않음, 출근으로 봄':'연차유급휴가에서 빼지 않음')+')']));
+const KIND_L=AL.PICK; /* 0.97 구분 넷만 */
 $('#fK').innerHTML=KIND_L.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('');
 function ruleR(){const r=RS.rr||{};return {once:r.once==null?1:+r.once,run:r.run||1,wk:false,off:String(r.off||'').split(',').map(d6).filter(Boolean),work:String(r.work||'').split(',').map(d6).filter(Boolean)}}
 function busyD(){return String(RS.b||'').split(',').map(d6).filter(Boolean)}
