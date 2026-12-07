@@ -95,7 +95,7 @@ function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Da
   G.forEach(g=>{g.ok=(!lastDay||g.at<=lastDay); /* 퇴사일(마지막 근무일)까지 근로관계가 이어져야 생김 */
     g.got=g.ok&&g.at<=today;g.soon=g.ok&&!g.got;g.left=g.got?g.days:0;g.usedHere=0;
     /* 사용 촉진 통보일 (61조) */
-    if(g.type==='월'){g.p1=addMonths(addD(y1end,1),-3);g.p2=addD(addMonths(addD(y1end,1),-1),-1)}else{g.p1=addMonths(addD(g.exp,1),-6);g.p2=addD(addMonths(addD(g.exp,1),-2),-1)}});
+    if(g.type==='월'){g.p1=addMonths(addD(y1end,1),-3);g.p2=addD(addMonths(addD(y1end,1),-1),-1);g.w=10;if(g.at>g.p1){/* 0.114 61조②: 1차 통보 뒤에 생긴 나중 2일 = 1개월 전부터 5일 안 1차, 10일 전까지 2차 */g.p1=addMonths(addD(y1end,1),-1);g.p2=addD(y1end,-10);g.w=5}}else{g.p1=addMonths(addD(g.exp,1),-6);g.p2=addD(addMonths(addD(g.exp,1),-2),-1);g.w=10}});
   const st=pd(e.settled);G.forEach(g=>{g.settled=!!(st&&g.at<st&&g.ok)});
   const grants=G.filter(g=>g.ok&&g.days>0&&!g.settled);
   /* 사용 내역: 날짜 순, 먼저 사라질 연차유급휴가부터 */
@@ -126,7 +126,7 @@ function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Da
   const curG=grants.filter(g=>g.got&&g.at<=until&&g.exp>=until&&!(lastDay&&g.exp<lastDay));
   r.cur=curG;r.curGot=sum(curG.map(g=>g.days));r.curUsed=sum(curG.map(g=>g.usedHere));
   r.curEnd=curG.length?curG.reduce((m,g)=>g.exp>m?g.exp:m,curG[0].exp):null;
-  r.promo=curG.filter(g=>g.days>0).map(g=>({label:g.label,type:g.type,exp:g.exp,p1:g.p1,p2:g.p2,left:Math.round(g.left*100)/100,
+  r.promo=curG.filter(g=>g.days>0).map(g=>({label:g.label,type:g.type,exp:g.exp,p1:g.p1,p2:g.p2,w:g.w||10,left:Math.round(g.left*100)/100,
     st:until>g.exp?'끝':until>=g.p2?'2차':until>=g.p1?'1차':'전'}));
   if(opt.daily){r.dailyWage=+opt.daily;r.money=Math.round((L?r.pay:r.gone)*opt.daily)}
   return r}
