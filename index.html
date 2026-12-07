@@ -138,7 +138,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.114</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.115</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -199,14 +199,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=114"></script>
-<script src="scpick.js?v=114"></script>
-<script src="sync_cfg.js?v=114"></script>
-<script src="sync.js?v=114"></script>
-<script src="lawcheck.js?v=114"></script>
+<script src="calc.js?v=115"></script>
+<script src="scpick.js?v=115"></script>
+<script src="sync_cfg.js?v=115"></script>
+<script src="sync.js?v=115"></script>
+<script src="lawcheck.js?v=115"></script>
 <script>
 'use strict';
-const VER='0.114',ICON_V='1';
+const VER='0.115',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1446,8 +1446,8 @@ function empSum(e){try{const r=calcE(e);if(!r||r.err)return null;return {g:n2(r.
 function legalSet(){return db.set.legal=db.set.legal||{}}
 function legalOn(k){return !k.legal||k.must||!!legalSet()[k.legal]}
 function openLegal(){const L=legalSet();
-  openS('<h3>📘 참고사항 (법정 휴가)</h3><div class="note">법이 정한 최소 기준입니다. 적었다고 모두 미리 시행하는 것은 아니고 알고 있어야 하는 내용입니다. 회사에서 실시하게 되면 [실시함]에 체크하세요. 체크한 휴가만 사용 종류와 직원 연차유급휴가신청서에 나옵니다.<br>다만 해당 직원이 법에 따라 청구하면 회사는 주어야 합니다. 모두 연차유급휴가에서 빼지 않습니다. 출산전후휴가·유산·사산휴가·육아휴직(과 업무상 재해 휴업)은 연차유급휴가를 셀 때 출근한 것으로 봅니다 (근로기준법 60조 6항). 내규 6장과 같습니다.</div>'+
-  AL.LEGAL.map((x,i)=>'<label style="display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0" data-tip="'+esc(x.k)+': '+esc(x.m)+'&#10;법: '+esc(x.law)+'"><input type="checkbox" data-lg="'+x.id+'" style="width:22px;height:22px;margin-top:2px"'+(L[x.id]||x.must?' checked':'')+(x.must?' disabled':'')+'><span><b>'+(i+1)+'. '+esc(x.k.replace('경조사-','')+(x.id==='spouse'?'휴가':''))+'</b> · '+esc(x.pay)+(x.att?' · 연차유급휴가 셀 때 출근으로 봄':'')+(x.must?' <b style="color:#c62828">· 법 의무 (늘 켜짐, 경조사 5일→20일로 고침)</b>':'')+'<br><span class="note">'+esc(x.m)+' ('+esc(x.law)+')</span><br><span style="font-weight:700;color:var(--g)">'+(L[x.id]||x.must?'☑ 실시함':'☐ 실시함')+'</span></span></label>').join(''),
+  openS('<h3>📘 참고사항 (법정 휴가)</h3><div class="note">법이 정한 최소 기준입니다. 적었다고 모두 미리 시행하는 것은 아니고 알고 있어야 하는 내용입니다. 회사에서 실시하게 되면 [실시함]에 체크하세요. 체크한 휴가만 사용 종류와 직원 연차유급휴가신청서에 나옵니다.<br>다만 해당 직원이 법에 따라 청구하면 회사는 주어야 합니다. 모두 연차유급휴가에서 빼지 않습니다. 출산전후휴가·유산·사산휴가·육아휴직(과 업무상 재해 휴업)은 연차유급휴가를 셀 때 출근한 것으로 봅니다 (근로기준법 60조 6항). 내규 6장과 같습니다.<br>💰 고용노동부 지원 금액은 2026.12.08에 확인한 2026년 기준입니다 (해마다 바뀜). 우선지원대상기업 = 상시 근로자가 제조업 500명 이하, 도소매업 200명 이하, 그 밖의 업종은 100~300명 이하인 중소기업 (세 회사 모두 해당될 것으로 보입니다). 신청 전에 고용24(www.work24.go.kr)나 고용노동부 상담센터 1350에서 한 번 더 확인하세요.</div>'+
+  AL.LEGAL.map((x,i)=>'<label style="display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0" data-tip="'+esc(x.k)+': '+esc(x.m)+'&#10;법: '+esc(x.law)+(x.gov?'&#10;&#10;💰 고용노동부 지원: '+esc(x.gov):'')+'"><input type="checkbox" data-lg="'+x.id+'" style="width:22px;height:22px;margin-top:2px"'+(L[x.id]||x.must?' checked':'')+(x.must?' disabled':'')+'><span><b>'+(i+1)+'. '+esc(x.k.replace('경조사-','')+(x.id==='spouse'?'휴가':''))+'</b> · '+esc(x.pay)+(x.att?' · 연차유급휴가 셀 때 출근으로 봄':'')+(x.must?' <b style="color:#c62828">· 법 의무 (늘 켜짐, 경조사 5일→20일로 고침)</b>':'')+'<br><span class="note">'+esc(x.m)+' ('+esc(x.law)+')</span>'+(x.gov?'<br><span style="display:block;margin-top:4px;padding:5px 8px;border-radius:8px;background:'+(/^지원 없음|^회사 지원 없음/.test(x.gov)?'#f3f3f3;color:#555':'#e8f4fd;color:#0d4a7a')+';font-size:14px">💰 고용노동부 지원: '+esc(x.gov)+'</span>':'')+'<br><span style="font-weight:700;color:var(--g)">'+(L[x.id]||x.must?'☑ 실시함':'☐ 실시함')+'</span></span></label>').join(''),
   ()=>{$('#sbox').querySelectorAll('[data-lg]').forEach(c=>c.onchange=()=>{const id=c.dataset.lg,x=AL.LEGAL.find(l=>l.id===id);change((c.checked?'참고사항 실시함: ':'참고사항 실시 안 함: ')+x.k,()=>{if(c.checked)legalSet()[id]=1;else delete legalSet()[id]});openLegal();toast(c.checked?x.k+'를 사용 종류에 넣었습니다 (연차유급휴가에서 빼지 않음)':x.k+'를 사용 종류에서 뺐습니다 (예전 기록은 그대로)',7000)})})}
 function ruleLink(e){const R=rules();const B=deptBusy(e);const b=Object.keys(B).sort().slice(0,300).map(d=>d.slice(2).replace(/-/g,'')).join(',');
   const h=halfInfo(e);const C=abUsed(e);return {rh:rrnH(e),sm:empSum(e),tl:AL.telFix(e.tel||e.tel2||''),nd:e.dept||'',ps:e.pos||'',hd:e.hire||'',yt:formInfo(e),ab:Object.keys(C).map(y=>y+':'+C[y]).join(','),hf:h?{a:tmS(h.S)+'~'+tmS(h.amIn),a2:h.brk?tmS(h.brk[0])+'~'+tmS(h.brk[1]):'',p:tmS(h.mid),p2:h.skip!=null&&h.skip<h.mid?tmS(h.skip):'',q1:tmS(h.q1),q3:tmS(h.q3),w:tmS(h.S)+'~'+tmS(h.E)}:null,lg:Object.keys(legalSet()).join(','),kx:db.set.kinds||[],dp:AL.oneDept(e.dept,R)?e.dept:'',rr:{run:R.run,wk:R.wk?1:0,once:R.once,off:R.off.map(d=>d.slice(2).replace(/-/g,'')).join(','),work:R.work.map(d=>d.slice(2).replace(/-/g,'')).join(',')},b,bt:today()}}
