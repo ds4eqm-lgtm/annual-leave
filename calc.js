@@ -230,6 +230,13 @@ function formHtml(q,I){I=I||{};const E=x=>String(x==null?'':x).replace(/[&<>"]/g
   '<div class="sg">신 청 인: '+E(q.n)+' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(서명)</div><div class="to">'+E(q.c||'')+' 귀중</div>'+(needCons(q,I)?consBox(q,I,blank,E):'')+'<div style="margin-top:2px;font-size:10px;color:#555;text-align:center">※ 이 신청서는 컴퓨터로 작성·출력하였으며, 서명은 신청인과 결재자가 직접 손으로 합니다.</div></div></body></html>'}
 /* 0.98 대표님이 더한 구분 [[이름,일수,뺌(1/0)]] */
 function addKinds(L){(L||[]).forEach(x=>{const k=String(x[0]||'').trim();if(!k||KINDS.some(y=>y.k===k))return;const d=+x[1]||1,c=!!+x[2];KINDS.push({k,days:d,cut:c,own:1});PICK.push([k,k+' ('+d+'일'+(c?'':', 연차유급휴가에서 빼지 않음')+')'])})}
-const api={addKinds,PICK,MW,ctCheck,needCons,consentSheet,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
+/* 0.103 숫자를 붙여 쓰면 - 로 나눔 (주민등록번호 6-7, 전화 010-0000-0000 / 02-000-0000 / 031-000-0000) */
+function fmtRrn(v){const d=String(v||'').replace(/\D/g,'').slice(0,13);return d.length>6?d.slice(0,6)+'-'+d.slice(6):d}
+function fmtTel(v){const d=String(v||'').replace(/\D/g,'').slice(0,11);if(!d)return '';if(/^02/.test(d)){if(d.length<=2)return d;if(d.length<=5)return d.slice(0,2)+'-'+d.slice(2);if(d.length<=9)return d.slice(0,2)+'-'+d.slice(2,d.length-4)+'-'+d.slice(-4);return d.slice(0,2)+'-'+d.slice(2,6)+'-'+d.slice(6,10)}
+  if(/^1[5-9]\d{2}/.test(d)&&d.length<=8)return d.length>4?d.slice(0,4)+'-'+d.slice(4):d;
+  if(d.length<=3)return d;if(d.length<=6)return d.slice(0,3)+'-'+d.slice(3);if(d.length<=10)return d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4);return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7)}
+function autoDash(root,sel){root.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.matches||!t.matches(sel.rrn+','+sel.tel))return;if(/[^\d\s\-*]/.test(t.value))return;if(/\*/.test(t.value))return;
+  const atEnd=t.selectionStart==null||t.selectionStart>=t.value.length;if(!atEnd||(ev.inputType||'').startsWith('delete'))return;const v=t.matches(sel.rrn)?fmtRrn(t.value):fmtTel(t.value);if(v!==t.value){t.value=v;try{t.setSelectionRange(v.length,v.length)}catch(e){}}},true)}
+const api={fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;
 })(this);
