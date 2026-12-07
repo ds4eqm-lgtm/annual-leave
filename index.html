@@ -133,12 +133,19 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 }
 @media (max-width:560px){.grid{grid-template-columns:1fr}.grid label.w2{grid-column:auto}.tiles{grid-template-columns:1fr 1fr}}
 @media print{header,#job,#online,#tabs,.tools,.foot,#share,#upd,#list,.noprint{display:none!important}#sheet{position:static;background:none;padding:0;display:block}#sbox{box-shadow:none;padding:0}.tw{max-height:none;overflow:visible}}
+
+/* 0.124 근무 시간 한 줄: 출근·퇴근·주 근무일·점심 시작·점심 끝·반차 나눔 */
+.wkrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:4px}
+.wkrow label{font-size:12px;margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wkrow select,.wkrow input{width:100%;min-width:0;padding:4px 2px;font-size:14px;height:32px;box-sizing:border-box}
+.wkx summary{cursor:pointer;font-size:13px;color:#1e6e5a;margin-top:4px}
+@media (max-width:560px){.wkrow{gap:2px}.wkrow label{font-size:11px}.wkrow select,.wkrow input{font-size:13px;padding:2px 0;height:30px;text-align:center;text-align-last:center}.wkrow select{-webkit-appearance:none;appearance:none;background-image:none}}
 </style>
 </head>
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.123</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.124</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -199,14 +206,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=123"></script>
-<script src="scpick.js?v=123"></script>
-<script src="sync_cfg.js?v=123"></script>
-<script src="sync.js?v=123"></script>
-<script src="lawcheck.js?v=123"></script>
+<script src="calc.js?v=124"></script>
+<script src="scpick.js?v=124"></script>
+<script src="sync_cfg.js?v=124"></script>
+<script src="sync.js?v=124"></script>
+<script src="lawcheck.js?v=124"></script>
 <script>
 'use strict';
-const VER='0.123',ICON_V='1';
+const VER='0.124',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -686,7 +693,7 @@ const TM_OPT=(()=>{const o=[];for(let m=0;m<=1410;m+=30)o.push(String(Math.floor
 const TM_TIP={ws:'출근 시각을 고릅니다 (30분 간격). 근로계약서를 불러오면 저절로 채웁니다.&#10;반차 시각을 나누는 기준이 됩니다.',we:'퇴근 시각을 고릅니다 (30분 간격).&#10;출근~퇴근에서 점심을 뺀 시간이 하루 일하는 시간입니다.',ls:'점심(휴게) 시작 시각을 고릅니다. 점심이 없으면 (점심 없음)을 고르십시오.',le:'점심(휴게) 끝 시각을 고릅니다. 점심이 없으면 (점심 없음)을 고르십시오.'};
 function tmOpts(v,none){v=v||'';const L=TM_OPT.slice();if(v&&!L.includes(v)){L.push(v);L.sort()}return '<option value=""'+(v?'':' selected')+'>'+none+'</option>'+L.map(t=>'<option'+(t===v?' selected':'')+'>'+t+'</option>').join('')}
 /* 0.122 주 근무일 (주 4·5·6·7일). 근로계약서에서 읽으면 저절로 채움. 법 검토(주 52시간·연장근로)에 씀 */
-function wdField(v){v=String(v||'');return '<label data-tip="일주일에 며칠 일하는지 고릅니다 (주 4일·5일·6일·7일).&#10;근로계약서에 「주 5일」, 「월~금」, 「월~토」처럼 적혀 있으면 계약서를 넣을 때 저절로 채웁니다.&#10;하루 일하는 시간(출근~퇴근, 점심 빼고) × 주 근무일로 주 근로시간을 셈해, 주 40시간을 넘으면 연장근로, 주 52시간을 넘으면 법 위반으로 [⚖ 법 규정 검토]와 재계약 때 고칠 점에 알려 드립니다.&#10;휴게시간은 점심 시작·끝 칸으로 셉니다.">주 근무일<select data-f="wd" class="'+(v?'':'ept')+'"><option value="">(고르기)</option>'+['4','5','6','7'].map(n=>'<option value="'+n+'"'+(v===n?' selected':'')+'>주 '+n+'일</option>').join('')+'</select></label>'}
+function wdField(v){v=String(v||'');return '<label data-tip="일주일에 며칠 일하는지 고릅니다 (주 4일·5일·6일·7일).&#10;근로계약서에 「주 5일」, 「월~금」, 「월~토」처럼 적혀 있으면 계약서를 넣을 때 저절로 채웁니다.&#10;하루 일하는 시간(출근~퇴근, 점심 빼고) × 주 근무일로 주 근로시간을 셈해, 주 40시간을 넘으면 연장근로, 주 52시간을 넘으면 법 위반으로 [⚖ 법 규정 검토]와 재계약 때 고칠 점에 알려 드립니다.&#10;휴게시간은 점심 시작·끝 칸으로 셉니다.">주 근무일<select data-f="wd" class="'+(v?'':'ept')+'"><option value="">(고르기)</option>'+['4','5','6','7'].map(n=>'<option value="'+n+'"'+(v===n?' selected':'')+'>'+n+'일</option>').join('')+'</select></label>'}
 function wdOf(t){t=String(t||'');let m=t.match(/주\s*([4-7])\s*일/);if(m)return m[1];m=t.match(/월\s*(?:요일)?\s*[~∼\-부터]+\s*(금|토|일)\s*요?일?/);if(m)return {금:'5',토:'6',일:'7'}[m[1]];return ''}
 function dayMin(e){const t=s=>{const x=String(s||'').match(/(\d{1,2}):(\d{2})/);return x?+x[1]*60+ +x[2]:null};const a=t(e.ws),b=t(e.we);if(a==null||b==null||b<=a)return null;const l1=t(e.ls),l2=t(e.le);return b-a-(l1!=null&&l2!=null&&l2>l1?l2-l1:0)}
 function wdItems(e){const d=+e.wd||0,m=dayMin(e);const I=[];if(!d||m==null)return I;const day=m/60,wk=Math.round(day*d*10)/10;
@@ -706,7 +713,7 @@ function openEmp(id,isNew,preset){
   '<div class="grid">'+
    '<label class="w2" data-tip="이 직원이 속한 회사입니다. 회사는 목록 위 [＋ 회사]로 더합니다.">소속 회사<select data-f="cid">'+copts+'</select>'+(draft?'':'<button type="button" class="btn sm org noprint" id="bMove" style="margin-top:4px" data-tip="이 직원을 다른 회사로 옮깁니다 (예: 오늘까세 → 새로고침).&#10;입사일과 근속은 그대로 이어지고, 쌓인 연차유급휴가와 사용 내역도 그대로 따라갑니다.&#10;옮긴 날짜와 회사가 [회사 이동 이력]에 남습니다.">🏢 회사 옮기기</button><div id="mvBox"></div>')+(e.moves&&e.moves.length?'<div class="note">회사 이동 이력: '+e.moves.map(m=>AL.dot(AL.pd(m.d))+' '+esc(m.fn)+' → '+esc(m.tn)).join(', ')+'</div>':'')+'</label>'+
    field('name','이름',e.name,'data-tip="직원 이름"')+optField('pos',e.pos)+deptField(e.dept)+
-   '<div class="w2" style="grid-column:1/-1;border:1px dashed var(--line);border-radius:8px;padding:6px 8px" data-tip="근로계약서의 근무 시간입니다. 계약서를 불러오면 저절로 채웁니다.&#10;이 시간으로 오전 반차·오후 반차·반반차의 시각을 정합니다.&#10;점심이 없으면 점심 칸을 비워 두세요.&#10;반차 나누는 시각을 따로 정하려면 [반차 나누는 시각]에 적으세요 (예: 13:30)."><b>근무 시간 (반차 기준)</b><div class="grid" style="margin-top:4px">'+tmField('ws','출근',e.ws)+tmField('we','퇴근',e.we)+wdField(e.wd)+tmField('ls','점심 시작',e.ls)+tmField('le','점심 끝',e.le)+field('hs','반차 나누는 시각',e.hs,'placeholder="저절로 (예: 13:30)" inputmode="numeric"')+'</div><div class="note" id="halfT" style="white-space:pre-line">'+esc(halfText(e))+'</div></div>'+
+   '<div class="w2" style="grid-column:1/-1;border:1px dashed var(--line);border-radius:8px;padding:6px 8px" data-tip="근로계약서의 근무 시간입니다. 계약서를 불러오면 저절로 채웁니다.&#10;이 시간으로 오전 반차·오후 반차·반반차의 시각을 정합니다.&#10;점심이 없으면 점심 칸을 비워 두세요.&#10;반차 나누는 시각을 따로 정하려면 [반차 나누는 시각]에 적으세요 (예: 13:30)."><b>근무 시간 (반차 기준)</b><div class="wkrow">'+tmField('ws','출근',e.ws)+tmField('we','퇴근',e.we)+wdField(e.wd)+tmField('ls','점심 시작',e.ls)+tmField('le','점심 끝',e.le)+field('hs','반차 나눔',e.hs,'placeholder="저절로" inputmode="numeric" data-tip="반차 나누는 시각. 비워 두면 저절로 정합니다 (예: 13:30)."')+'</div><details class="wkx"><summary>반차 시각 풀이 보기</summary><div class="note" id="halfT" style="white-space:pre-line;margin:4px 0 0">'+esc(halfText(e))+'</div></details></div>'+
    '<label data-tip="주민등록번호. 고용노동부에 노무 처리를 할 때 참고 자료가 됩니다.&#10;이 기기에만 저장되고 목록·엑셀·인쇄에는 뒤 6자리를 가립니다.&#10;👁 를 누르면 10초 동안 전부 보입니다.">주민번호<span class="rr"><input data-f="rrn" id="rrnI" value="'+esc(maskRrn(e.rrn))+'" data-real="'+esc(e.rrn||'')+'" placeholder="예: 900101-1234567 (눌러서 입력)" inputmode="numeric" autocomplete="off"><button type="button" id="rrnEye">👁</button></span></label>'+
    field('tel','전화번호 (회사·업무)',e.tel,'inputmode="tel" placeholder="예: 010-0000-0000 (눌러서 입력)"')+
    field('tel2','개인 연락처',e.tel2||'','inputmode="tel" placeholder="개인 휴대폰 등"')+
