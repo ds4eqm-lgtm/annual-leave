@@ -123,6 +123,7 @@ function parse(raw){
   let P=pairAny(/(?:소\s*정\s*)?근\s*[로무]\s*시\s*간/,/휴\s*게|근\s*무\s*일|휴\s*일|임\s*금/);if(P){out.ws=P[0];out.we=P[1]}
   if(!out.ws){P=pair(segAfter(/근\s*로\s*일\s*(?:및|과)?\s*근\s*로\s*시\s*간|근\s*무\s*시\s*간|업\s*무\s*시\s*간|출\s*퇴\s*근/,/휴\s*게/));if(P){out.ws=P[0];out.we=P[1]}}
   P=pairAny(/휴\s*게\s*(?:시\s*간)?/,/근\s*[로무]\s*시\s*간|근\s*무\s*일|휴\s*일|임\s*금|\d+\s*\.\s*[가-힣]/);if(P){out.ls=P[0];out.le=P[1]}
+  /* 0.91: 1950년 전이나 2년 뒤 날짜는 잘못 읽은 것 → 비움 */const yOk=d=>{const y=+String(d).slice(0,4);return y>=1950&&y<=new Date().getFullYear()+2};if(out.hire&&!yOk(out.hire))out.hire='';if(out.end&&!yOk(out.end))out.end='';
   out.found=['name','company','rrn','tel','addr','hire','pos','monthly','ws'].filter(k=>out[k]);
   return out}
 root.DR={kind,text,parse,need,lay:()=>DRlay};
