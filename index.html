@@ -15,12 +15,19 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:16px}
 button,input,select,textarea{font-family:inherit;font-size:16px}
+/* 0.104 글자 잘림 없애기·읽기 쉽게: 낱말 가운데서 줄 바꾸지 않음, 줄 간격 넉넉히, 고르기 칸은 글이 다 보이게 */
+body{word-break:keep-all;overflow-wrap:anywhere;line-height:1.5}
+button{word-break:keep-all;line-height:1.35}
+select{max-width:100%;text-overflow:ellipsis}
+.btn.sm,#uKAdd,#bDel,.chip{white-space:nowrap}#uK{min-width:16em}.cnSel,#cnWs,#cnWe{min-width:7.5em}
+.tbl th,.tbl td{line-height:1.4}
+#sbox{line-height:1.55}
 .wrap{max-width:1680px;margin:0 auto;padding:0 12px 40px}
 header{position:sticky;top:0;z-index:50;background:var(--g);color:#fff;padding:8px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 header img{width:34px;height:34px;border-radius:8px}
 #ver{font-size:13px;background:rgba(255,255,255,.18);padding:3px 7px;border-radius:6px}
 header h1{font-size:19px;margin:0;flex:1;min-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .hb{display:flex;gap:6px;margin-left:auto}
+header .hb{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
 header .hb button{background:#fff;color:var(--g);border:0;border-radius:8px;padding:7px 10px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
 /* 0.90 */.syHint{background:#eaf1fb;border:2px solid #2b5fa8;border-radius:10px;padding:12px;margin:0 0 12px;font-size:16px;line-height:1.7;color:#123}
 .tbl th,.tbl td{white-space:nowrap!important;word-break:keep-all!important}.tbl td.cn{max-width:150px;overflow:hidden;text-overflow:ellipsis}.tbl td.badd{background:#fdecea;color:#c0392b;font-weight:bold}
@@ -131,7 +138,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.103</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.104</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -197,10 +204,10 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js"></script>
 <script src="sync_cfg.js"></script>
 <script src="sync.js"></script>
-<script src="lawcheck.js?v=103"></script>
+<script src="lawcheck.js?v=104"></script>
 <script>
 'use strict';
-const VER='0.103',ICON_V='1';
+const VER='0.104',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -592,7 +599,7 @@ function openEmp(id,isNew,preset){
   openS('<div class="noprint" id="eTop" style="position:absolute;right:92px;top:10px;display:flex;gap:6px"><button class="btn sm" id="eTopS" data-tip="고친 것을 저장하고 창을 닫습니다. (이미 있는 직원은 칸을 고칠 때마다 바로 저장되고, 이 단추는 저장을 확인하고 닫습니다.)">💾 저장</button>'+(draft?'':'<button class="btn gray sm" id="eTopU" data-tip="이 직원 창에서 마지막으로 고친 것을 되돌립니다. 여러 번 누르면 차례로 되돌립니다.">↶ 되돌리기</button><button class="btn gray sm" id="eTopH" data-tip="이 직원을 언제 무엇을 고쳤는지 기록(히스토리)을 봅니다.">📜 고친 기록</button>')+'</div><h3>'+(draft?'새 직원 넣기':esc(e.name||'(이름 없음)')+' 연차유급휴가')+'</h3>'+
   (draft?'<div class="drop" id="eDrop" data-tip="이 직원의 폴더나 근로계약서·이력서·명부 파일을 여기에 끌어다 놓거나 아래 단추로 고르세요.&#10;파일을 열어 이름·주민번호·전화번호·주소·입사일 등을 찾아 아래 빈 칸에 채웁니다 (이미 적은 칸은 그대로 둡니다).&#10;회사는 위 소속 회사 칸에서 고른 회사로 넣습니다.&#10;파일에 여러 사람이 있으면 사람 고르기 화면이 나옵니다.">📂 이 직원 폴더나 근로계약서를 여기에 끌어다 놓으세요<div class="r"><button class="btn org sm" type="button" id="eFold">📁 폴더에서 가져오기</button><button class="btn org sm" type="button" id="eFile">📄 파일에서 가져오기</button></div></div>':'')+
   '<div class="grid">'+
-   '<label data-tip="이 직원이 속한 회사입니다. 회사는 목록 위 [＋ 회사]로 더합니다.">소속 회사<select data-f="cid">'+copts+'</select>'+(draft?'':'<button type="button" class="btn sm org noprint" id="bMove" style="margin-top:4px" data-tip="이 직원을 다른 회사로 옮깁니다 (예: 오늘까세 → 새로고침).&#10;입사일과 근속은 그대로 이어지고, 쌓인 연차유급휴가와 사용 내역도 그대로 따라갑니다.&#10;옮긴 날짜와 회사가 [회사 이동 이력]에 남습니다.">🏢 회사 옮기기</button><div id="mvBox"></div>')+(e.moves&&e.moves.length?'<div class="note">회사 이동 이력: '+e.moves.map(m=>AL.dot(AL.pd(m.d))+' '+esc(m.fn)+' → '+esc(m.tn)).join(', ')+'</div>':'')+'</label>'+
+   '<label class="w2" data-tip="이 직원이 속한 회사입니다. 회사는 목록 위 [＋ 회사]로 더합니다.">소속 회사<select data-f="cid">'+copts+'</select>'+(draft?'':'<button type="button" class="btn sm org noprint" id="bMove" style="margin-top:4px" data-tip="이 직원을 다른 회사로 옮깁니다 (예: 오늘까세 → 새로고침).&#10;입사일과 근속은 그대로 이어지고, 쌓인 연차유급휴가와 사용 내역도 그대로 따라갑니다.&#10;옮긴 날짜와 회사가 [회사 이동 이력]에 남습니다.">🏢 회사 옮기기</button><div id="mvBox"></div>')+(e.moves&&e.moves.length?'<div class="note">회사 이동 이력: '+e.moves.map(m=>AL.dot(AL.pd(m.d))+' '+esc(m.fn)+' → '+esc(m.tn)).join(', ')+'</div>':'')+'</label>'+
    field('name','이름',e.name,'data-tip="직원 이름"')+optField('pos',e.pos)+deptField(e.dept)+
    '<div class="w2" style="grid-column:1/-1;border:1px dashed var(--line);border-radius:8px;padding:6px 8px" data-tip="근로계약서의 근무 시간입니다. 계약서를 불러오면 저절로 채웁니다.&#10;이 시간으로 오전 반차·오후 반차·반반차의 시각을 정합니다.&#10;점심이 없으면 점심 칸을 비워 두세요.&#10;반차 나누는 시각을 따로 정하려면 [반차 나누는 시각]에 적으세요 (예: 13:30)."><b>근무 시간 (반차 기준)</b><div class="grid" style="margin-top:4px">'+tmField('ws','출근',e.ws)+tmField('we','퇴근',e.we)+tmField('ls','점심 시작',e.ls)+tmField('le','점심 끝',e.le)+field('hs','반차 나누는 시각',e.hs,'placeholder="저절로 (예: 13:30)" inputmode="numeric"')+'</div><div class="note" id="halfT" style="white-space:pre-line">'+esc(halfText(e))+'</div></div>'+
    '<label data-tip="주민등록번호. 고용노동부에 노무 처리를 할 때 참고 자료가 됩니다.&#10;이 기기에만 저장되고 목록·엑셀·인쇄에는 뒤 6자리를 가립니다.&#10;👁 를 누르면 10초 동안 전부 보입니다.">주민번호<span class="rr"><input data-f="rrn" id="rrnI" value="'+esc(maskRrn(e.rrn))+'" data-real="'+esc(e.rrn||'')+'" placeholder="예: 900101-1234567 (눌러서 입력)" inputmode="numeric" autocomplete="off"><button type="button" id="rrnEye">👁</button></span></label>'+
@@ -614,7 +621,7 @@ function openEmp(id,isNew,preset){
   '<div class="sec"><h4>사용 내역</h4>'+
    '<div class="addu noprint"><label>날짜<span class="dt"><input id="uD" value="'+AL.dot(AL.pd(today()))+'" inputmode="numeric"><button type="button" data-pick="uD">📅</button></span></label>'+
    '<label data-tip="여러 날을 한 번에 쓸 때 마지막 날을 넣으면, 토·일을 뺀 날 수를 일수 칸에 저절로 넣습니다. 공휴일은 일수 칸에서 직접 빼 주세요.">끝 날짜 (여러 날, 선택)<span class="dt"><input id="uE" inputmode="numeric" placeholder="하루면 비움"><button type="button" data-pick="uE">📅</button></span></label>'+
-   '<label>구분<span style="display:flex;gap:4px"><select id="uK">'+AL.PICK.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('')+'</select><button type="button" class="btn sm gray" id="uKAdd" data-tip="[＋ 구분 추가] 목록에 없는 연차유급휴가 구분을 더합니다.&#10;이름, 며칠로 치는지, 연차유급휴가에서 빼는지를 적으면 직원 창과 직원용 연차유급휴가신청서 목록에 함께 나옵니다.">＋ 구분 추가</button></span></label>'+
+   '<label>구분<span style="display:flex;gap:4px;flex-wrap:wrap"><select id="uK">'+AL.PICK.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('')+'</select><button type="button" class="btn sm gray" id="uKAdd" data-tip="[＋ 구분 추가] 목록에 없는 연차유급휴가 구분을 더합니다.&#10;이름, 며칠로 치는지, 연차유급휴가에서 빼는지를 적으면 직원 창과 직원용 연차유급휴가신청서 목록에 함께 나옵니다.">＋ 구분 추가</button></span></label>'+
    '<label>일수<input id="uN" type="number" step="0.25" min="0" value="1" inputmode="decimal"></label>'+
    '<label class="m">메모<input id="uM" placeholder="예: 개인 사정"></label>'+
    '<button class="btn" id="uAdd" data-tip="이 사용을 더하고, 남은 연차유급휴가에서 저절로 뺍니다.&#10;반차 0.5 (반반차·시간차는 회사 내규상 사용하지 않음). 경조사·대체휴무는 연차유급휴가에서 빼지 않고 따로 셉니다.">더하기</button></div>'+
