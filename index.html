@@ -83,7 +83,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .dt{display:flex;gap:4px}.dt input{flex:1}.dt button{flex:0 0 40px;border:1px solid var(--line);background:#f4f7f6;border-radius:8px;cursor:pointer}
 .rr{display:flex;gap:4px}.rr input{flex:1}.rr button{flex:0 0 44px;border:1px solid var(--line);background:#f4f7f6;border-radius:8px;cursor:pointer}
 .drop{border:3px dashed #e8891c;border-radius:12px;padding:14px;margin:6px 0 12px;text-align:center;font-weight:700;color:#8a4b00;background:#fff8ef}.drop .r{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
-body.dragging::after{content:"여기에 놓으면 파일·폴더에서 직원 정보를 찾습니다";position:fixed;inset:10px;border:4px dashed #e8891c;border-radius:16px;background:rgba(255,248,239,.85);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#8a4b00;z-index:9999;pointer-events:none}
+body.dragging::after{pointer-events:none;content:attr(data-drop);white-space:pre-line;text-align:center;position:fixed;inset:10px;border:4px dashed #e8891c;border-radius:16px;background:rgba(255,248,239,.85);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#8a4b00;z-index:9999;pointer-events:none}
 .sec{margin-top:16px;border-top:2px solid var(--g2);padding-top:10px}
 .sec h4{margin:0 0 8px;font-size:17px;color:var(--g)}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -145,7 +145,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.126</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.127</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -206,14 +206,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=126"></script>
-<script src="scpick.js?v=126"></script>
-<script src="sync_cfg.js?v=126"></script>
-<script src="sync.js?v=126"></script>
-<script src="lawcheck.js?v=126"></script>
+<script src="calc.js?v=127"></script>
+<script src="scpick.js?v=127"></script>
+<script src="sync_cfg.js?v=127"></script>
+<script src="sync.js?v=127"></script>
+<script src="lawcheck.js?v=127"></script>
 <script>
 'use strict';
-const VER='0.126',ICON_V='1';
+const VER='0.127',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -472,12 +472,23 @@ async function ctRecheck(e){const me=dkDev(),pw=dkPw();const L=(e.docs||[]).filt
 function dkWire(e){document.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>dkView(e,(e.docs||[]).find(d=>d.id===b.dataset.dk)));
   document.querySelectorAll('[data-dkdel]').forEach(b=>b.onclick=()=>dkDel(e,(e.docs||[]).find(d=>d.id===b.dataset.dkdel)))}
 /* 0.126 근로계약서 원본 지우기: 되묻고 지움 (↶ 되돌리기 가능하도록 이 기기 안의 잠근 원본은 남겨 둠). 최신이 지워지면 남은 것 중 가장 새 것으로 다시 검토 */
+/* 0.127 근로계약서 원본 되찾기: 이 기기에 잠가 둔 원본 가운데 어느 직원에게도 붙어 있지 않은 것(함께 쓰기 합치기 등으로 목록에서만 빠진 것)을 파일 이름·계약서 속 이름으로 직원을 찾아 다시 붙임 */
+async function dkRecover(quiet){const pw=dkPw();if(!pw||!window.indexedDB)return 0;let all=[];try{all=await dkTx('readonly',s=>s.getAll())}catch(x){return 0}
+  const me=dkDev(),used=new Set(),del=new Set();db.emps.forEach(e=>{(e.docs||[]).forEach(d=>used.add(d.id));(e.docsDel||[]).forEach(i=>del.add(i))});
+  const O=all.filter(r=>r&&r.id&&!used.has(r.id)&&!del.has(r.id));if(!O.length)return 0;const got=[],miss=[];
+  for(const r of O){const fn=String(r.name||'')+' '+String(r.path||'');let L=db.emps.filter(e=>e.name&&e.name.length>=2&&fn.includes(e.name));
+    if(L.length!==1){let txt='';try{txt=new TextDecoder().decode(await dkDec(pw,r.t))}catch(x){}let nm='';try{await loadDR();nm=(DR.parse(txt)||{}).name||''}catch(x){}
+      if(nm)L=db.emps.filter(e=>e.name===nm);else if(txt)L=db.emps.filter(e=>e.name&&e.name.length>=2&&txt.includes(e.name));}
+    if(L.length===1){const e=L[0],m={id:r.id,name:r.name,path:r.path||r.name,size:r.size,type:r.type||'',at:r.at,dev:r.dev||me,devN:r.devN||dkDevName()};e.docs=dkMerge(e.docs,[m]);(e.docs||[]).forEach(d=>{d.chk=0});got.push(e.name+' · '+r.name)}else miss.push(r.name)}
+  if(got.length){save('근로계약서 원본 되찾아 붙임 '+got.length+'개: '+got.join(', '));try{render()}catch(x){}toast('📄 이 기기에 잠가 둔 근로계약서 원본 '+got.length+'개를 직원에게 다시 붙였습니다: '+got.join(', ')+(miss.length?' (직원을 찾지 못한 '+miss.length+'개는 그대로 보관)':''),16000)}
+  else if(!quiet&&miss.length)toast('직원을 찾지 못한 원본 '+miss.length+'개가 이 기기에 보관되어 있습니다: '+miss.join(', '),12000);return got.length}
+setTimeout(()=>dkRecover(true),2500);
 function dkConfirm(title,body,ok){return new Promise(res=>{const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center';
   w.innerHTML='<div style="background:#fff;border-radius:12px;padding:18px;max-width:440px;width:92%;font-size:16px;line-height:1.6"><h3 style="margin:0 0 8px">'+title+'</h3><div class="note" style="white-space:pre-line">'+body+'</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn gray" id="dcN">아니요</button><button class="btn" style="background:#c0392b" id="dcY">'+ok+'</button></div></div>';
   document.body.appendChild(w);const end=v=>{w.remove();res(v)};w.querySelector('#dcN').onclick=()=>end(false);w.querySelector('#dcY').onclick=()=>end(true)})}
 async function dkDel(e,d){if(!d)return;const cur=d.id===e.ctDoc;const left=(e.docs||[]).filter(x=>x.id!==d.id);
   if(!await dkConfirm('🗑 근로계약서 원본 지우기',esc(e.name)+' 님의 「'+esc(d.name)+'」을(를) 지울까요?'+(cur?'\n이 계약서는 지금 법 규정 검토 기준(최신)입니다. '+(left.length?'지우면 남은 계약서 가운데 가장 새 것으로 다시 검토합니다.':'지우면 남은 계약서가 없어 계약서 기준 법 규정 검토도 함께 비워집니다.'):'')+'\n[↶ 되돌리기]로 되살릴 수 있습니다.','지우기'))return;
-  change(e.name+' 근로계약서 원본 지움: '+d.name,()=>{e.docs=left;if(cur){delete e.ctDoc;if(!left.length){if(e.ct)e.ctOld=(e.ctOld||[]).concat({doc:e.ct.doc||'',cdate:e.ct.cdate||'',at:e.ct.at||'',file:e.ct.file||'',pay:e.ct.pay||null,tm:e.ct.tm||null,bad:e.ct.bad||0,until:today()}).slice(-10);delete e.ct}else left.forEach(x=>{x.chk=0})}});
+  change(e.name+' 근로계약서 원본 지움: '+d.name,()=>{e.docs=left;e.docsDel=(e.docsDel||[]).concat(d.id);if(cur){delete e.ctDoc;if(!left.length){if(e.ct)e.ctOld=(e.ctOld||[]).concat({doc:e.ct.doc||'',cdate:e.ct.cdate||'',at:e.ct.at||'',file:e.ct.file||'',pay:e.ct.pay||null,tm:e.ct.tm||null,bad:e.ct.bad||0,until:today()}).slice(-10);delete e.ct}else left.forEach(x=>{x.chk=0})}});
   toast('「'+d.name+'」을(를) 지웠습니다. ↶ 되돌리기로 되살릴 수 있습니다',9000);openEmp(e.id);setTimeout(()=>{const b=$('#dkBox');if(b)b.scrollIntoView({block:'center'})},60)}
 
 async function dkView(e,d){if(!d)return;const pw=await dkAsk('계약서를 보려면 비밀번호를 넣어 주세요',false);if(!pw)return;
@@ -564,7 +575,16 @@ function sameEmp(a,b,ca,cb){return a.name===b.name&&(a.hire||'')===(b.hire||'')&
 function mergeDb(d,tag){let add=0,mix=0,uN=0;const cmap={};
   (d.companies||[]).forEach(c=>{c.name=String(c.name||'').replace(/오늘\s*[까가]\s*[세스]/g,'오늘까세');let x=db.companies.find(y=>y.name===c.name);if(!x){x=Object.assign({},c);if(db.companies.some(y=>y.id===x.id))x.id='c'+uid();db.companies.push(x)}cmap[c.id]=x.id;if(c.basis==='fy'&&!x.basis)x.basis='fy';if(c.fyM&&!x.fyM)x.fyM=c.fyM});
   (d.emps||[]).forEach(e=>{const cid=cmap[e.cid]||e.cid;const cn=(comp(cid)||{}).name;const ex=db.emps.find(y=>sameEmp(y,e,(comp(y.cid)||{}).name,cn));
-    if(ex){mix++;['pos','dept','tel','tel2','addr','leave','memo','settled'].forEach(k=>{if(!ex[k]&&e[k])ex[k]=e[k]});if(!ex.share&&e.share)ex.share=e.share;
+    if(ex){mix++;['pos','dept','tel','tel2','addr','leave','memo','settled'].forEach(k=>{if(!ex[k]&&e[k])ex[k]=e[k]});
+      /* 0.127 함께 쓰기로 합칠 때 이 기기에만 있던 값(근로계약서 원본 목록·계약서 검토·주 근무일·고칠 점 등)을 잃지 않음 */
+      const del=[...new Set((ex.docsDel||[]).concat(e.docsDel||[]))];if(del.length)ex.docsDel=del;
+      ex.docs=dkMerge(ex.docs,e.docs).filter(d=>!del.includes(d.id));if(!ex.docs.length)delete ex.docs;else if((e.docs||[]).some(d=>!(ex.docs||[]).some(x=>x.id===d.id&&x.chk>=2)))ex.docs.forEach(d=>{d.chk=0});
+      if(e.ct&&(!ex.ct||(e.ct.cdate&&ex.ct.cdate&&e.ct.cdate>ex.ct.cdate))){ex.ct=e.ct;if(e.ctDoc)ex.ctDoc=e.ctDoc}
+      if(e.ctNotes)ex.ctNotes=(ex.ctNotes||[]).concat(e.ctNotes.filter(n=>!(ex.ctNotes||[]).some(m=>m.t===n.t)));
+      if(e.ctOld)ex.ctOld=(ex.ctOld||[]).concat(e.ctOld.filter(n=>!(ex.ctOld||[]).some(m=>m.doc===n.doc&&m.until===n.until))).slice(-10);
+      if(e.closeLog)ex.closeLog=(ex.closeLog||[]).concat(e.closeLog.filter(n=>!(ex.closeLog||[]).some(m=>m.at===n.at)));
+      if(e.promoDone)ex.promoDone=Object.assign({},e.promoDone,ex.promoDone||{});
+      Object.keys(e).forEach(k=>{if(k!=='docs'&&(ex[k]==null||ex[k]===''))ex[k]=e[k]});if(!ex.share&&e.share)ex.share=e.share;
       ex.uses=ex.uses||[];(e.uses||[]).forEach(u=>{if(!ex.uses.some(v=>v.id===u.id||(v.d===u.d&&v.kind===u.kind&&+v.days===+u.days))){ex.uses.push(u);uN++}})}
     else{const n=Object.assign({},e,{cid});if(db.emps.some(y=>y.id===n.id))n.id='e'+uid();db.emps.push(n);add++}});
   db.reqs=db.reqs||[];(d.reqs||[]).forEach(r=>{if(!db.reqs.some(x=>x.id===r.id))db.reqs.push(r)});
@@ -1187,9 +1207,15 @@ function defCompany(){return curC!=='all'?curC:(db.companies[0]||{}).id}
 $('#bImp').onclick=()=>{ /* 0.110 [폴더에서 불러오기]를 여기로 합침 */
   openS('<h3>📥 파일에서 불러오기</h3><div class="note" style="margin-top:0">근로계약서·이력서·근로자 명부를 고르면 직원 정보를 읽어 넣고, 근로계약서 원본은 이 기기에 비밀번호로 잠가 보관합니다.<br>파일이나 폴더를 화면 아무 곳에나 끌어다 놓아도 됩니다.</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="btn org" id="bImpF" data-tip="파일을 하나 또는 여러 개 고릅니다.">📄 파일 고르기</button><button class="btn org" id="bImpD" data-tip="직원 서류가 든 폴더를 통째로 고릅니다. 안쪽 폴더까지 모두 읽습니다. 폴더가 직원마다 나뉘어 있으면 폴더 하나를 한 사람으로 봅니다.">📁 폴더째 고르기</button></div>',()=>{$('#bImpF').onclick=()=>{closeS();pickDocs(false)};$('#bImpD').onclick=()=>{closeS();pickDocs(true)}})};
 let dragN=0;
-document.addEventListener('dragenter',ev=>{if([...(ev.dataTransfer.types||[])].includes('Files')){dragN++;document.body.classList.add('dragging')}});
+function dropSay(){const on=$('#sheet').classList.contains('on');const e=on&&curEmp&&emp(curEmp);return e?'여기에 놓으면 '+e.name+' 님 근로계약서 원본으로 보관합니다\n(계약서 속 이름이 다른 사람이면 붙이지 않고 알려 드립니다)':(on&&window._draftNow?'여기에 놓으면 새 직원 넣기 창의 빈 칸을 계약서에서 채웁니다\n(이미 있는 직원이면 그 직원에게 붙입니다)':'여기에 놓으면 파일·폴더에서 직원 정보를 찾습니다\n(이미 있는 직원이면 그 직원 근로계약서 원본으로 보관합니다)')}
+document.body.dataset.drop=dropSay();
+document.addEventListener('dragenter',ev=>{if([...(ev.dataTransfer.types||[])].includes('Files')){dragN++;document.body.dataset.drop=dropSay();document.body.classList.add('dragging')}});
 document.addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;document.body.classList.remove('dragging')}});
-document.addEventListener('dragover',ev=>{if([...(ev.dataTransfer.types||[])].includes('Files'))ev.preventDefault()});
+let dragT=null;const dragOff=()=>{dragN=0;clearTimeout(dragT);document.body.classList.remove('dragging')};
+document.addEventListener('dragover',ev=>{if([...(ev.dataTransfer.types||[])].includes('Files')){ev.preventDefault();document.body.classList.add('dragging');clearTimeout(dragT);dragT=setTimeout(dragOff,700)}});
+/* 0.127 끌어다 놓기 덮개가 남아 화면을 가리지 않게: 놓기·취소·창 벗어남·마우스 움직임·Esc 때 늘 걷어 냄 */
+['dragend','blur','mousemove','mousedown','keydown'].forEach(t=>window.addEventListener(t,()=>{if(document.body.classList.contains('dragging'))dragOff()},true));
+window.addEventListener('drop',()=>setTimeout(dragOff,0),true);
 document.addEventListener('drop',async ev=>{if(!ev.dataTransfer||![...(ev.dataTransfer.types||[])].includes('Files'))return;ev.preventDefault();dragN=0;document.body.classList.remove('dragging');
   const dz=ev.target.closest&&ev.target.closest('#eDrop');const t=dz&&window._draftNow?window._draftNow():null;
   job('폴더 살펴보기',10,'끌어다 놓은 파일 꺼내는 중');let fs=[];try{fs=await dropFiles(ev.dataTransfer)}catch(e){toast('끌어다 놓은 파일을 읽지 못했습니다: '+(e.message||e));jobIdle();return}

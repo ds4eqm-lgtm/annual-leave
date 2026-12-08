@@ -60,7 +60,7 @@ SY.go=function(force){if(!SY.on())return Promise.resolve();if(running){SY.again=
         if(SY.dirty||!st.rev){show('합치는 중',88,'다른 기기 기록과 이 기기 기록을 합치는 중');const mine=localPick();
           adopt(R.data);let s={add:0,mix:0,uN:0};SY.applying=true;try{s=mergeDb(mine,'sync')}finally{SY.applying=false}
           SY.applying=true;try{lsS('al_db',JSON.stringify(db))}finally{SY.applying=false}try{render()}catch(e){}
-          if(s.add||s.uN)toast('다른 기기 기록과 합쳤습니다 (직원 '+s.add+'명, 사용 '+s.uN+'건 더함)',8000);SY.dirty=true}
+          if(s.add||s.uN)toast('다른 기기 기록과 합쳤습니다 (직원 '+s.add+'명, 사용 '+s.uN+'건 더함)',8000);SY.dirty=true;if(typeof dkRecover==='function')setTimeout(()=>dkRecover(true),500)}
         else{adopt(R.data);st.rev=R.rev;st.ut=R.ut;st.last=new Date().toISOString();stSave();show('맞춤',100,(R.by||'다른 기기')+'에서 고친 것을 받았습니다');toast('☁ '+(R.by||'다른 기기')+'에서 고친 기록을 받았습니다',6000);return}}
       try{const P=await push(localPick(),R.rev,R.ut,seen(R.who));st.rev=P.rev;st.ut=P.ut;SY.dirty=st.dirty=false;st.last=new Date().toISOString();stSave();SY.who=seen(R.who);show('맞춤',100,'올렸습니다');return}
       catch(e){if(e.code===400||e.code===409||e.code===412){continue}throw e}}
