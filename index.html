@@ -140,12 +140,15 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 .wkrow select,.wkrow input{width:100%;min-width:0;padding:4px 2px;font-size:14px;height:32px;box-sizing:border-box}
 .wkx summary{cursor:pointer;font-size:13px;color:#1e6e5a;margin-top:4px}
 @media (max-width:560px){.wkrow{gap:2px}.wkrow label{font-size:11px}.wkrow select,.wkrow input{font-size:13px;padding:2px 0;height:30px;text-align:center;text-align-last:center}.wkrow select{-webkit-appearance:none;appearance:none;background-image:none}}
+
+.xlv td,.xlv th{border:none;background:transparent;line-height:1.2}
+.xlv tr:hover td{background:inherit}
 </style>
 </head>
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.127</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.128</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -206,14 +209,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=127"></script>
-<script src="scpick.js?v=127"></script>
-<script src="sync_cfg.js?v=127"></script>
-<script src="sync.js?v=127"></script>
-<script src="lawcheck.js?v=127"></script>
+<script src="calc.js?v=128"></script>
+<script src="scpick.js?v=128"></script>
+<script src="sync_cfg.js?v=128"></script>
+<script src="sync.js?v=128"></script>
+<script src="lawcheck.js?v=128"></script>
 <script>
 'use strict';
-const VER='0.127',ICON_V='1';
+const VER='0.128',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -491,6 +494,43 @@ async function dkDel(e,d){if(!d)return;const cur=d.id===e.ctDoc;const left=(e.do
   change(e.name+' 근로계약서 원본 지움: '+d.name,()=>{e.docs=left;e.docsDel=(e.docsDel||[]).concat(d.id);if(cur){delete e.ctDoc;if(!left.length){if(e.ct)e.ctOld=(e.ctOld||[]).concat({doc:e.ct.doc||'',cdate:e.ct.cdate||'',at:e.ct.at||'',file:e.ct.file||'',pay:e.ct.pay||null,tm:e.ct.tm||null,bad:e.ct.bad||0,until:today()}).slice(-10);delete e.ct}else left.forEach(x=>{x.chk=0})}});
   toast('「'+d.name+'」을(를) 지웠습니다. ↶ 되돌리기로 되살릴 수 있습니다',9000);openEmp(e.id);setTimeout(()=>{const b=$('#dkBox');if(b)b.scrollIntoView({block:'center'})},60)}
 
+/* 0.128 엑셀 원본을 엑셀에서 보는 모양 그대로 그리기: 열 너비·행 높이·병합 칸·글꼴·굵기·색·채우기·테두리·맞춤·줄바꿈·숨긴 행/열·인쇄 영역. 값 글자는 SheetJS 표시값(w) 사용 */
+async function xlView(buf){await loadDR();await DR.need('zip');await loadXlsx();const z=await JSZip.loadAsync(buf);const wb=XLSX.read(buf,{type:'array'});
+  const P=new DOMParser(),X=async n=>{const f=z.file(n);return f?P.parseFromString(await f.async('string'),'application/xml'):null};
+  const q=(el,t)=>el?[...el.getElementsByTagNameNS('*',t)]:[],a=(el,k)=>el?el.getAttribute(k):null;
+  const st=await X('xl/styles.xml');const theme=['FFFFFF','000000','E7E6E6','44546A','4472C4','ED7D31','A5A5A5','FFC000','5B9BD5','70AD47'];
+  const col=c=>{if(!c)return '';const r=a(c,'rgb');if(r)return '#'+r.slice(-6);const t=a(c,'theme');if(t!=null)return '#'+(theme[+t]||'000000');const i=a(c,'indexed');if(i==='64'||i==null)return '';const IX={8:'000000',9:'FFFFFF',10:'FF0000',12:'0000FF',13:'FFFF00',22:'C0C0C0',23:'808080'};return IX[i]?'#'+IX[i]:''};
+  const fonts=q(q(st,'fonts')[0],'font').map(f=>({sz:+(a(q(f,'sz')[0],'val')||11),b:!!q(f,'b')[0]&&a(q(f,'b')[0],'val')!=='0',i:!!q(f,'i')[0],u:!!q(f,'u')[0],c:col(q(f,'color')[0]),n:a(q(f,'name')[0],'val')||''}));
+  const fills=q(q(st,'fills')[0],'fill').map(f=>{const pf=q(f,'patternFill')[0];return pf&&a(pf,'patternType')==='solid'?col(q(pf,'fgColor')[0]):''});
+  const BW={thin:'1px solid',medium:'2px solid',thick:'3px solid',dashed:'1px dashed',dotted:'1px dotted',double:'3px double',hair:'1px solid',mediumDashed:'2px dashed'};
+  const borders=q(q(st,'borders')[0],'border').map(b=>{const o={};['left','right','top','bottom'].forEach(k=>{const e=q(b,k)[0];const s0=e&&a(e,'style');if(s0)o[k]=(BW[s0]||'1px solid')+' '+(col(q(e,'color')[0])||'#000')});return o});
+  const xfs=q(q(st,'cellXfs')[0],'xf').map(x=>{const al=q(x,'alignment')[0];return {f:+(a(x,'fontId')||0),fi:+(a(x,'fillId')||0),b:+(a(x,'borderId')||0),h:a(al,'horizontal')||'',v:a(al,'vertical')||'bottom',w:a(al,'wrapText')==='1',rot:+(a(al,'textRotation')||0)}});
+  const wbx=await X('xl/workbook.xml'),rel=await X('xl/_rels/workbook.xml.rels');const rid={};q(rel,'Relationship').forEach(r=>rid[a(r,'Id')]=a(r,'Target'));
+  const PA={};q(wbx,'definedName').forEach(d=>{if(a(d,'name')==='_xlnm.Print_Area'&&a(d,'localSheetId')!=null)PA[+a(d,'localSheetId')]=d.textContent});
+  const out=[];const sheets=q(wbx,'sheet');
+  for(let si=0;si<sheets.length;si++){const sh=sheets[si];if(a(sh,'state')==='hidden'||a(sh,'state')==='veryHidden')continue;const nm=a(sh,'name');let tg=rid[a(sh,'r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')]||'';tg=tg.replace(/^\/?xl\//,'');
+    const sx=await X('xl/'+tg);if(!sx)continue;const W=wb.Sheets[nm]||{};const ref=W['!ref'];if(!ref)continue;let R=XLSX.utils.decode_range(ref);
+    if(PA[si]){try{const pa=PA[si].split(',')[0].replace(/^.*!/,'').replace(/\$/g,'');R=XLSX.utils.decode_range(pa.includes(':')?pa:pa+':'+pa)}catch(x){}}
+    if(R.e.r-R.s.r>400)R.e.r=R.s.r+400;if(R.e.c-R.s.c>60)R.e.c=R.s.c+60;
+    const dW=+(a(q(sx,'sheetFormatPr')[0],'defaultColWidth')||8.43),dH=+(a(q(sx,'sheetFormatPr')[0],'defaultRowHeight')||15);
+    const cw=[],ch={},rh={},hr={};q(sx,'col').forEach(c=>{for(let i=+a(c,'min');i<=+a(c,'max');i++){cw[i-1]=a(c,'hidden')==='1'?0:+(a(c,'width')||dW)}});
+    q(sx,'row').forEach(r=>{const i=+a(r,'r')-1;if(a(r,'ht'))rh[i]=+a(r,'ht');if(a(r,'hidden')==='1')hr[i]=1});
+    const cs={};q(sx,'c').forEach(c=>{cs[a(c,'r')]=+(a(c,'s')||0)});
+    const mg={},skip={};q(sx,'mergeCell').forEach(m=>{const g=XLSX.utils.decode_range(a(m,'ref'));mg[g.s.r+','+g.s.c]=g;for(let r=g.s.r;r<=g.e.r;r++)for(let c=g.s.c;c<=g.e.c;c++)if(r!==g.s.r||c!==g.s.c)skip[r+','+c]=1});
+    const px=w=>Math.round(w*7+5);let tw=0;let h='<table class="xlv" style="border-collapse:collapse;table-layout:fixed;font-family:\'Malgun Gothic\',\'맑은 고딕\',sans-serif"><colgroup>';
+    for(let c=R.s.c;c<=R.e.c;c++){const w=cw[c]==null?dW:cw[c];const p=w?px(w):0;tw+=p;h+='<col style="width:'+p+'px">'}h+='</colgroup>';
+    for(let r=R.s.r;r<=R.e.r;r++){if(hr[r])continue;const ht=Math.round((rh[r]||dH)*4/3);h+='<tr style="height:'+ht+'px">';
+      for(let c=R.s.c;c<=R.e.c;c++){const k=r+','+c;if(skip[k])continue;const ad=XLSX.utils.encode_cell({r,c});const cell=W[ad];const x=xfs[cs[ad]||0]||{};const f=fonts[x.f]||{};let bd=Object.assign({},borders[x.b]||{});
+        let span='';const g=mg[k];if(g){const rs=g.e.r-g.s.r+1,cl=g.e.c-g.s.c+1;if(rs>1)span+=' rowspan="'+rs+'"';if(cl>1)span+=' colspan="'+cl+'"';
+          const xe=xfs[cs[XLSX.utils.encode_cell({r:g.e.r,c:g.e.c})]||0]||{};const be=borders[xe.b]||{};if(be.right)bd.right=be.right;if(be.bottom)bd.bottom=be.bottom}
+        const isNum=cell&&cell.t==='n';const ha=x.h==='centerContinuous'?'center':(x.h||(isNum?'right':'left'));
+        const css='padding:0 2px;overflow:hidden;font-size:'+(f.sz||11)+'pt;'+(f.b?'font-weight:700;':'')+(f.i?'font-style:italic;':'')+(f.u?'text-decoration:underline;':'')+(f.c?'color:'+f.c+';':'')+(fills[x.fi]?'background:'+fills[x.fi]+';':'')+'text-align:'+(ha==='general'?(isNum?'right':'left'):ha==='distributed'||ha==='justify'?'justify':ha)+';vertical-align:'+(x.v==='center'?'middle':x.v==='top'?'top':'bottom')+';white-space:'+(x.w?'pre-wrap':'pre')+';'+
+          ['left','right','top','bottom'].map(s=>bd[s]?'border-'+s+':'+bd[s]+';':'').join('');
+        const v=cell?(cell.w!=null?cell.w:cell.v!=null?String(cell.v):''):'';h+='<td'+span+' style="'+css+'">'+esc(v)+'</td>'}
+      h+='</tr>'}
+    h+='</table>';h=h.replace('<table class="xlv" style="','<table class="xlv" style="width:'+tw+'px;');out.push({name:nm,html:h,w:tw})}
+  out.sort((x,y)=>(/계약/.test(y.name)?1:0)-(/계약/.test(x.name)?1:0));
+  return out}
 async function dkView(e,d){if(!d)return;const pw=await dkAsk('계약서를 보려면 비밀번호를 넣어 주세요',false);if(!pw)return;
   if(pw!==dkPw()){toast('비밀번호가 맞지 않습니다',6000);return}
   let r;try{r=await dkTx('readonly',s=>s.get(d.id))}catch(x){r=null}if(!r){toast('이 기기에는 이 계약서 원본이 없습니다 ('+(d.devN||'다른 기기')+'에 있음)',8000);return}
@@ -505,10 +545,11 @@ async function dkView(e,d){if(!d)return;const pw=await dkAsk('계약서를 보�
   else orig='<div class="note">이 종류('+esc(ext)+')는 화면에 바로 펴지 못합니다. 오른쪽 "계약서 전체 글"로 확인하거나 [⬇ 원본 내려받기]로 열어 주세요.</div>';
   openS('<h3>📄 '+esc(e.name)+' 근로계약서 원본</h3><div class="note" style="margin-top:0">'+esc(r.path||r.name)+' · '+Math.round(r.size/1024)+'KB · '+AL.dot(AL.pd(r.at))+' 보관</div>'+
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><a class="btn sm" id="dkDl" href="'+url+'" download="'+esc(r.name)+'">⬇ 원본 내려받기</a><button class="btn gray sm" id="dkBack">← 직원 창으로</button></div>'+
-    '<div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px" class="dkG"><div><h4 style="margin:4px 0">원본</h4>'+orig+'</div><div><h4 style="margin:4px 0">프로그램이 읽어 낸 값</h4>'+vals+'<h4 style="margin:10px 0 4px">계약서 전체 글 (읽은 그대로)</h4><pre style="white-space:pre-wrap;font-size:13px;max-height:50vh;overflow:auto;border:1px solid #ccc;padding:8px;background:#fafafa">'+esc(txt||'(읽은 글 없음)')+'</pre></div></div>'+
+    '<div style="display:grid;grid-template-columns:'+(/^(xlsx|xls|xlsm|csv)$/.test(ext)?'minmax(0,1fr)':'minmax(0,1.3fr) minmax(0,1fr)')+';gap:10px" class="dkG"><div><h4 style="margin:4px 0">원본</h4>'+orig+'</div><div><h4 style="margin:4px 0">프로그램이 읽어 낸 값</h4>'+vals+'<h4 style="margin:10px 0 4px">계약서 전체 글 (읽은 그대로)</h4><pre style="white-space:pre-wrap;font-size:13px;max-height:50vh;overflow:auto;border:1px solid #ccc;padding:8px;background:#fafafa">'+esc(txt||'(읽은 글 없음)')+'</pre></div></div>'+
     '<style>@media (max-width:760px){.dkG{grid-template-columns:1fr!important}}</style>',()=>{const toEmp=()=>{openEmp(e.id);setTimeout(()=>{const b=$('#dkBox');if(b)b.scrollIntoView({block:'center'})},60)};$('#dkBack').onclick=toEmp;$('#sX').onclick=toEmp;$('#sX').textContent='닫기 ✕ (직원 창으로)';
       if(window.ALApp)$('#dkDl').onclick=ev=>{ev.preventDefault();dl(r.name,buf,mime)}});
-  if($('#dkX'))loadXlsx().then(()=>{const wb=XLSX.read(buf,{type:'array'});$('#dkX').outerHTML=wb.SheetNames.map(n=>'<h4 style="margin:6px 0 2px">'+esc(n)+'</h4><div style="overflow:auto;max-height:60vh;border:1px solid #ccc">'+XLSX.utils.sheet_to_html(wb.Sheets[n],{header:'',footer:''})+'</div>').join('')}).catch(()=>{$('#dkX').textContent='엑셀을 펴지 못했습니다. [⬇ 원본 내려받기]로 열어 주세요.'})}
+  if($('#dkX')){const isX=/^(xlsx|xlsm)$/.test(ext);(isX?xlView(buf):Promise.reject(0)).then(S=>{if(!S.length)throw 0;$('#dkX').outerHTML=S.map(x=>'<h4 style="margin:6px 0 2px">'+esc(x.name)+' <span class="sub">(엑셀에서 보는 모양 그대로)</span></h4><div class="xlwrap" style="overflow:auto;max-height:75vh;border:1px solid #ccc;background:#fff;padding:8px">'+x.html+'</div>').join('')})
+    .catch(()=>loadXlsx().then(()=>{const wb=XLSX.read(buf,{type:'array'});$('#dkX').outerHTML=wb.SheetNames.map(n=>'<h4 style="margin:6px 0 2px">'+esc(n)+'</h4><div style="overflow:auto;max-height:60vh;border:1px solid #ccc">'+XLSX.utils.sheet_to_html(wb.Sheets[n],{header:'',footer:''})+'</div>').join('')}).catch(()=>{$('#dkX').textContent='엑셀을 펴지 못했습니다. [⬇ 원본 내려받기]로 열어 주세요.'}))}}
 function ctNoteHtml(e){const N=e.ctNotes||[];return '<div class="sec noprint" style="border:1.5px solid #c0392b;border-radius:10px;padding:8px 10px;margin:10px 0"><h4 style="margin:0 0 6px" data-tip="재계약 때 고쳐야 할 점을 직접 적어 둡니다. 적어 두면 위쪽 빨간 [📋 재계약 때 고칠 직원] 단추가 깜빡이고, 재계약 메모(A4)에 맨 앞 항목으로 들어갑니다.&#10;재계약 예정일을 넣으면 30일 전부터 다시 깜빡여 알려 드립니다.">📋 재계약 때 고칠 점 ('+N.length+'건)</h4>'+
   (N.length?'<ol style="margin:0 0 6px;padding-left:20px;font-size:15px">'+N.map((n,i)=>'<li>'+esc(n.t)+(n.fix?' <b>→ '+esc(n.fix)+'</b>':'')+' <button class="btn gray" style="font-size:12px;padding:1px 7px" data-cnx="'+i+'" data-tip="이 항목을 지웁니다 (↶ 되돌리기 가능).">✕</button></li>').join('')+'</ol>':'')+
   '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px"><span data-tip="실제로 출근·퇴근하는 시각입니다. 계약서(위 근무 시간 칸)와 다르면 [시각 다름 적기]로 고칠 점에 넣습니다.">실제 출근</span><select id="cnWs">'+tmOpts('','(모름)')+'</select><span>실제 퇴근</span><select id="cnWe">'+tmOpts('','(모름)')+'</select><button class="btn" id="cnTm" style="padding:4px 10px" data-tip="실제 근무 시각과 계약서 시각이 다르다는 항목을 넣습니다. 실제 시각을 모르면 (모름) 그대로 누르면 &quot;실제 시각 확인 후 계약서 맞추기&quot;로 넣습니다.">⏰ 시각 다름 적기</button></div>'+
