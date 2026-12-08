@@ -68,6 +68,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .foot{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px}
 .foot .btn{flex:1 1 180px}
 body.admLocked>*:not(#admLock):not(#admAsk){visibility:hidden!important}
+body.admOut>*:not(#admBye){display:none!important}
 #share{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-top:12px;font-size:14px}
 #share summary{cursor:pointer;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #share .r{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}#share .r .btn{flex:0 0 auto}
@@ -149,7 +150,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.173</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.175</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -210,14 +211,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=173"></script>
-<script src="scpick.js?v=173"></script>
-<script src="sync_cfg.js?v=173"></script>
-<script src="sync.js?v=173"></script>
-<script src="lawcheck.js?v=173"></script>
+<script src="calc.js?v=175"></script>
+<script src="scpick.js?v=175"></script>
+<script src="sync_cfg.js?v=175"></script>
+<script src="sync.js?v=175"></script>
+<script src="lawcheck.js?v=175"></script>
 <script>
 'use strict';
-const VER='0.173',ICON_V='1';
+const VER='0.175',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -2015,7 +2016,11 @@ ADM.hash=async(pw,s)=>{const salt=Uint8Array.from(atob(s),c=>c.charCodeAt(0));co
 ADM.cfg=()=>db.set&&db.set.adm&&db.set.adm.h?db.set.adm:null;
 ADM.failG=()=>{try{return JSON.parse(localStorage.getItem('al_admfail')||'{}')||{}}catch(e){return {}}};
 ADM.failS=f=>{try{localStorage.setItem('al_admfail',JSON.stringify(f))}catch(e){}};
-ADM.ok=()=>{const a=ADM.cfg();if(!a)return true;try{return sessionStorage.getItem('al_unlk')===a.h}catch(e){return false}};
+/* 0.175 이 기기 기억: 관리자 본인 기기는 한 번 열면 정한 기간(1·7·30일 또는 계속) 동안 다시 묻지 않음. 비밀번호를 바꾸면 다시 물음 */
+ADM.trustG=()=>{try{return JSON.parse(localStorage.getItem('al_trust')||'null')}catch(e){return null}};
+ADM.trustS=(h,days)=>{try{if(!days){localStorage.removeItem('al_trust');return}localStorage.setItem('al_trust',JSON.stringify({h,until:days<0?0:Date.now()+days*86400000,days}))}catch(e){}};
+ADM.trusted=()=>{const a=ADM.cfg(),t=ADM.trustG();return !!(a&&t&&t.h===a.h&&(!t.until||t.until>Date.now()))};
+ADM.ok=()=>{const a=ADM.cfg();if(!a)return true;if(ADM.trusted())return true;try{return sessionStorage.getItem('al_unlk')===a.h}catch(e){return false}};
 ADM.botLeft=()=>{try{return Math.max(0,((JSON.parse(localStorage.getItem('al_rate_adm')||'{}')||{}).bot||0)-Date.now())}catch(e){return 0}};
 ADM.lockLeft=()=>{const f=ADM.failG();return Math.max(0,(f.until||0)-Date.now(),ADM.botLeft())};
 ADM.opts=(a,b,v,u)=>{let h='';for(let i=a;i<=b;i++)h+='<option value="'+i+'"'+(i===v?' selected':'')+'>'+i+u+'</option>';return h};
@@ -2025,11 +2030,15 @@ ADM.ask=function(cfg,title,note,done,full){const w=document.createElement('div')
   w.innerHTML='<div style="background:#fff;border-radius:14px;padding:20px;max-width:430px;width:92%;font-size:16px;line-height:1.6;box-shadow:0 8px 30px rgba(0,0,0,.35)"><h3 style="margin:0 0 8px">🔐 '+title+'</h3><div class="note" style="font-size:15px">'+note+'</div>'+
    '<label style="display:block;margin-top:8px">관리자 비밀번호<input id="amP1" type="password" autocomplete="current-password" style="font-size:18px;width:100%;box-sizing:border-box"></label>'+
    '<label style="display:block;margin-top:6px">한 번 더<input id="amP2" type="password" autocomplete="off" style="font-size:18px;width:100%;box-sizing:border-box"></label>'+
-   '<label style="font-size:14px"><input type="checkbox" id="amSee"> 비밀번호 보기</label><div id="amMsg" style="min-height:24px;color:#c0392b;font-weight:700;margin-top:6px"></div>'+
-   (full&&ADM.bioOn()?'<button class="btn" id="amBio" style="font-size:19px;width:100%;margin:6px 0;background:#2b5fa8">👆 지문으로 열기</button><div class="note" style="text-align:center">또는 아래에 비밀번호를 두 번 넣으세요</div>':'')+'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="amGo" style="font-size:17px;flex:1">🔓 들어가기</button>'+(full?'':'<button class="btn gray" id="amNo">취소</button>')+'</div></div>';
+   '<label style="font-size:14px"><input type="checkbox" id="amSee"> 비밀번호 보기</label>'+(full?'<label style="display:block;font-size:15px;margin-top:6px" data-tip="관리자 본인의 PC·모바일 폰이면 [계속]을 고르세요. 그 기기에서는 다음부터 묻지 않습니다. 직원과 같이 쓰는 기기면 [하지 않음]을 고르세요.">이 기기 기억하기 <select id="amTrust" style="font-size:16px"><option value="-1" selected>계속 (관리자 본인 기기)</option><option value="30">30일</option><option value="7">7일</option><option value="1">1일</option><option value="0">하지 않음 (열 때마다 묻기)</option></select></label>':'')+'<div id="amMsg" style="min-height:24px;color:#c0392b;font-weight:700;margin-top:6px"></div>'+
+   (full&&ADM.bioOn()?'<button class="btn" id="amBio" style="font-size:19px;width:100%;margin:6px 0;background:#2b5fa8">👆 지문으로 열기</button><div class="note" style="text-align:center">또는 아래에 비밀번호를 두 번 넣으세요</div>':'')+'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="amGo" style="font-size:17px;flex:1">🔓 들어가기</button>'+(full?'':'<button class="btn gray" id="amNo">취소</button>')+(full?'<button class="btn gray" id="amOut" style="font-size:17px" data-tip="관리자 화면에 들어가지 않고 나갑니다.">🚪 나가기</button>':'')+'</div></div>';
   document.body.appendChild(w);const p1=w.querySelector('#amP1'),p2=w.querySelector('#amP2'),msg=w.querySelector('#amMsg'),go=w.querySelector('#amGo');
+  const tsel=w.querySelector('#amTrust');ADM.lastTrust=tsel?+tsel.value:0;if(tsel)tsel.onchange=()=>{ADM.lastTrust=+tsel.value};
   w.querySelector('#amSee').onchange=e=>{p1.type=p2.type=e.target.checked?'text':'password'};
   if(!full)w.querySelector('#amNo').onclick=()=>{w.remove();done(false)};
+  /* 0.174 잠금 화면 [나가기]: 앱은 앱을 닫고, 브라우저는 창을 닫거나(안 되면) 빈 화면으로 */
+  const ob=w.querySelector('#amOut');if(ob)ob.onclick=()=>{if(window.ALApp){if(ALApp.exitApp){ALApp.exitApp();return}toast('모바일 폰 아래의 ◁ 뒤로 단추나 홈 단추로 나가 주세요. 새 앱을 받으면 이 단추로 바로 닫힙니다',9000);return}
+    ADM.out=1;clearInterval(tm);try{window.close()}catch(e){}setTimeout(()=>{w.remove();document.body.classList.remove('admLocked');document.body.classList.add('admOut');const d=document.createElement('div');d.id='admBye';d.innerHTML='<div style="font-family:sans-serif;max-width:420px;margin:30vh auto;text-align:center;font-size:18px;line-height:1.7">관리자 화면에서 나갔습니다.<br>이 창(탭)을 닫으셔도 됩니다.<br><button onclick="location.reload()" style="margin-top:14px;font-size:17px;padding:10px 18px;border-radius:10px;border:0;background:#1e6e5a;color:#fff">다시 열기</button></div>';document.body.appendChild(d)},300)};
   let tm=null;const tick=()=>{const L=ADM.lockLeft();if(L>0){const s=Math.ceil(L/1000);msg.textContent=(ADM.botLeft()>0?'⛔ 사람이 할 수 없는 빠르기로 계속 시도해 기계 접근으로 보고 막았습니다. ':'⛔ 비밀번호를 '+cfg.n+'번 틀려 ')+Math.floor(s/60)+'분 '+(s%60)+'초 동안 들어올 수 없습니다';p1.disabled=p2.disabled=go.disabled=true}else{if(go.disabled){msg.textContent='';p1.disabled=p2.disabled=go.disabled=false;p1.focus()}}};
   tick();tm=setInterval(tick,1000);
   const bb=w.querySelector('#amBio');if(bb){const bio=async()=>{if(ADM.lockLeft()>0)return;bb.disabled=true;const r=await ADM.bioAsk(false);bb.disabled=false;if(r.ok){ADM.failS({});clearInterval(tm);w.remove();done(true);return}if(r.m&&r.m!=='cancel')msg.textContent='지문으로 열지 못했습니다: '+r.m+' (비밀번호로 열어 주세요)'};bb.onclick=bio;setTimeout(bio,300)}
@@ -2040,9 +2049,9 @@ ADM.ask=function(cfg,title,note,done,full){const w=document.createElement('div')
     const f=ADM.failG();f.n=(f.n||0)+1;p1.value=p2.value='';
     if(f.n>=cfg.n){f.n=0;f.until=Date.now()+cfg.m*60000;ADM.failS(f);tick()}else{ADM.failS(f);msg.textContent=(a!==b?'두 칸의 비밀번호가 서로 다릅니다':'비밀번호가 맞지 않습니다')+' ('+f.n+'/'+cfg.n+'번 틀림, '+cfg.n+'번 틀리면 '+cfg.m+'분 동안 막힘)';p1.focus()}};
   go.onclick=tryGo;p2.onkeydown=e=>{if(e.key==='Enter')tryGo()};p1.onkeydown=e=>{if(e.key==='Enter')p2.focus()}};
-ADM.check=function(){const a=ADM.cfg();if(!a||ADM.ok()){document.body.classList.remove('admLocked');return}
+ADM.check=function(){if(ADM.out)return;const a=ADM.cfg();if(!a||ADM.ok()){document.body.classList.remove('admLocked');return}
   if(document.getElementById('admLock'))return;document.body.classList.add('admLocked');
-  ADM.ask(a,'관리자 확인','연차유급휴가계산기 관리자 화면입니다. 관리자 비밀번호를 두 번 넣어 주세요.<br><b>직원은 이 화면에 들어올 수 없습니다.</b> 직원용 연차유급휴가신청서 주소를 따로 받으세요.',()=>{try{sessionStorage.setItem('al_unlk',a.h)}catch(e){}document.body.classList.remove('admLocked');try{render()}catch(e){}
+  ADM.ask(a,'관리자 확인','연차유급휴가계산기 관리자 화면입니다. 관리자 비밀번호를 두 번 넣어 주세요.<br><b>직원은 이 화면에 들어올 수 없습니다.</b> 직원용 연차유급휴가신청서 주소를 따로 받으세요.',()=>{try{sessionStorage.setItem('al_unlk',a.h)}catch(e){}ADM.trustS(a.h,ADM.lastTrust);document.body.classList.remove('admLocked');try{render()}catch(e){}
     setTimeout(async()=>{if(ADM.bioOn())return;let asked='';try{asked=localStorage.getItem('al_bioAsked')||''}catch(e){}if(asked===a.h||!(await ADM.bioCan()))return;try{localStorage.setItem('al_bioAsked',a.h)}catch(e){}
       if(await dkConfirm('👆 지문으로 열기','다음부터 이 기기에서는 비밀번호 대신 지문(또는 얼굴·Windows Hello)으로 관리자 화면을 열까요?<br>나중에 [🔐 관리자 비밀번호]에서 켜고 끌 수 있습니다.','지문으로 열기 켜기'))ADM.bioEnroll()},600)},true)};
 /* 0.173 지문으로 열기: 앱은 안드로이드 지문 창(ALApp.bioAsk), 브라우저는 이 기기의 지문·얼굴·Windows Hello(WebAuthn). 기기마다 따로 켬, 관리자 비밀번호를 바꾸면 다시 켜야 함 */
@@ -2072,17 +2081,18 @@ function openAdm(){const a=ADM.cfg();const n=a?a.n:5,m=a?a.m:10;
    '<label style="font-size:16px">새 비밀번호 한 번 더<input id="adP2" type="password" autocomplete="new-password" style="font-size:18px;width:100%"></label>'+
    '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:16px"><label data-tip="비밀번호를 이 횟수만큼 틀리면 아래 시간 동안 막습니다.">틀린 횟수 <select id="adN" style="font-size:17px">'+ADM.opts(1,10,n,'번')+'</select></label><span>틀리면</span><label data-tip="막히는 시간입니다. 시간이 지나면 다시 넣을 수 있습니다.">잠금 시간 <select id="adM" style="font-size:17px">'+ADM.opts(1,10,m,'분')+'</select></label><span>동안 들어올 수 없음</span></div>'+
    '<label style="font-size:14px"><input type="checkbox" id="adSee"> 비밀번호 보기</label>'+
-   (a?'<div class="sec" style="margin-top:10px"><b style="font-size:16px">👆 이 기기에서 지문으로 열기</b><div class="note">켜 두면 이 기기에서는 비밀번호 두 번 대신 지문(또는 얼굴·Windows Hello)으로 관리자 화면이 열립니다. 지문은 기기 안에만 있고 이 프로그램으로 오지 않습니다. 관리자 비밀번호를 바꾸면 다시 켜야 합니다.</div><div style="font-size:16px;margin:4px 0">지금: <b>'+(ADM.bioOn()?'켜짐':'꺼짐')+'</b></div><div class="foot" style="margin:4px 0 0">'+(ADM.bioOn()?'<button class="btn gray" id="adBioOff">지문으로 열기 끄기</button>':'<button class="btn" id="adBioOn" style="background:#2b5fa8">👆 지문으로 열기 켜기</button>')+'</div></div>':'')+'<div class="foot" style="flex-wrap:wrap"><button class="btn" id="adGo" style="font-size:17px">💾 저장</button>'+(a?'<button class="btn gray" id="adOff">비밀번호 끄기</button>':'')+'</div></div>',
+   (a?'<div class="sec" style="margin-top:10px"><b style="font-size:16px">📱 이 기기 기억</b><div style="font-size:16px;margin:4px 0">지금: <b>'+(ADM.trusted()?(ADM.trustG().until?new Date(ADM.trustG().until).toLocaleDateString('ko-KR')+'까지 묻지 않음':'계속 묻지 않음 (관리자 본인 기기)'):'열 때마다 물음')+'</b></div>'+(ADM.trusted()?'<div class="foot" style="margin:4px 0 0"><button class="btn gray" id="adTrOff">이 기기 잊게 하기 (다음부터 다시 묻기)</button></div>':'')+'</div>'+'<div class="sec" style="margin-top:10px"><b style="font-size:16px">👆 이 기기에서 지문으로 열기</b><div class="note">켜 두면 이 기기에서는 비밀번호 두 번 대신 지문(또는 얼굴·Windows Hello)으로 관리자 화면이 열립니다. 지문은 기기 안에만 있고 이 프로그램으로 오지 않습니다. 관리자 비밀번호를 바꾸면 다시 켜야 합니다.</div><div style="font-size:16px;margin:4px 0">지금: <b>'+(ADM.bioOn()?'켜짐':'꺼짐')+'</b></div><div class="foot" style="margin:4px 0 0">'+(ADM.bioOn()?'<button class="btn gray" id="adBioOff">지문으로 열기 끄기</button>':'<button class="btn" id="adBioOn" style="background:#2b5fa8">👆 지문으로 열기 켜기</button>')+'</div></div>':'')+'<div class="foot" style="flex-wrap:wrap"><button class="btn" id="adGo" style="font-size:17px">💾 저장</button>'+(a?'<button class="btn gray" id="adOff">비밀번호 끄기</button>':'')+'</div></div>',
    ()=>{$('#adSee').onchange=e=>{['#adOld','#adP1','#adP2'].forEach(k=>{const x=$(k);if(x)x.type=e.target.checked?'text':'password'})};
     const need=async()=>{if(!a)return true;if(AL.rate('adm')>0){toast('너무 빠르게 여러 번 시도해 기계 접근으로 보고 60분 동안 막았습니다',9000);return false}const o=$('#adOld').value;if(!o){toast('지금 비밀번호를 넣어 주세요',6000);return false}if(ADM.lockLeft()>0){toast('비밀번호를 여러 번 틀려 잠시 막혀 있습니다',8000);return false}
       if(await ADM.hash(o,a.s)!==a.h){const f=ADM.failG();f.n=(f.n||0)+1;if(f.n>=a.n){f.n=0;f.until=Date.now()+a.m*60000}ADM.failS(f);toast('지금 비밀번호가 맞지 않습니다',7000);return false}return true};
+    if($('#adTrOff'))$('#adTrOff').onclick=()=>{ADM.trustS(null,0);toast('이 기기를 잊었습니다. 다음에 열 때 다시 묻습니다',7000);openAdm()};
     if($('#adBioOn'))$('#adBioOn').onclick=async()=>{if(await ADM.bioEnroll())openAdm()};if($('#adBioOff'))$('#adBioOff').onclick=()=>{ADM.bioS(null);toast('이 기기에서 지문으로 열기를 껐습니다',7000);openAdm()};
     $('#adGo').onclick=async()=>{const p1=$('#adP1').value,p2=$('#adP2').value,N=+$('#adN').value,M=+$('#adM').value;
       if(!a&&(p1.length<4)){toast('새 비밀번호를 4자 이상 넣어 주세요',6000);return}
       if(p1&&p1.length<4){toast('새 비밀번호는 4자 이상입니다',6000);return}if(p1!==p2){toast('새 비밀번호 두 칸이 서로 다릅니다',6000);return}
       if(!await need())return;let c=Object.assign({},a||{});
       if(p1){const s=ADM.b64(crypto.getRandomValues(new Uint8Array(16)));c.s=s;c.h=await ADM.hash(p1,s)}
-      c.n=N;c.m=M;c.at=new Date().toISOString();db.set.adm=c;try{sessionStorage.setItem('al_unlk',c.h)}catch(e){}ADM.failS({});
+      c.n=N;c.m=M;c.at=new Date().toISOString();db.set.adm=c;try{sessionStorage.setItem('al_unlk',c.h)}catch(e){}ADM.trustS(c.h,-1);ADM.failS({});
       save('관리자 비밀번호 '+(a?(p1?'바꿈':'잠금 횟수·시간 바꿈'):'정함')+' ('+N+'번 틀리면 '+M+'분 막힘)');closeS();toast('✔ 관리자 비밀번호를 저장했습니다. 다음에 열 때부터 두 번 넣어야 들어옵니다',9000)};
     if(a)$('#adOff').onclick=async()=>{if(!await need())return;if(!confirm('관리자 비밀번호를 끌까요? 그러면 주소만 있으면 누구나 관리자 화면에 들어올 수 있습니다.'))return;delete db.set.adm;db.set.admOffAt=new Date().toISOString();save('관리자 비밀번호 끔');closeS();toast('관리자 비밀번호를 껐습니다',8000)}})}
 $('#bAdm').onclick=openAdm;
