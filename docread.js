@@ -72,6 +72,8 @@ const STOP='(?=\\s*(?:\\||\\(\\s*서\\s*명|\\(\\s*인\\s*\\)|\\n|'+Object.keys(
 /* 0.134 써진 그대로만: ① 이름표 앞에 한글이 붙어 있으면 이름표가 아님 (퇴직급여보장법의 '직급' 등) ② 이름표와 값 사이에서 줄을 넘지 않음 (칸이 비면 다음 줄 '제 1 조 …'를 읽던 문제) ③ 값 모양 검사 (okVal) */
 function okVal(key,v){v=String(v||'').trim();if(!v)return false;if(/^제\s*\d+\s*조|[\[\]【】]|(?:한다|된다|따른다|있다|없다)\.?$|다\.$/.test(v))return false;
   if(key==='addr')return v.length>=6&&/[가-힣]+(?:시|도|구|군|읍|면|동|리|로|길)(?:\s|\d|$)/.test(v);
+  /* 0.144 회사 이름을 사람 이름으로 읽지 않음 (사진 계약서에서 '새로고침'을 이름으로 읽던 일) */
+  if(key==='name'&&/주식회사|회사|상사|㈜|\(주\)|인더스트리|새로고침|오늘까세|사업장|대표자|사용자/.test(v.replace(/\s+/g,'')))return false;
   if(key==='name'){const n=v.replace(/\(.*?\)|\(?서명\)?|[:：]/g,'').trim();return /^[가-힣]{2,5}(?:\s|$)/.test(n)?!/^[가-힣]{1,4}(?:에|을|를|의|에게|으로)(?:\s|$)/.test(n)&&!/^(?:의|및|등|명의)/.test(n):/^[A-Za-z]/.test(n)}
   if(key==='pos'||key==='dept')return v.length<=12&&!/법|규정|조항|정하는|에서|으로|에게/.test(v);
   return true}
