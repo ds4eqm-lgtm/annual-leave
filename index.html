@@ -148,7 +148,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.132</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.133</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -209,14 +209,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=132"></script>
-<script src="scpick.js?v=132"></script>
-<script src="sync_cfg.js?v=132"></script>
-<script src="sync.js?v=132"></script>
-<script src="lawcheck.js?v=132"></script>
+<script src="calc.js?v=133"></script>
+<script src="scpick.js?v=133"></script>
+<script src="sync_cfg.js?v=133"></script>
+<script src="sync.js?v=133"></script>
+<script src="lawcheck.js?v=133"></script>
 <script>
 'use strict';
-const VER='0.132',ICON_V='1';
+const VER='0.133',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -558,7 +558,7 @@ async function dkView(e,d){if(!d)return;const pw=await dkAsk('계약서를 보�
   openS('<h3>📄 '+esc(e.name)+' 근로계약서 원본</h3><div class="note" style="margin-top:0">'+esc(r.path||r.name)+' · '+Math.round(r.size/1024)+'KB · '+AL.dot(AL.pd(r.at))+' 보관</div>'+
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><a class="btn sm" id="dkDl" href="'+url+'" download="'+esc(r.name)+'">⬇ 원본 내려받기</a><button class="btn gray sm" id="dkBack">← 직원 창으로</button></div>'+
     '<div style="display:grid;grid-template-columns:'+(/^(xlsx|xls|xlsm|csv)$/.test(ext)?'minmax(0,1fr)':'minmax(0,1.3fr) minmax(0,1fr)')+';gap:10px" class="dkG"><div><h4 style="margin:4px 0">원본</h4>'+orig+'</div><div><h4 style="margin:4px 0">프로그램이 읽어 낸 값</h4>'+vals+'<h4 style="margin:10px 0 4px">계약서 전체 글 (읽은 그대로)</h4><pre style="white-space:pre-wrap;font-size:13px;max-height:50vh;overflow:auto;border:1px solid #ccc;padding:8px;background:#fafafa">'+esc(txt||'(읽은 글 없음)')+'</pre></div></div>'+
-    '<style>@media (max-width:760px){.dkG{grid-template-columns:1fr!important}}</style>',()=>{const toEmp=()=>{openEmp(e.id);setTimeout(()=>{const b=$('#dkBox');if(b)b.scrollIntoView({block:'center'})},60)};$('#dkBack').onclick=toEmp;$('#sX').onclick=toEmp;const b2=document.createElement('button');b2.className='btn noprint';b2.id='dkBack2';b2.textContent='닫기 ✕ (직원 창으로)';b2.setAttribute('data-tip','아래로 내려 본 뒤에도 바로 직원 창(근로계약서 원본 자리)으로 돌아갑니다. 오른쪽 위 [닫기]와 같습니다.');b2.style.cssText='position:fixed;right:22px;bottom:22px;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.3)';b2.onclick=toEmp;$('#sbox').appendChild(b2);$('#sX').textContent='닫기 ✕ (직원 창으로)';
+    '<style>@media (max-width:760px){.dkG{grid-template-columns:1fr!important}}</style>',()=>{const toEmp=()=>{openEmp(e.id);setTimeout(()=>{const b=$('#dkBox');if(b)b.scrollIntoView({block:'center'})},60)};$('#dkBack').onclick=toEmp;$('#sX').onclick=toEmp;const b2=document.createElement('button');b2.className='btn noprint';b2.id='dkBack2';b2.textContent='닫기 ✕ (직원 창으로)';b2.setAttribute('data-tip','계약서 전체 글 맨 아래에서 바로 직원 창(근로계약서 원본 자리)으로 돌아갑니다. 오른쪽 위 [닫기]와 같습니다.');b2.style.cssText='box-shadow:0 2px 8px rgba(0,0,0,.25)';b2.onclick=toEmp;const w2=document.createElement('div');w2.className='noprint';w2.style.cssText='display:flex;justify-content:flex-end;margin:12px 0 4px';w2.appendChild(b2);$('#sbox').appendChild(w2);$('#sX').textContent='닫기 ✕ (직원 창으로)';
       if(window.ALApp)$('#dkDl').onclick=ev=>{ev.preventDefault();dl(r.name,buf,mime)}});
   if($('#dkX')){const isX=/^(xlsx|xlsm)$/.test(ext);(isX?xlView(buf):Promise.reject(0)).then(S=>{if(!S.length)throw 0;$('#dkX').outerHTML=S.map(x=>'<h4 style="margin:6px 0 2px">'+esc(x.name)+' <span class="sub">(엑셀에서 보는 모양 그대로)</span></h4><div class="xlwrap" style="overflow:auto;max-height:75vh;border:1px solid #ccc;background:#fff;padding:8px">'+x.html+'</div>').join('')})
     .catch(()=>loadXlsx().then(()=>{const wb=XLSX.read(buf,{type:'array'});$('#dkX').outerHTML=wb.SheetNames.map(n=>'<h4 style="margin:6px 0 2px">'+esc(n)+'</h4><div style="overflow:auto;max-height:60vh;border:1px solid #ccc">'+XLSX.utils.sheet_to_html(wb.Sheets[n],{header:'',footer:''})+'</div>').join('')}).catch(()=>{$('#dkX').textContent='엑셀을 펴지 못했습니다. [⬇ 원본 내려받기]로 열어 주세요.'}))}}
