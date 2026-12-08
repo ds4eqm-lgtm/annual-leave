@@ -80,7 +80,9 @@ function dateOf(s){if(!s)return '';let m=String(s).match(/(\d{4})\s*[년.\-\/]\s
   m=String(s).match(/\b(\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})\b/);if(m)return '20'+m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');return ''}
 const DATE_RE='(\\d{4}\\s*[년.\\-/]\\s*\\d{1,2}\\s*[월.\\-/]\\s*\\d{1,2}\\s*일?)';
 function cleanName(v){if(!v)return '';v=v.replace(/\(.*?\)|\s*\(?서명\)?|\s*\(?인\)?$|[:：]/g,'').trim();const m=v.match(/[가-힣]{2,5}|[A-Za-z][A-Za-z ]{1,30}/);return m?m[0].trim():''}
-function phones(s){const L=[];String(s||'').replace(/\d{6}\s*-\s*\d{7}/g,' ').replace(/(^|[^\d])(0\d{1,2}\s*[-.)]?\s*\d{3,4}\s*[-.]?\s*\d{4})(?!\d)/g,(m,a,b)=>{L.push(b);return m});return L.map(x=>{const d=x.replace(/\D/g,'');if(/^01\d{8,9}$/.test(d))return d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4);if(/^02\d{7,8}$/.test(d))return '02-'+d.slice(2,d.length-4)+'-'+d.slice(-4);return d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4)})}
+/* 0.140 진짜 번호 모양만 (지역번호·휴대폰 앞자리 확인, 줄을 넘어 이어 붙이지 않음): '092-20-2121'처럼 없는 번호를 읽던 일 막음 */
+const TELP=/^(?:01[016789]\d{7,8}|02\d{7,8}|0(?:3[1-3]|4[1-4]|5[1-5]|6[1-4])\d{7,8}|070\d{8}|080\d{7,8}|050\d{8,9})$/;
+function phones(s){const L=[];String(s||'').replace(/\d{6}\s*-\s*\d{7}/g,' ').replace(/(^|[^\d])(0\d{1,2}[ \t]*[-.)]?[ \t]*\d{3,4}[ \t]*[-.]?[ \t]*\d{4})(?!\d)/g,(m,a,b)=>{if(TELP.test(b.replace(/\D/g,'')))L.push(b);return m});return L.map(x=>{const d=x.replace(/\D/g,'');if(/^01\d{8,9}$/.test(d))return d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4);if(/^02\d{7,8}$/.test(d))return '02-'+d.slice(2,d.length-4)+'-'+d.slice(-4);return d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4)})}
 function parse(raw){
   let t=String(raw||'').replace(/\r/g,'').replace(/ |　/g,' ').replace(/[ \t]+/g,' ');
   const out={birth:'',dept:'',name:'',company:'',rrn:'',tel:'',tel2:'',addr:'',hire:'',end:'',pos:'',job:'',place:'',monthly:'',ceo:'',found:[]};

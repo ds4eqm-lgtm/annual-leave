@@ -148,7 +148,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.139</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.140</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -209,14 +209,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=139"></script>
-<script src="scpick.js?v=139"></script>
-<script src="sync_cfg.js?v=139"></script>
-<script src="sync.js?v=139"></script>
-<script src="lawcheck.js?v=139"></script>
+<script src="calc.js?v=140"></script>
+<script src="scpick.js?v=140"></script>
+<script src="sync_cfg.js?v=140"></script>
+<script src="sync.js?v=140"></script>
+<script src="lawcheck.js?v=140"></script>
 <script>
 'use strict';
-const VER='0.139',ICON_V='1';
+const VER='0.140',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -580,7 +580,7 @@ async function dkView(e,d){if(!d)return;const pw=await dkAsk('계약서를 보�
   let pp=null;try{await loadDR();let lay=null;if(ext==='pdf'){try{await DR.text(new File([buf],r.name));lay=DR.lay()}catch(x){lay=null}}const l0=DR.lay;DR.lay=()=>lay;try{pp=docPerson(DR.parse(txt),{name:r.name,_path:r.path||r.name},txt)}finally{DR.lay=l0}}catch(x){pp=null}
   const fv=(o,k)=>!o?'':k==='rrn'?(o.rrn?maskRrn(o.rrn):''):k==='hire'?(o.hire?AL.dot(AL.pd(o.hire)):''):(o[k]||'');
   const payTx=c=>c&&c.pay?(typeof c.pay==='object'?Object.keys(CT_LAB).filter(k=>+c.pay[k]).map(k=>CT_LAB[k]+' '+(k==='otH'?c.pay[k]+'시간':(+c.pay[k]).toLocaleString('ko-KR')+'원')).join(' · '):String(c.pay)):'';
-  const vals='<div class="note" style="margin:0 0 4px">왼쪽 = 이 계약서에서 읽은 값, 오른쪽 = 지금 직원 기록. 서로 다르면 빨갛게, 시각이 실제와 다르면 노랗게 표시합니다. 계약서에 없는 칸은 - 로 둡니다.</div><style>.dkV td,.dkV th{white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere}</style><table class="tbl dkV" style="font-size:14px;table-layout:fixed;width:100%"><colgroup><col style="width:24%"><col style="width:38%"><col style="width:38%"></colgroup><tr><th></th><th>이 계약서</th><th>직원 기록</th></tr>'+Object.keys(lab).map(k=>{const a=fv(pp,k),b=fv(e,k),bad=a&&b&&a!==b,tm=bad&&/^(ws|we|ls|le)$/.test(k);return '<tr'+(tm?' style="background:#fff6cc" data-tip="직원 기록의 시각은 실제로 일하는 시각입니다. 계약서 시각과 다르면 재계약 때 고칠 점에 올라갑니다 (틀린 값이 아님)."':bad?' style="background:#fde2e2"':'')+'><th style="text-align:left">'+lab[k]+(/^(ws|we|ls|le)$/.test(k)?' <span class="sub">(실제)</span>':'')+'</th><td'+(bad?' style="color:#c0392b;font-weight:700"':'')+'>'+esc(a||'-')+(k==='hire'&&pp&&pp.hireFrom?' <span class="sub">'+esc(pp.hireFrom)+'</span>':'')+'</td><td'+(bad?' style="color:#c0392b;font-weight:700"':'')+'>'+esc(b||'-')+'</td></tr>'}).join('')+'<tr><th style="text-align:left">임금</th><td>'+esc(payTx(pp&&pp.ct)||'-')+'</td><td>'+esc(payTx(e.ct)||'-')+'</td></tr></table>';
+  const vals='<div class="note" style="margin:0 0 4px">왼쪽 = 이 계약서에서 읽은 값, 오른쪽 = 지금 직원 기록. 서로 다르면 빨갛게, 시각이 실제와 다르면 노랗게 표시합니다. 계약서에 없는 칸은 - 로 둡니다.</div><style>.dkV td,.dkV th{white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere}</style><table class="tbl dkV" style="font-size:14px;table-layout:fixed;width:100%"><colgroup><col style="width:24%"><col style="width:38%"><col style="width:38%"></colgroup><tr><th></th><th>이 계약서</th><th>직원 기록</th></tr>'+Object.keys(lab).map(k=>{const a=fv(pp,k),b=fv(e,k),bad=a&&b&&a!==b,tm=bad&&/^(ws|we|ls|le)$/.test(k);return '<tr'+(tm?' style="background:#fff6cc" data-tip="직원 기록의 시각은 실제로 일하는 시각입니다. 계약서 시각과 다르면 재계약 때 고칠 점에 올라갑니다 (틀린 값이 아님)."':bad?' style="background:#fde2e2"':'')+'><th style="text-align:left">'+lab[k]+(/^(ws|we|ls|le)$/.test(k)?' <span class="sub">(실제)</span>':'')+'</th><td'+(bad?' style="color:#c0392b;font-weight:700"':'')+'+(k==='hire'&&pp&&pp.hireFrom?' data-tip="읽은 곳: '+esc(pp.hireFrom)+'"':'')+'>'+esc(a||'-')+(k==='hire'&&pp&&pp.hireFrom?' <span class="sub">'+esc(String(pp.hireFrom).replace(/^.*「|」.*$/g,''))+'</span>':'')+'</td><td'+(bad?' style="color:#c0392b;font-weight:700"':'')+'>'+esc(b||'-')+'</td></tr>'}).join('')+'<tr><th style="text-align:left">임금</th><td>'+esc(payTx(pp&&pp.ct)||'-')+'</td><td>'+esc(payTx(e.ct)||'-')+'</td></tr></table>';
   let orig;if(/^image\//.test(mime))orig='<img src="'+url+'" style="max-width:100%;border:1px solid #ccc">';
   else if(mime==='application/pdf'&&!window.ALApp)orig='<iframe src="'+url+'" style="width:100%;height:70vh;border:1px solid #ccc"></iframe>';
   else if(/^(xlsx|xls|xlsm|csv)$/.test(ext)){/* 0.134 엑셀을 다 편 뒤에 창을 엶 (전에는 빈 창을 먼저 열고 엑셀을 나중에 채워, 그 사이 아래 '읽어 낸 값'이 잠깐 위로 비쳐 보였음) */
