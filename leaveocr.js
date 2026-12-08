@@ -31,6 +31,11 @@ function findQuad(c){const W=c.width,H=c.height,k=Math.min(1,480/Math.max(W,H)),
   const side=(p,r)=>Math.hypot(p[0]-r[0],p[1]-r[1]);const sides=[side(tl,tr),side(tr,br),side(br,bl),side(bl,tl)];if(Math.min(...sides)<Math.min(w,h)*0.25)return null;
   for(let i=0;i<4;i++){const p=Q[i],n2=Q[(i+1)%4],n3=Q[(i+2)%4];if(((n2[0]-p[0])*(n3[1]-n2[1])-(n2[1]-p[1])*(n3[0]-n2[0]))<=0)return null}
   const fill=bestN/area;if(fill<0.85)return null;
+  /* 0.153 네 변이 정말 종이 가장자리인지 확인: 변을 따라 안쪽(종이)과 바깥(바닥)의 밝기 차이가 뚜렷해야 함. 옆에 흰 종이가 겹쳐 있거나 종이가 화면 밖으로 나가면 펴지 않음 */
+  const cx=(tl[0]+tr[0]+br[0]+bl[0])/4,cy=(tl[1]+tr[1]+br[1]+bl[1])/4;const G2=(x1,y1)=>{x1=Math.round(x1);y1=Math.round(y1);return x1<0||y1<0||x1>=w||y1>=h?-1:g[y1*w+x1]};
+  for(let i=0;i<4;i++){const P=Q[i],N2=Q[(i+1)%4];let ok=0,all=0;const dx=N2[0]-P[0],dy=N2[1]-P[1],L2=Math.hypot(dx,dy);let nx=-dy/L2,ny=dx/L2;const mx=(P[0]+N2[0])/2,my=(P[1]+N2[1])/2;if((cx-mx)*nx+(cy-my)*ny<0){nx=-nx;ny=-ny}
+    for(let t=0.1;t<=0.9;t+=0.02){const x1=P[0]+dx*t,y1=P[1]+dy*t,a1=G2(x1+nx*4,y1+ny*4),b1=G2(x1-nx*4,y1-ny*4);all++;if(a1>=0&&b1>=0&&a1-b1>=25)ok++}
+    if(ok/all<0.7)return null}
   /* 이미 반듯하면 (귀퉁이가 사진 귀퉁이 가까이) 그대로 */
   const R=1/k;return {q:Q.map(p=>[p[0]*R,p[1]*R]),already:area>w*h*0.93}}
 function flatten(c){let F;try{F=findQuad(c)}catch(e){return null}if(!F||F.already)return null;const [tl,tr,br,bl]=F.q;
@@ -43,17 +48,32 @@ function flatten(c){let F;try{F=findQuad(c)}catch(e){return null}if(!F||F.alread
     const fx=X-x0,fy=Y-y0,i00=(y0*SW+x0)*4,i10=i00+4,i01=i00+SW*4,i11=i01+4;
     for(let ch=0;ch<3;ch++)D[o4+ch]=(S[i00+ch]*(1-fx)+S[i10+ch]*fx)*(1-fy)+(S[i01+ch]*(1-fx)+S[i11+ch]*fx)*fy;D[o4+3]=255}
   ox.putImageData(od,0,0);return o}
+/* 0.153 기울기 바로잡기: 글줄이 가장 또렷하게 가로로 늘어서는 각도(±6도)를 찾아 그만큼 돌림 */
+function deskew(c){const W=c.width,H=c.height,k=Math.min(1,700/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k);const s=document.createElement('canvas');s.width=w;s.height=h;const x=s.getContext('2d');x.drawImage(c,0,0,w,h);const a=x.getImageData(0,0,w,h).data;
+  const pts=[];for(let y=0;y<h;y++)for(let x0=0;x0<w;x0++){const i=(y*w+x0)*4;if(a[i]*.3+a[i+1]*.59+a[i+2]*.11<110)pts.push(x0,y)}if(pts.length<200)return c;
+  let best=0,bs=-1;for(let d=-6;d<=6.001;d+=0.2){const t=Math.tan(d*Math.PI/180),cnt=new Float64Array(h*2+w);let sc=0;for(let i=0;i<pts.length;i+=2){const r=Math.round(pts[i+1]+pts[i]*t)+w;cnt[r]++}for(let i=0;i<cnt.length;i++)sc+=cnt[i]*cnt[i];if(sc>bs){bs=sc;best=d}}
+  if(Math.abs(best)<0.3)return c;const r=-best*Math.PI/180;const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,W,H);ox.translate(W/2,H/2);ox.rotate(r);ox.drawImage(c,-W/2,-H/2);o._ang=best;return o}
+/* 0.153 표 선 지우기: 옛 신청서는 칸 선이 많아 글자 읽기가 선을 글자로 잘못 읽거나 칸 안 글을 놓침 → 길게 이어진 가로·세로 선만 흰색으로 지움 (글자는 그대로) */
+/* 0.153 고르게 흑백: 그늘진 곳·회색 종이도 글자만 검게 (둘레 평균보다 어두운 점만 검정) */
+function binar(d,W,H){const a=d.data,N=W*H,I=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let rs=0;for(let x=0;x<W;x++){rs+=a[(y*W+x)*4];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+rs}}
+  const r=Math.max(8,Math.round(Math.min(W,H)/60)),o=new Uint8Array(N);for(let y=0;y<H;y++){const y0=Math.max(0,y-r),y1=Math.min(H,y+r+1);for(let x=0;x<W;x++){const x0=Math.max(0,x-r),x1=Math.min(W,x+r+1);const m=(I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0])/((y1-y0)*(x1-x0));o[y*W+x]=a[(y*W+x)*4]<m*0.82-4?0:255}}
+  for(let j=0;j<N;j++){const i=j*4;a[i]=a[i+1]=a[i+2]=o[j]}}
+function unline(d,W,H,keep){binar(d,W,H);if(keep)keep.bn=new Uint8ClampedArray(d.data);const a=d.data,TH=128,dark=i=>a[i]<TH;const hl=Math.max(50,W*0.05)|0,vl=Math.max(60,H*0.03)|0;const kill=new Uint8Array(W*H);
+  for(let y=0;y<H;y++){let st=-1;for(let x=0;x<=W;x++){const dk=x<W&&dark((y*W+x)*4);if(dk&&st<0)st=x;if(!dk&&st>=0){if(x-st>=hl)for(let k=st;k<x;k++)kill[y*W+k]=1;st=-1}}}
+  for(let x=0;x<W;x++){let st=-1;for(let y=0;y<=H;y++){const dk=y<H&&dark((y*W+x)*4);if(dk&&st<0)st=y;if(!dk&&st>=0){if(y-st>=vl)for(let k=st;k<y;k++)kill[k*W+x]=1;st=-1}}}
+  for(let j=0;j<W*H;j++)if(kill[j]){const i=j*4;a[i]=a[i+1]=a[i+2]=255}}
 /* 사진을 글자 읽기 좋게: 바로 세우기, 크기 맞추기(긴 쪽 2000점), 흑백·대비 */
 async function prep(file){
   let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('사진을 열지 못했습니다'));i.src=URL.createObjectURL(file)})}
   const w=bmp.width,h=bmp.height,L=Math.max(w,h),s=L>2400?2400/L:L<1400?1400/L:1;
   let c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);let x=c.getContext('2d');x.drawImage(bmp,0,0,c.width,c.height);
   let flat=false;const fc=flatten(c);if(fc){c=fc;x=c.getContext('2d');flat=true}
+  try{const dk=deskew(c);if(dk!==c){c=dk;x=c.getContext('2d');flat=true}}catch(e){}
   try{const d=x.getImageData(0,0,c.width,c.height),a=d.data;let mn=255,mx=0;const g=new Uint8ClampedArray(a.length/4);
     for(let i=0,j=0;i<a.length;i+=4,j++){const v=a[i]*.3+a[i+1]*.59+a[i+2]*.11;g[j]=v;if(v<mn)mn=v;if(v>mx)mx=v}
-    const r=Math.max(40,mx-mn);for(let i=0,j=0;i<a.length;i+=4,j++){const v=Math.max(0,Math.min(255,(g[j]-mn)*255/r));a[i]=a[i+1]=a[i+2]=v}x.putImageData(d,0,0)}catch(e){}
+    const r=Math.max(40,mx-mn);for(let i=0,j=0;i<a.length;i+=4,j++){const v=Math.max(0,Math.min(255,(g[j]-mn)*255/r));a[i]=a[i+1]=a[i+2]=v}x.putImageData(d,0,0);try{const d2=x.getImageData(0,0,c.width,c.height);const kp={};unline(d2,c.width,c.height,kp);c._ul=d2;c._bn=kp.bn}catch(e){}}catch(e){}
   const thumb=(()=>{const t=document.createElement('canvas'),k=160/Math.max(c.width,c.height);t.width=Math.round(c.width*k);t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);return t.toDataURL('image/jpeg',.6)})();
-  const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));return {blob,thumb,flat}}
+  const view=await new Promise(ok=>c.toBlob(ok,'image/png'));let blob=view;if(c._ul){const u=document.createElement('canvas');u.width=c.width;u.height=c.height;u.getContext('2d').putImageData(c._ul,0,0);blob=await new Promise(ok=>u.toBlob(ok,'image/png'))}return {blob,view,thumb,flat,bn:c._bn?{d:c._bn,w:c.width,h:c.height}:null}}
 async function hash(file){try{const b=await file.arrayBuffer();const h=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(h)).slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return file.name+'_'+file.size}}
 /* 날짜 찾기: 2025.03.10 / 2025-3-10 / 2025년 3월 10일 / 25.03.10 / 3월 10일 / 3/10 */
 function dates(t,yHint){const out=[];
@@ -129,11 +149,36 @@ function parseAll(text,names,alt){const base=parse(text,names,alt);const t=Strin
     out.push({n:base.n,c:base.c,p:base.p,k,am,f,t:to,d,r:rr,app:base.app,warn:['누적 신청서 '+cand.length+'줄 중 하나']})});
   return out.length?out:[base]}
 function key(it){return [it.n||'',it.f||'',it.k||''].join('|')}
+/* 0.153 옛 신청서 3. 연차일자 칸의 누적 휴가일(2/27 4/1 …)을 읽음: 숫자와 / 만 읽어 같은 줄에 가장 많이 늘어선 m/d 들을 왼쪽부터 순서대로. 그 줄만 잘라 두 배로 키워 한 번 더 읽어 빠진 칸을 채움 */
+const MD=t=>{const m=String(t).match(/^(\d{1,2})\/(\d{1,2})$/);if(!m)return null;const mo=+m[1],d=+m[2];return mo>=1&&mo<=12&&d>=1&&d<=31?{mo,d}:null};
+async function cumDates(blob,bn){if(!root.DR||!root.DR.ocrWords)return [];const W=await root.DR.ocrWords(blob,'11','0123456789/');const md=W.map(w=>Object.assign({},w,{v:MD(w.t)})).filter(w=>w.v);if(!md.length)return [];
+  const hgt=Math.max(...md.map(w=>w.y1-w.y0));const bands=[];md.forEach(w=>{const cy=(w.y0+w.y1)/2;const b=bands.find(b=>Math.abs(b.cy-cy)<hgt*1.2);if(b){b.a.push(w);b.cy=(b.cy*(b.a.length-1)+cy)/b.a.length}else bands.push({cy,a:[w]})});
+  bands.sort((a,b)=>b.a.length-a.a.length);const B=bands[0];const first=B.a.slice().sort((a,b)=>a.x0-b.x0).map(w=>w.v);
+  if(!bn)return first;
+  /* 칸 나누기: 그 줄 위아래 가로선과, 줄 안의 세로선을 찾아 칸마다 따로 크게 읽음 */
+  const {d,w,h}=bn,dk=(x,y)=>d[(y*w+x)*4]<128;const cy=Math.round(B.cy);const xa=0,xb=w-1;
+  const rowDark=y=>{let n=0;for(let x=xa;x<xb;x++)if(dk(x,y))n++;return n/(xb-xa)};
+  let top=cy,bot=cy;for(let y=cy;y>Math.max(0,cy-hgt*4);y--){if(rowDark(y)>0.45){top=y;break}top=y}for(let y=cy;y<Math.min(h-1,cy+hgt*4);y++){if(rowDark(y)>0.45){bot=y;break}bot=y}
+  const y0=top+3,y1=bot-3;if(y1-y0<hgt*0.8)return first;
+  const colDark=x=>{let n=0;for(let y=y0;y<y1;y++)if(dk(x,y))n++;return n/(y1-y0)};const xs=[];for(let x=xa;x<xb;x++)if(colDark(x)>0.6){if(xs.length&&x-xs[xs.length-1].b<=2)xs[xs.length-1].b=x;else xs.push({a:x,b:x})}
+  const cells=[];for(let i=0;i+1<xs.length;i++){const a=xs[i].b+3,b2=xs[i+1].a-3;if(b2-a>hgt*0.45)cells.push([a,b2])}
+  if(cells.length<3)return first;
+  const out=[];for(const [a,b2] of cells){const cw=b2-a,ch=y1-y0,k=4;const c=document.createElement('canvas');c.width=cw*k+40;c.height=ch*k+40;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    const im=x.createImageData(cw,ch);for(let yy=0;yy<ch;yy++)for(let xx=0;xx<cw;xx++){const si=((y0+yy)*w+a+xx)*4,di=(yy*cw+xx)*4;im.data[di]=im.data[di+1]=im.data[di+2]=d[si];im.data[di+3]=255}
+    for(let xx=0;xx<cw;xx++){let n=0;for(let yy=0;yy<ch;yy++)if(im.data[(yy*cw+xx)*4]<128)n++;if(n>ch*0.4)for(let yy=0;yy<ch;yy++){const di=(yy*cw+xx)*4;im.data[di]=im.data[di+1]=im.data[di+2]=255}}
+    const t=document.createElement('canvas');t.width=cw;t.height=ch;t.getContext('2d').putImageData(im,0,0);let ink=0;for(let i=0;i<im.data.length;i+=4)if(im.data[i]<128)ink++;if(ink<cw*ch*0.01){out.push(null);continue}
+    x.imageSmoothingEnabled=true;x.drawImage(t,20,20,cw*k,ch*k);const cb=await new Promise(ok=>c.toBlob(ok,'image/png'));const med=cells.map(q=>q[1]-q[0]).sort((p,q)=>p-q)[cells.length>>1];if(cw>med*1.6){const tx=(await root.DR.ocrWords(cb,'7','0123456789/ ')).map(q=>q.t).join(' ');const L=(tx.match(/\d{1,2}\/\d{1,2}/g)||[]).map(MD).filter(Boolean);L.forEach(v=>out.push(v));continue}
+    let best=null,bl=0;for(const ps of ['7','8','13']){const tx=(await root.DR.ocrWords(cb,ps,'0123456789/')).map(q=>q.t).join('').replace(/\s/g,'');let v=MD(tx);if(!v){const m=tx.match(/^(\d{1,2})(\d{2})$/);if(m)v=MD(m[1]+'/'+m[2])}if(v&&tx.length>bl){best=v;bl=tx.length}}
+    out.push(best)}
+  const got=out.filter(Boolean);return got.length>=first.length?got:first}
+/* 해(년) 붙이기: 맨 뒤 날짜가 신청 해(yr)이고, 앞으로 가며 달이 커지면 한 해 전 */
+function cumYears(L,yr,lastMo){const out=[];let y=yr,prev=13;if(lastMo&&L.length&&L[L.length-1].mo>lastMo)y=yr-1;for(let i=L.length-1;i>=0;i--){const v=L[i];if(v.mo>prev)y--;prev=v.mo;out.unshift(y+'-'+pad(v.mo)+'-'+pad(v.d))}return out}
 async function read(file,prog){if(!root.DR)throw new Error('문서 읽는 부품이 없습니다');prog&&prog(0.02,'사진 바로 세우기·종이 반듯하게 펴기·흑백으로 다듬기');
-  const {blob,thumb,flat}=await prep(file);prog&&prog(0.1,'글자 읽기 준비');
+  const P=await prep(file),{blob,thumb,flat}=P;prog&&prog(0.1,'글자 읽기 준비');
   const f2=new File([blob],'photo.png',{type:'image/png'});
   const text=await root.DR.text(f2,(p,s)=>prog&&prog(0.1+p*0.45,s==='recognizing text'?'글자 읽는 중 (1차: 표 칸)':'글자 읽기 준비'),'4');
   const alt=await root.DR.text(f2,(p,s)=>prog&&prog(0.55+p*0.45,'글자 읽는 중 (2차: 체크 칸)'),'3');
-  return {text,alt,thumb,flat}}
-root.LO={flatten,findQuad,prep,hash,parse,parseAll,read,key,workDays};
+  let cum=[];try{prog&&prog(0.96,'3. 연차일자 칸 날짜 읽는 중');cum=await cumDates(blob,P.bn)}catch(e){}
+  return {text,alt,thumb,flat,cum}}
+root.LO={cumDates,cumYears,flatten,findQuad,prep,hash,parse,parseAll,read,key,workDays};
 })(this);

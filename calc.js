@@ -41,9 +41,9 @@ const KINDS=[
   {k:'경조사-배우자·본인 또는 부모 사망',days:5,cut:false},{k:'경조사-조부모·외조부모 사망',days:1,cut:false},
   {k:'경조사-자녀 및 그 배우자 사망',days:3,cut:false},{k:'경조사-형제·자매 사망',days:1,cut:false},
   {k:'특수건강검진',days:1,cut:false},{k:'업무상 재해 휴업',days:1,cut:false},{k:'대체휴무',days:1,cut:false},{k:'기타(빼지 않음)',days:1,cut:false}];
-/* 0.97 대표님 지시: 새로 고르는 구분은 이 넷만 (예전 기록의 다른 종류는 그대로 보임) */
+/* 0.97 관리자 지시: 새로 고르는 구분은 이 넷만 (예전 기록의 다른 종류는 그대로 보임) */
 const PICK=[['연차','연차유급휴가 (종일, 1일)'],['반차|오전','반차 (오전, 0.5일)'],['반차|오후','반차 (오후, 0.5일)'],['회사 지정 연차','회사 지정 연차유급휴가 (택배 없는 날 등, 개별 동의서 함께 출력)']];
-/* Ver0.58 참고사항 (법정 휴가): 대표님이 [실시함]을 체크한 것만 사용 종류에 나옴. 모두 연차유급휴가에서 빼지 않음. att=연차유급휴가 계산 때 출근으로 봄 (60조 6항) */
+/* Ver0.58 참고사항 (법정 휴가): 관리자가 [실시함]을 체크한 것만 사용 종류에 나옴. 모두 연차유급휴가에서 빼지 않음. att=연차유급휴가 계산 때 출근으로 봄 (60조 6항) */
 const LEGAL=[
   {id:'birth',gov:'고용보험 출산전후휴가급여: 우선지원대상기업(중소기업)은 90일(다태아 120일) 모두 고용보험이 지급, 월 상한 220만 원 (2026.01.01 시작분부터, 2025년 210만 원). 회사는 앞 60일 동안 통상임금과 급여의 차액만 부담. 대기업은 앞 60일 회사, 뒤 30일 고용보험. 근로자가 고용24(고용센터)에 신청, 회사는 휴가 확인서 제출.',k:'출산전후휴가',days:90,pay:'앞 60일 유급 (다태아 75일)',law:'근로기준법 74조',att:1,m:'90일(다태아 120일). 출산 뒤 45일(다태아 60일) 이상. 우선지원대상기업은 고용보험이 90일분 지원, 회사는 앞 60일 차액만.'},
   {id:'spouse',gov:'고용보험 배우자 출산휴가급여: 우선지원대상기업은 20일 모두 고용보험이 지급, 20일 상한 1,684,210원 (2026년, 2025년 1,607,650원). 회사는 통상임금과의 차액만 부담. 대기업은 지원 없음 (회사 부담). 근로자가 고용24에 신청.',k:'경조사-배우자 출산',days:20,pay:'유급',law:'남녀고용평등법 18조의2',must:1,m:'20일. 출산일부터 120일 안에 3회까지 나눠 사용함. 경조사 휴가의 배우자 출산을 이 법정 휴가로 봄 (5일→20일).'},
@@ -222,19 +222,19 @@ function formHtml(q,I){I=I||{};const E=x=>String(x==null?'':x).replace(/[&<>"]/g
   '.c.b{background:#c9dcef}.c.w{background:#fff}.c.y{background:#fff27a}.cd{font-size:10px}'+
   '.end{text-align:center;margin-top:40px;font-size:17px;letter-spacing:2px}.dt{text-align:center;margin-top:30px;font-size:17px}.sg{text-align:right;margin-top:34px;font-size:17px;padding-right:20px}.to{text-align:right;margin-top:40px;font-size:26px;letter-spacing:2px}'+
   '.cs .end{margin-top:14px}.cs .dt{margin-top:8px}.cs .sg{margin-top:8px}.cs .to{margin-top:6px;font-size:22px}.cs h3{margin:12px 0 4px}.cs .ap td{height:50px}.cs .top h1{margin-top:30px}.cs table.t th,.cs table.t td{padding:5px 8px}.cs table.y th,.cs table.y td{height:26px}'+
-  '@media print{body{padding:0}}</style></head><body><div class="pg'+(needCons(q,I)?' cs':'')+'"><div class="top"><h1>연차유급휴가신청서</h1><table class="ap"><tr><td class="g" rowspan="2">결<br>재</td><th>담당</th><th>대표이사</th></tr><tr><td>'+(I.ok?'':'')+'</td><td>'+(I.ok?'<span style="color:#c0392b">승인</span>':'')+'</td></tr></table></div>'+
+  '@page{size:A4;margin:10mm}@media print{body{padding:0}.pg{zoom:.9}.pg.cs{zoom:.84}.top h1{margin-top:28px}.ap td{height:48px}h3{margin:12px 0 5px}.end{margin-top:16px}.dt{margin-top:12px}.sg{margin-top:12px}.to{margin-top:12px;font-size:22px}table.t th,table.t td{padding:5px 8px}}</style></head><body><div class="pg'+(needCons(q,I)?' cs':'')+'"><div class="top"><h1>연차유급휴가신청서</h1><table class="ap"><tr><td class="g" rowspan="2">결<br>재</td><th>담당</th><th>대표이사</th></tr><tr><td>'+(I.ok?'':'')+'</td><td>'+(I.ok?'<span style="color:#c0392b">승인</span>':'')+'</td></tr></table></div>'+
   '<h3>1. 대상자 인적사항</h3><table class="t"><tr><th><span class="r">*</span>성&nbsp;&nbsp;&nbsp;명</th><td>'+E(q.n)+'</td><th><span class="r">*</span>주민등록번호</th><td>'+E(q.rrn||'')+'</td></tr>'+
   '<tr><th><span class="r">*</span>부 서 명</th><td>'+E(q.dp||'')+'</td><th>직&nbsp;&nbsp;&nbsp;&nbsp;책</th><td>'+E(q.p||'')+'</td></tr>'+
-  '<tr><th><span class="r">*</span>입사일자</th><td>'+E(D(q.hd))+'</td><th><span class="r">*</span>연차유급휴가 중 연락처</th><td>'+E(q.tel||'')+'</td></tr></table>'+
-  '<h3>2. 내&nbsp;&nbsp;&nbsp;&nbsp;용</h3><table class="t"><tr><th style="height:44px"><span class="r">*</span>연차유급휴가 신청기간</th><td class="ct">'+(blank?per:E(per))+'</td></tr><tr><th style="height:44px">연차유급휴가 구분</th><td class="ct">'+E(kind)+'</td></tr><tr><th style="height:44px">사&nbsp;&nbsp;유</th><td class="ct">'+E(q.r||'')+(q.m?'<div style="font-size:12px;color:#555">인계: '+E(q.m)+'</div>':'')+'</td></tr></table>'+
-  '<h3>3. 연차유급휴가일자</h3><div class="note">신청시 연차유급휴가사용일 누적하여 기입 / 연차유급휴가발생시 백색 칸으로 변경 / 월요일 휴무 사용시 노랑색 칸으로 변경(1년 1회)</div>'+
+  '<tr><th><span class="r">*</span>입사일자</th><td>'+E(D(q.hd))+'</td><th><span class="r">*</span>연차유급휴가 중 연락처</th><td>'+E(String(q.tel||'').split(' / ')[0])+'</td></tr><tr><th>추가 연락처</th><td colspan="3">'+E(String(q.tel||'').split(' / ').slice(1).join(' / '))+'</td></tr></table>'+
+  '<h3>2. 내&nbsp;&nbsp;&nbsp;&nbsp;용</h3><table class="t"><tr><th style="height:44px"><span class="r">*</span>연차유급휴가 신청기간</th><td class="ct">'+(blank?per:E(per))+'</td></tr><tr><th style="height:44px">연차유급휴가 구분</th><td class="ct">'+E(kind)+'</td></tr><tr><td colspan="2" style="font-size:12px">※ 택배 없는 날 등이나 택배사의 이슈로 연차유급휴가를 미리 사용할 수 있습니다.</td></tr><tr><th style="height:34px">연차유급휴가에서<br>뺄 일수</th><td class="ct">'+(blank?'':E(q.d!=null?q.d:''))+'</td></tr><tr><th style="height:44px">사&nbsp;&nbsp;유</th><td class="ct">'+E(q.r||'')+'</td></tr><tr><th style="height:44px">업무 인계</th><td class="ct">'+E(q.m||'')+'</td></tr></table>'+
+  '<h3>3. 연차유급휴가일자</h3><div class="note">신청시 연차유급휴가사용일 누적하여 기입 / 연차유급휴가발생시 백색 칸으로 변경 / 월요일 휴무 사용시 노랑색 칸으로 변경(1년 1회)</div><div class="note" style="color:#8b1a10;font-weight:700">휴일 뒤 첫 영업일(대체공휴일 포함)은 관리자 승인이 필요합니다. 월요일은 1년에 한 번만 쉴 수 있고, 그 이상은 관리자 허가가 필요합니다. 사용한 월요일은 노란색으로 표시됩니다.</div>'+
   '<table class="y"><colgroup><col class="h1"><col class="h2">'+'<col>'.repeat(16)+'</colgroup>'+
   '<tr><th rowspan="2">기본<br>연차유급휴가</th><th>잔여<br><span style="font-size:10px;white-space:nowrap">연차유급휴가</span></th><td colspan="16" style="text-align:left;padding-left:12px">'+(B.left!=null?E(B.left)+'일 / '+E(B.got||0)+'일':'일 / &nbsp;&nbsp;일')+'</td></tr><tr><th style="height:44px">연차유급<br>휴가일</th>'+row(B.dates,16,B.got)+'</tr>'+
   '<tr><th rowspan="2" title="근속연차유급휴가: 3년 이상 근속하면 2년마다 1일씩 늘어나며, 기본 연차유급휴가 15일을 합쳐 최대 25일 한도로 줍니다 (근로기준법 제60조 4항).">근속<br>연차유급휴가</th><th>잔여<br><span style="font-size:10px;white-space:nowrap">연차유급휴가</span></th><td colspan="16" style="text-align:left;padding-left:12px">'+(X.left!=null&&X.got?E(X.left)+'일 / '+E(X.got)+'일':'일 / &nbsp;&nbsp;일')+'</td></tr><tr><th style="height:44px">연차유급<br>휴가일</th>'+row(X.dates,16,X.got)+'</tr>'+
   '<tr><th rowspan="3">대체<br>근무<br>연차유급휴가</th><th>연차유급<br>휴가발생</th><td colspan="4">1분기</td><td colspan="4">2분기</td><td colspan="4">3분기</td><td colspan="4">4분기</td></tr><tr><th style="height:34px">대체근무일</th>'+qrow('w')+'</tr><tr><th style="height:34px">연차유급<br>휴가일</th>'+qrow('d')+'</tr></table><div class="note" style="margin-top:4px">근속연차유급휴가: 3년 이상 근속하면 2년마다 1일씩 늘어나며, 기본 연차유급휴가 15일을 합쳐 최대 25일 한도로 줍니다 (근로기준법 제60조 4항).</div>'+
   '<div class="end">위와 같이 연차유급휴가를 신청하오니 허가하여 주시기 바랍니다.</div><div class="dt">'+(blank?'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;년 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;월 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;일':(()=>{const a=q.at?pd(String(q.at).slice(0,10)):new Date();return a.getFullYear()+'년 &nbsp;&nbsp; '+(a.getMonth()+1)+'월 &nbsp;&nbsp; '+a.getDate()+'일'})())+'</div>'+
   '<div class="sg">신 청 인: '+E(q.n)+' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(서명)</div><div class="to">'+E(q.c||'')+' 귀중</div>'+(needCons(q,I)?consBox(q,I,blank,E):'')+'<div style="margin-top:2px;font-size:10px;color:#555;text-align:center">※ 이 신청서는 컴퓨터로 작성·출력하였으며, 서명은 신청인과 결재자가 직접 손으로 합니다.</div></div></body></html>'}
-/* 0.98 대표님이 더한 구분 [[이름,일수,뺌(1/0)]] */
+/* 0.98 관리자가 더한 구분 [[이름,일수,뺌(1/0)]] */
 function addKinds(L){(L||[]).forEach(x=>{const k=String(x[0]||'').trim();if(!k||KINDS.some(y=>y.k===k))return;const d=+x[1]||1,c=!!+x[2];KINDS.push({k,days:d,cut:c,own:1});PICK.push([k,k+' ('+d+'일'+(c?'':', 연차유급휴가에서 빼지 않음')+')'])})}
 /* 0.103 숫자를 붙여 쓰면 - 로 나눔 (주민등록번호 6-7, 전화 010-0000-0000 / 02-000-0000 / 031-000-0000) */
 function fmtRrn(v){const d=String(v||'').replace(/\D/g,'').slice(0,13);return d.length>6?d.slice(0,6)+'-'+d.slice(6):d}
@@ -250,7 +250,7 @@ function autoDash(root,sel){root.addEventListener('focusout',ev=>{const t=ev.tar
   root.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.matches||!t.matches(sel.rrn+','+sel.tel))return;if(/[^\d\s\-*]/.test(t.value))return;if(/\*/.test(t.value))return;
   if(t.matches(sel.rrn))rrnBlink(t);const del=(ev.inputType||'').startsWith('delete');const pos=t.selectionStart==null?t.value.length:t.selectionStart;const nd=t.value.slice(0,pos).replace(/\D/g,'').length;
   if(del&&pos>=t.value.length)return;const v=t.matches(sel.rrn)?fmtRrn(t.value):fmtTel(t.value);if(v===t.value)return;t.value=v;let i=0,c=0;while(i<v.length&&c<nd){if(/\d/.test(v[i]))c++;i++}try{t.setSelectionRange(i,i)}catch(e){}},true);
-  /* 미리 채워진 값(대표님 기록·저장값)도 하이픈 넣기: 처음 + 새 칸이 생길 때 */
+  /* 미리 채워진 값(관리자 기록·저장값)도 하이픈 넣기: 처음 + 새 칸이 생길 때 */
   const run=()=>dashAll(root.nodeType===9?root:document,sel);run();setTimeout(run,0);
   if(typeof MutationObserver!=='undefined'){let q=0;new MutationObserver(()=>{if(q)return;q=1;setTimeout(()=>{q=0;run()},30)}).observe(root.nodeType===9?root.documentElement:root,{childList:true,subtree:true})}}
 /* 0.105 주민등록번호 형식 검사: 13자리, 생년월일이 있는 날, 7번째 1~8 (2020.10 뒤 번호는 끝자리 검증식이 없어 쓰지 않음) */

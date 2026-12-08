@@ -72,7 +72,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.149</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.156</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -86,22 +86,22 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
   <div class="card" id="ansBox" style="display:none"></div>
   <div class="card" id="lockBox" style="display:none">
     <h2>🔒 공유받은 사람만 쓸 수 있습니다</h2>
-    <div>이 신청서는 대표님(관리자)이 공유해 준 직원만 쓸 수 있습니다. 관리자에게 받은 본인 전용 주소(카톡·문자)를 눌러 열어 주세요. 한 번 열면 다음부터는 이 화면에서 바로 쓸 수 있습니다.</div>
+    <div>이 신청서는 관리자가 공유해 준 직원만 쓸 수 있습니다. 관리자에게 받은 본인 전용 주소(카톡·문자)를 눌러 열어 주세요. 한 번 열면 다음부터는 이 화면에서 바로 쓸 수 있습니다.</div>
   </div>
   <div class="card" id="formBox">
-    <div class="lfTop"><h2 class="lfH" data-tip="연차유급휴가신청서입니다. 회사에서 쓰던 종이 양식과 같은 모양입니다.&#10;칸을 모두 채우고 아래 [🖨 출력해서 직접 서명하기]로 출력해 본인이 직접 서명해 제출합니다. [카카오톡으로 신청] 등으로 대표님께 미리 보낼 수도 있습니다.&#10;[🖨 인쇄]를 누르면 이 양식 그대로 종이로 나옵니다.">연차유급휴가신청서</h2><table class="lfAp" data-tip="결재란입니다. 담당자와 대표이사가 확인하고 서명하는 칸입니다.&#10;직원은 비워 둡니다. 대표님이 승인하면 대표이사 칸에 [승인]이 찍혀 인쇄됩니다."><tr><td rowspan="2" class="g">결<br>재</td><th data-tip="담당: 연차유급휴가 신청을 먼저 확인하는 담당자 서명 칸입니다.">담당</th><th data-tip="대표이사: 연차유급휴가를 허가하는 대표이사 서명 칸입니다. 대표님이 승인하면 [승인]으로 표시됩니다.">대표이사</th></tr><tr><td></td><td></td></tr></table></div>
+    <div class="lfTop"><h2 class="lfH" data-tip="연차유급휴가신청서입니다. 회사에서 쓰던 종이 양식과 같은 모양입니다.&#10;칸을 모두 채우고 아래 [🖨 출력해서 직접 서명하기]로 출력해 본인이 직접 서명해 제출합니다. 급한 일이 있을 때는 [카카오톡으로 신청] 등으로 관리자에게 미리 보낼 수도 있습니다.&#10;[🖨 인쇄]를 누르면 이 양식 그대로 종이로 나옵니다.">연차유급휴가신청서</h2><table class="lfAp" data-tip="결재란입니다. 담당자와 대표이사가 확인하고 서명하는 칸입니다.&#10;직원은 비워 둡니다. 관리자가 승인하면 대표이사 칸에 [승인]이 찍혀 인쇄됩니다."><tr><td rowspan="2" class="g">결<br>재</td><th data-tip="담당: 연차유급휴가 신청을 먼저 확인하는 담당자 서명 칸입니다.">담당</th><th data-tip="대표이사: 연차유급휴가를 허가하는 대표이사 서명 칸입니다. 관리자가 승인하면 [승인]으로 표시됩니다.">대표이사</th></tr><tr><td></td><td></td></tr></table></div>
     <div class="note" style="margin:6px 0"><span class="rq">*</span> 표시 칸을 위에서부터 차례로 채워야 다음 칸으로 넘어갑니다. 연차유급휴가 계산과 사용촉진 통보에 꼭 필요한 칸입니다.</div>
     <h3 class="lfS" data-tip="연차유급휴가를 사용하는 사람의 인적사항입니다.&#10;* 표시 칸(성명·주민등록번호·부서명·입사일자·연차유급휴가 중 연락처)은 꼭 채워야 다음 칸으로 넘어갑니다.&#10;직책은 비워도 됩니다.">1. 대상자 인적사항</h3>
     <div class="lf">
       <label data-tip="이름입니다. 관리자에게 받은 주소로 열면 저절로 채워집니다."><span><span class="rq">*</span>성　명</span><input id="fN" placeholder="홍길동"></label>
-      <label data-tip="주민등록번호 13자리입니다. 고용노동부에 노무 처리를 할 때 참고 자료가 됩니다.&#10;이 모바일 폰(PC)과 대표님께만 갑니다."><span><span class="rq">*</span>주민등록번호</span><input id="fRrn" inputmode="numeric" placeholder="900101-1234567" autocomplete="off"></label>
+      <label data-tip="주민등록번호 13자리입니다. 고용노동부에 노무 처리를 할 때 참고 자료가 됩니다.&#10;이 모바일 폰(PC)과 관리자에게만 갑니다."><span><span class="rq">*</span>주민등록번호</span><input id="fRrn" inputmode="numeric" placeholder="900101-1234567" autocomplete="off"></label>
       <label data-tip="부서 이름입니다 (예: 영업부, 기획부). 같은 부서는 같은 날 한 명만 쉴 수 있어 꼭 적어야 합니다."><span><span class="rq">*</span>부 서 명</span><input id="fDp" placeholder="영업부"></label>
       <label data-tip="직책입니다 (예: 대리, 주임). 없으면 비워도 됩니다."><span>직　　책</span><input id="fP" placeholder="대리"></label>
       <label data-tip="입사한 날입니다. 연차유급휴가 계산에 꼭 필요합니다."><span><span class="rq">*</span>입사일자</span><input id="fHd" type="date"></label>
       <label data-tip="연차유급휴가 동안 연락받을 번호입니다. 연차유급휴가 사용촉진 통보도 이 번호로 갑니다."><span><span class="rq">*</span>연차유급휴가 중 연락처</span><input id="fT" inputmode="tel" placeholder="010-0000-0000"></label>
-      <div class="lfr" id="fT2Row" style="grid-column:1/-1" data-tip="연차유급휴가 동안 연락받을 다른 번호를 더 적는 칸입니다 (최대 3개).&#10;숫자만 이어 쳐도 하이픈(-)이 저절로 들어갑니다.&#10;대표님 기록의 번호는 그대로 두고 함께 갑니다."><span>추가 연락처</span><div id="fTxBox" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px"><button type="button" class="btn sm" id="fTAdd" style="margin:0">＋ 연락처 추가</button></div></div>
+      <div class="lfr" id="fT2Row" style="grid-column:1/-1" data-tip="연차유급휴가 동안 연락받을 다른 번호를 더 적는 칸입니다 (최대 3개).&#10;숫자만 이어 쳐도 하이픈(-)이 저절로 들어갑니다.&#10;관리자 기록의 번호는 그대로 두고 함께 갑니다."><span>추가 연락처</span><div id="fTxBox" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px"><button type="button" class="btn sm" id="fTAdd" style="margin:0">＋ 연락처 추가</button></div></div>
     </div>
-    <div id="balBox" style="display:none;margin:8px 0;padding:10px;border:2px solid #1e6e5a;border-radius:10px;background:#eef8f4;font-size:16px" data-tip="본인 주민등록번호를 넣으면 보이는 내 연차유급휴가입니다.&#10;대표님 기록 기준이며, 대표님이 승인 답장을 보내면 그 답장을 눌러 열 때 새 숫자로 바뀝니다."></div>
+    <div id="balBox" style="display:none;margin:8px 0;padding:10px;border:2px solid #1e6e5a;border-radius:10px;background:#eef8f4;font-size:16px" data-tip="본인 주민등록번호를 넣으면 보이는 내 연차유급휴가입니다.&#10;관리자 기록 기준이며, 관리자가 승인 답장을 보내면 그 답장을 눌러 열 때 새 숫자로 바뀝니다."></div>
     <input id="fC" type="hidden"><datalist id="cList"></datalist>
     <h3 class="lfS" data-tip="연차유급휴가 날짜, 종류, 사유를 적는 칸입니다.&#10;시작일과 끝일을 고르면 (총 N일간)을 저절로 셉니다.">2. 내　용</h3>
     <div class="lf one">
@@ -115,10 +115,10 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
       <label data-tip="업무를 맡아 줄 사람이나 남길 말입니다 (없으면 비워도 됩니다)."><span>업무 인계</span><textarea id="fM" placeholder="예: 거래처 전화는 김대리님께 부탁드렸습니다."></textarea></label>
     </div>
     <h3 class="lfS" data-tip="이번 해에 사용한 연차유급휴가 날짜가 차례로 쌓이는 표입니다.&#10;흰 칸: 생긴 연차유급휴가 / 파란 칸: 아직 안 생긴 연차유급휴가 / 노란 칸: 월요일에 쓴 날(1년 1번).&#10;근속연차유급휴가: 3년 이상 근속하면 2년마다 1일씩 늘어남 (기본 포함 최대 25일).&#10;대체근무 연차유급휴가: 휴일에 대신 일한 날과 그 대신 쉰 날(분기별).">3. 연차유급휴가일자</h3>
-    <div class="note">신청시 연차유급휴가사용일 누적하여 기입 / 연차유급휴가발생시 백색 칸으로 변경 / 월요일 휴무 사용시 노랑색 칸으로 변경(1년 1회). 이 표는 [🖨 출력해서 직접 서명하기]를 누르면 대표님 기록대로 채워져 나옵니다.</div>
+    <div class="note">신청시 연차유급휴가사용일 누적하여 기입 / 연차유급휴가발생시 백색 칸으로 변경 / 월요일 휴무 사용시 노랑색 칸으로 변경(1년 1회). 이 표는 [🖨 출력해서 직접 서명하기]를 누르면 관리자 기록대로 채워져 나옵니다.</div>
     <div class="note" style="color:#8b1a10;font-weight:700">휴일 뒤 첫 영업일(대체공휴일 포함)은 관리자 승인이 필요합니다. 월요일은 1년에 한 번만 쉴 수 있고, 그 이상은 관리자 허가가 필요합니다. 사용한 월요일은 노란색으로 표시됩니다.</div>
     <div class="note" style="color:#1e6e5a;font-weight:700">근속연차유급휴가: 3년 이상 근속하면 2년마다 1일씩 늘어나며, 기본 연차유급휴가 15일을 합쳐 최대 25일 한도로 줍니다 (근로기준법 제60조 4항).</div>
-    <div id="ytBox" class="ytb" data-tip="3. 연차유급휴가일자 표입니다. 대표님 기록대로 채워져 있고, 지금 신청하는 날도 함께 들어갑니다.&#10;노란 칸은 월요일에 쉰 날입니다. 월요일은 1년에 한 번만 쉴 수 있습니다."></div>
+    <div id="ytBox" class="ytb" data-tip="3. 연차유급휴가일자 표입니다. 관리자 기록대로 채워져 있고, 지금 신청하는 날도 함께 들어갑니다.&#10;노란 칸은 월요일에 쉰 날입니다. 월요일은 1년에 한 번만 쉴 수 있습니다."></div>
     <div class="lfEnd" data-tip="신청 문구입니다. 인쇄하면 이 아래에 신청 날짜와 신청인 이름, 서명 칸이 나옵니다.">위와 같이 연차유급휴가를 신청하오니 허가하여 주시기 바랍니다.</div>
     <div class="lfTo" id="fTo" data-tip="신청서를 받는 회사입니다. 소속 회사의 정식 이름으로 저절로 나옵니다 (오늘까세, 주식회사 새로고침, 현대상사 인더스트리 주식회사)."></div>
     <div id="gateMsg" style="display:none;background:#fff3cd;border:2px solid #e0a800;border-radius:8px;padding:8px;font-weight:700;margin:8px 0"></div>
@@ -128,9 +128,9 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
       <div class="note" style="margin:4px 0 8px">이 신청서는 컴퓨터(또는 모바일 폰)로 쓰고, 종이로 출력해서 신청인 본인이 직접 서명해 제출합니다. 결재란(담당·대표이사) 서명도 종이에 직접 합니다.<br>* 표시 칸을 모두 채워야 [출력] 단추가 켜집니다. 모바일 폰에서는 인쇄 창에서 프린터를 고르거나 [PDF로 저장]을 고르면 됩니다.</div>
       <button class="btn" id="bPrint" style="font-size:17px;padding:10px 16px" data-tip="[출력] 결재란과 서명 칸이 빈칸으로 된 종이 연차유급휴가신청서를 인쇄합니다 (PDF 저장도 됩니다).&#10;출력한 종이에 신청인 본인이 직접 서명해 제출합니다.&#10;* 표시 칸을 모두 채워야 눌러집니다.">🖨 출력해서 직접 서명하기</button>
     </div>
-    <div class="note noprint">출력과 함께 아래 단추로 대표님께 신청 내용을 미리 보낼 수도 있습니다 (관리자가 계산기에서 바로 확인·승인).</div>
+    <div class="note noprint"><b>출력해서 직접 서명해 제출하는 것이 원칙입니다.</b> 급한 일이 있을 때는 출력과 함께 아래 단추로 관리자에게 신청 내용을 미리 보낼 수도 있습니다 (관리자가 계산기에서 바로 확인·승인).</div>
     <div class="row noprint">
-      <button class="btn" id="bKakao" style="background:#fee500;color:#191919" data-tip="신청서를 복사하고 로그인된 카카오톡을 엽니다.&#10;대표님(관리자) 대화방에 붙여 보내면, 관리자가 링크를 눌러 계산기에서 바로 확인·승인합니다.">카카오톡으로 신청</button>
+      <button class="btn" id="bKakao" style="background:#fee500;color:#191919" data-tip="신청서를 복사하고 로그인된 카카오톡을 엽니다.&#10;관리자 대화방에 붙여 보내면, 관리자가 링크를 눌러 계산기에서 바로 확인·승인합니다.">카카오톡으로 신청</button>
       <button class="btn" id="bSms" data-tip="신청서가 들어간 문자 보내기 화면을 엽니다.">문자로 신청</button>
       <button class="btn gray" id="bFlow" data-tip="신청서를 복사하고 플로우를 엽니다.">플로우</button>
       <button class="btn gray" id="bOther" data-tip="모바일 폰의 나눠 주기 창으로 다른 앱에 보냅니다.">다른 앱</button>
@@ -158,10 +158,10 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 </div>
 <div id="toast"><span id="toastT"></span><button id="toastX">닫기</button></div>
 <div id="tip"><div class="b" id="tipB"></div><div class="f"><button id="tipCopy">복사</button><button id="tipNo">오늘 더 이상 보지 않기</button><button id="tipX">닫기</button></div></div>
-<script src="calc.js?v=149"></script>
-<script src="scpick.js?v=149"></script>
+<script src="calc.js?v=156"></script>
+<script src="scpick.js?v=156"></script>
 <script>
-const VER='0.149',ICON_V='1';
+const VER='0.156',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -169,7 +169,7 @@ function lsS(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 const UA=navigator.userAgent,AND=/Android/i.test(UA),IOS=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),MOB=AND||IOS;
 const LIVE=location.protocol==='https:';
 const QS=new URLSearchParams(location.search);
-/* Ver0.16 공유 칸: 대표님이 공유한 직원 전용 주소(?k=)로만 신청서를 씀 */
+/* Ver0.16 공유 칸: 관리자가 공유한 직원 전용 주소(?k=)로만 신청서를 씀 */
 function dec0(t){try{t=t.replace(/-/g,'+').replace(/_/g,'/');const s=atob(t);return JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))))}catch(e){return null}}
 const KEY=(()=>{const k=QS.get('k');if(k){const o=dec0(k);if(o&&o.k&&o.n){lsS('ap_key',k);return o}}const s=lsG('ap_key');return s?dec0(s):null})();
 const ED=KEY?(KEY.e==='fy'?'fy':''):(QS.get('e')==='fy'?'fy':'');
@@ -189,12 +189,12 @@ const today=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth
 /* 종류 */
 ['오늘까세','새로고침','현대상사'].concat((QS.get('c')||'').split(',')).filter(Boolean).forEach((c,i,a)=>{if(a.indexOf(c)===i)$('#cList').insertAdjacentHTML('beforeend','<option value="'+esc(c)+'">')});
 const me=JSON.parse(lsG('ap_me')||'{}');$('#fC').value=KEY?KEY.c:(me.c||'');$('#fN').value=KEY?KEY.n:(me.n||'');if(KEY){$('#fC').readOnly=true;$('#fN').readOnly=true}else{$('#lockBox').style.display='block';$('#formBox').style.display='none'}$('#fP').value=(KEY&&KEY.ps)||me.p||'';$('#fT').value=AL.telFix(me.t||(KEY&&KEY.tl)||'');$('#fRrn').value=me.rrn||'';$('#fDp').value=(KEY&&KEY.nd)||me.dp||'';$('#fHd').value=(KEY&&KEY.hd)||me.hd||'';$('#fTo').textContent=($('#fC').value||'')+' 귀중';
-/* 0.106 대표님 기록에서 온 칸(성명·부서명·직책·입사일자·연차유급휴가 중 연락처)은 고칠 수 없음. 연락처는 [＋ 연락처 추가]로 더 적음 */
-if(KEY){[['fDp','nd'],['fP','ps'],['fHd','hd'],['fT','tl']].forEach(([id,k])=>{if(KEY[k]){const el=$('#'+id);el.value=id==='fT'?AL.telFix(KEY[k]):KEY[k];el.readOnly=true;el.classList.add('lockd');el.closest('label').dataset.tip='대표님 기록에서 저절로 채워진 칸이라 고칠 수 없습니다. 틀렸으면 대표님께 말씀해 주세요.'}});
+/* 0.106 관리자 기록에서 온 칸(성명·부서명·직책·입사일자·연차유급휴가 중 연락처)은 고칠 수 없음. 연락처는 [＋ 연락처 추가]로 더 적음 */
+if(KEY){[['fDp','nd'],['fP','ps'],['fHd','hd'],['fT','tl']].forEach(([id,k])=>{if(KEY[k]){const el=$('#'+id);el.value=id==='fT'?AL.telFix(KEY[k]):KEY[k];el.readOnly=true;el.classList.add('lockd');el.closest('label').dataset.tip='관리자 기록에서 저절로 채워진 칸이라 고칠 수 없습니다. 틀렸으면 관리자에게 말씀해 주세요.'}});
 }
 $('#fF').value=today();$('#fE').value=today();
 function kindBase(v){return v.split('|')[0]}
-/* Ver0.23 연차유급휴가 규칙 (대표님이 보낸 전용 주소·답장에 든 규칙) + Ver0.37 반차 시각 */
+/* Ver0.23 연차유급휴가 규칙 (관리자가 보낸 전용 주소·답장에 든 규칙) + Ver0.37 반차 시각 */
 const d6=x=>x&&/^\d{6}$/.test(x)?'20'+x.slice(0,2)+'-'+x.slice(2,4)+'-'+x.slice(4):'';
 let RS=(()=>{let o=null;try{o=JSON.parse(lsG('ap_rule')||'null')}catch(e){}const k=KEY&&KEY.bt?KEY:null;if(k&&(!o||String(k.bt)>=String(o.bt||'')))o={bt:k.bt,rr:k.rr,b:k.b,dp:k.dp,hf:k.hf,ab:k.ab,yt:k.yt,rh:k.rh,sm:k.sm,lg:k.lg,kx:k.kx};return o||{}})();
 AL.addKinds((KEY&&KEY.kx)||RS.kx||[]);const KIND_L=AL.PICK; /* 0.97 구분 넷만 */
@@ -204,7 +204,7 @@ function busyD(){return String(RS.b||'').split(',').map(d6).filter(Boolean)}
 function workDays(a,b){if(!a)return 0;return AL.workList(a,b||a,ruleR()).length}
 function abC(){const c={};String(RS.ab||'').split(',').forEach(x=>{const m=x.split(':');if(m[1])c[m[0]]=+m[1]});return c}
 function blocked(f,t){const R=ruleR(),B=busyD(),I=[],C=abC();AL.workList(f,t||f,R).forEach(d=>{const a=AL.afterBreak(d,R),y=d.slice(0,4),mon=AL.pd(d).getDay()===1;if(a)I.push(dot(d)+'은(는) 휴일('+dot(a.from)+(a.to!==a.from?' ~ '+dot(a.to):'')+') 뒤 첫 영업일(대체공휴일 포함)이라 관리자 승인이 필요합니다');else if(mon){if((C[y]||0)<R.once)C[y]=(C[y]||0)+1;else I.push(dot(d)+'은(는) 월요일입니다. 월요일은 1년에 '+R.once+'번만 쉴 수 있는데 '+y+'년에 이미 썼습니다');}if(B.includes(d))I.push(dot(d)+'은(는) 같은 부서('+(RS.dp||'')+')에서 이미 한 분이 쉽니다');});return I}
-function ruleShow(){const I=blocked($('#fF').value,$('#fE').value);const b=$('#ruleBox');if(I.length){b.style.display='block';b.innerHTML='🚫 이 날은 신청할 수 없습니다. 관리자 허가가 필요합니다.<br>'+I.map(esc).join('<br>')+'<br><span style="font-weight:400">꼭 쉬어야 하면 대표님(관리자)께 먼저 말씀해 주세요.</span>'}else b.style.display='none';return I}
+function ruleShow(){const I=blocked($('#fF').value,$('#fE').value);const b=$('#ruleBox');if(I.length){b.style.display='block';b.innerHTML='🚫 이 날은 신청할 수 없습니다. 관리자 허가가 필요합니다.<br>'+I.map(esc).join('<br>')+'<br><span style="font-weight:400">꼭 쉬어야 하면 관리자에게 먼저 말씀해 주세요.</span>'}else b.style.display='none';return I}
 function halfShow(){const v=$('#fK').value,h=RS.hf,b=$('#halfBox');let t='';if(h){if(v==='반차|오전')t='오전 반차: '+h.a+' 쉬고 '+h.a.split('~')[1]+' 출근'+(h.a2?' (일하는 도중 '+h.a2+' 30분 쉼, 근로기준법 54조)':'');else if(v==='반차|오후')t='오후 반차: '+h.p+' 퇴근'+(h.p2?' (점심을 거르면 일하는 도중 30분 쉬고 '+h.p2+' 퇴근)':'');else if(v==='반반차|늦게 출근')t='반반차: '+h.q1+' 출근';else if(v==='반반차|일찍 퇴근')t='반반차: '+h.q3+' 퇴근';if(t)t+=' (근무 시간 '+h.w+' 기준)'}b.style.display=t?'block':'none';b.textContent=t;return t}
 let lastF=$('#fF').value,lastE=$('#fE').value;function dateGuard(id){const I=blocked($('#fF').value,$('#fE').value);if(I.length){alert('🚫 신청할 수 없는 날입니다. 관리자 허가가 필요합니다.\n\n'+I.join('\n'));if(id==='fF'){$('#fF').value=lastF||'';$('#fE').value=lastE&&lastE>=lastF?lastE:(lastF||'')}else $('#fE').value=lastE||$('#fF').value;if($('#fF').value&&blocked($('#fF').value,$('#fE').value).length)$('#fE').value=$('#fF').value;if($('#fF').value&&blocked($('#fF').value,$('#fE').value).length){$('#fF').value='';$('#fE').value=''}}lastF=$('#fF').value;lastE=$('#fE').value}
 let dTouched=false;$('#fD').oninput=()=>dTouched=true;
@@ -220,11 +220,20 @@ if(typeof AL.telFix!=='function'){if(!sessionStorage.getItem('alRl')){sessionSto
 /* 0.107 추가 연락처 여러 개 (최대 3) */
 function txAdd(v,focus){const box=$('#fTxBox');if(box.querySelectorAll('.fTx').length>=3){toast('추가 연락처는 3개까지입니다',5000);return}const w=document.createElement('span');w.className='fTxI';w.innerHTML='<input class="fTx" inputmode="tel" placeholder="010-0000-0000" autocomplete="off"><a href="#" data-tip="이 번호를 뺍니다">✕</a>';const i=w.querySelector('input');i.value=AL.telFix(v||'');i.oninput=draw;i.onchange=draw;w.querySelector('a').onclick=ev=>{ev.preventDefault();w.remove();$('#fTAdd').style.display='';draw()};box.insertBefore(w,$('#fTAdd'));if(box.querySelectorAll('.fTx').length>=3)$('#fTAdd').style.display='none';if(focus)i.focus()}
 function txVal(){return [...document.querySelectorAll('.fTx')].map(i=>AL.telFix(i.value)).filter(Boolean).join(' / ')}
-$('#fTAdd').onclick=()=>txAdd('',true);$('#fTAdd').dataset.tip='연차유급휴가 동안 연락받을 다른 번호를 하나 더 적습니다 (최대 3개). 대표님 기록의 번호는 그대로 둡니다.';
+$('#fTAdd').onclick=()=>txAdd('',true);$('#fTAdd').dataset.tip='연차유급휴가 동안 연락받을 다른 번호를 하나 더 적습니다 (최대 3개). 관리자 기록의 번호는 그대로 둡니다.';
 String(me.t2||'').split(' / ').filter(Boolean).forEach(v=>txAdd(v));
 AL.autoDash(document,{rrn:'#fRrn',tel:'#fT,.fTx'});
+/* 0.150 본인 확인 뒤 기본값: 링크에 주민등록번호 앞 7자리(rf, 예: 900101-1)가 있으면, 직원은 나머지 6자리만 비밀번호처럼 넣음 → 맞으면 900101-1****** 로 가려서 보이고 다음 칸들은 관리자 기록대로 채워져 있음 */
+(function(){if(!KEY||!KEY.rf||!RS.rh)return;const R0=$('#fRrn'),L=R0.closest('label');R0.style.display='none';
+  const w=document.createElement('span');w.id='rrnBox';w.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0';
+  w.innerHTML='<b id="rrnF" style="font-size:16px;letter-spacing:1px">'+KEY.rf.replace(/[<&]/g,'')+'</b><input id="fRrnB" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="나머지 6자리 (비밀번호)" style="flex:1;min-width:120px">';
+  R0.after(w);L.dataset.tip='본인 확인입니다. 주민등록번호 뒷자리 첫 숫자 다음의 나머지 6자리를 비밀번호처럼 넣어 주세요.&#10;맞으면 뒷자리는 별표(******)로 가려 보이고, 이름·부서·직책·입사일·연락처는 관리자 기록대로 채워져 있습니다.';
+  const B=$('#fRrnB');B.oninput=()=>{const v=B.value.replace(/\D/g,'').slice(0,6);B.value=v;R0.value=v.length===6?KEY.rf+v:'';
+    if(v.length===6){if(rrnH(R0.value)===RS.rh){w.innerHTML='<b style="font-size:16px;letter-spacing:1px">'+KEY.rf.replace(/[<&]/g,'')+'******</b><span class="tag" style="background:#e3f4ec;color:#1e6e5a;padding:2px 8px;border-radius:8px">✔ 본인 확인됨</span>';try{toast('본인 확인이 끝났습니다. 다른 칸은 관리자 기록대로 채워져 있습니다',6000)}catch(e){}}else{B.style.outline='2px solid #c0392b';try{toast('비밀번호(주민등록번호 나머지 6자리)가 맞지 않습니다',6000)}catch(e){}}}
+    R0.dispatchEvent(new Event('input'))};
+  const g0=gate;window.gate=gate=function(){const r=g0.apply(this,arguments);const b=$('#fRrnB');if(b&&!b.closest('body'))return r;if(b)b.style.outline=R0.style.outline;return r}})();
 const SEQ=['fN','fRrn','fDp','fP','fHd','fT','fK','fF','fE','fD','fR','fM']; /* 0.100 구분을 먼저 고를 수 있게 (회사 지정 연차유급휴가는 회사 쉬는 날도 됨) */
-const NEED={fN:v=>v.trim().length>=2||'성명을 적어 주세요',fRrn:v=>(AL.rrnBad(v)?'주민등록번호가 이상합니다: '+AL.rrnBad(v)+'. 다시 확인해 주세요':/^\d{6}-?[1-8]\d{6}$/.test(v.replace(/\s/g,''))?(RS.rh&&rrnH(v)!==RS.rh?'주민등록번호가 대표님 기록과 다릅니다. 본인 주민등록번호를 다시 확인해 주세요':true):false)||'주민등록번호 13자리를 적어 주세요 (예: 900101-1234567). 고용노동부 노무 처리에 참고 자료가 됩니다',fDp:v=>!!v.trim()||'부서명을 적어 주세요 (예: 영업부, 기획부)',
+const NEED={fN:v=>v.trim().length>=2||'성명을 적어 주세요',fRrn:v=>(AL.rrnBad(v)?'주민등록번호가 이상합니다: '+AL.rrnBad(v)+'. 다시 확인해 주세요':/^\d{6}-?[1-8]\d{6}$/.test(v.replace(/\s/g,''))?(RS.rh&&rrnH(v)!==RS.rh?'주민등록번호가 관리자 기록과 다릅니다. 본인 주민등록번호를 다시 확인해 주세요':true):false)||'주민등록번호 13자리를 적어 주세요 (예: 900101-1234567). 고용노동부 노무 처리에 참고 자료가 됩니다',fDp:v=>!!v.trim()||'부서명을 적어 주세요 (예: 영업부, 기획부)',
   fHd:v=>/^\d{4}-\d{2}-\d{2}$/.test(v)||'입사일자를 넣어 주세요',fT:v=>v.replace(/\D/g,'').length>=9||'연차유급휴가 중 연락처를 적어 주세요 (사용촉진 통보도 이 번호로 갑니다)',fF:v=>!v?'연차유급휴가 시작일을 넣어 주세요':(offIn(v,v).length?'시작일 '+offIn(v,v)[0]+'은(는) 쉬는 날입니다. 일하는 날로 다시 골라 주세요':true),fE:v=>!(v&&v>=$('#fF').value)?'연차유급휴가 끝나는 날을 넣어 주세요':(()=>{const L=offIn($('#fF').value,v);return L.length?'신청 기간에 쉬는 날이 들어 있습니다: '+L.join(', ')+'. 쉬는 날은 빼고 일하는 날만 골라 주세요 (쉬는 날 앞뒤로 나눠 따로 신청)':true})()};
 /* 0.100 신청 기간 안 휴무일(토·일·공휴일·회사 쉬는 날) 찾기 */
 function offIn(a,b){const R=ruleR();if(/회사 지정/.test(($('#fK')||{}).value||''))R.off=[]; /* 회사 지정 연차유급휴가는 회사가 정한 쉬는 날에 쓰는 것이라 막지 않음 */const W=['일','월','화','수','목','금','토'],o=[];if(!a||!b||b<a)return o;let d=a,g=0;while(d<=b&&g++<400){if(AL.isOff(d,R)){const w=AL.pd(d).getDay();o.push(AL.dot(AL.pd(d))+'('+W[w]+(AL.holName(d,R)?' '+AL.holName(d,R):'')+')')}d=AL.addDay(d,1)}return o}
@@ -243,9 +252,9 @@ function reqText(q){return '[연차유급휴가신청서]\n회사: '+q.c+'\n성�
 function monShow(){const L=$('#fF').value?AL.workList($('#fF').value,$('#fE').value||$('#fF').value,ruleR()):[];const M=L.filter(d=>AL.pd(d).getDay()===1);['fF','fE'].forEach(i=>{const d=$('#'+i).value;$('#'+i).style.background=d&&AL.pd(d).getDay()===1?'#fff27a':''});let b=$('#monBox');if(!b){b=document.createElement('div');b.id='monBox';b.className='w2';b.style.cssText='display:none;background:#fff27a;border:2px solid #d4b400;border-radius:8px;padding:8px;font-weight:700';$('#ruleBox').after(b)}b.style.display=M.length?'block':'none';b.textContent=M.length?'🟨 월요일('+M.map(d=>dot(d).slice(5)).join(', ')+')이 들어 있습니다. 월요일은 물량이 가장 많아 1년에 한 번만 쉴 수 있고, 연차유급휴가일자에 노란색으로 표시됩니다.':''}
 function rrnH(r){r=String(r||'').replace(/\D/g,'');if(r.length<13)return '';const t=r+'|'+(KEY?KEY.k:'');let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16)+(h1>>>0).toString(16)}
 function balShow(){const b=$('#balBox');const h=rrnH($('#fRrn').value);if(!h){b.style.display='none';return}b.style.display='block';
-  if(!RS.rh||!RS.sm){b.innerHTML='내 연차유급휴가를 보려면 대표님께 새 전용 주소를 받아 주세요.';return}
-  if(RS.rh!==h){b.innerHTML='<b style="color:#c0392b">주민등록번호가 대표님 기록과 다릅니다.</b> 다시 확인해 주세요.';return}
-  const m=RS.sm;b.innerHTML='<b>내 연차유급휴가</b> ('+dot(m.at)+' 대표님 기록 기준)<br>올해 생긴 연차유급휴가 <b>'+m.g+'일</b> · 사용한 연차유급휴가 <b>'+m.u+'일</b> · 남은 연차유급휴가 <b style="font-size:20px;color:#1e6e5a">'+m.l+'일</b>'+(m.e?'<br>쓸 수 있는 마지막 날: '+dot(m.e):'')+'<div class="note" style="margin:4px 0 0">대표님이 승인 답장을 보내면 그 답장을 눌러 열 때 새 숫자로 바뀝니다.</div>'}
+  if(!RS.rh||!RS.sm){b.innerHTML='내 연차유급휴가를 보려면 관리자에게 새 전용 주소를 받아 주세요.';return}
+  if(RS.rh!==h){b.innerHTML='<b style="color:#c0392b">주민등록번호가 관리자 기록과 다릅니다.</b> 다시 확인해 주세요.';return}
+  const m=RS.sm;b.innerHTML='<b>내 연차유급휴가</b> ('+dot(m.at)+' 관리자 기록 기준)<br>올해 생긴 연차유급휴가 <b>'+m.g+'일</b> · 사용한 연차유급휴가 <b>'+m.u+'일</b> · 남은 연차유급휴가 <b style="font-size:20px;color:#1e6e5a">'+m.l+'일</b>'+(m.e?'<br>쓸 수 있는 마지막 날: '+dot(m.e):'')+'<div class="note" style="margin:4px 0 0">관리자가 승인 답장을 보내면 그 답장을 눌러 열 때 새 숫자로 바뀝니다.</div>'}
 function draw(){gate();try{balShow()}catch(e){}try{monShow()}catch(e){}totShow();ruleShow();halfShow();try{ytShow()}catch(e){};const q=req();$('#sum').textContent=reqText(q).split('\n\n▶')[0];jobIdle()}
 function check(q){if(!gate()){toast(gateMsg,8000);return false}if(ruleShow().length){toast('신청할 수 없는 날입니다. 관리자 허가가 필요합니다',9000);$('#ruleBox').scrollIntoView({behavior:'smooth',block:'center'});return false}if(!q.c){toast('회사를 적어 주세요');$('#fC').focus();return false}if(!q.n){toast('이름을 적어 주세요');$('#fN').focus();return false}if(!q.f){toast('시작일을 넣어 주세요');return false}if(!(q.d>0)){toast('일수를 넣어 주세요');$('#fD').focus();return false}return true}
 function keep(q){const m={rrn:q.rrn,dp:q.dp,hd:q.hd,c:q.c,n:q.n,p:q.p,t:String(q.tel||'').split(' / ')[0],t2:txVal(),id:me.id||Math.random().toString(36).slice(2,6)};lsS('ap_me',JSON.stringify(m));Object.assign(me,m);
@@ -261,7 +270,7 @@ function sendText(txt,app,title){cp(txt,app==='copy'?'복사했습니다. 보낼
   if(MOB){if(window.ALApp&&ALApp.shareText){ALApp.shareText(txt);return}
     if(navigator.share&&!/KAKAOTALK/i.test(UA)){navigator.share({title,text:txt}).catch(()=>{});return}
     location.href=AND?'intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT='+encodeURIComponent(txt)+';package='+pkg+';end':(app==='kakao'?'kakaotalk://launch':'flow://');return}
-  if(app==='kakao'){tryScheme('kakaotalk://');setTimeout(()=>toast('신청서를 복사했습니다. PC 카카오톡 대표님 대화방에 붙여넣어(Ctrl+V) 보내 주세요',8000),400)}
+  if(app==='kakao'){tryScheme('kakaotalk://');setTimeout(()=>toast('신청서를 복사했습니다. PC 카카오톡 관리자 대화방에 붙여넣어(Ctrl+V) 보내 주세요',8000),400)}
   else{window.open('https://flow.team/main.act','_blank');setTimeout(()=>toast('신청서를 복사했습니다. 플로우 대화방에 붙여넣어(Ctrl+V) 보내 주세요',8000),400)}}
 function go(app){if(!KEY){toast('관리자에게 받은 본인 전용 주소로 열어 주세요',8000);return}const q=req();if(!check(q))return;job('신청서 보내기',60,app);keep(q);sendText(reqText(q),app,'연차유급휴가신청서');lastJob='신청서 보냄 ('+dot(q.f)+')';setTimeout(jobIdle,1500)}
 $('#bKakao').onclick=()=>go('kakao');$('#bSms').onclick=()=>go('sms');$('#bFlow').onclick=()=>go('flow');$('#bOther').onclick=()=>go('other');$('#bCopy').onclick=()=>go('copy');
