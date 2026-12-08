@@ -148,7 +148,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.142</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.143</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -209,14 +209,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=142"></script>
-<script src="scpick.js?v=142"></script>
-<script src="sync_cfg.js?v=142"></script>
-<script src="sync.js?v=142"></script>
-<script src="lawcheck.js?v=142"></script>
+<script src="calc.js?v=143"></script>
+<script src="scpick.js?v=143"></script>
+<script src="sync_cfg.js?v=143"></script>
+<script src="sync.js?v=143"></script>
+<script src="lawcheck.js?v=143"></script>
 <script>
 'use strict';
-const VER='0.142',ICON_V='1';
+const VER='0.143',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -411,7 +411,10 @@ function ctTmItem(e){const C=ctTm(e);if(!C)return [];const lab={ws:'출근',we:'
 /* 0.141 계약서 주소와 지금 직원 기록 주소가 다르면 재계약 때 고칠 점으로 (대표님 지시) */
 const addrN=a=>String(a||'').replace(/\s+|[(),.·]/g,'').replace(/특별시|광역시|특별자치시|특별자치도|통합특별시/g,'시');
 function ctAddrItem(e){const c=e.ct&&e.ct.addr;if(!c||!e.addr)return [];const A=addrN(c),B=addrN(e.addr);if(!A||!B||A===B||A.includes(B)||B.includes(A))return [];return [{k:'addr',lv:'bad',t:'주소가 계약서와 다름: 계약서 "'+c+'", 지금 "'+e.addr+'"',fix:'재계약서 주소를 지금 주소로 고치기'}]}
-function ctItems(e){return ctTmItem(e).concat(ctAddrItem(e),wdItems(e).filter(x=>x.lv!=='info'),(e.ctNotes||[]).map(n=>({k:'note',lv:'bad',t:n.t,fix:n.fix||'재계약서에 실제와 맞게 고치기',own:1})),e.ct?e.ct.items:[])}
+/* 0.143 실제 출퇴근 시각이 계약서와 다른 항목은 맨 위로, 색으로 강조 (대표님 지시) */
+const ctHl=x=>x.k==='tm'||(x.k==='note'&&/출근|퇴근|근무\s*시간|시각/.test(x.t||''));
+function ctItems(e){const L=ctTmItem(e).concat(ctAddrItem(e),wdItems(e).filter(x=>x.lv!=='info'),(e.ctNotes||[]).map(n=>({k:'note',lv:'bad',t:n.t,fix:n.fix||'재계약서에 실제와 맞게 고치기',own:1})),e.ct?e.ct.items:[]);return L.map(x=>ctHl(x)?Object.assign({},x,{hl:1}):x).sort((a,b)=>(b.hl||0)-(a.hl||0))}
+const ctLi=(x,E)=>'<li'+(x.hl?' style="background:#ffe8b3;border-left:5px solid #e67e22;padding:4px 6px;margin:3px 0;font-weight:700;color:#7a3e00;list-style-position:inside"':'')+'>'+(x.hl?'⏰ 출퇴근 시각 다름 · ':'')+E(x.t)+'<br><b>→ '+E(x.fix)+'</b></li>';
 const ctBad=e=>ctItems(e).filter(x=>x.lv!=='info').length;
 const ctSoon=e=>!!(e.ctDue&&e.ctDue<=AL.addDay(today(),30));
 /* Ver0.84 알림은 출력해도 계속 (깜빡임), 직원마다 [🔕 알림 끄기]로만 끔 (e.ctMute). 꺼도 재계약 예정일 30일 전이면 다시 깜빡임 */
@@ -645,7 +648,7 @@ function ctMemo(L){const E=esc;const won=n=>Math.round(n||0).toLocaleString('ko-
     const yr=new Date().getFullYear();const mws=[yr,yr+1].filter(y=>AL.MW[y]).map(y=>y+'년 '+won(AL.MW[y]*P.hrs)+'원').join(', ');
     return '<div class="sh"><div class="bar">재계약 때 꼭 고칠 것</div><div class="sub">'+(mv?'자가운전보조금 '+won(P.car)+'원을 기본급에 넣기 (월 급여 총액은 그대로)':'근로계약서 고칠 점')+'</div>'+
     '<table><tr><th style="width:80px">회사</th><td colspan="5">'+E(cFull(comp(e.cid))||'')+'</td></tr><tr><th>성명</th><td>'+E(e.name)+'</td><th style="width:80px">입사일</th><td>'+E(e.hire||'')+'</td><th style="width:80px">재계약일</th><td style="width:120px"></td></tr></table>'+
-    '<h2>1. 고칠 점</h2><ol>'+ctItems(e).filter(x=>x.lv!=='info').map(x=>'<li>'+E(x.t)+'<br><b>→ '+E(x.fix)+'</b></li>').join('')+'</ol>'+
+    '<h2>1. 고칠 점</h2><ol>'+ctItems(e).filter(x=>x.lv!=='info').map(x=>ctLi(x,E)).join('')+'</ol>'+
     (hasP?'<h2>2. 급여 구성 (월 급여 총액 '+won(P.total||P.base+P.pos+P.meal+P.car+P.cloth+P.child+P.ot)+'원'+(mv?' 그대로':'')+')</h2><table><tr><th>항목</th><th>지금</th><th>재계약 뒤</th><th>최저임금에 들어감</th></tr>'+
     row('기본급(주휴 포함)',P.base,nb,'예',mv)+row('직책수당',P.pos,P.pos,'예')+row('식대',P.meal,P.meal,'예')+row('자가운전보조금',P.car,nc,'아니오로 볼 위험',mv)+row('피복비',P.cloth,P.cloth,'예')+row('출산보육수당',P.child,P.child,'예')+row('약정 연장근로수당'+(P.otH?' ('+P.otH+'시간 × '+won(P.hourly)+'원)':''),P.ot,P.ot,'아니오')+
     '<tr><th>최저임금 계산 금액</th><td class="n">'+won(inc0)+'</td><td class="n">'+won(inc1)+'</td><td>기준 '+mws+'</td></tr></table>':'')+
@@ -659,7 +662,7 @@ function ctPrint(L){const h=ctMemo(L);const w=window.ALApp?{document:{write(x){A
 function openCt(){const L=ctList();const D=db.emps.filter(e=>e.ctDone&&ctBad(e)).slice(0,30);
   openS('<h3>📋 재계약 때 고칠 직원 ('+L.length+'명)</h3><div class="sec"><div class="note" style="font-size:15px;line-height:1.7">불러온 근로계약서를 살펴보니 재계약 때 고쳐야 할 점이 있는 직원입니다. [🖨 메모 출력]으로 A4 한 장 메모를 출력해 직원 파일에 넣어 두십시오. 출력한 뒤에도 알림(위쪽 단추 깜빡임)은 계속됩니다. 알림을 끄려면 직원마다 [🔕 알림 끄기]를 누르십시오 (다시 켤 수 있습니다). 재계약을 마치면 [✔ 재계약 끝남]을 누르십시오. 최저임금은 '+Object.keys(AL.MW).slice(-2).map(y=>y+'년 '+AL.MW[y].toLocaleString('ko-KR')+'원').join(', ')+' 기준입니다.</div>'+
    (L.length?'<div class="foot"><button class="btn" id="ctAll" data-tip="목록의 모든 직원 메모를 한 사람에 한 장씩 이어서 출력합니다 (회사 순서: 오늘까세 → 새로고침 → 현대상사).">🖨 모두 출력 ('+L.length+'장)</button></div>':'')+
-   L.map(e=>'<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0'+(ctAlarm(e)?';border-color:#c0392b':'')+'"><div style="font-size:16px"><button class="btn gray" style="font-size:16px;padding:2px 10px;font-weight:700" data-cte="'+e.id+'" data-tip="이 직원의 수정 창(직원 창)을 엽니다. 시각·직위·고칠 점 등을 바로 고칠 수 있습니다.">✏ '+esc(e.name)+'</button> · '+esc((comp(e.cid)||{}).name||'')+(e.ctPr?' <span class="note">'+esc(AL.dot(AL.pd(e.ctPr)))+' 출력함</span>':' <span class="note">아직 출력 안 함</span>')+(ctAlarm(e)?' <span class="neg">🔔 알림 켜짐</span>':' <span class="note">🔕 알림 꺼짐</span>')+(e.ctDue?' <span class="'+(ctSoon(e)?'neg':'note')+'">재계약 '+esc(AL.dot(AL.pd(e.ctDue)))+'</span>':'')+'</div><ul style="margin:4px 0;padding-left:20px;font-size:14px">'+ctItems(e).filter(x=>x.lv!=='info').map(x=>'<li>'+esc(x.t)+'<br><b>→ '+esc(x.fix)+'</b></li>').join('')+'</ul><div class="foot"><button class="btn" data-ctp="'+e.id+'" data-tip="이 직원의 재계약 메모(A4 한 장)를 출력합니다.">🖨 메모 출력</button><button class="btn gray" data-ctm="'+e.id+'" data-tip="'+(e.ctMute?'이 직원의 재계약 알림을 다시 켭니다. 위쪽 단추가 다시 깜빡입니다.':'이 직원의 재계약 알림(위쪽 단추 깜빡임)만 끕니다. 목록과 메모는 그대로 남고, 언제든 다시 켤 수 있습니다.&#10;재계약 예정일을 넣어 두면 30일 전부터 다시 깜빡입니다.')+'">'+(e.ctMute?'🔔 알림 켜기':'🔕 알림 끄기')+'</button><button class="btn gray" data-ctd="'+e.id+'" data-tip="재계약을 마쳐 고칠 점을 고쳤으면 누릅니다. 목록에서 빠지고 아래 [재계약 끝난 직원]으로 옮겨집니다. 새 근로계약서를 불러오면 다시 살펴봅니다.">✔ 재계약 끝남</button></div></div>').join('')+
+   L.map(e=>'<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0'+(ctAlarm(e)?';border-color:#c0392b':'')+'"><div style="font-size:16px"><button class="btn gray" style="font-size:16px;padding:2px 10px;font-weight:700" data-cte="'+e.id+'" data-tip="이 직원의 수정 창(직원 창)을 엽니다. 시각·직위·고칠 점 등을 바로 고칠 수 있습니다.">✏ '+esc(e.name)+'</button> · '+esc((comp(e.cid)||{}).name||'')+(e.ctPr?' <span class="note">'+esc(AL.dot(AL.pd(e.ctPr)))+' 출력함</span>':' <span class="note">아직 출력 안 함</span>')+(ctAlarm(e)?' <span class="neg">🔔 알림 켜짐</span>':' <span class="note">🔕 알림 꺼짐</span>')+(e.ctDue?' <span class="'+(ctSoon(e)?'neg':'note')+'">재계약 '+esc(AL.dot(AL.pd(e.ctDue)))+'</span>':'')+'</div><ul style="margin:4px 0;padding-left:20px;font-size:14px">'+ctItems(e).filter(x=>x.lv!=='info').map(x=>ctLi(x,esc)).join('')+'</ul><div class="foot"><button class="btn" data-ctp="'+e.id+'" data-tip="이 직원의 재계약 메모(A4 한 장)를 출력합니다.">🖨 메모 출력</button><button class="btn gray" data-ctm="'+e.id+'" data-tip="'+(e.ctMute?'이 직원의 재계약 알림을 다시 켭니다. 위쪽 단추가 다시 깜빡입니다.':'이 직원의 재계약 알림(위쪽 단추 깜빡임)만 끕니다. 목록과 메모는 그대로 남고, 언제든 다시 켤 수 있습니다.&#10;재계약 예정일을 넣어 두면 30일 전부터 다시 깜빡입니다.')+'">'+(e.ctMute?'🔔 알림 켜기':'🔕 알림 끄기')+'</button><button class="btn gray" data-ctd="'+e.id+'" data-tip="재계약을 마쳐 고칠 점을 고쳤으면 누릅니다. 목록에서 빠지고 아래 [재계약 끝난 직원]으로 옮겨집니다. 새 근로계약서를 불러오면 다시 살펴봅니다.">✔ 재계약 끝남</button></div></div>').join('')+
    (D.length?'<h4>재계약 끝난 직원</h4>'+D.map(e=>'<div style="font-size:14px;padding:2px 0">'+esc(e.name)+' · '+esc(e.ctDone)+' <button class="btn gray" style="font-size:13px;padding:2px 8px" data-ctu="'+e.id+'" data-tip="잘못 눌렀으면 다시 목록으로 되돌립니다.">↶ 되돌리기</button></div>').join(''):'')+'</div>',
    ()=>{const B=$('#sbox');if($('#ctAll'))$('#ctAll').onclick=()=>{ctPrint(ctList());openCt()};
     B.querySelectorAll('[data-ctp]').forEach(b=>b.onclick=()=>{ctPrint([emp(b.dataset.ctp)]);openCt()});
