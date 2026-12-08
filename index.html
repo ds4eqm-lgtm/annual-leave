@@ -67,9 +67,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .empty{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:24px;text-align:center;color:var(--mu);line-height:1.7}
 .foot{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px}
 .foot .btn{flex:1 1 180px}
-#share{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:16px}
-#share h3{margin:0 0 8px;font-size:17px}
-#share .r{display:flex;gap:6px;flex-wrap:wrap}#share .r .btn{flex:1 1 140px}
+body.admLocked>*:not(#admLock):not(#admAsk){visibility:hidden!important}
+#share{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-top:12px;font-size:14px}
+#share summary{cursor:pointer;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#share .r{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}#share .r .btn{flex:0 0 auto}
 .mono{font-family:Consolas,monospace;background:#f2f4f3;border-radius:8px;padding:8px;word-break:break-all;font-size:14px;margin:8px 0}
 #sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:16px 8px}
 #sheet.on{display:flex}
@@ -148,7 +149,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.164</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.169</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -182,23 +183,23 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
     <button class="btn gray" id="bPrev" data-tip="[올해 이전 마무리] 올해 이전(기본 올해 1월 1일 전)에 생긴 연차유급휴가와 그 전 사용 내역을 직원마다 한꺼번에 &quot;처리 끝&quot;으로 합니다.&#10;처리 까닭(모두 사용함 / 남은 것 수당 지급함 / 사용촉진 2번 하고 소멸)을 고르고, 직원을 체크해서 바꿉니다.&#10;바꾼 뒤에도 ↶ 되돌리기와 바뀐 이력에 남습니다.">📦 올해 이전 마무리</button>
     <button class="btn gray" id="bHChk" data-tip="[입사일 점검] 모든 직원의 입사일·직위·부서가 이상하지 않은지 살펴봅니다.&#10;① 이상한 해(1900년 등), 같은 회사 다른 직원과 입사일이 똑같은 것, 숫자만 있는 직위·부서를 빨갛게 보여 줍니다.&#10;② [계약서로 대조하기]로 근로계약서 폴더를 고르면, 계약서의 최초 입사일과 지금 적힌 입사일이 다른 직원을 목록으로 보여 주고, 체크한 것만 바꿉니다.">🔍 입사일 점검</button>
     <button class="btn gray" id="bRule" data-tip="이 계산기가 연차유급휴가를 어떤 기준으로 계산하는지 (취업규칙·근로기준법) 설명을 봅니다.">📘 계산 기준</button>
-    <button class="btn" id="bSync" style="background:#2b5fa8" data-tip="PC와 모바일 폰이 같은 직원 기록을 쓰게 합니다.&#10;기록은 이 기기에서 관리자가 정한 비밀번호로 잠근 뒤, 아무도 읽을 수 없는 암호문으로만 인터넷 저장소에 올라갑니다.&#10;PC와 모바일 폰에 같은 비밀번호를 한 번씩 넣으면, 그 뒤로는 한쪽에서 고치면 다른 쪽도 몇 초 안에 저절로 바뀝니다.">☁ PC·모바일 폰 함께 쓰기</button>
+    <button class="btn" id="bSync" style="background:#2b5fa8" data-tip="⚠ 관리자 전용입니다. 직원에게 이 단추의 연결 주소나 QR을 보내지 마십시오.&#10;PC와 모바일 폰이 같은 직원 기록을 쓰게 합니다.&#10;기록은 이 기기에서 관리자가 정한 비밀번호로 잠근 뒤, 아무도 읽을 수 없는 암호문으로만 인터넷 저장소에 올라갑니다.&#10;PC와 모바일 폰에 같은 비밀번호를 한 번씩 넣으면, 그 뒤로는 한쪽에서 고치면 다른 쪽도 몇 초 안에 저절로 바뀝니다.">☁ 관리자 PC에 전송하기 <span style="background:#ffd54f;color:#7a2e00;border-radius:6px;padding:1px 6px;font-size:13px;font-weight:700">⚠ 관리자 전용</span></button>
+    <button class="btn" id="bAdm" style="background:#6d2b8f" data-tip="관리자 화면에 들어올 때 넣는 비밀번호를 정합니다.&#10;들어올 때 두 번 넣어야 하고, 정한 횟수(1~10번)를 틀리면 정한 시간(1~10분) 동안 막힙니다.&#10;직원이 관리자 주소를 받더라도 이 비밀번호 없이는 들어올 수 없습니다.">🔐 관리자 비밀번호</button>
     <button class="btn gray" id="bSet" data-tip="이 기기 사용자 이름, 연차유급휴가 한도 등 설정입니다.">⚙ 설정</button>
   </div>
-  <div id="share">
-    <h3>주소 나눠 주기</h3>
-    <div class="mono" id="shareUrl"></div>
+  <details id="share">
+    <summary data-tip="이 프로그램 주소를 복사하거나 보냅니다. 관리자 기기끼리만 쓰고, 직원에게는 [📝 연차유급휴가신청서]의 직원용 주소를 보냅니다.">🔗 주소 나눠 주기 <span class="mono" id="shareUrl" style="font-size:12px;color:#666"></span></summary>
     <div class="r">
-      <button class="btn" id="sCopy" data-tip="이 프로그램 주소를 복사합니다.">주소 복사</button>
-      <button class="btn" id="sKakao" style="background:#fee500;color:#191919" data-tip="주소를 복사하고 로그인된 카카오톡을 엽니다. PC는 대화방에 Ctrl+V로 붙여넣으세요.">카카오톡</button>
-      <button class="btn" id="sFlow" style="background:#6449fc" data-tip="주소를 복사하고 로그인된 플로우를 엽니다.">플로우</button>
-      <button class="btn org" id="sSms" data-tip="주소가 들어간 문자 보내기 화면을 엽니다. PC는 휴대폰과 연결 앱으로 엽니다.">문자</button>
-      <button class="btn gray" id="sQr" data-tip="QR 그림을 띄웁니다. 모바일 폰 카메라로 찍으면 바로 열립니다.">QR</button>
-      <button class="btn gray" id="sOther" data-tip="모바일 폰의 나눠 주기 창으로 다른 앱에 보냅니다.">다른 앱</button>
+      <button class="btn sm" id="sCopy" data-tip="이 프로그램 주소를 복사합니다.">주소 복사</button>
+      <button class="btn sm" id="sKakao" style="background:#fee500;color:#191919" data-tip="주소를 복사하고 로그인된 카카오톡을 엽니다. PC는 대화방에 Ctrl+V로 붙여넣으세요.">카카오톡</button>
+      <button class="btn sm" id="sFlow" style="background:#6449fc" data-tip="주소를 복사하고 로그인된 플로우를 엽니다.">플로우</button>
+      <button class="btn sm org" id="sSms" data-tip="주소가 들어간 문자 보내기 화면을 엽니다. PC는 모바일 폰과 연결 앱으로 엽니다.">문자</button>
+      <button class="btn sm gray" id="sQr" data-tip="QR 그림을 띄웁니다. 모바일 폰 카메라로 찍으면 바로 열립니다.">QR</button>
+      <button class="btn sm gray" id="sOther" data-tip="모바일 폰의 나눠 주기 창으로 다른 앱에 보냅니다.">다른 앱</button>
     </div>
-    <div id="qr" style="margin-top:8px"></div>
-    <div class="note">주소만 나눠 줍니다. 직원 기록은 이 기기에만 있거나, [☁ PC·모바일 폰 함께 쓰기]를 켰다면 비밀번호로 잠겨 있어 주소를 받은 사람에게 보이지 않습니다. 기록을 옮기려면 [💾 내 PC에 백업 저장]을 쓰세요.</div>
-  </div>
+    <div id="qr" style="margin-top:6px"></div>
+    <div class="note" style="font-size:12px">주소만 나눠 줍니다. 직원 기록은 이 기기에만 있거나, 관리자 비밀번호로 잠겨 있어 주소를 받은 사람에게 보이지 않습니다.</div>
+  </details>
 </div>
 <div id="sheet"><div id="sbox"></div></div>
 <div id="toast"><span id="toastT"></span><button id="toastX">닫기</button></div>
@@ -209,14 +210,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=164"></script>
-<script src="scpick.js?v=164"></script>
-<script src="sync_cfg.js?v=164"></script>
-<script src="sync.js?v=164"></script>
-<script src="lawcheck.js?v=164"></script>
+<script src="calc.js?v=169"></script>
+<script src="scpick.js?v=169"></script>
+<script src="sync_cfg.js?v=169"></script>
+<script src="sync.js?v=169"></script>
+<script src="lawcheck.js?v=169"></script>
 <script>
 'use strict';
-const VER='0.164',ICON_V='1';
+const VER='0.169',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -252,7 +253,8 @@ function memShow(){let t='',p=null;
 setInterval(memShow,10000);
 
 /* ---------- 저장 (이 기기) ---------- */
-const SEED=()=>({v:1,companies:[{id:'c2',name:'오늘까세'},{id:'c1',name:'새로고침'},{id:'c3',name:'현대상사'}],emps:[],hist:[],set:{cap:25,base:15,user:''}});
+/* 0.165: 처음 여는 기기(다른 회사)는 회사 이름이 비어 있게 시작. 이미 기록이 있는 기기는 그대로 둠 */
+const SEED=()=>({v:1,companies:[],emps:[],hist:[],set:{cap:25,base:15,user:'',seed2:1,fullSeed:1,gaseFix:1,gaseFix2:1,kkaseFix:1,blank165:1}});
 let db;
 try{db=JSON.parse(lsG('al_db')||'null')}catch(e){db=null}
 if(!db||!db.emps){db=SEED()}
@@ -332,32 +334,36 @@ function fmtRrn(r){r=String(r||'').replace(/[^0-9]/g,'');return r.length>6?r.sli
 function online(){const n=db.set.user||'이 기기';let h='지금 접속: <span class="chip" data-tip="지금 이 기기를 쓰는 사람입니다. [⚙ 설정]에서 이름을 바꿀 수 있습니다.">🟢 '+esc(n)+' (이 기기)</span>';
   if(window.SY&&SY.on()){const W=SY.who||{},now=Date.now();Object.keys(W).filter(k=>k!==SY.devId).sort((a,b)=>W[b].t-W[a].t).forEach(k=>{const w=W[k];const m=Math.round((now-w.t)/60000);h+=' <span class="chip" data-tip="같은 비밀번호로 함께 쓰는 다른 기기입니다. 마지막으로 기록을 맞춘 때를 보여 줍니다.">'+(m<10?'🟢 ':'⚪ ')+esc(w.n||'다른 기기')+' ('+esc(w.k||'')+', '+(m<1?'방금':m<60?m+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전')+')</span>'})}
   h+=' <span id="syncChip"></span>';$('#online').innerHTML=h;syncDraw()}
-/* 지시 12 (Ver0.40): PC·모바일 폰 함께 쓰기 (비밀번호로 잠근 암호문만 올림) */
+/* 지시 12 (Ver0.40): 관리자 PC에 전송하기 (비밀번호로 잠근 암호문만 올림) */
 function syncDraw(){if(typeof syncNudge==='function')syncNudge();const c=$('#syncChip');if(!c||!window.SY)return;if(!SY.ready()){c.innerHTML='';return}
-  if(!SY.on()){c.innerHTML='<span class="chip" style="background:#eee" data-tip="아직 이 기기 기록만 씁니다. [☁ PC·모바일 폰 함께 쓰기]를 누르면 PC와 모바일 폰이 같은 기록을 씁니다.">☁ 함께 쓰기 꺼짐</span>';return}
+  if(!SY.on()){c.innerHTML='<span class="chip" style="background:#eee" data-tip="아직 이 기기 기록만 씁니다. [☁ 관리자 PC에 전송하기]를 누르면 PC와 모바일 폰이 같은 기록을 씁니다.">☁ 관리자 PC 전송 꺼짐</span>';return}
   const bad=/틀림|못/.test(SY.state);const p=SY.state==='맞춤'?100:SY.pct;
-  c.innerHTML='<span class="chip" style="background:'+(bad?'#fdecea':SY.state==='맞춤'?'#e7f4ee':'#fff7d6')+'" data-tip="PC·모바일 폰 함께 쓰기 상태입니다.&#10;'+esc(SY.msg||'')+'&#10;마지막으로 맞춘 때: '+esc((SY.lastAt()||'').replace('T',' ').slice(0,16))+'">☁ '+esc(SY.state||'기다림')+(SY.state&&SY.state!=='맞춤'&&!bad?' '+p+'%':'')+(bad?' — '+esc(SY.msg):'')+'</span>';
+  c.innerHTML='<span class="chip" style="background:'+(bad?'#fdecea':SY.state==='맞춤'?'#e7f4ee':'#fff7d6')+'" data-tip="관리자 PC에 전송하기 상태입니다.&#10;'+esc(SY.msg||'')+'&#10;마지막으로 맞춘 때: '+esc((SY.lastAt()||'').replace('T',' ').slice(0,16))+'">☁ '+esc(SY.state||'기다림')+(SY.state&&SY.state!=='맞춤'&&!bad?' '+p+'%':'')+(bad?' — '+esc(SY.msg):'')+'</span>';
   if(SY.busy&&typeof jobSet==='function')try{jobSet('PC·모바일 폰 기록 맞추기: '+SY.msg,p)}catch(e){}}
 function openSync(){if(!SY.ready()){toast('저장소가 아직 정해지지 않았습니다',8000);return}const on=SY.on();
-  openS('<h3>☁ PC·모바일 폰 함께 쓰기</h3><div class="sec"><div class="note" style="font-size:15px;line-height:1.8">PC와 모바일 폰에 <b>같은 비밀번호</b>를 한 번씩 넣으면 두 기기가 같은 직원 기록을 씁니다. 한쪽에서 고치면 몇 초 안에 다른 쪽도 저절로 바뀝니다.<br>기록은 이 기기 안에서 비밀번호로 잠근 뒤 <b>암호문으로만</b> 올라갑니다. 주민번호를 포함해 아무도(Claude도, 저장소 주인도) 비밀번호 없이는 읽을 수 없습니다.<br>처음 켤 때 이 기기 기록과 다른 기기 기록은 빠짐없이 합칩니다 (같은 직원은 하나로, 사용 내역은 모두).<br><b class="neg">비밀번호를 잊으면 인터넷 기록은 열 수 없습니다.</b> 각 기기 안의 기록은 그대로 남습니다. 종이에 적어 안전한 곳에 두십시오.</div>'+
-   (on?'<div style="font-size:16px;margin:8px 0">지금: <b>켜짐</b> · '+esc(SY.state||'')+' · '+esc(SY.msg||'')+'</div><div class="sec" style="border:2px solid #2b5fa8"><b style="font-size:16px">🔗 다른 관리자 기기 한 번에 연결하기</b><div class="note" style="font-size:15px;line-height:1.7">아래 QR을 모바일 폰 카메라로 찍거나, [연결 주소 복사] 뒤 다른 PC 주소창에 붙여 넣으면 비밀번호를 치지 않아도 그 기기가 같은 기록으로 연결됩니다. 한 번만 하면 그 뒤로는 저절로 맞춰집니다.<br><b class="neg">이 주소와 QR에는 비밀번호가 들어 있습니다. 관리자 기기에서만 여시고 직원에게는 절대 보내지 마십시오.</b> (직원용 연차유급휴가신청서 주소에서는 직원 기록이 보이지 않습니다.)</div><div class="foot" style="flex-wrap:wrap"><button class="btn" id="syQr">📱 연결 QR 보기</button><button class="btn" id="syLink">📋 연결 주소 복사</button></div><div id="syQrBox" style="margin-top:8px"></div></div><div class="foot" style="flex-wrap:wrap"><button class="btn" id="syNow">⟳ 지금 맞추기</button><button class="btn gray" id="syOff" data-tip="이 기기에서만 함께 쓰기를 끕니다. 이 기기 기록과 인터넷의 잠긴 기록은 지워지지 않습니다.">이 기기에서 끄기</button></div>':
-   '<div class="note" style="font-size:15px;line-height:1.7;background:#fff7d6;padding:8px;border-radius:8px"><b>순서</b><br>① 직원을 넣은 기기(PC)에서 먼저 이 창을 열고 비밀번호를 정해 [🔒 잠그고 함께 쓰기 시작]<br>② 그 기기 이 창의 [📱 연결 QR 보기] 또는 [📋 연결 주소 복사]로 이 기기를 연결 (또는 여기에 같은 비밀번호 넣기)<br>이미 다른 기기에서 켜셨다면 아래에 그 비밀번호를 똑같이 넣으면 됩니다.</div><label style="font-size:16px">비밀번호 (6자 이상, 다른 기기와 똑같이)<input id="syPw" type="password" autocomplete="new-password" style="font-size:18px;width:100%"></label><label style="font-size:16px">한 번 더<input id="syPw2" type="password" autocomplete="new-password" style="font-size:18px;width:100%"></label><label style="font-size:15px"><input type="checkbox" id="sySee"> 비밀번호 보기</label><div class="foot"><button class="btn" id="syGo" style="font-size:17px">🔒 잠그고 함께 쓰기 시작</button></div>')+'</div>',
-   ()=>{if(on){$('#syQr').onclick=()=>{const q=$('#syQrBox');if(q.innerHTML){q.innerHTML='';return}qrInto(q,syLinkUrl())};$('#syLink').onclick=()=>{cp(syLinkUrl(),'연결 주소를 복사했습니다. 관리자의 다른 PC 주소창에 붙여 넣으세요. 직원에게는 보내지 마십시오')};$('#syNow').onclick=async()=>{await SY.go(true);openSync()};$('#syOff').onclick=()=>{SY.stop();online();toast('이 기기에서 함께 쓰기를 껐습니다. 기록은 그대로 있습니다',8000);closeS()};return}
+  openS('<h3>☁ 관리자 PC에 전송하기</h3><div class="sec" style="border:3px solid #c0392b;background:#fdecea;font-size:16px;line-height:1.7"><b class="neg" style="font-size:18px">⚠ 주의: 관리자 전용</b><br>이 기능은 직원 기록 전체(주민등록번호 포함)를 관리자의 다른 PC·모바일 폰으로 보내는 곳입니다. <b>직원에게 이 화면, 연결 주소, QR을 절대 보내거나 보여 주지 마십시오.</b> 직원에게는 [📝 연차유급휴가신청서]의 직원용 주소만 보냅니다.</div><div class="sec"><div class="note" style="font-size:15px;line-height:1.8">PC와 모바일 폰에 <b>같은 비밀번호</b>를 한 번씩 넣으면 두 기기가 같은 직원 기록을 씁니다. 한쪽에서 고치면 몇 초 안에 다른 쪽도 저절로 바뀝니다.<br>기록은 이 기기 안에서 비밀번호로 잠근 뒤 <b>암호문으로만</b> 올라갑니다. 주민번호를 포함해 아무도(Claude도, 저장소 주인도) 비밀번호 없이는 읽을 수 없습니다.<br>처음 켤 때 이 기기 기록과 다른 기기 기록은 빠짐없이 합칩니다 (같은 직원은 하나로, 사용 내역은 모두).<br><b class="neg">비밀번호를 잊으면 인터넷 기록은 열 수 없습니다.</b> 각 기기 안의 기록은 그대로 남습니다. 종이에 적어 안전한 곳에 두십시오.</div>'+
+   (on?'<div style="font-size:16px;margin:8px 0">지금: <b>켜짐</b> · '+esc(SY.state||'')+' · '+esc(SY.msg||'')+'</div><div class="sec" style="border:2px solid #2b5fa8"><b style="font-size:16px">🔗 다른 관리자 기기 한 번에 연결하기</b><div class="note" style="font-size:15px;line-height:1.7">아래 QR을 모바일 폰 카메라로 찍거나, [연결 주소 복사] 뒤 다른 PC 주소창에 붙여 넣으면 비밀번호를 치지 않아도 그 기기가 같은 기록으로 연결됩니다. 한 번만 하면 그 뒤로는 저절로 맞춰집니다.<br><b class="neg">이 주소와 QR에는 비밀번호가 들어 있습니다. 관리자 기기에서만 여시고 직원에게는 절대 보내지 마십시오.</b> (직원용 연차유급휴가신청서 주소에서는 직원 기록이 보이지 않습니다.)</div><div class="foot" style="flex-wrap:wrap"><button class="btn" id="syQr">📱 연결 QR 보기</button><button class="btn" id="syLink">📋 연결 주소 복사</button></div><div id="syQrBox" style="margin-top:8px"></div></div><div class="foot" style="flex-wrap:wrap"><button class="btn" id="syNow">⟳ 지금 맞추기</button><button class="btn gray" id="syOff" data-tip="이 기기에서만 관리자 PC 전송을 끕니다. 이 기기 기록과 인터넷의 잠긴 기록은 지워지지 않습니다.">이 기기에서 끄기</button></div>':
+   '<div class="note" style="font-size:15px;line-height:1.7;background:#fff7d6;padding:8px;border-radius:8px"><b>순서</b><br>① 직원을 넣은 기기(PC)에서 먼저 이 창을 열고 비밀번호를 정해 [🔒 잠그고 관리자 PC에 전송 시작]<br>② 그 기기 이 창의 [📱 연결 QR 보기] 또는 [📋 연결 주소 복사]로 이 기기를 연결 (또는 여기에 같은 비밀번호 넣기)<br>이미 다른 기기에서 켜셨다면 아래에 그 비밀번호를 똑같이 넣으면 됩니다.</div><label style="font-size:16px">비밀번호 (6자 이상, 다른 기기와 똑같이)<input id="syPw" type="password" autocomplete="new-password" style="font-size:18px;width:100%"></label><label style="font-size:16px">한 번 더<input id="syPw2" type="password" autocomplete="new-password" style="font-size:18px;width:100%"></label><label style="font-size:15px"><input type="checkbox" id="sySee"> 비밀번호 보기</label><div class="foot"><button class="btn" id="syGo" style="font-size:17px">🔒 잠그고 관리자 PC에 전송 시작</button></div>')+'</div>',
+   ()=>{if(on){$('#syQr').onclick=()=>{if(!ADM.cfg()){toast('연결 QR을 만들기 전에 먼저 [🔐 관리자 비밀번호]를 정해 주세요. 직원이 QR을 받더라도 들어올 수 없게 합니다',10000);openAdm();return}const q=$('#syQrBox');if(q.innerHTML){q.innerHTML='';return}qrInto(q,syLinkUrl())};$('#syLink').onclick=()=>{if(!ADM.cfg()){toast('연결 주소를 만들기 전에 먼저 [🔐 관리자 비밀번호]를 정해 주세요. 직원이 주소를 받더라도 들어올 수 없게 합니다',10000);openAdm();return}cp(syLinkUrl(),'연결 주소를 복사했습니다. 관리자의 다른 PC 주소창에 붙여 넣으세요. 직원에게는 보내지 마십시오')};$('#syNow').onclick=async()=>{await SY.go(true);openSync()};$('#syOff').onclick=()=>{SY.stop();online();toast('이 기기에서 관리자 PC 전송을 껐습니다. 기록은 그대로 있습니다',8000);closeS()};return}
     $('#sySee').onchange=()=>{const t=$('#sySee').checked?'text':'password';$('#syPw').type=t;$('#syPw2').type=t};
     $('#syGo').onclick=async()=>{const a=$('#syPw').value,b=$('#syPw2').value;if(a.length<6){toast('비밀번호는 6자 이상으로 해 주세요',8000);return}if(a!==b){toast('두 칸의 비밀번호가 다릅니다',8000);return}
-      $('#syGo').disabled=true;$('#syGo').textContent='이 비밀번호 기록을 찾는 중…';let ex=false;try{ex=await SY.exists(a)}catch(e){toast(e.message+' (인터넷을 확인해 주세요)',9000);$('#syGo').disabled=false;$('#syGo').textContent='🔒 잠그고 함께 쓰기 시작';return}
-      if(!ex&&!$('#syNew')){$('#syGo').disabled=false;$('#syGo').textContent='🔒 잠그고 함께 쓰기 시작';const d=document.createElement('div');d.id='syNew';d.className='sec';d.style.border='2px solid #c0392b';
+      $('#syGo').disabled=true;$('#syGo').textContent='이 비밀번호 기록을 찾는 중…';let ex=false;try{ex=await SY.exists(a)}catch(e){toast(e.message+' (인터넷을 확인해 주세요)',9000);$('#syGo').disabled=false;$('#syGo').textContent='🔒 잠그고 관리자 PC에 전송 시작';return}
+      if(!ex&&!$('#syNew')){$('#syGo').disabled=false;$('#syGo').textContent='🔒 잠그고 관리자 PC에 전송 시작';const d=document.createElement('div');d.id='syNew';d.className='sec';d.style.border='2px solid #c0392b';
         d.innerHTML='<div style="font-size:16px;line-height:1.7"><b>이 비밀번호로 잠긴 기록이 아직 없습니다.</b><br>처음 켜는 기기라면 [처음 만들기]를 누르십시오. <b>다른 기기에서 이미 켜셨다면 비밀번호가 다른 것</b>이니 [다시 넣기]를 누르고 그 기기와 똑같이 넣어 주십시오.</div><div class="foot"><button class="btn" id="syMk">처음 만들기</button><button class="btn gray" id="syRe">다시 넣기</button></div>';
         $('#syGo').parentNode.after(d);$('#syRe').onclick=()=>{d.remove();$('#syPw').value='';$('#syPw2').value='';$('#syPw').focus()};$('#syMk').onclick=()=>{d.remove();go2()};return}
       go2();async function go2(){$('#syGo').disabled=true;$('#syGo').textContent='잠그고 맞추는 중…';try{await SY.start(a)}catch(e){toast(e.message,9000)}
       online();if(/틀림/.test(SY.state)){toast('비밀번호가 다른 기기와 다릅니다. 다시 넣어 주세요',10000);SY.stop();openSync();return}
-      toast(/맞춤/.test(SY.state)?'✔ 함께 쓰기를 켰습니다. 다른 기기에도 같은 비밀번호를 넣어 주세요':SY.msg,10000);openSync()}}})}
+      toast(/맞춤/.test(SY.state)?'✔ 관리자 PC 전송을 켰습니다. 다른 기기에도 같은 비밀번호를 넣어 주세요':SY.msg,10000);openSync()}}})}
 $('#bSync')&&($('#bSync').onclick=openSync);
 /* 0.90: 연결 주소(#sy=…)로 다른 관리자 기기를 한 번에 연결. # 뒤는 인터넷으로 보내지지 않음 */
 function syB64(t){return btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function syUnB64(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return decodeURIComponent(escape(atob(t)))}
-function syLinkUrl(){let pw='';try{pw=(JSON.parse(localStorage.getItem('al_sync')||'{}')||{}).pw||''}catch(e){}return OFFICIAL+'#sy='+syB64(pw)}
+function syLinkUrl(){let pw='';try{pw=(JSON.parse(localStorage.getItem('al_sync')||'{}')||{}).pw||''}catch(e){}const a=ADM.cfg();return OFFICIAL+'#sy='+syB64(pw)+(a?'&ah='+syB64(JSON.stringify({s:a.s,h:a.h,n:a.n,m:a.m})):'')}
 function syHashCheck(){const m=location.hash.match(/[#&]sy=([A-Za-z0-9_-]+)/);if(!m)return;let pw='';try{pw=syUnB64(m[1])}catch(e){}
+  /* 0.168 연결 주소에 관리자 비밀번호 지문(ah)이 있으면 두 번 넣어야 연결 */
+  let ah=null;const m2=location.hash.match(/[#&]ah=([A-Za-z0-9_-]+)/);if(m2){try{ah=JSON.parse(syUnB64(m2[1]))}catch(e){}}
+  if(ah&&ah.h&&!(function(){try{return sessionStorage.getItem('al_unlk')===ah.h}catch(e){return false}})()){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+    ADM.ask(ah,'관리자 확인 (기기 연결)','관리자의 다른 기기와 직원 기록을 연결하는 주소입니다. 관리자 비밀번호를 두 번 넣어 주세요.<br><b>직원이면 연결하지 마시고 [취소]를 누르세요.</b>',ok=>{if(!ok)return;try{sessionStorage.setItem('al_unlk',ah.h)}catch(e){}location.hash='sy='+m[1]},false);return}
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}
   if(!pw||!window.SY||!SY.ready())return;
   openS('<h3>☁ 관리자 기록과 연결</h3><div class="sec"><div style="font-size:16px;line-height:1.8">이 기기를 다른 관리자 기기와 <b>같은 직원 기록</b>으로 연결합니다.<br>이 기기에 이미 있는 기록도 빠짐없이 합쳐집니다 (같은 직원은 하나로).<br>관리자 기기가 아니면 [연결하지 않기]를 누르세요.</div><div class="foot"><button class="btn" id="syHy" style="font-size:17px">✔ 연결하기</button><button class="btn gray" id="syHn">연결하지 않기</button></div><div id="syHp" style="font-size:15px"></div></div>',
@@ -366,7 +372,7 @@ function syHashCheck(){const m=location.hash.match(/[#&]sy=([A-Za-z0-9_-]+)/);if
      if(/틀림/.test(SY.state)){SY.stop();toast('연결 주소의 비밀번호가 맞지 않습니다. 직원을 넣은 기기에서 연결 주소를 다시 받아 주세요',12000);closeS();return}
      closeS();render();toast(/맞춤/.test(SY.state)?'✔ 연결했습니다. 이제 이 기기도 같은 직원 기록을 봅니다 ('+db.emps.length+'명)':SY.msg,12000)}})}
 setTimeout(syHashCheck,600);window.addEventListener('hashchange',syHashCheck);
-/* 0.90: 함께 쓰기가 꺼져 있으면 단추를 반짝여 알림 */
+/* 0.90: 관리자 PC 전송이 꺼져 있으면 단추를 반짝여 알림 */
 function syncNudge(){const b=$('#bSync');if(b&&window.SY&&SY.ready())b.classList.toggle('blink',!SY.on())}
 setTimeout(syncNudge,800);setInterval(syncNudge,15000);
 /* 지시 40 (Ver0.40): 택배 없는 날 등 회사 전체 연차유급휴가 쓰기 (아직 안 생긴 연차유급휴가는 앞당겨 사용함) */
@@ -441,7 +447,7 @@ const ctSoon=e=>!!(e.ctDue&&e.ctDue<=AL.addDay(today(),30));
 /* Ver0.84 알림은 출력해도 계속 (깜빡임), 직원마다 [🔕 알림 끄기]로만 끔 (e.ctMute). 꺼도 재계약 예정일 30일 전이면 다시 깜빡임 */
 const ctAlarm=e=>(!e.ctMute&&ctItems(e).some(x=>x.lv!=='info'&&!x.ok))||ctSoon(e);
 /* Ver0.82 직원 창 "재계약 때 고칠 점" 직접 적기 (e.ctNotes [{t,fix,at}], e.ctDue 재계약 예정일) + 실제 근무 시각이 계약서와 다를 때 */
-/* 0.110 근로계약서 원본 보관: 계약서를 넣은 기기(메인 PC)의 IndexedDB에, PC-모바일 폰 함께 쓰기 비밀번호로 잠가(AES-GCM) 둡니다.
+/* 0.110 근로계약서 원본 보관: 계약서를 넣은 기기(메인 PC)의 IndexedDB에, 관리자 PC에 전송하기 비밀번호로 잠가(AES-GCM) 둡니다.
    원본·읽은 글 전체는 인터넷에 올리지 않고, 직원 기록에는 파일 이름·날짜·보관 기기만 적습니다 (e.docs). 볼 때마다 비밀번호를 다시 넣습니다. */
 const DK={db:null,key:null,kp:''};
 function dkSy(){try{return JSON.parse(localStorage.getItem('al_sync')||'{}')||{}}catch(e){return {}}}
@@ -461,9 +467,9 @@ async function dkPut(f,text){const pw=dkPw();if(!pw||!window.indexedDB||!crypto.
   const a=await dkEnc(pw,buf),b=await dkEnc(pw,new TextEncoder().encode(String(text||'')));
   await dkTx('readwrite',s=>s.put(Object.assign({},meta,{f:a,t:b})));if(!db.set.mainDev){db.set.mainDev=meta.dev;db.set.mainDevN=meta.devN}return meta}
 function dkMerge(a,b){a=(a||[]).slice();(b||[]).forEach(x=>{if(x&&!a.some(y=>y.id===x.id))a.push(x)});return a}
-/* 비밀번호가 아직 없으면 두 번 넣어 정하기 (PC-모바일 폰 함께 쓰기 비밀번호가 있으면 그것을 씀) */
+/* 비밀번호가 아직 없으면 두 번 넣어 정하기 (관리자 PC에 전송하기 비밀번호가 있으면 그것을 씀) */
 function dkAsk(title,two){return new Promise(ok=>{const w=document.createElement('div');w.id='dkAsk';w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center';
-  w.innerHTML='<div style="background:#fff;border-radius:12px;padding:18px;max-width:420px;width:92%;font-size:16px;line-height:1.6"><h3 style="margin:0 0 8px">🔒 '+title+'</h3>'+(two?'<div class="note">근로계약서 원본은 주민등록번호가 들어 있어 비밀번호로 잠가 이 기기에만 둡니다. 같은 비밀번호를 두 번 넣어 주세요 (6자 이상).</div>':'<div class="note">PC-모바일 폰 함께 쓰기에 쓰는 비밀번호입니다.</div>')+
+  w.innerHTML='<div style="background:#fff;border-radius:12px;padding:18px;max-width:420px;width:92%;font-size:16px;line-height:1.6"><h3 style="margin:0 0 8px">🔒 '+title+'</h3>'+(two?'<div class="note">근로계약서 원본은 주민등록번호가 들어 있어 비밀번호로 잠가 이 기기에만 둡니다. 같은 비밀번호를 두 번 넣어 주세요 (6자 이상).</div>':'<div class="note">관리자 PC에 전송하기에 쓰는 비밀번호입니다.</div>')+
   '<input id="dkP1" type="password" placeholder="비밀번호" style="width:100%;padding:10px;font-size:16px;margin:6px 0;box-sizing:border-box">'+(two?'<input id="dkP2" type="password" placeholder="한 번 더" style="width:100%;padding:10px;font-size:16px;margin:6px 0;box-sizing:border-box">':'')+
   '<div id="dkMsg" style="color:#c0392b;min-height:1.4em"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn gray" id="dkNo">'+(two?'원본은 보관하지 않기':'닫기')+'</button><button class="btn" id="dkOk">확인</button></div></div>';
   document.body.appendChild(w);const p1=w.querySelector('#dkP1');p1.focus();const end=v=>{w.remove();ok(v)};
@@ -504,7 +510,7 @@ async function ctRecheck(e,quiet){const me=dkDev(),pw=dkPw();const L=(e.docs||[]
 function dkWire(e){document.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>dkView(e,(e.docs||[]).find(d=>d.id===b.dataset.dk)));
   document.querySelectorAll('[data-dkdel]').forEach(b=>b.onclick=()=>dkDel(e,(e.docs||[]).find(d=>d.id===b.dataset.dkdel)))}
 /* 0.126 근로계약서 원본 지우기: 되묻고 지움 (↶ 되돌리기 가능하도록 이 기기 안의 잠근 원본은 남겨 둠). 최신이 지워지면 남은 것 중 가장 새 것으로 다시 검토 */
-/* 0.127 근로계약서 원본 되찾기: 이 기기에 잠가 둔 원본 가운데 어느 직원에게도 붙어 있지 않은 것(함께 쓰기 합치기 등으로 목록에서만 빠진 것)을 파일 이름·계약서 속 이름으로 직원을 찾아 다시 붙임 */
+/* 0.127 근로계약서 원본 되찾기: 이 기기에 잠가 둔 원본 가운데 어느 직원에게도 붙어 있지 않은 것(관리자 PC 전송 합치기 등으로 목록에서만 빠진 것)을 파일 이름·계약서 속 이름으로 직원을 찾아 다시 붙임 */
 async function dkRecover(quiet){const pw=dkPw();if(!pw||!window.indexedDB)return 0;let all=[];try{all=await dkTx('readonly',s=>s.getAll())}catch(x){return 0}
   const me=dkDev(),used=new Set(),del=new Set();db.emps.forEach(e=>{(e.docs||[]).forEach(d=>used.add(d.id));(e.docsDel||[]).forEach(i=>del.add(i))});
   const O=all.filter(r=>r&&r.id&&!used.has(r.id)&&!del.has(r.id));if(!O.length)return 0;const got=[],miss=[];
@@ -722,10 +728,12 @@ $('#bCt')&&($('#bCt').onclick=openCt);
 /* Ver0.17 입사일 판·회계연도 판을 하나로: 같은 브라우저의 회계연도 판 기록(alfy_)을 빠짐없이 옮겨 합침 (한 번) */
 function sameEmp(a,b,ca,cb){return a.name===b.name&&(a.hire||'')===(b.hire||'')&&(a.rrn||'')===(b.rrn||'')&&ca===cb}
 function mergeDb(d,tag){let add=0,mix=0,uN=0;const cmap={};
+  /* 0.168 관리자 비밀번호는 더 나중에 정한 쪽을 따름 */
+  try{const x=d&&d.set&&d.set.adm,y=db.set.adm;if(x&&x.h&&(!y||String(x.at||'')>String(y.at||''))&&!(db.set.admOffAt&&db.set.admOffAt>String(x.at||'')))db.set.adm=x}catch(e){}
   (d.companies||[]).forEach(c=>{c.name=String(c.name||'').replace(/오늘\s*[까가]\s*[세스]/g,'오늘까세');let x=db.companies.find(y=>y.name===c.name);if(!x){x=Object.assign({},c);if(db.companies.some(y=>y.id===x.id))x.id='c'+uid();db.companies.push(x)}cmap[c.id]=x.id;if(c.basis==='fy'&&!x.basis)x.basis='fy';if(c.fyM&&!x.fyM)x.fyM=c.fyM});
   (d.emps||[]).forEach(e=>{const cid=cmap[e.cid]||e.cid;const cn=(comp(cid)||{}).name;const ex=db.emps.find(y=>sameEmp(y,e,(comp(y.cid)||{}).name,cn));
     if(ex){mix++;['pos','dept','tel','tel2','addr','leave','memo','settled'].forEach(k=>{if(!ex[k]&&e[k])ex[k]=e[k]});
-      /* 0.127 함께 쓰기로 합칠 때 이 기기에만 있던 값(근로계약서 원본 목록·계약서 검토·주 근무일·고칠 점 등)을 잃지 않음 */
+      /* 0.127 관리자 PC 전송로 합칠 때 이 기기에만 있던 값(근로계약서 원본 목록·계약서 검토·주 근무일·고칠 점 등)을 잃지 않음 */
       const del=[...new Set((ex.docsDel||[]).concat(e.docsDel||[]))];if(del.length)ex.docsDel=del;
       ex.docs=dkMerge(ex.docs,e.docs).filter(d=>!del.includes(d.id));if(!ex.docs.length)delete ex.docs;else if((e.docs||[]).some(d=>!(ex.docs||[]).some(x=>x.id===d.id&&x.chk>=2)))ex.docs.forEach(d=>{d.chk=0});
       if(e.ct&&(!ex.ct||(e.ct.cdate&&ex.ct.cdate&&e.ct.cdate>ex.ct.cdate))){ex.ct=e.ct;if(e.ctDoc)ex.ctDoc=e.ctDoc}
@@ -784,7 +792,7 @@ function render(){compSort();ctSeed83();ctFix88();telFix107();readFix134();otwFi
   const L=db.emps.filter(e=>(curC==='all'||e.cid===curC)&&(!e.leave||!$('#hideOut').checked||e.leave>=today()))
     .filter(e=>!q||[e.name,e.pos,e.dept,e.tel,e.tel2,(comp(e.cid)||{}).name,cFull(comp(e.cid))].join(' ').toLowerCase().includes(q))
     .sort((a,b)=>(a.hire||'9').localeCompare(b.hire||'9')||String(a.name).localeCompare(String(b.name),'ko'));
-  if(!L.length){$('#list').innerHTML='<div class="empty">'+(db.emps.length?'찾는 직원이 없습니다.':(window.SY&&SY.ready()&&!SY.on()?'<div class="syHint">다른 PC나 모바일 폰에서 넣은 직원이 여기 안 보이나요?<br>기록은 기기마다 따로 들어 있습니다. 직원을 넣은 기기와 <b>같은 기록</b>을 보려면 아래 단추를 누르세요.<br><button class="btn" style="background:#2b5fa8;font-size:17px;margin-top:6px" onclick="openSync()">☁ 다른 기기 기록과 같게 보기</button></div>':'')+'아직 직원이 없습니다.<br>[＋ 직원 넣기]를 눌러 회사·이름·입사일을 넣으면 연차유급휴가가 바로 계산됩니다.<br>저장 없이 계산만 하려면 [⚡ 빠른 계산]을 누르세요.')+'</div>';jobIdle();return}
+  if(!L.length){$('#list').innerHTML='<div class="empty">'+(!db.companies.length?'<div class="syHint" style="border-color:#1e6e5a">아직 회사가 없습니다. 먼저 회사 이름을 넣어 주세요.<br><button class="btn" onclick="addCompany()" style="font-size:17px;margin-top:6px">＋ 회사 이름 넣기</button></div>':'')+(db.emps.length?'찾는 직원이 없습니다.':(window.SY&&SY.ready()&&!SY.on()?'<div class="syHint">다른 PC나 모바일 폰에서 넣은 직원이 여기 안 보이나요?<br>기록은 기기마다 따로 들어 있습니다. 직원을 넣은 기기와 <b>같은 기록</b>을 보려면 아래 단추를 누르세요.<br><button class="btn" style="background:#2b5fa8;font-size:17px;margin-top:6px" onclick="openSync()">☁ 다른 기기 기록과 같게 보기</button></div>':'')+'아직 직원이 없습니다.<br>[＋ 직원 넣기]를 눌러 회사·이름·입사일을 넣으면 연차유급휴가가 바로 계산됩니다.<br>저장 없이 계산만 하려면 [⚡ 빠른 계산]을 누르세요.')+'</div>';jobIdle();return}
   const rows=L.map(e=>{const r=calcE(e);return {e,r}});
   const both=L.map(e=>calcBoth(e));
   const cell=(x,k,b)=>'<td class="num'+(b.best===k?' best':'')+'">'+n2(x.curGot)+'</td><td class="num left'+(x.live<0?' neg':'')+(b.best===k?' best':'')+'">'+n2(x.live)+'</td>';
@@ -892,7 +900,7 @@ function wdItems(e){const d=+e.wd||0,m=dayMin(e);const I=[];if(!d||m==null)retur
 function tmField(k,label,v){const none=/^l/.test(k)?'(점심 없음)':'(고르기)';return '<label data-tip="'+TM_TIP[k]+'">'+label+'<select data-f="'+k+'" class="'+(v?'':'ept')+'">'+tmOpts(v,none)+'</select></label>'}
 function field(k,label,val,extra,cls){return '<label class="'+(cls||'')+'">'+label+'<input data-f="'+k+'" value="'+esc(val==null?'':val)+'" '+(extra||'')+'></label>'}
 function dateField(k,label,val,tip){return '<label data-tip="'+esc(tip)+'">'+label+'<span class="dt"><input data-f="'+k+'" data-date="1" value="'+esc(val?AL.dot(AL.pd(val)):'')+'" placeholder="2025.03.05 또는 250305" inputmode="numeric"><button type="button" data-pick="'+k+'" title="달력에서 고르기">📅</button></span></label>'}
-function openEmp(id,isNew,preset){
+function openEmp(id,isNew,preset){if(!id&&!db.companies.length){toast("직원을 넣기 전에 먼저 회사 이름을 넣어 주세요",8000);addCompany();return}
   const e=id?emp(id):Object.assign({id:'e'+uid(),cid:curC!=='all'?curC:(db.companies[0]||{}).id,name:'',pos:'',dept:'',rrn:'',tel:'',hire:'',leave:'',uses:[],noMonths:[],lowYears:{},memo:''},preset||{});
   if(!e)return;curEmp=id||null;const draft=!id;
   const copts=db.companies.map(c=>'<option value="'+c.id+'"'+(c.id===e.cid?' selected':'')+'>'+esc(c.name+(c.full&&c.full!==c.name?' ('+c.full+')':''))+'</option>').join('');
@@ -1447,7 +1455,7 @@ $('#bSet').onclick=()=>openS('<h3>⚙ 설정</h3><div class="grid"><label class=
     if(n){toast(c.name+'에 직원이 '+n+'명 있어 지우지 않았습니다. 직원을 다른 회사로 옮기거나 먼저 지워 주세요',8000);return}
     change('회사 지움: '+c.name,()=>{db.companies=db.companies.filter(x=>x!==c)});closeS();toast(c.name+' 을(를) 지웠습니다')});
   $('#sWipe').onclick=()=>ask('모든 기록 지우기','지우려면 "모두 지우기"라고 써 주세요 (↶ 되돌리기로 살릴 수 있습니다)','',v=>{if(v!=='모두 지우기'){toast('글자가 달라 지우지 않았습니다');closeS();return}
-    change('이 기기 기록 모두 지움',()=>{const s=SEED();db.companies=s.companies;db.emps=[]});closeS();toast('모두 지웠습니다. ↶ 되돌리기로 살릴 수 있습니다',8000)})});
+    change('이 기기 기록 모두 지움',()=>{db.emps=[]});closeS();toast('모두 지웠습니다. ↶ 되돌리기로 살릴 수 있습니다',8000)})});
 $('#bRule').onclick=()=>openS('<h3>📘 계산 기준</h3><div class="note" style="font-size:15px;color:var(--ink);line-height:1.8">'+
  '1. 입사 첫해: 1개월 개근할 때마다 1일, 최대 11일 (근로기준법 60조 2항, 취업규칙 ②). 예) 2025.03.05 입사 → 2025.04.05에 1회차 1일 … 2026.02.05에 11회차 1일.<br>'+
  '2. 1년간 80% 이상 출근: 15일 (60조 1항, 취업규칙 ①). 1년을 다 채운 다음 날(입사 1주년 날) 생깁니다.<br>'+
@@ -1982,6 +1990,64 @@ async function pastCommit(){let go=pastRows.filter(r=>r.on);if(!go.length){toast
     if(db.photoH.length>3000)db.photoH.splice(0,db.photoH.length-3000)});
   pastRows=pastRows.filter(r=>!r.on);pastDraw();toast(n+'줄을 사용 내역에 넣었습니다'+(sk?' (이미 있거나 겹친 '+sk+'줄은 건너뜀)':'')+'. ↶ 되돌리기로 되돌릴 수 있습니다',9000)}
 $('#bPast').onclick=pastOpen;
+/* 0.168 관리자 비밀번호: 관리자 화면에 들어올 때 두 번 넣기, 틀린 횟수(1~10번)를 넘으면 정한 시간(1~10분) 동안 들어올 수 없음.
+   비밀번호 자체는 어디에도 저장하지 않고 PBKDF2 지문(db.set.adm)만 둡니다. 관리자 PC 전송을 켜면 다른 관리자 기기에도 같은 잠금이 걸립니다. */
+const ADM={};
+ADM.b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+ADM.hash=async(pw,s)=>{const salt=Uint8Array.from(atob(s),c=>c.charCodeAt(0));const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  return ADM.b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,256))};
+ADM.cfg=()=>db.set&&db.set.adm&&db.set.adm.h?db.set.adm:null;
+ADM.failG=()=>{try{return JSON.parse(localStorage.getItem('al_admfail')||'{}')||{}}catch(e){return {}}};
+ADM.failS=f=>{try{localStorage.setItem('al_admfail',JSON.stringify(f))}catch(e){}};
+ADM.ok=()=>{const a=ADM.cfg();if(!a)return true;try{return sessionStorage.getItem('al_unlk')===a.h}catch(e){return false}};
+ADM.botLeft=()=>{try{return Math.max(0,((JSON.parse(localStorage.getItem('al_rate_adm')||'{}')||{}).bot||0)-Date.now())}catch(e){return 0}};
+ADM.lockLeft=()=>{const f=ADM.failG();return Math.max(0,(f.until||0)-Date.now(),ADM.botLeft())};
+ADM.opts=(a,b,v,u)=>{let h='';for(let i=a;i<=b;i++)h+='<option value="'+i+'"'+(i===v?' selected':'')+'>'+i+u+'</option>';return h};
+/* 비밀번호 두 번 넣기 창 (잠금·연결 주소 공용). cfg={s,h,n,m}, done(true) */
+ADM.ask=function(cfg,title,note,done,full){const w=document.createElement('div');w.id=full?'admLock':'admAsk';
+  w.style.cssText='position:fixed;inset:0;z-index:99999;background:'+(full?'#1f3b57':'rgba(0,0,0,.55)')+';display:flex;align-items:center;justify-content:center;visibility:visible';
+  w.innerHTML='<div style="background:#fff;border-radius:14px;padding:20px;max-width:430px;width:92%;font-size:16px;line-height:1.6;box-shadow:0 8px 30px rgba(0,0,0,.35)"><h3 style="margin:0 0 8px">🔐 '+title+'</h3><div class="note" style="font-size:15px">'+note+'</div>'+
+   '<label style="display:block;margin-top:8px">관리자 비밀번호<input id="amP1" type="password" autocomplete="current-password" style="font-size:18px;width:100%;box-sizing:border-box"></label>'+
+   '<label style="display:block;margin-top:6px">한 번 더<input id="amP2" type="password" autocomplete="off" style="font-size:18px;width:100%;box-sizing:border-box"></label>'+
+   '<label style="font-size:14px"><input type="checkbox" id="amSee"> 비밀번호 보기</label><div id="amMsg" style="min-height:24px;color:#c0392b;font-weight:700;margin-top:6px"></div>'+
+   '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="amGo" style="font-size:17px;flex:1">🔓 들어가기</button>'+(full?'':'<button class="btn gray" id="amNo">취소</button>')+'</div></div>';
+  document.body.appendChild(w);const p1=w.querySelector('#amP1'),p2=w.querySelector('#amP2'),msg=w.querySelector('#amMsg'),go=w.querySelector('#amGo');
+  w.querySelector('#amSee').onchange=e=>{p1.type=p2.type=e.target.checked?'text':'password'};
+  if(!full)w.querySelector('#amNo').onclick=()=>{w.remove();done(false)};
+  let tm=null;const tick=()=>{const L=ADM.lockLeft();if(L>0){const s=Math.ceil(L/1000);msg.textContent=(ADM.botLeft()>0?'⛔ 사람이 할 수 없는 빠르기로 계속 시도해 기계 접근으로 보고 막았습니다. ':'⛔ 비밀번호를 '+cfg.n+'번 틀려 ')+Math.floor(s/60)+'분 '+(s%60)+'초 동안 들어올 수 없습니다';p1.disabled=p2.disabled=go.disabled=true}else{if(go.disabled){msg.textContent='';p1.disabled=p2.disabled=go.disabled=false;p1.focus()}}};
+  tick();tm=setInterval(tick,1000);setTimeout(()=>!p1.disabled&&p1.focus(),50);
+  const tryGo=async()=>{if(ADM.lockLeft()>0)return;if(AL.rate('adm')>0){tick();return}const a=p1.value,b=p2.value;if(!a||!b){msg.textContent='두 칸 모두 넣어 주세요';return}
+    go.disabled=true;go.textContent='확인 중…';let h='';try{h=await ADM.hash(a,cfg.s)}catch(e){}go.textContent='🔓 들어가기';go.disabled=false;
+    if(a===b&&h===cfg.h){ADM.failS({});clearInterval(tm);w.remove();done(true);return}
+    const f=ADM.failG();f.n=(f.n||0)+1;p1.value=p2.value='';
+    if(f.n>=cfg.n){f.n=0;f.until=Date.now()+cfg.m*60000;ADM.failS(f);tick()}else{ADM.failS(f);msg.textContent=(a!==b?'두 칸의 비밀번호가 서로 다릅니다':'비밀번호가 맞지 않습니다')+' ('+f.n+'/'+cfg.n+'번 틀림, '+cfg.n+'번 틀리면 '+cfg.m+'분 동안 막힘)';p1.focus()}};
+  go.onclick=tryGo;p2.onkeydown=e=>{if(e.key==='Enter')tryGo()};p1.onkeydown=e=>{if(e.key==='Enter')p2.focus()}};
+ADM.check=function(){const a=ADM.cfg();if(!a||ADM.ok()){document.body.classList.remove('admLocked');return}
+  if(document.getElementById('admLock'))return;document.body.classList.add('admLocked');
+  ADM.ask(a,'관리자 확인','연차유급휴가계산기 관리자 화면입니다. 관리자 비밀번호를 두 번 넣어 주세요.<br><b>직원은 이 화면에 들어올 수 없습니다.</b> 직원용 연차유급휴가신청서 주소를 따로 받으세요.',()=>{try{sessionStorage.setItem('al_unlk',a.h)}catch(e){}document.body.classList.remove('admLocked');try{render()}catch(e){}},true)};
+ADM.check();setInterval(ADM.check,1500);
+/* 비밀번호 정하기·바꾸기·끄기 (⚙ 설정 옆 [🔐 관리자 비밀번호]) */
+function openAdm(){const a=ADM.cfg();const n=a?a.n:5,m=a?a.m:10;
+  openS('<h3>🔐 관리자 비밀번호</h3><div class="sec"><div class="note" style="font-size:15px;line-height:1.7">관리자 화면(직원 기록, 관리자 PC에 전송하기 포함)에 들어올 때마다 이 비밀번호를 <b>두 번</b> 넣어야 합니다. 직원이 관리자 주소나 연결 주소를 받더라도 이 비밀번호 없이는 들어올 수 없습니다.<br>정해 둔 횟수만큼 틀리면 정해 둔 시간 동안 아무도 넣을 수 없습니다.<br>관리자 PC에 전송하기를 켜 두면 다른 관리자 PC·모바일 폰에도 같은 비밀번호가 걸립니다.<br><b class="neg">비밀번호를 잊으면 들어올 수 없습니다. 종이에 적어 안전한 곳에 두십시오.</b></div>'+
+   '<div style="margin:6px 0;font-size:16px">지금: <b>'+(a?'켜짐 ('+a.n+'번 틀리면 '+a.m+'분 막힘)':'꺼짐')+'</b></div>'+
+   (a?'<label style="font-size:16px">지금 비밀번호<input id="adOld" type="password" autocomplete="current-password" style="font-size:18px;width:100%"></label>':'')+
+   '<label style="font-size:16px">'+(a?'새 비밀번호 (바꾸지 않으려면 비워 두기)':'새 비밀번호 (4자 이상)')+'<input id="adP1" type="password" autocomplete="new-password" style="font-size:18px;width:100%"></label>'+
+   '<label style="font-size:16px">새 비밀번호 한 번 더<input id="adP2" type="password" autocomplete="new-password" style="font-size:18px;width:100%"></label>'+
+   '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:16px"><label data-tip="비밀번호를 이 횟수만큼 틀리면 아래 시간 동안 막습니다.">틀린 횟수 <select id="adN" style="font-size:17px">'+ADM.opts(1,10,n,'번')+'</select></label><span>틀리면</span><label data-tip="막히는 시간입니다. 시간이 지나면 다시 넣을 수 있습니다.">잠금 시간 <select id="adM" style="font-size:17px">'+ADM.opts(1,10,m,'분')+'</select></label><span>동안 들어올 수 없음</span></div>'+
+   '<label style="font-size:14px"><input type="checkbox" id="adSee"> 비밀번호 보기</label>'+
+   '<div class="foot" style="flex-wrap:wrap"><button class="btn" id="adGo" style="font-size:17px">💾 저장</button>'+(a?'<button class="btn gray" id="adOff">비밀번호 끄기</button>':'')+'</div></div>',
+   ()=>{$('#adSee').onchange=e=>{['#adOld','#adP1','#adP2'].forEach(k=>{const x=$(k);if(x)x.type=e.target.checked?'text':'password'})};
+    const need=async()=>{if(!a)return true;if(AL.rate('adm')>0){toast('너무 빠르게 여러 번 시도해 기계 접근으로 보고 60분 동안 막았습니다',9000);return false}const o=$('#adOld').value;if(!o){toast('지금 비밀번호를 넣어 주세요',6000);return false}if(ADM.lockLeft()>0){toast('비밀번호를 여러 번 틀려 잠시 막혀 있습니다',8000);return false}
+      if(await ADM.hash(o,a.s)!==a.h){const f=ADM.failG();f.n=(f.n||0)+1;if(f.n>=a.n){f.n=0;f.until=Date.now()+a.m*60000}ADM.failS(f);toast('지금 비밀번호가 맞지 않습니다',7000);return false}return true};
+    $('#adGo').onclick=async()=>{const p1=$('#adP1').value,p2=$('#adP2').value,N=+$('#adN').value,M=+$('#adM').value;
+      if(!a&&(p1.length<4)){toast('새 비밀번호를 4자 이상 넣어 주세요',6000);return}
+      if(p1&&p1.length<4){toast('새 비밀번호는 4자 이상입니다',6000);return}if(p1!==p2){toast('새 비밀번호 두 칸이 서로 다릅니다',6000);return}
+      if(!await need())return;let c=Object.assign({},a||{});
+      if(p1){const s=ADM.b64(crypto.getRandomValues(new Uint8Array(16)));c.s=s;c.h=await ADM.hash(p1,s)}
+      c.n=N;c.m=M;c.at=new Date().toISOString();db.set.adm=c;try{sessionStorage.setItem('al_unlk',c.h)}catch(e){}ADM.failS({});
+      save('관리자 비밀번호 '+(a?(p1?'바꿈':'잠금 횟수·시간 바꿈'):'정함')+' ('+N+'번 틀리면 '+M+'분 막힘)');closeS();toast('✔ 관리자 비밀번호를 저장했습니다. 다음에 열 때부터 두 번 넣어야 들어옵니다',9000)};
+    if(a)$('#adOff').onclick=async()=>{if(!await need())return;if(!confirm('관리자 비밀번호를 끌까요? 그러면 주소만 있으면 누구나 관리자 화면에 들어올 수 있습니다.'))return;delete db.set.adm;db.set.admOffAt=new Date().toISOString();save('관리자 비밀번호 끔');closeS();toast('관리자 비밀번호를 껐습니다',8000)}})}
+$('#bAdm').onclick=openAdm;
 if(window.SY)SY.boot();
 window.ALAPP={db:()=>db,render,openEmp,calcE,openReqs,reqTake,pastOpen,pastFiles,pastRows:()=>pastRows};
 </script>

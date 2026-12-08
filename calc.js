@@ -257,6 +257,12 @@ function autoDash(root,sel){root.addEventListener('focusout',ev=>{const t=ev.tar
 function rrnBad(v){const d=String(v||'').replace(/\D/g,'');if(!d)return '';if(d.length!==13)return '13자리가 아닙니다 ('+d.length+'자리)';const g=+d[6];if(g<1||g>8)return '7번째 숫자(성별)는 1~8이어야 합니다';
   const c=g<=2||g===5||g===6?1900:2000;const y=c+ +d.slice(0,2),m=+d.slice(2,4),dd=+d.slice(4,6);const t=new Date(Date.UTC(y,m-1,dd));if(m<1||m>12||t.getUTCMonth()!==m-1||t.getUTCDate()!==dd)return '생년월일 '+d.slice(0,6)+'은(는) 없는 날짜입니다';
   if(t>new Date())return '생년월일이 오늘보다 뒤입니다';return ''}
-const api={ctDate,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
+/* 0.169 기계 접근 막기 (대표님 모든 프로그램 규칙): 비밀번호 같은 시도를 사람이 할 수 없는 빠르기(1초에 5번 이상, 1분에 30번 이상)로 하면 그 기기에서 60분 동안 아예 막음.
+   key마다 따로 셉니다. 반환: 막힌 남은 ms (0이면 통과). 시도할 때마다 부릅니다. */
+function rate(key){const K='al_rate_'+key,now=Date.now();let o={};try{o=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
+  if((o.bot||0)>now)return o.bot-now;const t=(o.t||[]).filter(x=>now-x<60000);t.push(now);o.t=t.slice(-100);
+  const sec=t.filter(x=>now-x<1000).length;if(sec>=5||t.length>=30){o.bot=now+3600000;o.t=[]}
+  try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}return (o.bot||0)>now?o.bot-now:0}
+const api={rate,ctDate,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;
 })(this);

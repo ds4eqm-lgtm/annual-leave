@@ -72,7 +72,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.164</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.169</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -158,10 +158,10 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 </div>
 <div id="toast"><span id="toastT"></span><button id="toastX">닫기</button></div>
 <div id="tip"><div class="b" id="tipB"></div><div class="f"><button id="tipCopy">복사</button><button id="tipNo">오늘 더 이상 보지 않기</button><button id="tipX">닫기</button></div></div>
-<script src="calc.js?v=164"></script>
-<script src="scpick.js?v=164"></script>
+<script src="calc.js?v=169"></script>
+<script src="scpick.js?v=169"></script>
 <script>
-const VER='0.164',ICON_V='1';
+const VER='0.169',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -231,7 +231,9 @@ if(KEY&&/오늘\s*까세/.test(KEY.c||'')){const t=$('#apCeo');if(t)t.textConten
   w.innerHTML='<b id="rrnF" style="font-size:16px;letter-spacing:1px">'+KEY.rf.replace(/[<&]/g,'')+'</b><input id="fRrnB" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="나머지 6자리 (비밀번호)" style="flex:1;min-width:120px">';
   R0.after(w);L.dataset.tip='본인 확인입니다. 주민등록번호 뒷자리 첫 숫자 다음의 나머지 6자리를 비밀번호처럼 넣어 주세요.&#10;맞으면 뒷자리는 별표(******)로 가려 보이고, 이름·부서·직책·입사일·연락처는 관리자 기록대로 채워져 있습니다.';
   const B=$('#fRrnB');B.oninput=()=>{const v=B.value.replace(/\D/g,'').slice(0,6);B.value=v;R0.value=v.length===6?KEY.rf+v:'';
-    if(v.length===6){if(rrnH(R0.value)===RS.rh){w.innerHTML='<b style="font-size:16px;letter-spacing:1px">'+KEY.rf.replace(/[<&]/g,'')+'******</b><span class="tag" style="background:#e3f4ec;color:#1e6e5a;padding:2px 8px;border-radius:8px">✔ 본인 확인됨</span>';try{toast('본인 확인이 끝났습니다. 다른 칸은 관리자 기록대로 채워져 있습니다',6000)}catch(e){}}else{B.style.outline='2px solid #c0392b';try{toast('비밀번호(주민등록번호 나머지 6자리)가 맞지 않습니다',6000)}catch(e){}}}
+    if(v.length===6){const bl=AL.rate('rrn'),fk='al_rrnfail',now=Date.now();let F={};try{F=JSON.parse(localStorage.getItem(fk)||'{}')||{}}catch(e){}
+      const left=Math.max(bl,(F.until||0)-now);if(left>0){B.value='';R0.value='';B.style.outline='2px solid #c0392b';try{toast((bl>0?'너무 빠르게 여러 번 넣어 기계 접근으로 보고 막았습니다. ':'비밀번호를 5번 틀렸습니다. ')+Math.ceil(left/60000)+'분 뒤에 다시 넣어 주세요',9000)}catch(e){}return}
+      if(rrnH(R0.value)===RS.rh){try{localStorage.removeItem(fk)}catch(e){}w.innerHTML='<b style="font-size:16px;letter-spacing:1px">'+KEY.rf.replace(/[<&]/g,'')+'******</b><span class="tag" style="background:#e3f4ec;color:#1e6e5a;padding:2px 8px;border-radius:8px">✔ 본인 확인됨</span>';try{toast('본인 확인이 끝났습니다. 다른 칸은 관리자 기록대로 채워져 있습니다',6000)}catch(e){}}else{F.n=(F.n||0)+1;if(F.n>=5){F.n=0;F.until=now+600000}try{localStorage.setItem(fk,JSON.stringify(F))}catch(e){}B.style.outline='2px solid #c0392b';try{toast('비밀번호(주민등록번호 나머지 6자리)가 맞지 않습니다'+(F.until>now?'. 5번 틀려 10분 동안 막힙니다':' ('+F.n+'/5번 틀림, 5번 틀리면 10분 동안 막힘)'),7000)}catch(e){}}}
     R0.dispatchEvent(new Event('input'))};
   const g0=gate;window.gate=gate=function(){const r=g0.apply(this,arguments);const b=$('#fRrnB');if(b&&!b.closest('body'))return r;if(b)b.style.outline=R0.style.outline;return r}})();
 const SEQ=['fN','fRrn','fDp','fP','fHd','fT','fK','fF','fE','fD','fR','fM']; /* 0.100 구분을 먼저 고를 수 있게 (회사 지정 연차유급휴가는 회사 쉬는 날도 됨) */
