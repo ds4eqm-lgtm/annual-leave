@@ -72,7 +72,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.145</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.147</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -158,10 +158,10 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 </div>
 <div id="toast"><span id="toastT"></span><button id="toastX">닫기</button></div>
 <div id="tip"><div class="b" id="tipB"></div><div class="f"><button id="tipCopy">복사</button><button id="tipNo">오늘 더 이상 보지 않기</button><button id="tipX">닫기</button></div></div>
-<script src="calc.js?v=145"></script>
-<script src="scpick.js?v=145"></script>
+<script src="calc.js?v=147"></script>
+<script src="scpick.js?v=147"></script>
 <script>
-const VER='0.145',ICON_V='1';
+const VER='0.147',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
