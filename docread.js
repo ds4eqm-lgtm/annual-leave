@@ -69,7 +69,12 @@ const LAB={name:'성\\s*명|이\\s*름|근로자\\s*명|사원\\s*명',company:'
   rrn:'주\\s*민\\s*(?:등\\s*록\\s*)?번\\s*호',birth:'생\\s*년\\s*월\\s*일',dept:'부\\s*서(?:\\s*명)?|소\\s*속\\s*부\\s*서',tel:'연\\s*락\\s*처|전\\s*화(?:\\s*번\\s*호)?|휴\\s*대\\s*(?:폰|전\\s*화)|핸\\s*드\\s*폰|H\\.?P',
   addr:'주\\s*소',pos:'직\\s*위|직\\s*급|직\\s*책',job:'업\\s*무\\s*의?\\s*내\\s*용|담\\s*당\\s*업\\s*무|업\\s*무|직\\s*종',place:'근\\s*무\\s*장\\s*소',ceo:'대\\s*표\\s*자|대\\s*표\\s*이\\s*사'};
 const STOP='(?=\\s*(?:\\||\\(\\s*서\\s*명|\\(\\s*인\\s*\\)|\\n|'+Object.keys(LAB).filter(k=>k!=='job'&&k!=='place').map(k=>LAB[k]).join('|')+'|$))';
-function val(t,key){const re=new RegExp('(?:'+LAB[key]+')(?!\\s*(?:수\\s*당|급\\s*여|비|금\\s*액))\\s*(?:\\([^)]{0,8}\\))?\\s*(?:\\|\\s*)?[:：]?\\s*([^\\n|]*?)'+STOP,'g');let m,out=[];while((m=re.exec(t))){const v=m[1].replace(/[_＿]{2,}/g,'').replace(/\s+/g,' ').trim();if(v)out.push(v);if(re.lastIndex===m.index)re.lastIndex++}return out}
+/* 0.134 써진 그대로만: ① 이름표 앞에 한글이 붙어 있으면 이름표가 아님 (퇴직급여보장법의 '직급' 등) ② 이름표와 값 사이에서 줄을 넘지 않음 (칸이 비면 다음 줄 '제 1 조 …'를 읽던 문제) ③ 값 모양 검사 (okVal) */
+function okVal(key,v){v=String(v||'').trim();if(!v)return false;if(/^제\s*\d+\s*조|[\[\]【】]|(?:한다|된다|따른다|있다|없다)\.?$|다\.$/.test(v))return false;
+  if(key==='addr')return v.length>=6&&/[가-힣]+(?:시|도|구|군|읍|면|동|리|로|길)(?:\s|\d|$)/.test(v);
+  if(key==='pos'||key==='dept')return v.length<=12&&!/법|규정|조항|정하는|에서|으로|에게/.test(v);
+  return true}
+function val(t,key){const re=new RegExp('(?<![가-힣])(?:'+LAB[key]+')(?!\\s*(?:수\\s*당|급\\s*여|비|금\\s*액))[ \\t]*(?:\\([^)\\n]{0,8}\\))?[ \\t]*(?:\\|[ \\t]*)?[:：]?[ \\t]*([^\\n|]*?)'+STOP,'g');let m,out=[];while((m=re.exec(t))){const v=m[1].replace(/[_＿]{2,}/g,'').replace(/\s+/g,' ').trim();if(v&&okVal(key,v))out.push(v);if(re.lastIndex===m.index)re.lastIndex++}return out}
 function dateOf(s){if(!s)return '';let m=String(s).match(/(\d{4})\s*[년.\-\/]\s*(\d{1,2})\s*[월.\-\/]\s*(\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
   m=String(s).match(/\b(\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})\b/);if(m)return '20'+m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');return ''}
 const DATE_RE='(\\d{4}\\s*[년.\\-/]\\s*\\d{1,2}\\s*[월.\\-/]\\s*\\d{1,2}\\s*일?)';
@@ -86,7 +91,7 @@ function parse(raw){
   /* 이름 */
   out.name=cleanName(pick(val(worker,'name')))||cleanName((t.match(/([가-힣]{2,5})\s*\(\s*이하\s*["“'‘]?\s*(?:근로자|을)/)||[])[1])||cleanName((t.match(/근\s*로\s*자\s*[:：]\s*([가-힣]{2,5})/)||[])[1])||cleanName(pick(val(t,'name')));
   /* 회사 */
-  out.company=(pick(val(employer,'company'))||(t.match(/([^\s(]{2,30})\s*\(\s*이하\s*["“'‘]?\s*(?:사업주|회사|사용자|갑)/)||[])[1]||'').replace(/^[(（]|[)）]$/g,'').replace(/\(?전\s*화.*$/,'').trim();
+  out.company=(pick(val(employer,'company'))||(t.match(/([^\s(]{2,30})\s*\(\s*이하\s*["“'‘]?\s*(?:사업주|회사|사용자|갑)/)||[])[1]||'').replace(/^[(（]|[)）]$/g,'').replace(/\(?전\s*화.*$/,'').replace(/\s*[(（]\s*$/,'').trim();
   out.ceo=cleanName(pick(val(employer,'ceo')));
   /* 주민번호 */
   const rr=(worker.match(/\d{6}\s*-\s*[1-8]\d{6}/)||t.match(/\d{6}\s*-\s*[1-8]\d{6}/)||[])[0];if(rr)out.rrn=rr.replace(/\D/g,'');
@@ -128,5 +133,5 @@ function parse(raw){
   /* 0.91: 1950년 전이나 2년 뒤 날짜는 잘못 읽은 것 → 비움 */const yOk=d=>{const y=+String(d).slice(0,4);return y>=1950&&y<=new Date().getFullYear()+2};if(out.hire&&!yOk(out.hire))out.hire='';if(out.end&&!yOk(out.end))out.end='';
   out.found=['name','company','rrn','tel','addr','hire','pos','monthly','ws'].filter(k=>out[k]);
   return out}
-root.DR={kind,text,parse,need,lay:()=>DRlay};
+root.DR={kind,text,parse,need,okVal,lay:()=>DRlay};
 })(this);

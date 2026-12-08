@@ -148,7 +148,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.133</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.134</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -209,14 +209,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=133"></script>
-<script src="scpick.js?v=133"></script>
-<script src="sync_cfg.js?v=133"></script>
-<script src="sync.js?v=133"></script>
-<script src="lawcheck.js?v=133"></script>
+<script src="calc.js?v=134"></script>
+<script src="scpick.js?v=134"></script>
+<script src="sync_cfg.js?v=134"></script>
+<script src="sync.js?v=134"></script>
+<script src="lawcheck.js?v=134"></script>
 <script>
 'use strict';
-const VER='0.133',ICON_V='1';
+const VER='0.134',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -457,16 +457,17 @@ function dkHtml(e){const L=e.docs||[];const me=dkDev();
 /* 0.120 넣은 순서와 상관없이 늘 가장 새 계약서로 법 규정 검토: 이 기기에 보관한 원본(읽은 글)을 다시 열어 계약일을 견주고 가장 새 것을 기준으로 삼음 */
 function yearOfName(n){const m=String(n||'').match(/((?:19|20)\d{2})\s*년/)||String(n||'').match(/(?:^|[^\d])((?:19|20)\d{2})(?:[^\d]|$)/);return m?m[1]+'-01-01':''}
 function cdOf(t,n){const a=AL.ctDate(t),y=yearOfName(n);if(!a)return y;if(y&&a.slice(0,4)<y.slice(0,4))return y;return a}
-function ctNeedRe(e){const me=dkDev();const L=(e.docs||[]).filter(d=>d.dev===me);return L.length>0&&!!dkPw()&&(!e.ctDoc||L.some(d=>(d.chk||0)<3))}
+function ctNeedRe(e){const me=dkDev();const L=(e.docs||[]).filter(d=>d.dev===me);return L.length>0&&!!dkPw()&&(!e.ctDoc||L.some(d=>(d.chk||0)<4))}
 async function ctRecheck(e,quiet){const me=dkDev(),pw=dkPw();const L=(e.docs||[]).filter(d=>d.dev===me);if(!L.length||!pw)return false;
   try{await loadDR()}catch(x){return false}const C=[];const lay0=DR.lay;DR.lay=()=>null;
   try{for(const d of L){let r;try{r=await dkTx('readonly',s=>s.get(d.id))}catch(x){r=null}if(!r)continue;let txt='';try{txt=new TextDecoder().decode(await dkDec(pw,r.t))}catch(x){continue}
-    const f={name:r.name,_path:r.path||r.name};let pp;try{pp=docPerson(DR.parse(txt),f,txt)}catch(x){continue}
+    const f={name:r.name,_path:r.path||r.name};let lay=null;if(/\.pdf$/i.test(r.name)){try{const bf=await dkDec(pw,r.f);await DR.text(new File([bf],r.name));lay=DR.lay()}catch(x){lay=null}}DR.lay=()=>lay;let pp;try{pp=docPerson(DR.parse(txt),f,txt)}catch(x){continue}finally{DR.lay=()=>null}
     const cd=cdOf(txt,r.name);if(pp.ct){pp.ct.cdate=cd;pp.ct.doc=d.id;pp.ct.file=r.path||r.name;pp.ct.at=d.at||pp.ct.at}C.push({d,p:pp,cd})}}finally{DR.lay=lay0}
-  L.forEach(d=>{const c=C.find(x=>x.d===d);if(c&&c.cd)d.cdate=c.cd;d.chk=3});
+  L.forEach(d=>{const c=C.find(x=>x.d===d);if(c&&c.cd)d.cdate=c.cd;d.chk=4});
   const W=C.filter(x=>x.p.ct&&x.p.ct.pay).sort((a,b)=>(a.cd&&b.cd?String(b.cd).localeCompare(String(a.cd)):ctAmt(b.p.ct)-ctAmt(a.p.ct))||String(b.d.at||'').localeCompare(String(a.d.at||'')));
   if(!W.length){save();return false}const best=W[0];best.p.ct.byAmt=W.length>1&&(!best.cd||W.some(x=>x!==best&&!x.cd));
   if(hireCheckFrom(e,best.p,best.d.name))save(e.name+' 입사일 계약서와 견줌');
+  /* 0.134 고친 읽기로 다시 읽어 빈 칸만 채움 (이미 적힌 값은 건드리지 않음) */{const F=[];['pos','dept','addr','tel','tel2'].forEach(k=>{const v=best.p[k];if(v&&!e[k]&&!badRead(k,v)){e[k]=v;F.push(k)}});if(F.length)save(e.name+' 계약서에서 빈 칸 '+F.length+'개 채움')}
   if(e.ctDoc===best.d.id&&e.ct&&e.ct.doc===best.d.id){if(!!e.ct.byAmt!==!!best.p.ct.byAmt)e.ct.byAmt=best.p.ct.byAmt;save();return false}
   const old=e.ct,diff=old?ctDiff(old,best.p.ct):[];
   change(e.name+' 근로계약서: 가장 새 계약서'+(best.cd?'(계약일 '+best.cd+')':'')+'로 법 규정 검토 다시 함'+(diff.length?' · '+diff.join(', '):''),()=>{
@@ -516,26 +517,37 @@ async function xlView(buf){await loadDR();await DR.need('zip');await loadXlsx();
     const sx=await X('xl/'+tg);if(!sx)continue;const W=wb.Sheets[nm]||{};const ref=W['!ref'];if(!ref)continue;let R=XLSX.utils.decode_range(ref);
     if(PA[si]){try{const pa=PA[si].split(',')[0].replace(/^.*!/,'').replace(/\$/g,'');R=XLSX.utils.decode_range(pa.includes(':')?pa:pa+':'+pa)}catch(x){}}
     if(R.e.r-R.s.r>400)R.e.r=R.s.r+400;if(R.e.c-R.s.c>60)R.e.c=R.s.c+60;
-    const dW=+(a(q(sx,'sheetFormatPr')[0],'defaultColWidth')||8.43),dH=+(a(q(sx,'sheetFormatPr')[0],'defaultRowHeight')||15);
+    const sfp=q(sx,'sheetFormatPr')[0],dW0=+(a(sfp,'defaultColWidth')||0),dH=+(a(q(sx,'sheetFormatPr')[0],'defaultRowHeight')||15);
+    const f0=fonts[0]||{sz:11,n:''};const MDW=/맑은|malgun/i.test(f0.n)?Math.round(f0.sz*8/11):/굴림|돋움|바탕|gulim|dotum|batang/i.test(f0.n)?Math.round(f0.sz*7.5/11):Math.round((f0.sz||11)*7/11);
+    const dW=dW0||(+(a(sfp,'baseColWidth')||8)+5/MDW);
     const cw=[],ch={},rh={},hr={};q(sx,'col').forEach(c=>{for(let i=+a(c,'min');i<=+a(c,'max');i++){cw[i-1]=a(c,'hidden')==='1'?0:+(a(c,'width')||dW)}});
     q(sx,'row').forEach(r=>{const i=+a(r,'r')-1;if(a(r,'ht'))rh[i]=+a(r,'ht');if(a(r,'hidden')==='1')hr[i]=1});
     const cs={};q(sx,'c').forEach(c=>{cs[a(c,'r')]=+(a(c,'s')||0)});
     const mg={},skip={};q(sx,'mergeCell').forEach(m=>{const g=XLSX.utils.decode_range(a(m,'ref'));mg[g.s.r+','+g.s.c]=g;for(let r=g.s.r;r<=g.e.r;r++)for(let c=g.s.c;c<=g.e.c;c++)if(r!==g.s.r||c!==g.s.c)skip[r+','+c]=1});
-    const px=w=>Math.round(w*7+5);let tw=0;let h='<table class="xlv" style="border-collapse:collapse;table-layout:fixed;font-family:\'Malgun Gothic\',\'맑은 고딕\',sans-serif"><colgroup>';
+    /* 0.134 엑셀과 똑같이: ① 열 너비 = 기본 글꼴의 숫자 폭(MDW)으로 (맑은 고딕 11pt = 8px, Calibri 11pt = 7px; 전에는 늘 7px로 잡아 칸이 좁아져 글이 삐져나왔음) ② 숨긴 행이 낀 병합 칸은 보이는 행만 세어 rowspan (전에는 숨긴 행까지 세어 아래 칸들이 옆으로 밀림) ③ 인쇄 영역 밖에서 시작·끝나는 병합 칸도 잘라서 그림 ④ 행 높이 고정, 넘치는 글은 엑셀처럼 칸 안에서 잘림 ⑤ 글꼴은 엑셀 칸 글꼴 그대로 */
+const px=w=>Math.trunc(((256*w+Math.trunc(128/MDW))/256)*MDW);let tw=0;let h='<table class="xlv" style="border-collapse:collapse;table-layout:fixed;font-family:\'Malgun Gothic\',\'맑은 고딕\',sans-serif"><colgroup>';
     const CP=[];for(let c=R.s.c;c<=R.e.c;c++){const w=cw[c]==null?dW:cw[c];const p=w?px(w):0;CP[c]=p;tw+=p;h+='<col style="width:'+p+'px">'}h+='</colgroup>';
-    for(let r=R.s.r;r<=R.e.r;r++){if(hr[r])continue;const ht=Math.round((rh[r]||dH)*4/3);h+='<tr style="height:'+ht+'px">';
-      for(let c=R.s.c;c<=R.e.c;c++){const k=r+','+c;if(skip[k])continue;const ad=XLSX.utils.encode_cell({r,c});const cell=W[ad];const x=xfs[cs[ad]||0]||{};const f=fonts[x.f]||{};let bd=Object.assign({},borders[x.b]||{});
-        let span='';const g=mg[k];if(g){const rs=g.e.r-g.s.r+1,cl=g.e.c-g.s.c+1;if(rs>1)span+=' rowspan="'+rs+'"';if(cl>1)span+=' colspan="'+cl+'"';
+    const RH=r=>hr[r]?0:Math.round((rh[r]||dH)*4/3);
+    /* 병합 칸을 보이는 범위로 자르고, 숨긴 행은 빼고 셈 */
+    const mg2={},skip2={};Object.values(mg).forEach(g=>{const s0=Math.max(g.s.r,R.s.r),e0=Math.min(g.e.r,R.e.r),s1=Math.max(g.s.c,R.s.c),e1=Math.min(g.e.c,R.e.c);if(s0>e0||s1>e1)return;
+      let ar=-1;for(let r=s0;r<=e0;r++)if(!hr[r]){ar=r;break}if(ar<0)return;let rs=0,hp=0;for(let r=s0;r<=e0;r++)if(!hr[r]){rs++;hp+=RH(r)}
+      mg2[ar+','+s1]={g,rs,cl:e1-s1+1,hp,wp:CP.slice(s1,e1+1).reduce((x,y)=>x+(y||0),0)};for(let r=s0;r<=e0;r++)for(let c=s1;c<=e1;c++)if(r!==ar||c!==s1)skip2[r+','+c]=1});
+    for(let r=R.s.r;r<=R.e.r;r++){if(hr[r])continue;const ht=RH(r);h+='<tr style="height:'+ht+'px">';
+      for(let c=R.s.c;c<=R.e.c;c++){const k=r+','+c;if(skip2[k])continue;const M=mg2[k],g=M&&M.g;const ad=XLSX.utils.encode_cell(g?{r:g.s.r,c:g.s.c}:{r,c});const cell=W[ad];const x=xfs[cs[ad]||0]||{};const f=fonts[x.f]||{};let bd=Object.assign({},borders[x.b]||{});
+        let span='';if(g){if(M.rs>1)span+=' rowspan="'+M.rs+'"';if(M.cl>1)span+=' colspan="'+M.cl+'"';
           const xe=xfs[cs[XLSX.utils.encode_cell({r:g.e.r,c:g.e.c})]||0]||{};const be=borders[xe.b]||{};if(be.right)bd.right=be.right;if(be.bottom)bd.bottom=be.bottom}
         const isNum=cell&&cell.t==='n';const ha=x.h==='centerContinuous'?'center':(x.h||(isNum?'right':'left'));
-        const css='padding:0 2px;overflow:hidden;font-size:'+(f.sz||11)+'pt;'+(f.b?'font-weight:700;':'')+(f.i?'font-style:italic;':'')+(f.u?'text-decoration:underline;':'')+(f.c?'color:'+f.c+';':'')+(fills[x.fi]?'background:'+fills[x.fi]+';':'')+'text-align:'+(ha==='general'?(isNum?'right':'left'):ha==='distributed'||ha==='justify'?'justify':ha)+';vertical-align:'+(x.v==='center'?'middle':x.v==='top'?'top':'bottom')+';white-space:'+(x.w?'pre-wrap':'pre')+';'+
+        const fam=(f.n?"'"+f.n.replace(/'/g,'')+"',":'')+"'Malgun Gothic','맑은 고딕',sans-serif";
+        const css='padding:0;overflow:hidden;font-family:'+fam+';font-size:'+(f.sz||11)+'pt;line-height:1.2;'+(f.b?'font-weight:700;':'')+(f.i?'font-style:italic;':'')+(f.u?'text-decoration:underline;':'')+(f.c?'color:'+f.c+';':'')+(fills[x.fi]?'background:'+fills[x.fi]+';':'')+'text-align:'+(ha==='general'?(isNum?'right':'left'):ha==='distributed'||ha==='justify'?'justify':ha)+';vertical-align:'+(x.v==='center'?'middle':x.v==='top'?'top':'bottom')+';'+
           ['left','right','top','bottom'].map(s=>bd[s]?'border-'+s+':'+bd[s]+';':'').join('');
         const v=cell?(cell.w!=null?cell.w:cell.v!=null?String(cell.v):''):'';
-        /* 0.130 엑셀처럼 글이 오른쪽 빈 칸으로 넘쳐 보이게 (줄바꿈·병합 칸이 아니고 왼쪽/일반 맞춤 글자일 때, 다음 글자 있는 칸 앞까지) */
-        const empty=(rr,cc)=>{if(skip[rr+','+cc]||mg[rr+','+cc])return false;const z=W[XLSX.utils.encode_cell({r:rr,c:cc})];return !z||z.v==null||String(z.v).trim()===''};
-        if(v&&!g&&!x.w&&!isNum&&(ha==='left'||ha==='general'||!x.h)){let wpx=CP[c]||0,cc=c+1;while(cc<=R.e.c&&empty(r,cc)){wpx+=CP[cc]||0;cc++}if(cc>R.e.c)wpx+=300;
-          if(wpx>(CP[c]||0)){h+='<td'+span+' style="'+css.replace('overflow:hidden;','overflow:visible;')+'position:relative"><div style="width:'+wpx+'px;overflow:hidden;white-space:pre;position:relative;z-index:1">'+esc(v)+'</div></td>';continue}}
-        h+='<td'+span+' style="'+css+'">'+esc(v)+'</td>'}
+        const hp=g?M.hp:ht,wp=g?M.wp:(CP[c]||0);const jc=x.v==='center'?'center':x.v==='top'?'flex-start':'flex-end';
+        const box=(w,ov)=>'<div style="height:'+Math.max(hp-1,0)+'px;width:'+w+'px;max-width:'+w+'px;overflow:hidden;display:flex;flex-direction:column;justify-content:'+jc+';white-space:'+(x.w?'pre-wrap':'pre')+';word-break:keep-all;overflow-wrap:anywhere;padding:0 2px;box-sizing:border-box'+(ov?';position:relative;z-index:1':'')+'"><div>'+esc(v)+'</div></div>';
+        /* 0.130 엑셀처럼 글이 오른쪽 빈 칸으로 넘쳐 보이게 (줄바꿈·병합 칸이 아니고 왼쪽/일반 맞춤 글자일 때, 다음 글자 있는 칸 앞까지, 표 끝에서는 엑셀 화면처럼 계속) */
+        const empty=(rr,cc)=>{if(skip2[rr+','+cc]||mg2[rr+','+cc])return false;const z=W[XLSX.utils.encode_cell({r:rr,c:cc})];return !z||z.v==null||String(z.v).trim()===''};
+        if(v&&!g&&!x.w&&!isNum&&(ha==='left'||ha==='general'||!x.h)){let wpx=CP[c]||0,cc=c+1;while(cc<=R.e.c&&empty(r,cc)){wpx+=CP[cc]||0;cc++}if(cc>R.e.c)wpx+=400;
+          if(wpx>(CP[c]||0)){h+='<td'+span+' style="'+css.replace('overflow:hidden;','overflow:visible;')+'">'+box(wpx,1)+'</td>';continue}}
+        h+='<td'+span+' style="'+css+'">'+(v?box(wp):'')+'</td>'}
       h+='</tr>'}
     h+='</table>';h=h.replace('<table class="xlv" style="','<table class="xlv" style="width:'+tw+'px;');out.push({name:nm,html:h,w:tw})}
   out.sort((x,y)=>(/계약/.test(y.name)?1:0)-(/계약/.test(x.name)?1:0));
@@ -547,21 +559,23 @@ async function dkView(e,d){if(!d)return;const pw=await dkAsk('계약서를 보�
   const ext=(r.name.split('.').pop()||'').toLowerCase();const mime={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp'}[ext]||r.type||'application/octet-stream';
   const url=URL.createObjectURL(new Blob([buf],{type:mime}));
   const lab={name:'이름',rrn:'주민등록번호',pos:'직위',dept:'부서',hire:'입사일',tel:'전화번호',tel2:'개인 연락처',addr:'주소',ws:'출근',we:'퇴근',ls:'점심 시작',le:'점심 끝'};
-  let pp=null;try{await loadDR();const l0=DR.lay;DR.lay=()=>null;try{pp=docPerson(DR.parse(txt),{name:r.name,_path:r.path||r.name},txt)}finally{DR.lay=l0}}catch(x){pp=null}
+  let pp=null;try{await loadDR();let lay=null;if(ext==='pdf'){try{await DR.text(new File([buf],r.name));lay=DR.lay()}catch(x){lay=null}}const l0=DR.lay;DR.lay=()=>lay;try{pp=docPerson(DR.parse(txt),{name:r.name,_path:r.path||r.name},txt)}finally{DR.lay=l0}}catch(x){pp=null}
   const fv=(o,k)=>!o?'':k==='rrn'?(o.rrn?maskRrn(o.rrn):''):k==='hire'?(o.hire?AL.dot(AL.pd(o.hire)):''):(o[k]||'');
   const payTx=c=>c&&c.pay?(typeof c.pay==='object'?Object.keys(CT_LAB).filter(k=>+c.pay[k]).map(k=>CT_LAB[k]+' '+(k==='otH'?c.pay[k]+'시간':(+c.pay[k]).toLocaleString('ko-KR')+'원')).join(' · '):String(c.pay)):'';
   const vals='<div class="note" style="margin:0 0 4px">왼쪽 = 이 계약서에서 읽은 값, 오른쪽 = 지금 직원 기록. 서로 다르면 빨갛게 표시합니다.</div><table class="tbl" style="font-size:14px"><tr><th></th><th>이 계약서</th><th>직원 기록</th></tr>'+Object.keys(lab).map(k=>{const a=fv(pp,k),b=fv(e,k),bad=a&&b&&a!==b;return '<tr'+(bad?' style="background:#fde2e2"':'')+'><th style="text-align:left">'+lab[k]+'</th><td'+(bad?' style="color:#c0392b;font-weight:700"':'')+'>'+esc(a||'-')+(k==='hire'&&pp&&pp.hireFrom?' <span class="sub">'+esc(pp.hireFrom)+'</span>':'')+'</td><td'+(bad?' style="color:#c0392b;font-weight:700"':'')+'>'+esc(b||'-')+'</td></tr>'}).join('')+'<tr><th style="text-align:left">임금</th><td>'+esc(payTx(pp&&pp.ct)||'-')+'</td><td>'+esc(payTx(e.ct)||'-')+'</td></tr></table>';
   let orig;if(/^image\//.test(mime))orig='<img src="'+url+'" style="max-width:100%;border:1px solid #ccc">';
   else if(mime==='application/pdf'&&!window.ALApp)orig='<iframe src="'+url+'" style="width:100%;height:70vh;border:1px solid #ccc"></iframe>';
-  else if(/^(xlsx|xls|xlsm|csv)$/.test(ext)){orig='<div id="dkX" class="note">엑셀을 펴는 중…</div>'}
+  else if(/^(xlsx|xls|xlsm|csv)$/.test(ext)){/* 0.134 엑셀을 다 편 뒤에 창을 엶 (전에는 빈 창을 먼저 열고 엑셀을 나중에 채워, 그 사이 아래 '읽어 낸 값'이 잠깐 위로 비쳐 보였음) */
+    toast('엑셀 원본을 펴는 중…',4000);const isX=/^(xlsx|xlsm)$/.test(ext);
+    try{const S=isX?await xlView(buf):[];if(!S.length)throw 0;orig=S.map(x=>'<h4 style="margin:6px 0 2px">'+esc(x.name)+' <span class="sub">(엑셀에서 보는 모양 그대로)</span></h4><div class="xlwrap" style="overflow:auto;max-height:75vh;border:1px solid #ccc;background:#fff;padding:8px">'+x.html+'</div>').join('')}
+    catch(x){try{await loadXlsx();const wb=XLSX.read(buf,{type:'array'});orig=wb.SheetNames.map(n=>'<h4 style="margin:6px 0 2px">'+esc(n)+'</h4><div style="overflow:auto;max-height:60vh;border:1px solid #ccc">'+XLSX.utils.sheet_to_html(wb.Sheets[n],{header:'',footer:''})+'</div>').join('')}catch(y){orig='<div class="note">엑셀을 펴지 못했습니다. [⬇ 원본 내려받기]로 열어 주세요.</div>'}}}
   else orig='<div class="note">이 종류('+esc(ext)+')는 화면에 바로 펴지 못합니다. 오른쪽 "계약서 전체 글"로 확인하거나 [⬇ 원본 내려받기]로 열어 주세요.</div>';
   openS('<h3>📄 '+esc(e.name)+' 근로계약서 원본</h3><div class="note" style="margin-top:0">'+esc(r.path||r.name)+' · '+Math.round(r.size/1024)+'KB · '+AL.dot(AL.pd(r.at))+' 보관</div>'+
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><a class="btn sm" id="dkDl" href="'+url+'" download="'+esc(r.name)+'">⬇ 원본 내려받기</a><button class="btn gray sm" id="dkBack">← 직원 창으로</button></div>'+
     '<div style="display:grid;grid-template-columns:'+(/^(xlsx|xls|xlsm|csv)$/.test(ext)?'minmax(0,1fr)':'minmax(0,1.3fr) minmax(0,1fr)')+';gap:10px" class="dkG"><div><h4 style="margin:4px 0">원본</h4>'+orig+'</div><div><h4 style="margin:4px 0">프로그램이 읽어 낸 값</h4>'+vals+'<h4 style="margin:10px 0 4px">계약서 전체 글 (읽은 그대로)</h4><pre style="white-space:pre-wrap;font-size:13px;max-height:50vh;overflow:auto;border:1px solid #ccc;padding:8px;background:#fafafa">'+esc(txt||'(읽은 글 없음)')+'</pre></div></div>'+
     '<style>@media (max-width:760px){.dkG{grid-template-columns:1fr!important}}</style>',()=>{const toEmp=()=>{openEmp(e.id);setTimeout(()=>{const b=$('#dkBox');if(b)b.scrollIntoView({block:'center'})},60)};$('#dkBack').onclick=toEmp;$('#sX').onclick=toEmp;const b2=document.createElement('button');b2.className='btn noprint';b2.id='dkBack2';b2.textContent='닫기 ✕ (직원 창으로)';b2.setAttribute('data-tip','계약서 전체 글 맨 아래에서 바로 직원 창(근로계약서 원본 자리)으로 돌아갑니다. 오른쪽 위 [닫기]와 같습니다.');b2.style.cssText='box-shadow:0 2px 8px rgba(0,0,0,.25)';b2.onclick=toEmp;const w2=document.createElement('div');w2.className='noprint';w2.style.cssText='display:flex;justify-content:flex-end;margin:12px 0 4px';w2.appendChild(b2);$('#sbox').appendChild(w2);$('#sX').textContent='닫기 ✕ (직원 창으로)';
       if(window.ALApp)$('#dkDl').onclick=ev=>{ev.preventDefault();dl(r.name,buf,mime)}});
-  if($('#dkX')){const isX=/^(xlsx|xlsm)$/.test(ext);(isX?xlView(buf):Promise.reject(0)).then(S=>{if(!S.length)throw 0;$('#dkX').outerHTML=S.map(x=>'<h4 style="margin:6px 0 2px">'+esc(x.name)+' <span class="sub">(엑셀에서 보는 모양 그대로)</span></h4><div class="xlwrap" style="overflow:auto;max-height:75vh;border:1px solid #ccc;background:#fff;padding:8px">'+x.html+'</div>').join('')})
-    .catch(()=>loadXlsx().then(()=>{const wb=XLSX.read(buf,{type:'array'});$('#dkX').outerHTML=wb.SheetNames.map(n=>'<h4 style="margin:6px 0 2px">'+esc(n)+'</h4><div style="overflow:auto;max-height:60vh;border:1px solid #ccc">'+XLSX.utils.sheet_to_html(wb.Sheets[n],{header:'',footer:''})+'</div>').join('')}).catch(()=>{$('#dkX').textContent='엑셀을 펴지 못했습니다. [⬇ 원본 내려받기]로 열어 주세요.'}))}}
+}
 function ctNoteHtml(e){const N=e.ctNotes||[];return '<div class="sec noprint" style="border:1.5px solid #c0392b;border-radius:10px;padding:8px 10px;margin:10px 0"><h4 style="margin:0 0 6px" data-tip="재계약 때 고쳐야 할 점을 직접 적어 둡니다. 적어 두면 위쪽 빨간 [📋 재계약 때 고칠 직원] 단추가 깜빡이고, 재계약 메모(A4)에 맨 앞 항목으로 들어갑니다.&#10;재계약 예정일을 넣으면 30일 전부터 다시 깜빡여 알려 드립니다.">📋 재계약 때 고칠 점 ('+N.length+'건)</h4>'+
   (N.length?'<ol style="margin:0 0 6px;padding-left:20px;font-size:15px">'+N.map((n,i)=>'<li>'+esc(n.t)+(n.fix?' <b>→ '+esc(n.fix)+'</b>':'')+' <button class="btn gray" style="font-size:12px;padding:1px 7px" data-cnx="'+i+'" data-tip="이 항목을 지웁니다 (↶ 되돌리기 가능).">✕</button></li>').join('')+'</ol>':'')+
   '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px"><span data-tip="실제로 출근·퇴근하는 시각입니다. 계약서(위 근무 시간 칸)와 다르면 [시각 다름 적기]로 고칠 점에 넣습니다.">실제 출근</span><select id="cnWs">'+tmOpts('','(모름)')+'</select><span>실제 퇴근</span><select id="cnWe">'+tmOpts('','(모름)')+'</select><button class="btn" id="cnTm" style="padding:4px 10px" data-tip="실제 근무 시각과 계약서 시각이 다르다는 항목을 넣습니다. 실제 시각을 모르면 (모름) 그대로 누르면 &quot;실제 시각 확인 후 계약서 맞추기&quot;로 넣습니다.">⏰ 시각 다름 적기</button></div>'+
@@ -673,7 +687,12 @@ document.addEventListener('change',ev=>{const c=ev.target.closest&&ev.target.clo
 let curC=(location.hash.match(/c=([^&]+)/)||[])[1];if(curC){curC=decodeURIComponent(curC);const c=db.companies.find(x=>x.name===curC||x.id===curC);curC=c?c.id:'all'}else curC=lsG('al_tab')||'all';
 /* 0.107 저장된 전화번호에 하이픈 (한 번) */
 function telFix107(){if(db.set.tel107)return;db.set.tel107=1;let n=0;db.emps.forEach(e=>['tel','tel2'].forEach(k=>{if(e[k]){const v=AL.telFix(e[k]);if(v!==e[k]){e[k]=v;n++}}}));if(n)save('전화번호 '+n+'건에 하이픈(-) 넣음',true)}
-function render(){compSort();ctSeed83();ctFix88();telFix107();ctBtn();
+/* 0.134 계약서에서 엉뚱하게 읽어 넣은 직위·부서·주소 (예: '여보장법에서 정하는 바에 따른다', '제 1 조 [근로계약기간]') 한 번 비움, ↶ 되돌리기 가능 */
+function badRead(k,v){v=String(v||'').trim();if(!v)return false;if(/^제\s*\d+\s*조|[\[\]【】]|(?:한다|된다|따른다|있다|없다)\.?$|다\.$/.test(v))return true;if(k==='addr')return !/[가-힣]+(?:시|도|구|군|읍|면|동|리|로|길)(?:\s|\d|$)/.test(v);return v.length>12||/법|규정|조항|정하는|에서|으로|에게/.test(v)}
+function readFix134(){if(db.set.rf134)return;db.set.rf134=1;const L=[];db.emps.forEach(e=>['pos','dept','addr'].forEach(k=>{if(badRead(k,e[k]))L.push([e,k,e[k]])}));if(!L.length){save();return}
+  const LB={pos:'직위',dept:'부서',addr:'주소'};change('계약서에서 잘못 읽은 칸 '+L.length+'개 비움: '+L.map(x=>x[0].name+' '+LB[x[1]]+' "'+x[2]+'"').join(', '),()=>L.forEach(x=>{x[0][x[1]]=''}));
+  setTimeout(()=>toast('계약서에서 잘못 읽어 넣었던 칸 '+L.length+'개를 비웠습니다: '+L.map(x=>esc(x[0].name)+' '+LB[x[1]]+' "'+esc(x[2])+'"').join(', ')+'. ↶ 되돌리기로 되돌릴 수 있습니다.',16000),1500)}
+function render(){compSort();ctSeed83();ctFix88();telFix107();readFix134();ctBtn();
   if(curC!=='all'&&!comp(curC))curC='all';
   const cnt=id=>db.emps.filter(e=>(id==='all'||e.cid===id)&&(!e.leave||!$('#hideOut').checked||e.leave>=today())).length;
   $('#tabs').innerHTML='<div class="tab'+(curC==='all'?' on':'')+'" data-c="all" data-tip="모든 회사 직원을 함께 봅니다.">전체<span class="n">'+cnt('all')+'</span></div>'+
@@ -1068,7 +1087,7 @@ const isFormSheet=t=>/계\s*약\s*서|이\s*력\s*서|인\s*사\s*기\s*록\s*�
 /* 파일 이름에서 사람 이름 (예: 2023년근로계약서-오수현.xlsx) */
 function nameFromFile(n){const b=String(n||'').replace(/\.[^.]+$/,'');const m=b.split(/[^가-힣]+/).filter(isName).filter(x=>!/계약|서류|직원|사원|근로|인사|이력|명부|급여|연차|입사|퇴사|회사|자료|문서|사본|최종|수정|원본/.test(x));return m.length?m[m.length-1]:''}
 /* 문서에서 찾은 것 → 사람 한 명 (계약서의 근로자 연락처 = 개인 연락처) */
-function docPerson(r,f,t,shName){const lay=!shName&&window.DR&&DR.lay&&DR.lay();if(lay){try{const r2=DR.parse(lay);r=Object.assign({},r);Object.keys(r2).forEach(k=>{if(r2[k]&&!r[k])r[k]=r2[k]})}catch(e){}}const p=Object.assign(DOC_EMPTY(),r);const a=p.tel,b=p.tel2;p.tel2=a;p.tel=b;
+function docPerson(r,f,t,shName){const lay=!shName&&window.DR&&DR.lay&&DR.lay();if(lay){try{const r2=DR.parse(lay);r=Object.assign({},r);Object.keys(r2).forEach(k=>{if(r2[k]&&(!r[k]||/^(addr|pos|dept)$/.test(k)))r[k]=r2[k]})}catch(e){}}const p=Object.assign(DOC_EMPTY(),r);const a=p.tel,b=p.tel2;p.tel2=a;p.tel=b;
   if(p.hire)p.hireFrom=(shName?shName.replace(/^.* · /,'')+' 시트':String(f.name))+' 「'+(p.hireLab||'날짜')+'」';delete p.hireLab;if(!p.name)p.name=nameFromFile(f.name);p.src=[fPath(f)+(shName&&shName!==f.name?'':'')];p.dir=fDir(f);p.raw=[fPath(f)+'\n'+t.slice(0,3000)];if(DK.cur&&DK.cur.f===f&&DK.cur.m)p.docs=[DK.cur.m];p.cdate=cdOf(lay||t,f.name);if(!p.wd)p.wd=wdOf(lay||t)||(p.ct&&p.ct.wk&&String(p.ct.wk.d))||'';if(p.docs)p.docs.forEach(d=>{if(p.cdate)d.cdate=p.cdate});try{const c=AL.ctCheck(lay||t);if(c){c.file=fPath(f);c.at=today();p.ct=c}if(p.ws||p.we){if(!p.ct)p.ct={items:[],bad:0,at:today(),file:fPath(f)};p.ct.tm={ws:p.ws||'',we:p.we||'',ls:p.ls||'',le:p.le||''}}if(p.ct){p.ct.cdate=p.cdate||'';p.ct.doc=p.docs&&p.docs[0]?p.docs[0].id:''}}catch(e){}return p}
 const DOC_EMPTY=()=>({wd:'',ws:'',we:'',ls:'',le:'',birth:'',name:'',company:'',rrn:'',tel:'',tel2:'',addr:'',hire:'',leave:'',end:'',pos:'',dept:'',job:'',place:'',monthly:'',src:[],raw:[],dir:''});
 /* 엑셀 표 한 장 → 사람들 (칸 이름 저절로 맞춤) */
