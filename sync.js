@@ -31,7 +31,7 @@ const F=o=>{const f={};for(const k in o){const v=o[k];f[k]=typeof v==='number'?{
 const G=(d,k)=>{const f=(d.fields||{})[k];if(!f)return undefined;return f.integerValue!==undefined?+f.integerValue:f.stringValue};
 async function pull(){show('받는 중',5,'저장소에서 잠긴 기록을 찾는 중');const m=await req('GET',docId);if(!m)return null;
   const rev=G(m,'rev')||0,n=G(m,'n')||1;let ct='';
-  if(G(m,'ct')!==undefined)ct=G(m,'ct');else for(let i=0;i<n;i++){show('받는 중',10+Math.round(70*i/n),'잠긴 기록 '+(i+1)+'/'+n+' 칸 받는 중');const p=await req('GET',docId+'_'+rev+'_'+i);if(!p)throw new Error('기록 조각이 아직 다 올라오지 않았습니다. 잠시 뒤 다시 맞춥니다');ct+=G(p,'d')}
+  if(G(m,'ct')!==undefined)ct=G(m,'ct');else for(let i=0;i<n;i++){show('받는 중',10+Math.round(70*i/n),'잠긴 기록 '+(i+1)+'/'+n+' 칸 받는 중');const p=await req('GET',docId+'_'+rev+'_'+i);if(!p)throw new Error('기록 조각이 아직 다 올라오지 않았습니다. 잠시 뒤 다시 동기화합니다');ct+=G(p,'d')}
   show('받는 중',85,'비밀번호로 여는 중');let data;try{data=await unlock(G(m,'iv'),ct,G(m,'z'))}catch(e){const x=new Error('비밀번호가 맞지 않습니다 (다른 기기에서 정한 비밀번호와 같아야 합니다)');x.pw=1;throw x}
   let who={};try{who=JSON.parse(G(m,'who')||'{}')}catch(e){}
   return {rev,ut:m.updateTime,data,who,by:G(m,'by')||''}}
@@ -53,19 +53,19 @@ SY.go=function(force){if(!SY.on())return Promise.resolve();if(running){SY.again=
   running=(async()=>{SY.busy=true;try{if(!key)await derive(st.pw);
     for(let tries=0;tries<4;tries++){
       const R=await pull();
-      if(!R){const P=await push(localPick(),0,null,seen({}));st.rev=P.rev;st.ut=P.ut;SY.dirty=st.dirty=false;st.last=new Date().toISOString();stSave();SY.who=seen({});show('맞춤',100,'이 기기 기록을 잠가서 올렸습니다');return}
+      if(!R){const P=await push(localPick(),0,null,seen({}));st.rev=P.rev;st.ut=P.ut;SY.dirty=st.dirty=false;st.last=new Date().toISOString();stSave();SY.who=seen({});show('동기화됨',100,'이 기기 기록을 잠가서 올렸습니다');return}
       SY.who=R.who||{};
-      if(R.rev===st.rev&&!SY.dirty&&!force){st.ut=R.ut;st.last=new Date().toISOString();stSave();show('맞춤',100,'다른 기기와 같습니다');return}
+      if(R.rev===st.rev&&!SY.dirty&&!force){st.ut=R.ut;st.last=new Date().toISOString();stSave();show('동기화됨',100,'다른 기기와 같습니다');return}
       if(R.rev!==st.rev){
         if(SY.dirty||!st.rev){show('합치는 중',88,'다른 기기 기록과 이 기기 기록을 합치는 중');const mine=localPick();
           adopt(R.data);let s={add:0,mix:0,uN:0};SY.applying=true;try{s=mergeDb(mine,'sync')}finally{SY.applying=false}
           SY.applying=true;try{lsS('al_db',JSON.stringify(db))}finally{SY.applying=false}try{render()}catch(e){}
           if(s.add||s.uN)toast('다른 기기 기록과 합쳤습니다 (직원 '+s.add+'명, 사용 '+s.uN+'건 더함)',8000);SY.dirty=true;if(typeof dkRecover==='function')setTimeout(()=>dkRecover(true).then(()=>typeof ctRecheckAll==='function'&&ctRecheckAll()),500)}
-        else{adopt(R.data);st.rev=R.rev;st.ut=R.ut;st.last=new Date().toISOString();stSave();show('맞춤',100,(R.by||'다른 기기')+'에서 고친 것을 받았습니다');toast('☁ '+(R.by||'다른 기기')+'에서 고친 기록을 받았습니다',6000);return}}
-      try{const P=await push(localPick(),R.rev,R.ut,seen(R.who));st.rev=P.rev;st.ut=P.ut;SY.dirty=st.dirty=false;st.last=new Date().toISOString();stSave();SY.who=seen(R.who);show('맞춤',100,'올렸습니다');return}
+        else{adopt(R.data);st.rev=R.rev;st.ut=R.ut;st.last=new Date().toISOString();stSave();show('동기화됨',100,(R.by||'다른 기기')+'에서 고친 것을 받았습니다');toast('☁ '+(R.by||'다른 기기')+'에서 고친 기록을 받았습니다',6000);return}}
+      try{const P=await push(localPick(),R.rev,R.ut,seen(R.who));st.rev=P.rev;st.ut=P.ut;SY.dirty=st.dirty=false;st.last=new Date().toISOString();stSave();SY.who=seen(R.who);show('동기화됨',100,'올렸습니다');return}
       catch(e){if(e.code===400||e.code===409||e.code===412){continue}throw e}}
-    throw new Error('다른 기기와 동시에 고치고 있어 잠시 뒤 다시 맞춥니다')}
-  catch(e){show(e.pw?'비밀번호 틀림':'못 맞춤',0,(e.message||String(e))+(e.pw?'':' (인터넷이 되면 저절로 다시 맞춥니다)'));if(e.pw)key=null}
+    throw new Error('다른 기기와 동시에 고치고 있어 잠시 뒤 다시 동기화합니다')}
+  catch(e){show(e.pw?'비밀번호 틀림':'동기화 못 함',0,(e.message||String(e))+(e.pw?'':' (인터넷이 되면 저절로 다시 동기화합니다)'));if(e.pw)key=null}
   finally{SY.busy=false;running=null;if(SY.again){SY.again=false;setTimeout(()=>SY.go(),500)}}})();return running};
 SY.changed=function(){if(SY.applying||!SY.on())return;SY.dirty=st.dirty=true;stSave();clearTimeout(timer);show('고침 기다림',0,'고친 것을 3초 뒤 올립니다');timer=setTimeout(()=>SY.go(),3000)};
 SY.exists=async function(pw){if(!CFG())throw new Error('저장소가 아직 정해지지 않았습니다');await derive(pw);const m=await req('GET',docId);key=null;return !!m};
