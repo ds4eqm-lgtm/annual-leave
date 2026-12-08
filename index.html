@@ -148,7 +148,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.147</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.148</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -209,14 +209,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=147"></script>
-<script src="scpick.js?v=147"></script>
-<script src="sync_cfg.js?v=147"></script>
-<script src="sync.js?v=147"></script>
-<script src="lawcheck.js?v=147"></script>
+<script src="calc.js?v=148"></script>
+<script src="scpick.js?v=148"></script>
+<script src="sync_cfg.js?v=148"></script>
+<script src="sync.js?v=148"></script>
+<script src="lawcheck.js?v=148"></script>
 <script>
 'use strict';
-const VER='0.147',ICON_V='1';
+const VER='0.148',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -926,7 +926,7 @@ function openEmp(id,isNew,preset){
    '<label>일수<input id="uN" type="number" step="0.25" min="0" value="1" inputmode="decimal"></label>'+
    '<label class="m">메모<input id="uM" placeholder="예: 개인 사정"></label>'+
    '<button class="btn" id="uAdd" data-tip="이 사용을 더하고, 남은 연차유급휴가에서 저절로 뺍니다.&#10;반차 0.5 (반반차·시간차는 회사 내규상 사용하지 않음). 경조사·대체휴무는 연차유급휴가에서 빼지 않고 따로 셉니다.">더하기</button></div>'+
-   '<div class="tw" id="uses"></div></div>'+
+   '<div class="tw" id="uses"></div></div>'+(draft?'':'<div class="sec" id="rqSec"></div>')+
    (draft?'':'<div class="sec noprint" id="subSec"><h4 data-tip="휴일(주말·공휴일)에 대신 일한 날입니다. 하루 일하면 대체 휴가가 하루 생깁니다.&#10;대체 휴가를 사용한 날은 사용 내역에 [대체휴무]로 넣습니다.&#10;연차유급휴가신청서 3. 연차유급휴가일자의 [대체근무 연차유급휴가] 칸에 분기별로 저절로 들어갑니다.">대체근무 (휴일에 일한 날)</h4><div id="subL"></div><div class="foot" style="margin:6px 0 0"><input type="date" id="subD" style="padding:8px;border:1px solid var(--line);border-radius:8px"><button class="btn sm" id="subAdd">대체근무일 더하기</button></div></div>')+
   '<div class="sec"><h4>연차유급휴가 발생 내역</h4><div class="tw" id="grants"></div>'+
    '<div class="note">파란 줄 = 앞으로 생길 연차유급휴가, 흐린 줄 = 사용할 수 있는 기한이 지난 연차유급휴가. 사용은 먼저 사라질 연차유급휴가부터 뺍니다.</div></div>'+
@@ -1013,7 +1013,7 @@ function openEmp(id,isNew,preset){
       const by={};(r.cutUses||[]).forEach(u=>by[u.id||u.i]=u);
       $('#uses').innerHTML=L.length?'<table><tr><th data-tip="연차유급휴가에서 뺀 사용을 날짜 순서로 센 번호와, 그때까지 사용한 일수 합계입니다.">몇 번째</th><th>사용한 날짜</th><th>종류</th><th class="num">일수</th><th>연차유급휴가에서</th><th>메모</th><th class="noprint"></th></tr>'+L.map(u=>{const k=AL.kindOf(u.kind),x=by[u.id];
         return '<tr><td>'+(ord[u.id]?'<b>'+ord[u.id][0]+'번째</b><div class="note" style="margin:0">누적 '+n2(ord[u.id][1])+'일</div>':'-')+'</td><td>'+AL.dot(AL.pd(u.d))+(u.to?' ~ '+AL.dot(AL.pd(u.to)):'')+'</td><td>'+esc(AL.kLabel(u.kind)+(u.am?' ('+u.am+')':''))+(u.am?' '+esc(u.am)+(halfOf(t,u.am)?'<div class="note" style="margin:0">'+halfOf(t,u.am)+'</div>':''):'')+'</td><td class="num">'+n2(u.days)+'</td><td>'+(k.cut?(x&&x.from?esc(x.from.join(', ')):'뺌'):'<span class="tag">따로 셈</span>')+'</td><td>'+esc(u.memo||'')+'</td><td class="noprint"><button class="btn gray sm" data-ux="'+u.id+'">지우기</button></td></tr>'}).join('')+'</table>':'<div class="note" style="padding:10px">아직 사용 내역이 없습니다.</div>';
-      $('#uses').querySelectorAll('[data-ux]').forEach(b=>b.onclick=()=>{const u=(e.uses||[]).find(x=>x.id===b.dataset.ux);if(!u)return;
+      rqSecDraw(t);$('#uses').querySelectorAll('[data-ux]').forEach(b=>b.onclick=()=>{const u=(e.uses||[]).find(x=>x.id===b.dataset.ux);if(!u)return;
         if(draft){e.uses=e.uses.filter(x=>x!==u);draw();return}
         change(e.name+' 사용 지움: '+AL.dot(AL.pd(u.d))+' '+AL.kLabel(u.kind)+' '+u.days+'일',()=>{e.uses=e.uses.filter(x=>x!==u)});draw();toast('지웠습니다. ↶ 되돌리기로 살릴 수 있습니다')})}
     function drawGrants(t){const r=calcE(t);if(r.err){$('#grants').innerHTML='<div class="note" style="padding:10px">'+esc(r.err)+'</div>';return}
@@ -1597,6 +1597,35 @@ function reqFind(q){if(q.kc){const x=db.emps.find(e=>e.share&&e.share.code===q.k
 function reqTake(q,quiet){if(!q||!q.n||!q.f)return null;let r=db.reqs.find(x=>x.id===q.id);
   if(!r){r=Object.assign({st:'wait',got:new Date().toISOString()},q);db.reqs.unshift(r);if(db.reqs.length>500)db.reqs.length=500;save('연차유급휴가신청서 받음: '+q.n+' '+AL.dot(AL.pd(q.f))+' '+AL.kLabel(q.k)+' '+q.d+'일');if(!quiet)toast('연차유급휴가신청서를 받았습니다: '+q.n,6000)}
   reqCount();return r}
+/* 0.148 직원마다 낸 연차유급휴가신청서 모아 보기 + 사용·남음·반차 자동 계산 */
+function empReqs(t){return (db.reqs||[]).filter(r=>r.eid?r.eid===t.id:reqFind(r)===t).sort((a,b)=>String(b.f).localeCompare(String(a.f)))}
+function halfStat(t,r){const G=(r&&r.cur)||[];const d=x=>x instanceof Date?AL.ymd(x):String(x||'');const s0=G.length?G.reduce((m,g)=>d(g.at)<m?d(g.at):m,d(G[0].at)):'';const e0=r&&r.curEnd?d(r.curEnd):'';
+  const cur=(t.uses||[]).filter(u=>AL.kindOf(u.kind).cut&&(!s0||String(u.d)>=s0)&&(!e0||String(u.d)<=e0));
+  const half=cur.filter(u=>u.kind==='반차'||+u.days===0.5).length;const full=Math.round(cur.filter(u=>!(u.kind==='반차'||+u.days===0.5)).reduce((a,u)=>a+(+u.days||0),0)*100)/100;
+  const live=r&&r.live>0?r.live:0;return {half,full,left:Math.floor(live*2+1e-9),live}}
+function rqSecDraw(t){const el=$('#rqSec');if(!el)return;let r=null;try{r=calcE(t)}catch(x){}if(!r||r.err){el.innerHTML='';return}
+  const L=empReqs(t),st={wait:'답을 기다리는 중',ok:'승인함',no:'반려함'};const H=halfStat(t,r);
+  const old=(t.uses||[]).filter(u=>/^옛 신청서/.test(u.memo||'')).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+  const nOk=L.filter(x=>x.st==='ok').length,nW=L.filter(x=>x.st==='wait').length,nN=L.filter(x=>x.st==='no').length;
+  el.innerHTML='<h4 data-tip="이 직원이 PC나 모바일 폰으로 낸 연차유급휴가신청서와, 사진으로 넣은 옛 종이 신청서를 모아 봅니다.&#10;승인하면 사용 내역에 저절로 들어가고, 아래 숫자가 저절로 다시 계산됩니다.">📝 '+esc(t.name)+' 님이 낸 연차유급휴가신청서 ('+(L.length+old.length)+'건)</h4>'+
+   '<div class="tiles"><div class="tile" data-tip="올해(지금 사용할 수 있는 기한 안) 사용한 연차유급휴가 가운데 하루 단위로 사용한 일수입니다."><div class="k">올해 하루씩 사용</div><div class="v">'+n2(H.full)+'일</div></div>'+
+   '<div class="tile" data-tip="올해 사용한 반차 횟수입니다. 반차 한 번 = 0.5일."><div class="k">올해 사용한 반차</div><div class="v">'+H.half+'번</div></div>'+
+   '<div class="tile big" data-tip="올해 남은 연차유급휴가 일수입니다. 사용하면 저절로 줄어듭니다."><div class="k">남은 연차유급휴가</div><div class="v">'+n2(r.live)+'일</div></div>'+
+   '<div class="tile" data-tip="남은 연차유급휴가를 모두 반차로 쓰면 몇 번인지 셉니다 (남은 일수 × 2). 하루와 반차를 섞어 쓰면 그만큼 줄어듭니다."><div class="k">반차로 쓰면 남은 횟수</div><div class="v">'+H.left+'번</div></div></div>'+
+   '<div class="note">승인 '+nOk+'건 · 답을 기다리는 중 '+nW+'건 · 반려 '+nN+'건 · 옛 종이 신청서(사진) '+old.length+'건. 승인하면 사용 내역에 저절로 들어가고 위 숫자가 바로 바뀝니다.</div>'+
+   ((L.length||old.length)?'<div class="tw"><table><tr><th>낸 방법</th><th>상태</th><th>날짜</th><th>종류</th><th class="num">일수</th><th>사유</th><th class="noprint"></th></tr>'+
+    L.map(q=>'<tr class="row" data-rqo="'+esc(q.id)+'" style="cursor:pointer"><td>'+(q.src==='paper'?'종이':'PC·모바일 폰')+'</td><td><span class="tag'+(q.st==='ok'?' ok':q.st==='no'?' q':'')+'">'+st[q.st]+'</span></td><td>'+AL.dot(AL.pd(q.f))+(q.t&&q.t!==q.f?' ~ '+AL.dot(AL.pd(q.t)):'')+'</td><td>'+esc(reqKindTxt(q))+'</td><td class="num">'+n2(q.d)+'</td><td>'+esc(q.r||'')+'</td><td class="noprint"><button class="btn gray sm" data-rqo2="'+esc(q.id)+'">열기</button></td></tr>').join('')+
+    old.map(u=>'<tr><td>옛 종이 (사진)</td><td><span class="tag ok">넣음</span></td><td>'+AL.dot(AL.pd(u.d))+(u.to?' ~ '+AL.dot(AL.pd(u.to)):'')+'</td><td>'+esc(AL.kLabel(u.kind)+(u.am?' ('+u.am+')':''))+'</td><td class="num">'+n2(u.days)+'</td><td>'+esc(String(u.memo||'').replace(/^옛 신청서 \S+\s*(· )?/,''))+'</td><td class="noprint">'+(u.ph?'<button class="btn gray sm" data-php="'+esc(u.ph)+'" data-tip="보관해 둔 원본 사진을 크게 봅니다 (비밀번호 필요).">📷 원본</button>':'')+'</td></tr>').join('')+'</table></div>':'<div class="note" style="padding:8px">아직 낸 신청서가 없습니다.</div>')+
+   '<div class="foot noprint" style="margin:6px 0 0"><button class="btn blue sm" id="rqPast">📷 옛 종이 신청서 사진 넣기</button></div>';
+  el.querySelectorAll('[data-rqo],[data-rqo2]').forEach(x=>x.onclick=ev=>{ev.stopPropagation();openReq(x.dataset.rqo||x.dataset.rqo2)});
+  el.querySelectorAll('[data-php]').forEach(b=>b.onclick=()=>phView(t,b.dataset.php));
+  const bp=$('#rqPast');if(bp)bp.onclick=()=>pastOpen(t.id)}
+async function phView(t,id){const pw=await dkAsk('원본 사진을 보려면 비밀번호를 넣어 주세요',false);if(!pw)return;if(pw!==dkPw()){toast('비밀번호가 맞지 않습니다',6000);return}
+  let r;try{r=await dkTx('readonly',s=>s.get(id))}catch(x){r=null}if(!r){toast('이 기기에는 이 사진 원본이 없습니다 (사진을 넣은 기기에 있음)',8000);return}
+  let buf;try{buf=await dkDec(pw,r.f)}catch(x){toast('원본을 열지 못했습니다',8000);return}
+  const url=URL.createObjectURL(new Blob([buf],{type:r.type||'image/jpeg'}));
+  openS('<h3>📷 옛 연차유급휴가신청서 원본 사진 ('+esc(t.name)+')</h3><div class="note">찍은 그대로의 원본입니다 (반듯하게 편 것은 글자 읽기에만 씀).</div>'+zoomBar()+'<div id="zv" style="overflow:auto;max-height:78vh;border:1px solid #bbb;background:#f4f4f4;cursor:grab;touch-action:pan-x pan-y;position:relative"><div id="zi" style="transform-origin:0 0"><img src="'+url+'" style="width:100%;display:block"></div></div>'+
+   '<div class="foot"><a class="btn gray" id="phDl" href="'+url+'" download="'+esc(r.name||'photo.jpg')+'">⬇ 원본 내려받기</a><button class="btn" id="phBack">닫기 ✕ (직원 창으로)</button></div>',()=>{zoomWire();$('#phBack').onclick=()=>openEmp(t.id);if(window.ALApp)$('#phDl').onclick=ev=>{ev.preventDefault();dl(r.name||'photo.jpg',buf,r.type||'image/jpeg')}})}
 function reqKindTxt(q){return AL.kLabel(q.k)+(q.am?' ('+q.am+')':'')}
 function reqAns(r,e){const B=e?calcBoth(e):null;const x=B?B[B.main]:null;
   return {id:r.id,ok:r.st==='ok',n:r.n,k:reqKindTxt(r),f:r.f,t:r.t,d:r.d,why:r.why||'',left:x&&!x.err?n2(x.live):null,used:x&&!x.err?n2(x.used):null,got:x&&!x.err?n2(x.got):null,b:B?BN[B.main]:''}}
@@ -1859,7 +1888,7 @@ function pastState(r){const e=r.eid&&emp(r.eid);if(!e)return 'noemp';if(!r.f)ret
 const PST={new:['새것','ok'],have:['이미 있음 (건너뜀)','q'],dup:['겹침 (한 번만)','q'],noemp:['직원 고르기','q'],nodate:['날짜 넣기','q']};
 let pastDef='';function pastAdd(it,src){const e=empByName(it.n,it.c)||(pastDef?emp(pastDef):null);pastRows.push(Object.assign({rid:uid(),eid:e?e.id:'',src:src||'사진'},it));const r=pastRows[pastRows.length-1];r.on=pastState(r)==='new'||pastState(r)==='noemp'||pastState(r)==='nodate';return r}
 function pastOpen(eid){pastDef=typeof eid==='string'?eid:'';openS('<h3>📷 옛 연차유급휴가신청서 사진으로 넣기'+(pastDef&&emp(pastDef)?' ('+esc(emp(pastDef).name)+')':'')+'</h3>'+
-  '<div class="note">예전 종이 신청서를 모바일 폰으로 찍거나, 찍어 둔 사진을 여러 장 한꺼번에 고릅니다. 이름·종류·날짜·일수·사유를 읽어 아래 표에 넣습니다. 같은 사진, 같은 신청서가 여러 번 찍힌 것, 이미 사용 내역에 있는 것은 저절로 한 번만 넣습니다. 달마다 날짜가 한 줄씩 늘어나는 누적 신청서는 날짜 줄마다 한 건으로 읽고, 겹치는 날짜는 한 번만 넣습니다. 표에서 고친 뒤 [✔ 고른 것 사용 내역에 넣기]를 누르세요.</div>'+
+  '<div class="note">예전 종이 신청서를 모바일 폰으로 찍거나, 찍어 둔 사진을 여러 장 한꺼번에 고릅니다. 이름·종류·날짜·일수·사유를 읽어 아래 표에 넣습니다. 같은 사진, 같은 신청서가 여러 번 찍힌 것, 이미 사용 내역에 있는 것은 저절로 한 번만 넣습니다. 달마다 날짜가 한 줄씩 늘어나는 누적 신청서는 날짜 줄마다 한 건으로 읽고, 겹치는 날짜는 한 번만 넣습니다. 표에서 고친 뒤 [✔ 고른 것 사용 내역에 넣기]를 누르세요.</div><div class="note" style="color:#1e6e5a;font-weight:700">스캔하지 않아도 됩니다. 모바일 폰으로 찍으면 종이의 네 귀퉁이를 찾아 비스듬히 찍힌 것·기울어진 것을 반듯하게 펴서 읽습니다. 바닥이 종이보다 어두운 곳(책상 위 등)에 놓고 네 귀퉁이가 다 보이게 찍으면 가장 잘 됩니다. 크게 접히거나 둥글게 말린 종이는 손으로 눌러 편 뒤 찍어 주세요. 원본 사진은 바꾸지 않고 비밀번호로 잠가 이 기기에 그대로 보관합니다.</div>'+
   '<div class="foot" style="margin:6px 0"><button class="btn" id="psCam" data-tip="모바일 폰 카메라가 열립니다. 신청서 한 장을 화면 가득 반듯하게 찍으세요. 찍을 때마다 표에 더해집니다.">📷 사진 찍어 넣기</button><button class="btn blue" id="psPick" data-tip="이미 찍어 둔 신청서 사진을 여러 장 한꺼번에 고릅니다 (갤러리·PC 폴더). 같은 사진을 두 번 골라도 한 번만 읽습니다.">🖼 사진 불러오기 (여러 장)</button><button class="btn gray" id="psRow" data-tip="사진 없이 한 줄을 직접 더합니다.">＋ 직접 한 줄</button></div>'+
   '<input type="file" id="psCamI" accept="image/*" capture="environment" style="display:none"><input type="file" id="psPickI" accept="image/*" multiple style="display:none">'+
   '<div id="psJob" class="note"></div><div class="tw" id="psT"></div>'+
@@ -1878,17 +1907,19 @@ function pastDraw(){const el=$('#psT');if(!el)return;if(!pastRows.length){el.inn
     const im=tr.querySelector('[data-big]');if(im)im.onclick=()=>{const w=window.open('','_blank');if(w)w.document.write('<img src="'+r.big+'" style="max-width:100%">')}})}
 async function pastFiles(files){files=files.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp|bmp)$/i.test(f.name));if(!files.length){toast('사진 파일을 골라 주세요');return}
   try{await loadLO()}catch(e){toast(e.message,8000);return}
+  /* 0.148 원본 사진은 계약서처럼 비밀번호로 잠가 이 기기에 그대로 보관 (바이트 그대로, 다시 줄이지 않음) */
+  try{await dkEnsure()}catch(e){}
   const names=db.emps.map(e=>e.name);let i=0,skip=0;
   for(const f of files){i++;const base=(i-1)/files.length*100;const say=(p,s)=>{const pc=Math.round(base+p*100/files.length);job('옛 신청서 사진 읽기 '+i+'/'+files.length,pc,s);const j=$('#psJob');if(j)j.textContent='지금 하는 일: 사진 '+i+'/'+files.length+' '+(s||'')+' '+pc+'%'};
     const h=await LO.hash(f);if(db.photoH.includes(h)||pastRows.some(r=>r.h===h)){skip++;continue}
-    try{const {text,alt,thumb}=await LO.read(f,say);const big=URL.createObjectURL(f);LO.parseAll(text,names,alt).forEach(it=>{it.thumb=thumb;it.h=h;it.big=big;it.txt=text;const r=pastAdd(it,'사진');
+    try{const {text,alt,thumb,flat}=await LO.read(f,say);const big=URL.createObjectURL(f);let ph=null;if(dkPw())try{const m=await dkPut(f,text);ph=m&&m.id}catch(x){}LO.parseAll(text,names,alt).forEach(it=>{it.thumb=thumb;it.h=h;it.big=big;it.txt=text;it.ph=ph;it.flat=flat;if(flat)(it.warn=it.warn||[]).push('종이를 반듯하게 펴서 읽음');const r=pastAdd(it,'사진');
       if(pastRows.some(x=>x!==r&&x.eid===r.eid&&x.f===r.f&&x.k===r.k&&x.eid)){r.on=false}})}
     catch(e){toast((f.name||'사진')+': '+e.message,8000)}pastDraw()}
   lastJob='옛 신청서 사진 '+files.length+'장 읽음';job('옛 신청서 사진 읽기',100,'끝');const j=$('#psJob');if(j)j.textContent='사진 '+files.length+'장을 읽었습니다'+(skip?' (같은 사진 '+skip+'장은 한 번만 읽음)':'')+'. 표를 확인하고 넣어 주세요.';pastDraw()}
 function pastCommit(){const go=pastRows.filter(r=>r.on);if(!go.length){toast('넣을 줄을 체크해 주세요');return}
   const bad=go.filter(r=>!r.eid||!r.f||!(r.d>0));if(bad.length){toast(bad.length+'줄은 직원·날짜·일수가 비어 있습니다. 채우거나 체크를 빼 주세요',8000);return}
   let n=0,sk=0;change('옛 신청서 사진으로 사용 내역 넣기 '+go.length+'줄',()=>{const seen=new Set();go.forEach(r=>{const e=emp(r.eid);const k=r.eid+'|'+r.f+'|'+r.k;
-    if(seen.has(k)||(e.uses||[]).some(u=>u.d===r.f&&u.kind===r.k)){sk++;return}seen.add(k);e.uses=e.uses||[];const u={id:uid(),d:r.f,kind:r.k,days:r.d,memo:'옛 신청서 '+(r.src||'사진')+(r.am?' '+r.am:'')+(r.r?' · '+r.r:'')};if(r.t&&r.t>r.f)u.to=r.t;e.uses.push(u);n++;if(r.h&&!db.photoH.includes(r.h))db.photoH.push(r.h)});
+    if(seen.has(k)||(e.uses||[]).some(u=>u.d===r.f&&u.kind===r.k)){sk++;return}seen.add(k);e.uses=e.uses||[];const u={id:uid(),d:r.f,kind:r.k,days:r.d,memo:'옛 신청서 '+(r.src||'사진')+(r.am?' '+r.am:'')+(r.r?' · '+r.r:'')};if(r.ph)u.ph=r.ph;if(r.t&&r.t>r.f)u.to=r.t;e.uses.push(u);n++;if(r.h&&!db.photoH.includes(r.h))db.photoH.push(r.h)});
     if(db.photoH.length>3000)db.photoH.splice(0,db.photoH.length-3000)});
   pastRows=pastRows.filter(r=>!r.on);pastDraw();toast(n+'줄을 사용 내역에 넣었습니다'+(sk?' (이미 있거나 겹친 '+sk+'줄은 건너뜀)':'')+'. ↶ 되돌리기로 되돌릴 수 있습니다',9000)}
 $('#bPast').onclick=pastOpen;

@@ -4,16 +4,56 @@
 (function(root){
 'use strict';
 const pad=n=>String(n).padStart(2,'0');
+/* Ver0.148 종이 반듯하게 펴기: 사진에서 흰 종이(가장 큰 밝은 덩어리)의 네 귀퉁이를 찾아, 기울기·원근(비스듬히 찍힘)을 바로잡아 직사각형으로 폄.
+   찾지 못하거나 미덥지 않으면 펴지 않고 그대로 씀. 원본 사진 파일은 바꾸지 않음 (펴는 것은 글자 읽기용 사본) */
+function homo(src,dst){/* dst(u,v) → src(x,y) 8개 미지수 */const A=[],b=[];
+  for(let i=0;i<4;i++){const [u,v]=dst[i],[x,y]=src[i];A.push([u,v,1,0,0,0,-u*x,-v*x]);b.push(x);A.push([0,0,0,u,v,1,-u*y,-v*y]);b.push(y)}
+  const n=8;for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];[b[c],b[p]]=[b[p],b[c]];const d=A[c][c];if(Math.abs(d)<1e-12)return null;
+    for(let r=0;r<n;r++){if(r===c)continue;const f=A[r][c]/d;if(!f)continue;for(let k=c;k<n;k++)A[r][k]-=f*A[c][k];b[r]-=f*b[c]}}
+  return b.map((v,i)=>v/A[i][i])}
+function findQuad(c){const W=c.width,H=c.height,k=Math.min(1,480/Math.max(W,H)),w=Math.max(8,Math.round(W*k)),h=Math.max(8,Math.round(H*k));
+  const s=document.createElement('canvas');s.width=w;s.height=h;const x=s.getContext('2d');x.drawImage(c,0,0,w,h);const a=x.getImageData(0,0,w,h).data;
+  const g=new Uint8Array(w*h),hist=new Array(256).fill(0);for(let i=0,j=0;j<w*h;i+=4,j++){const v=(a[i]*.3+a[i+1]*.59+a[i+2]*.11)|0;g[j]=v;hist[v]++}
+  /* 오츠 문턱값: 밝은 종이와 어두운 바닥 나누기 */
+  let tot=w*h,sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sB=0,wB=0,best=0,th=128;for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=tot-wB;if(!wF)break;sB+=i*hist[i];const mB=sB/wB,mF=(sum-sB)/wF,bt=wB*wF*(mB-mF)*(mB-mF);if(bt>best){best=bt;th=i}}
+  const m=new Uint8Array(w*h);for(let j=0;j<w*h;j++)m[j]=g[j]>th?1:0;
+  /* 가장 큰 밝은 덩어리 (글자 구멍은 상관없음, 바깥 귀퉁이만 씀) */
+  const lab=new Int32Array(w*h),q=new Int32Array(w*h);let bestN=0,bestL=0,L=0;
+  for(let s0=0;s0<w*h;s0++){if(!m[s0]||lab[s0])continue;L++;let qh=0,qt=0;q[qt++]=s0;lab[s0]=L;let n=0;
+    while(qh<qt){const p=q[qh++];n++;const px=p%w,py=(p/w)|0;if(px>0&&m[p-1]&&!lab[p-1]){lab[p-1]=L;q[qt++]=p-1}if(px<w-1&&m[p+1]&&!lab[p+1]){lab[p+1]=L;q[qt++]=p+1}if(py>0&&m[p-w]&&!lab[p-w]){lab[p-w]=L;q[qt++]=p-w}if(py<h-1&&m[p+w]&&!lab[p+w]){lab[p+w]=L;q[qt++]=p+w}}
+    if(n>bestN){bestN=n;bestL=L}}
+  if(bestN<w*h*0.15)return null;
+  let tl=null,tr=null,br=null,bl=null,vtl=1e9,vtr=-1e9,vbr=-1e9,vbl=1e9,touch=0;
+  for(let y=0;y<h;y++)for(let x0=0;x0<w;x0++){if(lab[y*w+x0]!==bestL)continue;if(x0===0||y===0||x0===w-1||y===h-1)touch++;const s1=x0+y,d1=x0-y;if(s1<vtl){vtl=s1;tl=[x0,y]}if(s1>vbr){vbr=s1;br=[x0,y]}if(d1>vtr){vtr=d1;tr=[x0,y]}if(d1<vbl){vbl=d1;bl=[x0,y]}}
+  const Q=[tl,tr,br,bl];const area=Math.abs(Q.reduce((s2,p,i)=>{const n2=Q[(i+1)%4];return s2+p[0]*n2[1]-n2[0]*p[1]},0))/2;
+  /* 종이가 화면을 거의 다 채우거나(펼 필요 없음), 네 귀퉁이 모양이 이상하면 펴지 않음 */
+  if(area<w*h*0.18||touch>(w+h)*1.2)return null;
+  const side=(p,r)=>Math.hypot(p[0]-r[0],p[1]-r[1]);const sides=[side(tl,tr),side(tr,br),side(br,bl),side(bl,tl)];if(Math.min(...sides)<Math.min(w,h)*0.25)return null;
+  for(let i=0;i<4;i++){const p=Q[i],n2=Q[(i+1)%4],n3=Q[(i+2)%4];if(((n2[0]-p[0])*(n3[1]-n2[1])-(n2[1]-p[1])*(n3[0]-n2[0]))<=0)return null}
+  const fill=bestN/area;if(fill<0.85)return null;
+  /* 이미 반듯하면 (귀퉁이가 사진 귀퉁이 가까이) 그대로 */
+  const R=1/k;return {q:Q.map(p=>[p[0]*R,p[1]*R]),already:area>w*h*0.93}}
+function flatten(c){let F;try{F=findQuad(c)}catch(e){return null}if(!F||F.already)return null;const [tl,tr,br,bl]=F.q;
+  const d=(p,r)=>Math.hypot(p[0]-r[0],p[1]-r[1]);let W=Math.round((d(tl,tr)+d(bl,br))/2),H=Math.round((d(tl,bl)+d(tr,br))/2);const cap=2400/Math.max(W,H);if(cap<1){W=Math.round(W*cap);H=Math.round(H*cap)}
+  const M=homo(F.q,[[0,0],[W,0],[W,H],[0,H]]);if(!M)return null;
+  const sx=c.getContext('2d').getImageData(0,0,c.width,c.height),S=sx.data,SW=c.width,SH=c.height;
+  const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d'),od=ox.createImageData(W,H),D=od.data;
+  for(let v=0;v<H;v++)for(let u=0;u<W;u++){const z=M[6]*u+M[7]*v+1,X=(M[0]*u+M[1]*v+M[2])/z,Y=(M[3]*u+M[4]*v+M[5])/z;const o4=(v*W+u)*4;
+    const x0=Math.floor(X),y0=Math.floor(Y);if(x0<0||y0<0||x0>=SW-1||y0>=SH-1){D[o4]=D[o4+1]=D[o4+2]=255;D[o4+3]=255;continue}
+    const fx=X-x0,fy=Y-y0,i00=(y0*SW+x0)*4,i10=i00+4,i01=i00+SW*4,i11=i01+4;
+    for(let ch=0;ch<3;ch++)D[o4+ch]=(S[i00+ch]*(1-fx)+S[i10+ch]*fx)*(1-fy)+(S[i01+ch]*(1-fx)+S[i11+ch]*fx)*fy;D[o4+3]=255}
+  ox.putImageData(od,0,0);return o}
 /* 사진을 글자 읽기 좋게: 바로 세우기, 크기 맞추기(긴 쪽 2000점), 흑백·대비 */
 async function prep(file){
   let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('사진을 열지 못했습니다'));i.src=URL.createObjectURL(file)})}
   const w=bmp.width,h=bmp.height,L=Math.max(w,h),s=L>2400?2400/L:L<1400?1400/L:1;
-  const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);const x=c.getContext('2d');x.drawImage(bmp,0,0,c.width,c.height);
+  let c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);let x=c.getContext('2d');x.drawImage(bmp,0,0,c.width,c.height);
+  let flat=false;const fc=flatten(c);if(fc){c=fc;x=c.getContext('2d');flat=true}
   try{const d=x.getImageData(0,0,c.width,c.height),a=d.data;let mn=255,mx=0;const g=new Uint8ClampedArray(a.length/4);
     for(let i=0,j=0;i<a.length;i+=4,j++){const v=a[i]*.3+a[i+1]*.59+a[i+2]*.11;g[j]=v;if(v<mn)mn=v;if(v>mx)mx=v}
     const r=Math.max(40,mx-mn);for(let i=0,j=0;i<a.length;i+=4,j++){const v=Math.max(0,Math.min(255,(g[j]-mn)*255/r));a[i]=a[i+1]=a[i+2]=v}x.putImageData(d,0,0)}catch(e){}
   const thumb=(()=>{const t=document.createElement('canvas'),k=160/Math.max(c.width,c.height);t.width=Math.round(c.width*k);t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);return t.toDataURL('image/jpeg',.6)})();
-  const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));return {blob,thumb}}
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));return {blob,thumb,flat}}
 async function hash(file){try{const b=await file.arrayBuffer();const h=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(h)).slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return file.name+'_'+file.size}}
 /* 날짜 찾기: 2025.03.10 / 2025-3-10 / 2025년 3월 10일 / 25.03.10 / 3월 10일 / 3/10 */
 function dates(t,yHint){const out=[];
@@ -89,11 +129,11 @@ function parseAll(text,names,alt){const base=parse(text,names,alt);const t=Strin
     out.push({n:base.n,c:base.c,p:base.p,k,am,f,t:to,d,r:rr,app:base.app,warn:['누적 신청서 '+cand.length+'줄 중 하나']})});
   return out.length?out:[base]}
 function key(it){return [it.n||'',it.f||'',it.k||''].join('|')}
-async function read(file,prog){if(!root.DR)throw new Error('문서 읽는 부품이 없습니다');prog&&prog(0.02,'사진 바로 세우기·흑백으로 다듬기');
-  const {blob,thumb}=await prep(file);prog&&prog(0.1,'글자 읽기 준비');
+async function read(file,prog){if(!root.DR)throw new Error('문서 읽는 부품이 없습니다');prog&&prog(0.02,'사진 바로 세우기·종이 반듯하게 펴기·흑백으로 다듬기');
+  const {blob,thumb,flat}=await prep(file);prog&&prog(0.1,'글자 읽기 준비');
   const f2=new File([blob],'photo.png',{type:'image/png'});
   const text=await root.DR.text(f2,(p,s)=>prog&&prog(0.1+p*0.45,s==='recognizing text'?'글자 읽는 중 (1차: 표 칸)':'글자 읽기 준비'),'4');
   const alt=await root.DR.text(f2,(p,s)=>prog&&prog(0.55+p*0.45,'글자 읽는 중 (2차: 체크 칸)'),'3');
-  return {text,alt,thumb}}
-root.LO={prep,hash,parse,parseAll,read,key,workDays};
+  return {text,alt,thumb,flat}}
+root.LO={flatten,findQuad,prep,hash,parse,parseAll,read,key,workDays};
 })(this);
