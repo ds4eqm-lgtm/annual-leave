@@ -195,7 +195,7 @@ function ctCheck(T0,now){const T=String(T0||'').replace(/\r/g,'');now=now||new D
     else if(!pay.ot)I.push({k:'oth',lv:'bad',t:'하루 '+day+'시간 근무인데 연장근로수당이 계약서에 없음',fix:'약정 연장근로수당 '+needH+'시간 × 통상시급 넣기'});
     if(wkH>52)I.push({k:'w52',lv:'bad',t:'주 '+wkH+'시간 근무 (주 52시간 넘음)',fix:'근무 시간을 줄이기'})}}
   if(pay.ot&&pay.otH&&pay.hourly&&Math.abs(pay.otH*pay.hourly-pay.ot)>pay.ot*0.01+10)I.push({k:'otc',lv:'warn',t:'연장근로수당 '+won(pay.ot)+'이 할증 '+pay.otH+'시간 × 통상시급 '+won(pay.hourly)+' = '+won(pay.otH*pay.hourly)+'과 다름',fix:'금액을 다시 계산해 맞추기'});
-  if(/약정\s*시간을\s*초과한\s*근로/.test(T)&&!/초과한\s*근로[\s\S]{0,60}(가산|50\s*%|1\.5\s*배|150\s*%)/.test(T))I.push({k:'otw',lv:'bad',t:'5조 ④항: 약정시간을 넘은 연장근로를 "통상임금"만 준다고 되어 있음 (1.5배여야 함)',fix:'"…해당 시간분의 통상임금의 50%를 가산하여 지급하고, …"로 고치기'});
+  if(/약정\s*시간을\s*초과한\s*근로/.test(T)&&!/초과한\s*근로[\s\S]{0,60}(가산|50\s*%|1\.5\s*배|150\s*%)/.test(T)){const ok=pay.ot&&pay.otH&&pay.hourly&&Math.abs(pay.otH*pay.hourly-pay.ot)<=pay.ot*0.01+10;I.push({k:'otw',lv:'bad',amtOk:!!ok,t:'5조 ④항: 약정시간을 넘은 연장근로를 "통상임금"만 준다고 되어 있음 (1.5배여야 함)'+(ok?' · 계산 금액은 맞음 ('+won(pay.ot)+' = 할증 '+pay.otH+'시간 × 통상시급 '+won(pay.hourly)+'), 문구 표현만 잘못됨':pay.ot&&pay.otH&&pay.hourly?' · 계산 금액도 다름 (아래 금액 항목 확인)':''),fix:'"…해당 시간분의 통상임금의 50%를 가산하여 지급하고, …"로 고치기'});}
   if(/전적/.test(T))I.push({k:'tr',lv:'info',t:'3조 ③항: 다른 회사로의 전적을 미리 동의받는 문구 (판례상 옮길 때 그 직원의 따로 동의가 필요)',fix:'"전적은 직원의 동의를 얻어 한다"로 고치기'});
   if(/동의\s*여부/.test(T))I.push({k:'agr',lv:'info',t:'4조 연장·야간·휴일근무 동의 칸',fix:'□ 동의에 체크하고 직원 서명 받기 (종이 원본 확인)'});
   return {at:fd(now),pay,wk,brk,items:I,bad:I.filter(x=>x.lv!=='info').length}}
