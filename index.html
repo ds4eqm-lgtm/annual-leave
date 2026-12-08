@@ -148,7 +148,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.137</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.138</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -209,14 +209,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=137"></script>
-<script src="scpick.js?v=137"></script>
-<script src="sync_cfg.js?v=137"></script>
-<script src="sync.js?v=137"></script>
-<script src="lawcheck.js?v=137"></script>
+<script src="calc.js?v=138"></script>
+<script src="scpick.js?v=138"></script>
+<script src="sync_cfg.js?v=138"></script>
+<script src="sync.js?v=138"></script>
+<script src="lawcheck.js?v=138"></script>
 <script>
 'use strict';
-const VER='0.137',ICON_V='1';
+const VER='0.138',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1189,13 +1189,13 @@ async function docImport(files,defC,draft,into){if(!files.length){toast('고른 
   const keep=await dkEnsure();DK.err='';CTR=null;let R;try{R=await harvest(files,'파일·폴더에서 직원 찾기',keep)}catch(e){jobIdle();toast('읽지 못했습니다: '+(e.message||e),12000);return}
   lastJob='파일·폴더에서 직원 찾기 ('+R.read+'개 파일, '+R.people.length+'명)';
   if(into){const x=into,lab0={pos:'직위',dept:'부서',rrn:'주민번호',tel:'전화번호',tel2:'개인 연락처',addr:'주소',hire:'입사일',leave:'퇴사일',ws:'출근 시각',we:'퇴근 시각',wd:'주 근무일',ls:'점심 시작',le:'점심 끝'};
-    const P=R.people;let me=P.find(p=>p.name===x.name)||(P.length===1&&!(P[0].rrn&&x.rrn&&P[0].rrn!==x.rrn)&&!(P[0].name&&isName(P[0].name)&&P[0].name!==x.name)?P[0]:null),others=P.filter(p=>p!==me&&p.name&&p.name!==x.name);let nameNote='';
+    const P=R.people;let me=P.find(p=>p.name===x.name)||(P.length===1&&!(P[0].rrn&&x.rrn&&P[0].rrn!==x.rrn)&&!(P[0].name&&isName(P[0].name)&&P[0].name!==x.name)?P[0]:null),others=P.filter(p=>p!==me&&p.name&&p.name!==x.name);let nameNote='';const oth0=new Set();
     /* 0.135 직원 창에 직접 끌어다 놓았는데 계약서에서 읽은 이름이 다르면 (예: 오수현 창에 놓았는데 '오수연'으로 읽음) 말없이 막지 않음:
        파일 이름에 이 직원 이름이 있거나 주민번호가 같으면 바로 붙이고, 아니면 물어봄 */
-    if(!me&&others.length===1){const q0=others[0],fn=files.map(f=>fPath(f)).join(' ')+' '+(q0.src||[]).join(' ');const sure=fn.includes(x.name)||(q0.rrn&&x.rrn&&q0.rrn===x.rrn);
-      const ok=sure||await dkConfirm('이 직원에게 붙일까요?','계약서에서 읽은 이름: '+esc(q0.name)+'\n지금 연 직원 창: '+esc(x.name)+'\n파일: '+esc(files.map(f=>f.name).join(', '))+'\n\n같은 사람이면 [붙이기]를 눌러 주세요. 계약서에 이름이 잘못 적혀 있거나 프로그램이 잘못 읽었을 수 있습니다.','붙이기');
-      if(ok){me=q0;others=[];nameNote=' 계약서에서 이름이 "'+q0.name+'"(으)로 읽혔습니다'+(sure?' (파일 이름·주민번호가 '+x.name+' 님과 같아 붙였습니다)':'')+'. 원본의 이름 칸을 한 번 확인해 주세요.'}}
-    const oth=new Set();others.forEach(p=>(p.docs||[]).forEach(d=>oth.add(d.id)));let docs=(R.kept||[]).filter(d=>!oth.has(d.id));const f0=[];
+    /* 0.138 대표님 지시: 이름이 다르면 파일 이름·주민번호가 맞아도 늘 묻기 (사람마다 한 번씩) */
+    if(others.length){const keepO=[];for(const q0 of others){const ok=await dkConfirm('확인해 주세요','직원 창은 "'+esc(x.name)+'"인데 계약서는 "'+esc(q0.name)+'"입니다.\n파일: '+esc((q0.src||[]).map(z=>String(z).split(/[\\/]/).pop()).join(', ')||files.map(f=>f.name).join(', '))+'\n\n'+esc(x.name)+' 님 창에 붙일까요?','붙이기');
+      if(ok&&!me){me=q0;nameNote=' 계약서 이름 "'+q0.name+'"을(를) 확인하고 '+x.name+' 님에게 붙였습니다. 원본의 이름 칸을 한 번 확인해 주세요.'}else if(ok){(q0.docs||[]).forEach(d=>oth0.add(d.id))}else keepO.push(q0)}others=keepO}
+    const oth=new Set();others.forEach(p=>(p.docs||[]).forEach(d=>{if(!oth0.has(d.id))oth.add(d.id)}));let docs=(R.kept||[]).filter(d=>!oth.has(d.id));const f0=[];
     if(!docs.length&&!me){jobIdle();toast(others.length?'끌어다 놓은 파일은 '+others.map(p=>p.name).join('·')+' 님 것으로 읽혀 '+x.name+' 님에게 붙이지 않았습니다. 같은 사람이면 다시 끌어다 놓고 [붙이기]를 눌러 주세요.':'원본을 붙이지 못했습니다.'+dkSay({docs},keep),14000);return}
     change(x.name+' 근로계약서 원본 붙임',()=>{if(me){Object.keys(lab0).forEach(k=>{if(!x[k]&&me[k]){x[k]=me[k];f0.push(lab0[k])}});CTR=ctApply(x,me);}x.docs=dkMerge(x.docs,docs)});
     jobIdle();openEmp(x.id);toast(x.name+' 님 창에 넣었습니다. '+(f0.length?f0.join('·')+' 을(를) 채웠습니다.':'채울 빈 칸은 없었습니다 (이미 모두 적혀 있음).')+dkSay({docs},keep)+ctSay(CTR)+(others.length?' 다른 사람('+others.map(p=>p.name).join('·')+') 파일은 붙이지 않았습니다.':'')+nameNote+' ↶ 되돌리기로 되돌릴 수 있습니다',16000);return}
