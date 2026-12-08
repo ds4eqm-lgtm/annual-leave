@@ -148,7 +148,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.144</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.145</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -209,14 +209,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=144"></script>
-<script src="scpick.js?v=144"></script>
-<script src="sync_cfg.js?v=144"></script>
-<script src="sync.js?v=144"></script>
-<script src="lawcheck.js?v=144"></script>
+<script src="calc.js?v=145"></script>
+<script src="scpick.js?v=145"></script>
+<script src="sync_cfg.js?v=145"></script>
+<script src="sync.js?v=145"></script>
+<script src="lawcheck.js?v=145"></script>
 <script>
 'use strict';
-const VER='0.144',ICON_V='1';
+const VER='0.145',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -786,9 +786,10 @@ $('#q').oninput=render;$('#hideOut').onchange=render;
 
 /* ---------- 작은 창 ---------- */
 let curEmp=null;
-function openS(html,after){$('#sbox').innerHTML='<button class="btn gray sm noprint" id="sX">닫기 ✕</button>'+html;$('#sheet').classList.add('on');$('#sX').onclick=closeS;if(after)after();$('#sheet').scrollTop=0}
+function openS(html,after){$('#sbox').innerHTML='<button class="btn gray sm noprint" id="sX">닫기 ✕</button>'+html;$('#sheet').classList.add('on');window._sOpenAt=Date.now();$('#sX').onclick=closeS;if(after)after();$('#sheet').scrollTop=0}
 function closeS(){$('#sheet').classList.remove('on');window._draftNow=null;curEmp=null;render()}
-$('#sheet').addEventListener('mousedown',e=>{if(e.target.id==='sheet')closeS()});
+/* 0.145 두 번 빠르게 누르면 두 번째 누름이 창 밖 어두운 곳에 닿아 방금 연 창을 닫던 문제: 연 지 0.8초 안의 바깥 누름은 무시 */
+$('#sheet').addEventListener('mousedown',e=>{if(e.target.id==='sheet'&&Date.now()-(window._sOpenAt||0)>800)closeS()});
 /* Ver0.78 직원 지우기: 동명이인 고려 (고유 번호 id로 이 한 사람만 지움, 누구인지 보여 주고 같은 이름이 또 있으면 알림) */
 function empCard(x,hl){const c=comp(x.cid);const n=(x.uses||[]).length;return '<div style="border:'+(hl?'2px solid #c0392b':'1px solid var(--line)')+';border-radius:8px;padding:6px 10px;margin:4px 0;font-size:15px;line-height:1.7">'+(hl?'<b style="color:#c0392b">지울 직원</b> · ':'')+'<b>'+esc(x.name)+'</b> · '+esc(c?cFull(c):'회사 없음')+(x.dept?' · '+esc(x.dept):'')+(x.pos?' · '+esc(x.pos):'')+'<br>입사일 '+(x.hire?AL.dot(AL.pd(x.hire)):'없음')+(x.leave?' · 퇴사일 '+AL.dot(AL.pd(x.leave)):'')+(x.rrn?' · 주민번호 '+esc(maskRrn(x.rrn)):'')+(x.tel||x.tel2?' · 전화 '+esc(x.tel||x.tel2):'')+' · 사용 기록 '+n+'건</div>'}
 function delEmp(e){const same=db.emps.filter(x=>x.id!==e.id&&x.name===e.name);
