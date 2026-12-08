@@ -72,7 +72,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.159</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver0.160</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -89,7 +89,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
     <div>이 신청서는 관리자가 공유해 준 직원만 쓸 수 있습니다. 관리자에게 받은 본인 전용 주소(카톡·문자)를 눌러 열어 주세요. 한 번 열면 다음부터는 이 화면에서 바로 쓸 수 있습니다.</div>
   </div>
   <div class="card" id="formBox">
-    <div class="lfTop"><h2 class="lfH" data-tip="연차유급휴가신청서입니다. 회사에서 쓰던 종이 양식과 같은 모양입니다.&#10;칸을 모두 채우고 아래 [🖨 출력해서 직접 서명하기]로 출력해 본인이 직접 서명해 제출합니다. 급한 일이 있을 때는 [카카오톡으로 신청] 등으로 관리자에게 미리 보낼 수도 있습니다.&#10;[🖨 인쇄]를 누르면 이 양식 그대로 종이로 나옵니다.">연차유급휴가신청서</h2><table class="lfAp" data-tip="결재란입니다. 담당자와 대표이사가 확인하고 서명하는 칸입니다.&#10;직원은 비워 둡니다. 관리자가 승인하면 대표이사 칸에 [승인]이 찍혀 인쇄됩니다."><tr><td rowspan="2" class="g">결<br>재</td><th data-tip="담당: 연차유급휴가 신청을 먼저 확인하는 담당자 서명 칸입니다.">담당</th><th data-tip="대표이사: 연차유급휴가를 허가하는 대표이사 서명 칸입니다. 관리자가 승인하면 [승인]으로 표시됩니다.">대표이사</th></tr><tr><td></td><td></td></tr></table></div>
+    <div class="lfTop"><h2 class="lfH" data-tip="연차유급휴가신청서입니다. 회사에서 쓰던 종이 양식과 같은 모양입니다.&#10;칸을 모두 채우고 아래 [🖨 출력해서 직접 서명하기]로 출력해 본인이 직접 서명해 제출합니다. 급한 일이 있을 때는 [카카오톡으로 신청] 등으로 관리자에게 미리 보낼 수도 있습니다.&#10;[🖨 인쇄]를 누르면 이 양식 그대로 종이로 나옵니다.">연차유급휴가신청서</h2><table class="lfAp" data-tip="결재란입니다. 담당자와 대표이사가 확인하고 서명하는 칸입니다.&#10;직원은 비워 둡니다. 관리자가 승인하면 대표이사 칸에 [승인]이 찍혀 인쇄됩니다."><tr><td rowspan="2" class="g">결<br>재</td><th data-tip="담당: 연차유급휴가 신청을 먼저 확인하는 담당자 서명 칸입니다.">담당</th><th id="apCeo" data-tip="대표이사: 연차유급휴가를 허가하는 대표이사 서명 칸입니다. 관리자가 승인하면 [승인]으로 표시됩니다. (오늘까세는 법인이 아니라 '대표' 칸입니다)">대표이사</th></tr><tr><td></td><td></td></tr></table></div>
     <div class="note" style="margin:6px 0"><span class="rq">*</span> 표시 칸을 위에서부터 차례로 채워야 다음 칸으로 넘어갑니다. 연차유급휴가 계산과 사용촉진 통보에 꼭 필요한 칸입니다.</div>
     <h3 class="lfS" data-tip="연차유급휴가를 사용하는 사람의 인적사항입니다.&#10;* 표시 칸(성명·주민등록번호·부서명·입사일자·연차유급휴가 중 연락처)은 꼭 채워야 다음 칸으로 넘어갑니다.&#10;직책은 비워도 됩니다.">1. 대상자 인적사항</h3>
     <div class="lf">
@@ -158,10 +158,10 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 </div>
 <div id="toast"><span id="toastT"></span><button id="toastX">닫기</button></div>
 <div id="tip"><div class="b" id="tipB"></div><div class="f"><button id="tipCopy">복사</button><button id="tipNo">오늘 더 이상 보지 않기</button><button id="tipX">닫기</button></div></div>
-<script src="calc.js?v=159"></script>
-<script src="scpick.js?v=159"></script>
+<script src="calc.js?v=160"></script>
+<script src="scpick.js?v=160"></script>
 <script>
-const VER='0.159',ICON_V='1';
+const VER='0.160',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -223,6 +223,8 @@ function txVal(){return [...document.querySelectorAll('.fTx')].map(i=>AL.telFix(
 $('#fTAdd').onclick=()=>txAdd('',true);$('#fTAdd').dataset.tip='연차유급휴가 동안 연락받을 다른 번호를 하나 더 적습니다 (최대 3개). 관리자 기록의 번호는 그대로 둡니다.';
 String(me.t2||'').split(' / ').filter(Boolean).forEach(v=>txAdd(v));
 AL.autoDash(document,{rrn:'#fRrn',tel:'#fT,.fTx'});
+/* 0.160 오늘까세는 법인이 아니라 결재 칸 이름이 '대표' */
+if(KEY&&/오늘\s*까세/.test(KEY.c||'')){const t=$('#apCeo');if(t)t.textContent='대표'}
 /* 0.150 본인 확인 뒤 기본값: 링크에 주민등록번호 앞 7자리(rf, 예: 900101-1)가 있으면, 직원은 나머지 6자리만 비밀번호처럼 넣음 → 맞으면 900101-1****** 로 가려서 보이고 다음 칸들은 관리자 기록대로 채워져 있음 */
 (function(){if(!KEY||!KEY.rf||!RS.rh)return;const R0=$('#fRrn'),L=R0.closest('label');R0.style.display='none';
   const w=document.createElement('span');w.id='rrnBox';w.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0';
