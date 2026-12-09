@@ -139,7 +139,7 @@ async function formRead(c,prog){if(!root.DR||!root.DR.ocrWords)return null;
   let W0=await ocrAt(c,c.width),rot=0;const sc0=ancScore(W0);
   if(sc0<4){prog&&prog(0.05,'사진이 돌아가 있는지 보는 중');const L=c.width>c.height*1.08?[90,270,180]:[180,90,270];let best={s:sc0,d:0};
     for(const d of L){const s=ancScore(await ocrAt(rotC(c,d),1100));if(s>best.s)best={s,d};if(s>=5)break}
-    if(best.d&&best.s>=Math.max(3,sc0+2)){rot=best.d;c=rotC(c,rot);W0=await ocrAt(c,c.width)}}
+    const land=c.width>c.height*1.08;if(best.d&&(best.s>=Math.max(3,sc0+2)||(land&&best.d!==180&&best.s>sc0))){rot=best.d;c=rotC(c,rot);W0=await ocrAt(c,c.width)}}
 const W=W0.filter(w=>w.c>30&&w.t.trim());
   const cy=w=>(w.y0+w.y1)/2,hh=w=>w.y1-w.y0;const same=(a,b)=>Math.abs(cy(a)-cy(b))<Math.max(hh(a),hh(b))*0.9;
   const find=(re,f)=>W.filter(w=>re.test(w.t)&&(!f||f(w)));const one=(re,f)=>find(re,f).sort((a,b)=>b.c-a.c)[0]||null;
