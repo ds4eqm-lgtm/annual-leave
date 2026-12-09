@@ -85,10 +85,16 @@ async function imgText(file,prog,psm){await need('ocr');if(!ocrW){ocrW=await Tes
   const m=String(psm||'3');if(ocrW._psm!==m){await ocrW.setParameters({tessedit_pageseg_mode:m,preserve_interword_spaces:'1'});ocrW._psm=m}
   const r=await ocrW.recognize(file);return r.data.text||''}
 /* 0.153 글자 위치까지: 옛 신청서 3. 연차일자 칸(2/27 4/1 …)을 한 줄로 모아 읽으려고 낱말마다 자리(x,y)를 돌려줌. wl = 읽을 글자만 (예: 숫자와 /) */
-async function ocrWords(blob,psm,wl){await need('ocr');if(!ocrW){ocrW=await Tesseract.createWorker('kor+eng',1)}
-  await ocrW.setParameters({tessedit_pageseg_mode:String(psm||'11'),tessedit_char_whitelist:wl||'',preserve_interword_spaces:'1'});ocrW._psm='w';
-  try{const r=await ocrW.recognize(blob);return (r.data.words||[]).map(w=>({t:w.text,c:w.confidence,x0:w.bbox.x0,y0:w.bbox.y0,x1:w.bbox.x1,y1:w.bbox.y1}))}
-  finally{await ocrW.setParameters({tessedit_char_whitelist:''})}}
+/* 0.208 빠르게: 글자 읽는 일꾼을 여러 개(PC 3, 모바일 폰 2) 두고 사진 여러 장을 한꺼번에 읽음 */
+const wPool=[],wWait=[];const wMax=()=>{const hc=navigator.hardwareConcurrency||2,mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent||'');const dm=navigator.deviceMemory||4;return Math.max(1,Math.min(mob?2:3,hc-1,dm<3?1:3))};
+async function wGet(){await need('ocr');const f=wPool.find(w=>!w.busy);if(f){f.busy=true;return f}
+  if(wPool.length<wMax()){const o={busy:true,w:null};wPool.push(o);try{o.w=await Tesseract.createWorker('kor',1)}catch(e){wPool.splice(wPool.indexOf(o),1);throw e}return o}
+  return new Promise(ok=>wWait.push(ok))}
+function wPut(o){const n=wWait.shift();if(n)n(o);else o.busy=false}
+async function warm(n){try{const k=Math.min(n||1,wMax());const L=[];for(let i=0;i<k;i++)L.push(wGet());const W=await Promise.all(L);W.forEach(wPut)}catch(e){}}
+async function ocrWords(blob,psm,wl){const o=await wGet();try{const w=o.w;await w.setParameters({tessedit_pageseg_mode:String(psm||'11'),tessedit_char_whitelist:wl||'',preserve_interword_spaces:'1'});
+  const r=await w.recognize(blob);if(wl)await w.setParameters({tessedit_char_whitelist:''});return (r.data.words||[]).map(w=>({t:w.text,c:w.confidence,x0:w.bbox.x0,y0:w.bbox.y0,x1:w.bbox.x1,y1:w.bbox.y1}))}
+  finally{wPut(o)}}
 async function text(file,prog,psm){DRlay=null;const k=kind(file.name);const buf=k==='img'?null:await file.arrayBuffer();
   if(k==='txt'){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){return new TextDecoder('euc-kr').decode(buf)}}
   if(k==='docx')return docxText(buf);if(k==='hwpx')return hwpxText(buf);if(k==='hwp')return hwpText(buf);
@@ -186,5 +192,5 @@ function parse(raw){
   /* 0.91: 1950년 전이나 2년 뒤 날짜는 잘못 읽은 것 → 비움 */const yOk=d=>{const y=+String(d).slice(0,4);return y>=1950&&y<=new Date().getFullYear()+2};if(out.hire&&!yOk(out.hire))out.hire='';if(out.end&&!yOk(out.end))out.end='';
   out.found=['name','company','rrn','tel','addr','hire','pos','monthly','ws'].filter(k=>out[k]);
   return out}
-root.DR={imgPages,ocrWords,kind,text,parse,need,okVal,lay:()=>DRlay};
+root.DR={imgPages,ocrWords,warm,wMax,kind,text,parse,need,okVal,lay:()=>DRlay};
 })(this);
