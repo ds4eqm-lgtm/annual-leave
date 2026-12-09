@@ -67,7 +67,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .empty{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:24px;text-align:center;color:var(--mu);line-height:1.7}
 .foot{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px}
 .foot .btn{flex:1 1 180px}
-input.pws{-webkit-text-security:disc;font-family:monospace,sans-serif}.pwshow input.pws{-webkit-text-security:none}
+@keyframes onAutoFillStart{from{}to{}}input.pws:-webkit-autofill{animation-name:onAutoFillStart}input.pws{-webkit-text-security:disc;font-family:monospace,sans-serif}.pwshow input.pws{-webkit-text-security:none}
 body.admLocked>*:not(#admLock):not(#admAsk){visibility:hidden!important}
 body.admOut>*:not(#admBye){display:none!important}
 #share{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-top:12px;font-size:14px}
@@ -151,7 +151,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.205</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.207</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -214,14 +214,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.odt,.rtf,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,.jpg,.jpeg,.jfif,.png,.heic,.heif,.tif,.tiff,.webp,.bmp,.gif,.avif,.psd,.psb,.ai,.eps,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=205"></script>
-<script src="scpick.js?v=205"></script>
-<script src="sync_cfg.js?v=205"></script>
-<script src="sync.js?v=205"></script>
-<script src="lawcheck.js?v=205"></script>
+<script src="calc.js?v=207"></script>
+<script src="scpick.js?v=207"></script>
+<script src="sync_cfg.js?v=207"></script>
+<script src="sync.js?v=207"></script>
+<script src="lawcheck.js?v=207"></script>
 <script>
 'use strict';
-const VER='0.205',ICON_V='1';
+const VER='0.207',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -251,14 +251,28 @@ PWS.lat=v=>String(v).replace(/[가-힣ㄱ-ㅣ]/g,ch=>{const c=ch.charCodeAt(0);i
 PWS.fix=el=>{if(!el||el.tagName!=='INPUT')return;el.setAttribute('autocomplete',el.getAttribute('inputmode')==='numeric'?'off':'off');el.setAttribute('data-lpignore','true');el.setAttribute('data-1p-ignore','true');el.setAttribute('data-form-type','other');el.spellcheck=false;el.setAttribute('autocapitalize','off');el.setAttribute('autocorrect','off');
   if(!el.dataset.pwsN){el.dataset.pwsN=1;el.name='x'+Math.random().toString(36).slice(2,9);
     el.addEventListener('input',()=>{if(/[가-힣ㄱ-ㅣ]/.test(el.value)&&!el.isComposing){const p=el.selectionStart,o=el.value,n=PWS.lat(o);el.value=n;try{el.setSelectionRange(p+n.length-o.length,p+n.length-o.length)}catch(e){}}});
-    /* 브라우저가 몰래 채운 값은 지움 (사람이 친 것만 남김) */el.addEventListener('keydown',()=>{el.dataset.typed=1});el.addEventListener('paste',()=>{el.dataset.typed=1});[0,300,900,1800].forEach(t=>setTimeout(()=>{if(!el.dataset.typed&&el.value)el.value=''},t));
+    /* 브라우저가 몰래 채운 값은 지움 (사람이 친 것만 남김) */el.addEventListener('keydown',()=>{el.dataset.typed=1});[0,300,900,1800,4000].forEach(t=>setTimeout(()=>{if(!el.dataset.typed&&el.value){el.value='';PWS.say()}},t));
+    /* 0.207 비밀번호 칸은 복사·잘라내기·붙여넣기·끌어 넣기·오른쪽 메뉴를 막음 (화면의 점이나 저장된 값을 옮겨 쓰지 못하게) */
+    ['copy','cut','paste','drop','dragstart','contextmenu'].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();if(ev!=='dragstart')toast('보안을 위해 비밀번호 칸은 복사·붙여넣기를 할 수 없습니다. 직접 쳐 주세요',5000)}));
+    el.addEventListener('animationstart',e=>{if(/onAutoFill/.test(e.animationName)&&!el.dataset.typed){setTimeout(()=>{el.value='';PWS.say()},0)}});
     el.addEventListener('compositionend',()=>setTimeout(()=>{if(/[가-힣ㄱ-ㅣ]/.test(el.value))el.value=PWS.lat(el.value)},0));
-    if(!PWS.ok){el.readOnly=true;el.addEventListener('focus',()=>{el.readOnly=false},{once:true})}}
+    if(!PWS.ok&&!window.ALApp)PWS.mask(el)}
   if(PWS.ok&&el.type==='password'){el.type='text';el.classList.add('pws')}};
+PWS.say=()=>{if(PWS._said&&Date.now()-PWS._said<8000)return;PWS._said=Date.now();toast('브라우저가 비밀번호를 저절로 채워서 지웠습니다. 비밀번호는 직접 쳐 주세요',7000)};
+/* 0.207 점 가림(-webkit-text-security)을 모르는 브라우저(파이어폭스 등)도 비밀번호 칸으로 알아보지 못하게: 보통 글자 칸에 ●만 보이고 진짜 값은 따로 들고 있음 → 저장 창이 뜨지 않음 */
+PWS.mask=el=>{if(el._pm)return;el._pm=1;const D=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');if(el.type==='password')el.type='text';el._r='';
+  const show=()=>{let b=el;while(b&&b!==document.body&&!b.classList.contains('pwshow'))b=b.parentElement;return b&&b!==document.body};
+  const draw=(p)=>{D.set.call(el,show()?el._r:'●'.repeat(el._r.length));if(p!=null)try{el.setSelectionRange(p,p)}catch(e){}};
+  Object.defineProperty(el,'value',{configurable:true,get(){return el._r},set(v){el._r=String(v==null?'':v);draw()}});
+  const put=(txt,a,b)=>{el._r=el._r.slice(0,a)+txt+el._r.slice(b);draw(a+txt.length)};
+  el.addEventListener('beforeinput',e=>{if(e.inputType==='insertCompositionText')return;e.preventDefault();const a=el.selectionStart??el._r.length,b=el.selectionEnd??a;el.dataset.typed=1;
+    if(e.inputType==='insertText')put(PWS.lat(e.data||''),a,b);else if(e.inputType==='deleteContentBackward'){if(a!==b)put('',a,b);else if(a>0)put('',a-1,a)}else if(e.inputType==='deleteContentForward'){if(a!==b)put('',a,b);else put('',a,a+1)}else if(/^delete/.test(e.inputType))put('',a,b)});
+  el.addEventListener('compositionend',e=>{const t=PWS.lat(e.data||'');const raw=D.get.call(el);const a=Math.max(0,raw.indexOf(e.data||'\u0000'));const keep=el._r;el._r=keep.slice(0,a)+t+keep.slice(a);draw(a+t.length)});
+  document.addEventListener('change',ev=>{if(ev.target&&/See$/.test(ev.target.id||''))setTimeout(()=>draw(),0)},true)};
 PWS.all=r=>(r||document).querySelectorAll('input[type=password],input.pws').forEach(PWS.fix);
-PWS.clear=r=>(r||document).querySelectorAll('input.pws,input[type=password]').forEach(el=>{el.value=''});
+PWS.clear=r=>(r||document).querySelectorAll('input.pws,input[type=password],input[data-pws-n]').forEach(el=>{el.value=''});
 new MutationObserver(M=>{for(const m of M){if(m.type==='attributes'){if(m.target.type==='password')PWS.fix(m.target)}else m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches&&n.matches('input[type=password]'))PWS.fix(n);else if(n.querySelectorAll)PWS.all(n)}})}}).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['type']});
-document.addEventListener('change',ev=>{const t=ev.target;if(t&&t.type==='checkbox'&&/See$/.test(t.id||'')){let box=t.parentElement;while(box&&box!==document.body&&!box.querySelector('input.pws,input[type=password]'))box=box.parentElement;if(box)box.classList.toggle('pwshow',t.checked)}},true);
+document.addEventListener('change',ev=>{const t=ev.target;if(t&&t.type==='checkbox'&&/See$/.test(t.id||'')){let box=t.parentElement;while(box&&box!==document.body&&!box.querySelector('input.pws,input[type=password],input[data-pws-n]'))box=box.parentElement;if(box)box.classList.toggle('pwshow',t.checked)}},true);
 PWS.all();
 /* 0.198 브라우저(크롬·엣지)에 이미 저장된 이 프로그램 비밀번호를 엉터리 값으로 덮어써 못 쓰게 함 (Credential Management API).
    저장된 항목을 브라우저에서 꺼내 같은 이름으로 엉터리 비밀번호를 저장 → 브라우저가 "업데이트할까요?" 물음 → [업데이트]. 파이어폭스·사파리는 이 기능이 없어 설정에서 직접 지워야 함 */
@@ -1770,7 +1784,7 @@ function checkUpd(force){if(updRun||!LIVE)return;if(!force&&Date.now()-updAt<10*
   getVer().then(j=>{if(!j||!j.ver||verCmp(j.ver,VER)<=0)return;let tn=0;try{tn=+sessionStorage.getItem('al_auto_'+j.ver)||0}catch(x){}if(tn>=2)return;
     const go=()=>{if(updBusy()){updShow('새 판 Ver '+j.ver+'이 있습니다. 적고 있는 것을 마치고 창을 닫으면 저절로 바뀝니다.',0);setTimeout(go,4000);return}
       try{sessionStorage.setItem('al_auto_'+j.ver,String(tn+1))}catch(x){}updRun=true;runUpd(j.ver)};go()}).catch(()=>{})}
-function runUpd(v){lsS('al_upd_done',v);const fs=['./','index.html','calc.js','scpick.js','xlsx.full.min.js','docread.js','lib/jszip.min.js','lib/pdf.min.js','lib/pdf.worker.min.js','leaveocr.js','manifest.json','sw.js'];let n=0;
+function runUpd(v){lsS('al_upd_done',v);const fs=['./','index.html','calc.js','scpick.js','xlsx.full.min.js','docread.js','lib/jszip.min.js','lib/pdf.min.js','lib/pdf.worker.min.js','leaveocr.js','lib/digits.json','manifest.json','sw.js'];let n=0;
   updShow('① 새 판 Ver '+v+' 받는 중 0%',0);let done=false;
   const fin=()=>{if(done)return;done=true;let p=0;const t=setInterval(()=>{p=Math.min(100,p+20);updShow('① 새 판 100% 받음 ✔ → ② 설치 중 '+p+'%',p);if(p>=100){clearInterval(t);location.reload()}},150)};
   Promise.all(fs.map(u=>fetch(u+(u.includes('.')?'?ts='+Date.now():''),{cache:'reload'}).catch(()=>{}).then(()=>{n++;const p=Math.round(n*100/fs.length);updShow('① 새 판 Ver '+v+' 받는 중 '+p+'%',p)})))
@@ -2140,6 +2154,24 @@ function pastState(r){const e=r.eid&&emp(r.eid);if(!e)return 'noemp';if(!r.f)ret
   if((e.uses||[]).some(u=>u.d===r.f&&u.kind===r.k))return 'have';
   const k=r.eid+'|'+r.f+'|'+r.k;if(pastRows.some(x=>x!==r&&x.on&&x.eid+'|'+x.f+'|'+x.k===k&&pastRows.indexOf(x)<pastRows.indexOf(r)))return 'dup';return 'new'}
 const PST={new:['새것','ok'],have:['이미 있음 (건너뜀)','q'],dup:['겹침 (한 번만)','q'],noemp:['직원 고르기','q'],nodate:['날짜 넣기','q']};
+/* 0.206 양식 칸 읽은 값 교차 확인: ① 주민번호·연락처를 직원 기록과 견주어 사람 찾기(이름 손글씨는 못 읽어도) ② 회사(귀중)와 직원 회사 ③ 날짜 앞뒤·총 일수·신청한 날 ④ 연도는 신청기간 연도와 신청한 날 연도가 같아야 확인됨 */
+function levD(a,b){a=String(a);b=String(b);const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function formCross(F,txt){if(!F||!F.ok)return null;const N=[];const dg=x=>String(x&&x.v||'').replace(/\D/g,'');const D=s2=>String(s2||'').replace(/\D/g,'');
+  const m1=+dg(F.pm1),d1=+dg(F.pd1),m2=+dg(F.pm2)||m1,d2=+dg(F.pd2)||d1;if(!(m1>=1&&m1<=12&&d1>=1&&d1<=31))return null;
+  /* 사람 찾기 */const rr=dg(F.rrn),tl=dg(F.tel);const sc=db.emps.map(e=>{const a=D(e.rrn),t1=D(e.tel),t2=D(e.tel2);const sr=a&&rr.length>=6?1-levD(rr,a)/Math.max(a.length,rr.length):0;const st=Math.max(t1&&tl.length>=6?1-levD(tl,t1)/Math.max(t1.length,tl.length):0,t2&&tl.length>=6?1-levD(tl,t2)/Math.max(t2.length,tl.length):0);const cm=F.comp&&comp(e.cid)&&(cFull(comp(e.cid))+comp(e.cid).name).replace(/\s|주식회사|㈜|\(주\)/g,'').includes(String(F.comp).replace(/\s/g,'').slice(0,4))?0.1:0;return {e,sr,st,s:Math.max(sr,st)+Math.min(sr,st)*0.5+cm}}).sort((a,b)=>b.s-a.s);
+  let e=null;const b0=sc[0],b1=sc[1];if(b0&&(b0.sr>=0.55||b0.st>=0.6)&&(!b1||b0.s-b1.s>=0.15)){e=b0.e;N.push('✔ 직원 '+e.name+' ('+cName(e.cid)+'): 주민번호 '+Math.round(b0.sr*100)+'% · 연락처 '+Math.round(b0.st*100)+'% 같음'+(b1?' (다음 후보 '+b1.e.name+' '+Math.round(b1.s*50)+'점)':''))}
+  else N.push('⚠ 확인 필요: 주민번호·연락처 손글씨로 직원을 확실히 찾지 못했습니다 (직원을 골라 주세요)');
+  if(F.comp){const ok=e&&comp(e.cid)&&(cFull(comp(e.cid))+comp(e.cid).name).replace(/\s/g,'').includes(String(F.comp).replace(/\s/g,'').slice(0,4));N.push((ok?'✔ ':'⚠ ')+'회사: 신청서 "'+F.comp+' 귀중"'+(e?(ok?' = 직원 회사':' ≠ 직원 회사 '+cName(e.cid)):''))}
+  /* 연도 */const yNow=new Date().getFullYear();const yv=v=>{const m=String(v||'').match(/(20[12]\d)/);return m&&+m[1]<=yNow?+m[1]:0};const yP=yv(dg(F.py)),yA=yv(dg(F.app));let Y=0,yChk=false;
+  if(yP&&yA&&yP===yA){Y=yP;N.push('✔ 연도 '+Y+': 신청기간과 신청한 날이 같음')}else if(yP||yA){Y=yP||yA;yChk=true;N.push('⚠ 연도 확인 필요: '+(yP?'신청기간 '+yP:'')+(yA?' 신청한 날 '+yA:'')+' (한쪽만 읽힘)')}
+  else if(yv((String(txt||'').match(/(20[12]\d)\s*년/)||[])[1])){Y=yv(String(txt).match(/(20[12]\d)\s*년/)[1]);yChk=true;N.push('⚠ 연도 확인 필요: 손글씨 숫자로는 못 읽고 글자 읽기로 '+Y+'년을 얻었습니다. 사진을 보고 확인해 주세요')}
+  else{const hy=e&&e.hire?+e.hire.slice(0,4):0;Y=yNow;const md=m1*100+d1,nmd=(new Date().getMonth()+1)*100+new Date().getDate();if(md>nmd)Y--;yChk=true;N.push('⚠ 연도 확인 필요: 손글씨 연도를 읽지 못해 '+Y+'년으로 넣었습니다. 사진을 보고 고쳐 주세요'+(hy?' (입사 '+hy+'년)':''))}
+  const f=Y+'-'+String(m1).padStart(2,'0')+'-'+String(d1).padStart(2,'0');let t=Y+(m2<m1?1:0)+'-'+String(m2).padStart(2,'0')+'-'+String(d2).padStart(2,'0');if(t<f)t=f;
+  const cal=Math.round((new Date(t)-new Date(f))/864e5)+1,wk=LO.workDays(f,t);const tot=+dg(F.tot);let d=tot||wk||cal;
+  if(tot){N.push(tot===cal||tot===wk?'✔ 총 '+tot+'일 = 날짜 ('+AL.dot(AL.pd(f))+(t!==f?' ~ '+AL.dot(AL.pd(t)):'')+')와 맞음':'⚠ 확인 필요: 적힌 총 '+tot+'일 ≠ 날짜로 센 '+cal+'일')}
+  const wd=new Date(f).getDay();if(wd===0||wd===6)N.push('⚠ '+AL.dot(AL.pd(f))+'은 '+(wd===6?'토':'일')+'요일입니다 (연도가 맞는지, 그날 근무일이었는지 확인)');
+  const am=String(F.app&&F.app.v||'');const k=/반\s*차/.test(F.kind||'')?'반차':/연\s*차/.test(F.kind||'')?'연차':'연차';if(F.kind)N.push('✔ 구분: '+F.kind);
+  return {e,f,t,d,k,comp:F.comp||'',yChk,notes:N,img:F.img||null,app:''}}
 let pastDef='';function pastAdd(it,src){const e=empByName(it.n,it.c)||(pastDef?emp(pastDef):null);pastRows.push(Object.assign({rid:uid(),eid:e?e.id:'',src:src||'사진'},it));const r=pastRows[pastRows.length-1];r.on=pastState(r)==='new'||pastState(r)==='noemp'||pastState(r)==='nodate';return r}
 function pastOpen(eid){pastDef=typeof eid==='string'?eid:'';openS('<h3>📷 옛 연차유급휴가신청서 사진으로 넣기'+(pastDef&&emp(pastDef)?' ('+esc(emp(pastDef).name)+')':'')+'</h3>'+
   '<div class="note">예전 종이 신청서를 모바일 폰으로 찍거나, 찍어 둔 사진을 여러 장 한꺼번에 고릅니다. 이름·종류·날짜·일수·사유를 읽어 아래 표에 넣습니다. 같은 사진, 같은 신청서가 여러 번 찍힌 것, 이미 사용 내역에 있는 것은 저절로 한 번만 넣습니다. 달마다 날짜가 한 줄씩 늘어나는 누적 신청서는 날짜 줄마다 한 건으로 읽고, 겹치는 날짜는 한 번만 넣습니다. 표에서 고친 뒤 [✔ 고른 것 사용 내역에 넣기]를 누르세요.</div><div class="note" style="color:#1e6e5a;font-weight:700">스캔하지 않아도 됩니다. 모바일 폰으로 찍으면 종이의 네 귀퉁이를 찾아 비스듬히 찍힌 것·기울어진 것을 반듯하게 펴서 읽습니다. 바닥이 종이보다 어두운 곳(책상 위 등)에 놓고 네 귀퉁이가 다 보이게 찍으면 가장 잘 됩니다. 크게 접히거나 둥글게 말린 종이는 손으로 눌러 편 뒤 찍어 주세요. 원본 사진은 바꾸지 않고 비밀번호로 잠가 이 기기에 그대로 보관합니다.</div>'+
@@ -2156,7 +2188,7 @@ function pastDraw(){const el=$('#psT');if(!el)return;if(!pastRows.length){el.inn
   const eo=id=>'<option value="">(직원 고르기)</option>'+db.emps.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko')).map(x=>'<option value="'+x.id+'"'+(x.id===id?' selected':'')+'>'+esc(x.name)+' ('+esc((comp(x.cid)||{}).name||'')+')</option>').join('');
   const ko=k=>AL.KINDS.map(x=>'<option value="'+esc(x.k)+'"'+(x.k===k?' selected':'')+'>'+esc(AL.kLabel(x.k))+'</option>').join('')+(AL.KINDS.some(x=>x.k===k)?'':'<option selected>'+esc(k)+'</option>');
   el.innerHTML='<table><tr><th>넣기</th><th>사진</th><th>직원</th><th>종류</th><th>시작</th><th>끝</th><th class="num">일수</th><th>사유</th><th>상태</th></tr>'+pastRows.map(r=>{const st=pastState(r);
-    return '<tr data-p="'+r.rid+'"><td><input type="checkbox" data-f="on"'+(r.on?' checked':'')+' style="width:22px;height:22px"></td><td>'+(r.thumb?'<img src="'+r.thumb+'" style="width:56px;border-radius:4px;cursor:zoom-in" data-big="1">':esc(r.src||''))+'</td><td><select data-f="eid">'+eo(r.eid)+'</select>'+(r.n&&!r.eid?'<div class="note">읽은 이름: '+esc(r.n)+'</div>':'')+'</td><td><select data-f="k">'+ko(r.k)+'</select></td><td><input type="date" data-f="f" value="'+esc(r.f)+'"></td><td><input type="date" data-f="t" value="'+esc(r.t||r.f)+'"></td><td><input type="number" step="0.25" min="0" data-f="d" value="'+(r.d||0)+'" style="width:70px"></td><td><input data-f="r" value="'+esc(r.r||'')+'" style="min-width:110px"></td><td><span class="tag '+PST[st][1]+'">'+PST[st][0]+'</span>'+(r.warn&&r.warn.length?'<div class="note">'+esc(r.warn.join(', '))+'</div>':'')+'</td></tr>'}).join('')+'</table>';
+    return '<tr data-p="'+r.rid+'"><td><input type="checkbox" data-f="on"'+(r.on?' checked':'')+' style="width:22px;height:22px"></td><td>'+(r.thumb?'<img src="'+r.thumb+'" style="width:56px;border-radius:4px;cursor:zoom-in" data-big="1">':esc(r.src||''))+'</td><td><select data-f="eid">'+eo(r.eid)+'</select>'+(r.n&&!r.eid?'<div class="note">읽은 이름: '+esc(r.n)+'</div>':'')+'</td><td><select data-f="k">'+ko(r.k)+'</select></td><td><input type="date" data-f="f" value="'+esc(r.f)+'"'+(r.yChk?' style="background:#fff3cd;outline:2px solid #e67e22" title="연도를 사진에서 확실히 읽지 못했습니다. 사진을 보고 연도를 확인해 주세요"':'')+'></td><td><input type="date" data-f="t" value="'+esc(r.t||r.f)+'"></td><td><input type="number" step="0.25" min="0" data-f="d" value="'+(r.d||0)+'" style="width:70px"></td><td><input data-f="r" value="'+esc(r.r||'')+'" style="min-width:110px"></td><td><span class="tag '+PST[st][1]+'">'+PST[st][0]+'</span>'+(r.warn&&r.warn.length?'<div class="note">'+esc(r.warn.join(', '))+'</div>':'')+(r.xc&&r.xc.length?'<div style="font-size:13px;line-height:1.5;margin-top:4px">'+r.xc.map(x=>'<div style="color:'+(x[0]==='✔'?'#1e8449':'#c0392b')+'">'+esc(x)+'</div>').join('')+'</div>':'')+(r.crops?'<details style="margin-top:4px"><summary style="cursor:pointer;font-size:13px">🔍 읽은 칸 사진 보기</summary>'+['per','app','rrn','tel'].filter(k=>r.crops[k]).map(k=>'<div class="sub" style="font-size:12px">'+{per:'휴가 신청기간',app:'신청한 날',rrn:'주민등록번호',tel:'휴가중 연락처'}[k]+'</div><img src="'+r.crops[k]+'" style="max-width:340px;width:100%;border:1px solid #ccc;border-radius:4px;display:block">').join('')+'</details>':'')+'</td></tr>'}).join('')+'</table>';
   el.querySelectorAll('[data-p]').forEach(tr=>{const r=pastRows.find(x=>x.rid===tr.dataset.p);tr.querySelectorAll('[data-f]').forEach(i=>i.onchange=()=>{const f=i.dataset.f;r[f]=f==='on'?i.checked:f==='d'?+i.value:i.value;if(f==='f'&&(!r.t||r.t<r.f))r.t=r.f;if((f==='eid'||f==='f'||f==='k')){const s2=pastState(r);if(s2==='have'||s2==='dup')r.on=false;else if(f==='eid'&&r.eid)r.on=true}pastDraw()});
     const im=tr.querySelector('[data-big]');if(im)im.onclick=()=>{const w=window.open('','_blank');if(w)w.document.write('<img src="'+r.big+'" style="max-width:100%">')}})}
 /* 0.152~0.154 옛 신청서 사진 여러 장을 직원 구분 없이 한꺼번에: 사진 속 성명으로 직원을 찾아 나눠 넣고, 3. 연차일자 칸의 누적 휴가일(2/27 4/1 …)을 날짜마다 한 줄로 읽음.
@@ -2175,18 +2207,20 @@ async function pastFiles(files){files=files.filter(f=>/^image\//.test(f.type)||/
     const h=await LO.hash(f);const fn=f.name||('사진 '+i);
     if(pastSeenH[h]||db.photoH.includes(h)){dupN++;pastWarn.push('같은 사진이 두 번 들어왔습니다: '+fn+(pastSeenH[h]?' = '+pastSeenH[h]:' (전에 넣은 사진)')+'. 한 번만 읽었습니다.');pastWarnDraw();toast('같은 사진이 두 번 들어왔습니다: '+fn,8000);continue}
     pastSeenH[h]=fn;
-    try{const {text,alt,thumb,flat,cum}=await LO.read(f,say);const big=URL.createObjectURL(f);let ph=null;if(dkPw())try{const m=await dkPut(f,text);ph=m&&m.id}catch(x){}
-      const P=LO.parseAll(text,names,alt);const p0=P.find(x=>x.n)||P[0]||{};const rn=p0.n||pastNames(text+'\n'+alt);
+    try{const {text,alt,thumb,flat,cum,form}=await LO.read(f,say);const big=URL.createObjectURL(f);let ph=null;if(dkPw())try{const m=await dkPut(f,text);ph=m&&m.id}catch(x){}
+      let P=LO.parseAll(text,names,alt);let FX=null;try{FX=formCross(form,text+'\n'+alt)}catch(x){FX=null}
+      if(FX&&FX.f){P=[Object.assign({},P[0]||{},{n:FX.e?FX.e.name:(P[0]&&P[0].n)||'',c:FX.comp||(P[0]&&P[0].c)||'',k:FX.k||'연차',f:FX.f,t:FX.t,d:FX.d,app:FX.app||'',warn:[]})]}
+      const p0=P.find(x=>x.n)||P[0]||{};const rn=p0.n||pastNames(text+'\n'+alt);
       /* 이름 → 직원: 똑같으면 바로, 한 글자 다르면 그 직원으로 두되 넣기 전에 물음, 없으면 직원 고르기 */
-      let e=empByName(rn,p0.c),ask='',askMsg='';if(!e&&rn){const ne=nearEmp(rn);if(ne){e=ne;ask=rn;askMsg='사진의 이름은 "'+rn+'"인데 직원 "'+ne.name+'"('+cFull(comp(ne.cid))+')에게 넣을까요?'}}if(!e&&pastDef&&!rn)e=emp(pastDef);
+      let e=(FX&&FX.e)||empByName(rn,p0.c),ask='',askMsg='';if(!e&&rn){const ne=nearEmp(rn);if(ne){e=ne;ask=rn;askMsg='사진의 이름은 "'+rn+'"인데 직원 "'+ne.name+'"('+cFull(comp(ne.cid))+')에게 넣을까요?'}}if(!e&&pastDef&&!rn)e=emp(pastDef);
       /* 0.163 직원 창에서 올렸는데 사진 속 이름이 다른 직원이면 먼저 물음 */
       const pd0=pastDef&&emp(pastDef);if(pd0&&e&&e.id!==pd0.id){askMsg=pd0.name+' 님 창인데 사진에는 "'+(rn||e.name)+'"(이)라고 적혀 있습니다. '+e.name+' 님('+cFull(comp(e.cid))+')에게 넣을까요?';ask=ask||rn||e.name}
       if(!rn&&!(cum&&cum.length)&&!P.some(x=>x.f))pastBad.push(fn+': 이름과 날짜를 읽지 못했습니다 (사진이 흐리거나 신청서가 아닐 수 있음)');else if(!rn&&!e)pastBad.push(fn+': 이름을 읽지 못했습니다 (표에서 직원을 골라 주세요)');
       /* 0.164 누적 칸 수 맞추기: 잔여 X일 / Y일이면 사용 = Y−X개여야 함 */
       if(cum&&cum.length){const m=String(text+'\n'+alt).match(/잔\s*여[^\n]{0,20}?\n?[^\n]{0,12}?(\d{1,2}(?:\.\d)?)\s*일?\s*\/\s*(\d{1,2})\s*[일2]?/);if(m){const used=Math.round((+m[2]-(+m[1]))*10)/10;if(used>0&&used!==cum.length&&Number.isInteger(used))pastWarn.push((e?e.name:rn||fn)+' ('+fn+'): 잔여 '+m[1]+'일 / '+m[2]+'일이면 누적 칸에 '+used+'개가 있어야 하는데 '+cum.length+'개만 읽었습니다. 빠진 날이 있는지 사진을 확인해 주세요.')}}
       const yr=+(String(p0.app||'').slice(0,4))||+(P.map(x=>x.f).filter(Boolean).sort().pop()||'').slice(0,4)||new Date().getFullYear();
-      const mk=(o)=>{const it=Object.assign({n:rn,c:p0.c,p:p0.p,k:'연차',am:'',d:1,r:'',warn:[]},o);it.thumb=thumb;it.h=h;it.big=big;it.txt=text;it.ph=ph;it.flat=flat;it.fn=fn;if(flat)it.warn.push('종이를 반듯하게 펴서 읽음');const r=pastAdd(it,'사진');r.eid=e?e.id:'';r.ask=askMsg?ask:'';r.askMsg=askMsg;if(askMsg){r.warn.push('넣기 전에 물음: '+askMsg)}r.on=['new','noemp','nodate'].includes(pastState(r));return r};
-      if(cum&&cum.length>=1){const ds=LO.cumYears(cum,yr);const own=ds[ds.length-1];const key=(e?e.id:rn)+'|'+own;
+      const mk=(o)=>{const it=Object.assign({n:rn,c:p0.c,p:p0.p,k:'연차',am:'',d:1,r:'',warn:[]},o);it.thumb=thumb;it.h=h;it.big=big;it.txt=text;it.ph=ph;it.flat=flat;it.fn=fn;if(flat)it.warn.push('종이를 반듯하게 펴서 읽음');const r=pastAdd(it,'사진');r.eid=e?e.id:'';r.ask=askMsg?ask:'';r.askMsg=askMsg;if(askMsg){r.warn.push('넣기 전에 물음: '+askMsg)}r.on=['new','noemp','nodate'].includes(pastState(r));if(FX&&FX.f){r.xc=FX.notes;r.crops=FX.img;r.yChk=FX.yChk;if(FX.yChk)r.on=false}return r};
+      if(cum&&cum.length>=1&&!(FX&&FX.f)){const ds=LO.cumYears(cum,yr);const own=ds[ds.length-1];const key=(e?e.id:rn)+'|'+own;
         if(pastOwn[key]){pastWarn.push('같은 신청서 사진이 2장 있습니다: '+(e?e.name:rn)+' '+AL.dot(AL.pd(own))+' ('+pastOwn[key]+', '+fn+'). 확인해 주세요.');toast('같은 신청서 사진이 2장 있습니다: '+(e?e.name:rn)+' '+AL.dot(AL.pd(own)),9000)}else pastOwn[key]=fn;
         ds.forEach((d,j)=>{const last=j===ds.length-1;const r=mk({f:d,t:d,src:'사진',cumOf:last?'':own});r.warn.push(last?'이 신청서의 휴가일':'누적 칸 '+(j+1)+'번째 (앞 신청서에 적힌 날)')})}
       else if(rn||P.some(x=>x.f))P.forEach(it=>mk(it));if(rn||(e&&(cum&&cum.length||P.some(x=>x.f))))okN++}

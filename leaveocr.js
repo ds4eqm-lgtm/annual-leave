@@ -63,17 +63,105 @@ function unline(d,W,H,keep){binar(d,W,H);if(keep)keep.bn=new Uint8ClampedArray(d
   for(let x=0;x<W;x++){let st=-1;for(let y=0;y<=H;y++){const dk=y<H&&dark((y*W+x)*4);if(dk&&st<0)st=y;if(!dk&&st>=0){if(y-st>=vl)for(let k=st;k<y;k++)kill[k*W+x]=1;st=-1}}}
   for(let j=0;j<W*H;j++)if(kill[j]){const i=j*4;a[i]=a[i+1]=a[i+2]=255}}
 /* 사진을 글자 읽기 좋게: 바로 세우기, 크기 맞추기(긴 쪽 2000점), 흑백·대비 */
+/* 0.206 표 테두리로 펴기: 종이가 다른 종이 위에 겹쳐 있어 종이 가장자리를 못 찾을 때, 인쇄된 표의 굵은 테두리(가장 큰 빈 사각형 덩어리) 네 귀퉁이로 원근·기울기를 바로잡음. 맨 위 표의 위 귀퉁이 + 맨 아래 표의 아래 귀퉁이를 씀 */
+function tableQuad(c){const W=c.width,H=c.height,k=Math.min(1,1000/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k);
+  const s=document.createElement('canvas');s.width=w;s.height=h;const x=s.getContext('2d');x.drawImage(c,0,0,w,h);const a=x.getImageData(0,0,w,h).data;
+  const g=new Float32Array(w*h);for(let i=0,j=0;j<w*h;i+=4,j++)g[j]=a[i]*.3+a[i+1]*.59+a[i+2]*.11;
+  const I=new Float64Array((w+1)*(h+1));for(let y=0;y<h;y++){let rs=0;for(let x0=0;x0<w;x0++){rs+=g[y*w+x0];I[(y+1)*(w+1)+x0+1]=I[y*(w+1)+x0+1]+rs}}
+  const r=Math.max(6,Math.round(Math.min(w,h)/40));const m=new Uint8Array(w*h);
+  for(let y=0;y<h;y++)for(let x0=0;x0<w;x0++){const xa=Math.max(0,x0-r),xb=Math.min(w,x0+r+1),ya=Math.max(0,y-r),yb=Math.min(h,y+r+1);const mean=(I[yb*(w+1)+xb]-I[ya*(w+1)+xb]-I[yb*(w+1)+xa]+I[ya*(w+1)+xa])/((xb-xa)*(yb-ya));if(g[y*w+x0]<mean-18)m[y*w+x0]=1}
+  const lab=new Int32Array(w*h),q=new Int32Array(w*h);let L=0;const comps=[];
+  for(let s0=0;s0<w*h;s0++){if(!m[s0]||lab[s0])continue;L++;let qh=0,qt=0;q[qt++]=s0;lab[s0]=L;let n=0,x0=w,x1=0,y0=h,y1=0,tl=null,tr=null,br=null,bl=null,vtl=1e9,vtr=-1e9,vbr=-1e9,vbl=1e9;
+    while(qh<qt){const p=q[qh++];n++;const px=p%w,py=(p/w)|0;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py;const s1=px+py,d1=px-py;if(s1<vtl){vtl=s1;tl=[px,py]}if(s1>vbr){vbr=s1;br=[px,py]}if(d1>vtr){vtr=d1;tr=[px,py]}if(d1<vbl){vbl=d1;bl=[px,py]}
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const nx=px+dx,ny=py+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const np=ny*w+nx;if(m[np]&&!lab[np]){lab[np]=L;q[qt++]=np}}}
+    comps.push({n,x0,x1,y0,y1,q:[tl,tr,br,bl],fill:n/((x1-x0+1)*(y1-y0+1))})}
+  /* 표 테두리: 넓고(폭 35% 이상) 높이가 있으며 속이 비어 있음(채움 25% 미만) */
+  const T=comps.filter(o=>o.x0>2&&o.y0>2&&o.x1<w-3&&o.y1<h-3&&o.x1-o.x0>w*0.35&&o.y1-o.y0>h*0.06&&o.fill<0.25).sort((a,b)=>(b.x1-b.x0)*(b.y1-b.y0)-(a.x1-a.x0)*(a.y1-a.y0));
+  if(!T.length)return null;const R=1/k;return {all:T.map(t=>({q:t.q.map(p=>[p[0]*R,p[1]*R]),bb:[t.x0*R,t.y0*R,t.x1*R,t.y1*R]})),q:T[0].q.map(p=>[p[0]*R,p[1]*R])}}
+function tableFlatten(c){const F=tableQuad(c);if(!F)return null;
+  /* 표 두 개 이상이면 맨 위 표의 위 두 귀퉁이 + 맨 아래 표의 아래 두 귀퉁이로 더 넓은 사각형 */
+  let Q=F.q;if(F.all.length>=2){const A=F.all.slice().sort((a,b)=>a.bb[1]-b.bb[1]);const top=A[0],bot=A[A.length-1];Q=[top.q[0],top.q[1],bot.q[2],bot.q[3]]}
+  const [tl,tr,br,bl]=Q;const d=(p,r)=>Math.hypot(p[0]-r[0],p[1]-r[1]);const tw=(d(tl,tr)+d(bl,br))/2,th=(d(tl,bl)+d(tr,br))/2;
+  const ang=Math.abs(Math.atan2(tr[1]-tl[1],tr[0]-tl[0]))*180/Math.PI,skew=Math.abs(d(tl,tr)-d(bl,br))/tw+Math.abs(d(tl,bl)-d(tr,br))/th;
+  const ox=tl[0],oy=tl[1];const dst=[[ox,oy],[ox+tw,oy],[ox+tw,oy+th],[ox,oy+th]];const M=homo(Q,dst);if(!M)return null;
+  const S=c.getContext('2d').getImageData(0,0,c.width,c.height).data,SW=c.width,SH=c.height,W=SW,H=SH;
+  const o=document.createElement('canvas');o.width=W;o.height=H;const ox2=o.getContext('2d'),od=ox2.createImageData(W,H),D=od.data;
+  for(let v=0;v<H;v++)for(let u=0;u<W;u++){const z=M[6]*u+M[7]*v+1,X=(M[0]*u+M[1]*v+M[2])/z,Y=(M[3]*u+M[4]*v+M[5])/z;const o4=(v*W+u)*4;const x0=Math.floor(X),y0=Math.floor(Y);
+    if(x0<0||y0<0||x0>=SW-1||y0>=SH-1){D[o4]=D[o4+1]=D[o4+2]=255;D[o4+3]=255;continue}const fx=X-x0,fy=Y-y0,i00=(y0*SW+x0)*4,i10=i00+4,i01=i00+SW*4,i11=i01+4;
+    for(let ch=0;ch<3;ch++)D[o4+ch]=(S[i00+ch]*(1-fx)+S[i10+ch]*fx)*(1-fy)+(S[i01+ch]*(1-fx)+S[i11+ch]*fx)*fy;D[o4+3]=255}
+  if(ang<0.3&&skew<0.01)return null;ox2.putImageData(od,0,0);o._tq={Q,dst,ang,skew,n:F.all.length};return o}
+
+/* 0.206 손글씨 숫자 알아보기: 손으로 쓴 숫자 7만 장(MNIST)으로 익힌 작은 신경망(lib/digits.json, 35KB, 이 기기 안에서만 계산). 글자 읽기(tesseract)가 손글씨 숫자를 거의 못 읽어서 따로 둠 */
+let DG=null;async function dgLoad(){if(DG)return DG;const j=await (await fetch(new URL('lib/digits.json',document.baseURI||location.href).href)).json();const L=[];for(let i=0;j['w'+i];i++){const bin=atob(j['w'+i]);const q=new Int8Array(bin.length);for(let k=0;k<bin.length;k++)q[k]=(bin.charCodeAt(k)<<24)>>24;const [r,c]=j['sh'+i];const W=new Float32Array(r*c);for(let k=0;k<W.length;k++)W[k]=q[k]*j['s'+i];L.push({W,r,c,b:j['b'+i]})}DG=L;return L}
+function dgRun(v){let x=v;DG.forEach((l,i)=>{const o=new Float32Array(l.c);for(let cI=0;cI<l.c;cI++){let s=l.b[cI];for(let rI=0;rI<l.r;rI++)s+=x[rI]*l.W[rI*l.c+cI];o[cI]=i<DG.length-1?Math.max(0,s):s}x=o});const m=Math.max(...x);const e=Array.from(x,z=>Math.exp(z-m));const t=e.reduce((a,b)=>a+b,0);return e.map(z=>z/t)}
+/* 칸 안 손글씨 숫자 나누기: 어두운 점 덩어리 → 인쇄 글자(작음)·표 선(너무 김)·티끌 빼고 → 가로로 겹치는 덩어리 묶기 → 16×16으로 줄여 알아봄 */
+async function hwDigits(c,box,minH,mask){await dgLoad();let [x0,y0,x1,y1]=box.map(Math.round);x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(c.width,x1);y1=Math.min(c.height,y1);const w=x1-x0,h=y1-y0;if(w<6||h<6)return {v:'',p:[]};
+  const a=c.getContext('2d').getImageData(x0,y0,w,h).data;const g=new Float32Array(w*h);let sum=0;for(let i=0,j=0;j<w*h;i+=4,j++){g[j]=a[i]*.3+a[i+1]*.59+a[i+2]*.11;sum+=g[j]}const bg=[...g].sort((p,q)=>p-q)[Math.floor(w*h*0.6)];
+  const m=new Uint8Array(w*h);for(let j=0;j<w*h;j++)m[j]=g[j]<bg-45?1:0;const lab=new Int32Array(w*h),q=new Int32Array(w*h);const C=[];let L=0;
+  for(let s0=0;s0<w*h;s0++){if(!m[s0]||lab[s0])continue;L++;let qh=0,qt=0;q[qt++]=s0;lab[s0]=L;let n=0,ax=w,bx=0,ay=h,by=0;while(qh<qt){const p=q[qh++];n++;const px=p%w,py=(p/w)|0;if(px<ax)ax=px;if(px>bx)bx=px;if(py<ay)ay=py;if(py>by)by=py;for(const d of [1,-1,w,-w,w+1,w-1,-w+1,-w-1]){const np=p+d;if(np<0||np>=w*h)continue;const nx=np%w;if(Math.abs(nx-px)>1)continue;if(m[np]&&!lab[np]){lab[np]=L;q[qt++]=np}}}
+    C.push({L,n,ax,bx,ay,by})}
+  const inMask=o=>{if(!mask)return false;const mx=x0+(o.ax+o.bx)/2,my=y0+(o.ay+o.by)/2;return mask.some(k=>mx>=k[0]&&mx<=k[2]&&my>=k[1]&&my<=k[3])};
+  const ok=C.filter(o=>{const ch=o.by-o.ay+1,cw=o.bx-o.ax+1;if(o.n<6||inMask(o))return false;if(ch>h*0.92||cw>w*0.92)return false;if(o.ay<=0&&o.by>=h-1)return false;return true});
+  /* 가로로 겹치는 것 묶기 */ok.sort((p,q2)=>p.ax-q2.ax);const G=[];ok.forEach(o=>{const last=G[G.length-1];if(last&&o.ax<=last.bx-Math.min(o.bx-o.ax,last.bx-last.ax)*0.3){last.ax=Math.min(last.ax,o.ax);last.bx=Math.max(last.bx,o.bx);last.ay=Math.min(last.ay,o.ay);last.by=Math.max(last.by,o.by);last.Ls.push(o.L);last.n+=o.n}else G.push({ax:o.ax,bx:o.bx,ay:o.ay,by:o.by,Ls:[o.L],n:o.n})});
+  let keep=G.filter(o=>o.by-o.ay+1>=(minH||h*0.3)&&o.n>=12);
+  /* 붙여 쓴 숫자(가로로 긴 덩어리)는 세로 잉크가 가장 적은 곳에서 나눔 */
+  const med=(()=>{const H2=keep.map(o=>o.by-o.ay+1).sort((p2,q2)=>p2-q2);return H2[H2.length>>1]||h})();const sp=[];
+  for(const o of keep){const cw=o.bx-o.ax+1,ch=Math.max(o.by-o.ay+1,med*0.8);const k=Math.round(cw/(ch*0.66));if(k<2){sp.push(o);continue}
+    const col=[];for(let xx=o.ax;xx<=o.bx;xx++){let n=0;for(let yy=o.ay;yy<=o.by;yy++)if(o.Ls.includes(lab[yy*w+xx]))n++;col.push(n)}
+    const cuts=[];for(let i=1;i<k;i++){const e=Math.round(cw*i/k),r=Math.round(cw/k*0.35);let bi=e,bv=1e9;for(let x2=Math.max(1,e-r);x2<=Math.min(cw-2,e+r);x2++){const v2=col[x2-1]+col[x2]+col[x2+1];if(v2<bv){bv=v2;bi=x2}}cuts.push(bi)}
+    let st=0;[...cuts,cw].forEach(ct=>{let ay=1e9,by=-1,n=0;for(let xx=o.ax+st;xx<o.ax+ct;xx++)for(let yy=o.ay;yy<=o.by;yy++)if(o.Ls.includes(lab[yy*w+xx])){n++;if(yy<ay)ay=yy;if(yy>by)by=yy}if(n>=8)sp.push({ax:o.ax+st,bx:o.ax+ct-1,ay,by,Ls:o.Ls,n});st=ct})}
+  keep=sp;const out=[],P=[];
+  for(const o of keep){const cw=o.bx-o.ax+1,ch=o.by-o.ay+1,k=12/Math.max(cw,ch),nw=Math.max(1,Math.round(cw*k)),nh=Math.max(1,Math.round(ch*k));const src=document.createElement('canvas');src.width=cw;src.height=ch;const sx=src.getContext('2d');const im=sx.createImageData(cw,ch);const Ls=new Set(o.Ls);
+    for(let yy=0;yy<ch;yy++)for(let xx=0;xx<cw;xx++){const j=(o.ay+yy)*w+o.ax+xx;const v=Ls.has(lab[j])?Math.max(0,Math.min(255,(bg-g[j])*2.2)):0;const d=(yy*cw+xx)*4;im.data[d]=im.data[d+1]=im.data[d+2]=v;im.data[d+3]=255}sx.putImageData(im,0,0);
+    /* 가는 손글씨 선을 MNIST 굵기에 맞춰 조금 두껍게 */const t=document.createElement('canvas');t.width=16;t.height=16;const tx=t.getContext('2d');tx.fillStyle='#000';tx.fillRect(0,0,16,16);tx.imageSmoothingQuality='high';const ox=Math.floor((16-nw)/2),oy=Math.floor((16-nh)/2);const th=Math.max(cw,ch)/12;tx.filter=th>6?'blur(0.4px)':'none';tx.drawImage(src,ox,oy,nw,nh);
+    const d2=tx.getImageData(0,0,16,16).data;let mx=0;const v=new Float32Array(256);for(let i=0;i<256;i++){v[i]=d2[i*4];if(v[i]>mx)mx=v[i]}if(mx>0)for(let i=0;i<256;i++)v[i]=Math.min(1,v[i]/mx*1.6);
+    const pr=dgRun(v);let bi=0;for(let i=1;i<10;i++)if(pr[i]>pr[bi])bi=i;
+    /* 세로 막대 하나(가로:세로 1:3 이상)는 1 */if(cw/ch<0.34){bi=1;pr[1]=Math.max(pr[1],0.9)}
+    out.push(bi);P.push(Math.round(pr[bi]*100)/100)}
+  return {v:out.join(''),p:P,n:keep.length}}
+/* 0.206 이 회사 "휴가 신청서" 양식 손글씨 칸 따로 읽기: 인쇄 글자(성명·주민등록번호·휴가중연락처·신청기간·일부터·일까지·총·일간·구분·귀중)를 기준점으로 손글씨 칸만 잘라 크게, 숫자만 읽게 해서 여러 방식(psm 7·8·13)으로 읽고 많이 나온 값을 씀 */
+const toB=c=>new Promise(ok=>c.toBlob(ok,'image/png'));
+function cropC(c,x0,y0,x1,y1,sc){x0=Math.max(0,Math.round(x0));y0=Math.max(0,Math.round(y0));x1=Math.min(c.width,Math.round(x1));y1=Math.min(c.height,Math.round(y1));const w=x1-x0,h=y1-y0;if(w<8||h<8)return null;sc=sc||2;const o=document.createElement('canvas');o.width=Math.round(w*sc)+40;o.height=Math.round(h*sc)+40;const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.imageSmoothingQuality='high';x.drawImage(c,x0,y0,w,h,20,20,w*sc,h*sc);return o}
+async function ocrC(c,box,psm,wl,sc){const k=cropC(c,...box,sc);if(!k)return '';return (await root.DR.ocrWords(await toB(k),psm,wl)).map(w=>w.t).join(' ').trim()}
+async function digits(c,box,keep){const V={};const A=[];for(const ps of ['7','8','13']){let t=await ocrC(c,box,ps,'0123456789/|-',2.5);t=t.replace(/[\/|]/g,'1');A.push(t);const v=keep?t.replace(/[^\d-]/g,''):t.replace(/\D/g,'');if(v)V[v]=(V[v]||0)+1}
+  const best=Object.keys(V).sort((a,b)=>V[b]-V[a]||b.length-a.length)[0]||'';return {v:best,n:V[best]||0,all:A}}
+/* 인쇄 글자(년·월·일 등) 자리: 그 칸을 한글로 한 줄 읽어 낱자 자리를 얻고, 숫자 알아보기에서 뺌 */
+async function printedMask(c,box,re){const k=cropC(c,...box,2);if(!k)return [];const W=[...await root.DR.ocrWords(await toB(k),'6',''),...await root.DR.ocrWords(await toB(k),'11','')];return W.filter(w=>re.test(w.t)&&w.c>30&&(w.x1-w.x0)<(w.y1-w.y0)*2.5).map(w=>[box[0]+(w.x0-20)/2-3,box[1]+(w.y0-20)/2-3,box[0]+(w.x1-20)/2+3,box[1]+(w.y1-20)/2+3])}
+const snapC=(c,b,mw)=>{const k=cropC(c,...b,1);if(!k)return '';const r=Math.min(1,(mw||640)/k.width);const o=document.createElement('canvas');o.width=Math.round(k.width*r);o.height=Math.round(k.height*r);o.getContext('2d').drawImage(k,0,0,o.width,o.height);return o.toDataURL('image/jpeg',.7)};
+async function formRead(c,prog){if(!root.DR||!root.DR.ocrWords)return null;const W0=await root.DR.ocrWords(await toB(c),'11','');const W=W0.filter(w=>w.c>30&&w.t.trim());
+  const cy=w=>(w.y0+w.y1)/2,hh=w=>w.y1-w.y0;const same=(a,b)=>Math.abs(cy(a)-cy(b))<Math.max(hh(a),hh(b))*0.9;
+  const find=(re,f)=>W.filter(w=>re.test(w.t)&&(!f||f(w)));const one=(re,f)=>find(re,f).sort((a,b)=>b.c-a.c)[0]||null;
+  const out={ok:false,notes:[]};const PW=c.width;
+  let right=PW*0.86;try{const tq=tableQuad(c);if(tq&&tq.all.length)right=Math.max(...tq.all.map(t=>t.bb[2]))-6}catch(e){}
+  const rrnL=one(/번\s*호/),nameL=one(/^성/,w=>!rrnL||same(w,rrnL)),telL=one(/연\s*락|락\s*처/);
+  const jumin=rrnL&&(one(/^주/,w=>same(w,rrnL)&&w.x1<=rrnL.x0+5&&w.x0>rrnL.x0-260)||null);const rrnX0=jumin?jumin.x0:rrnL?rrnL.x0-170:PW*0.5;
+  prog&&prog(0.1,'양식 칸 찾기');
+  const ph0=rrnL?Math.round(hh(rrnL)*1.05):20;
+  out.img={};if(rrnL){const b=[rrnL.x1+20,rrnL.y0-40,right,rrnL.y1+40];out.img.rrn=snapC(c,[rrnL.x0-10,b[1],right,b[3]],520);out.rrn=await hwDigits(c,b,ph0);out.rrnT=await digits(c,b,true)}
+  if(telL){const b=[telL.x1+20,telL.y0-40,right,telL.y1+40];out.img.tel=snapC(c,[telL.x0-10,b[1],right,b[3]],520);out.tel=await hwDigits(c,b,ph0);out.telT=await digits(c,b,true)}
+  if(nameL||rrnL){const L=nameL||{x0:PW*0.15,x1:PW*0.2,y0:rrnL.y0,y1:rrnL.y1};const b=[L.x0+(rrnX0-L.x0)*0.36,L.y0-40,rrnX0-15,L.y1+40];const T=[];for(const ps of ['7','8'])T.push((await ocrC(c,b,ps,'',2)).replace(/[^가-힣]/g,''));out.name={all:T}}
+  prog&&prog(0.4,'신청기간 손글씨 숫자 읽기');
+  const bu=one(/^(일?부|부터|부)/),kk=one(/^(일?까|까지|까)/,w=>!bu||same(w,bu)),ch=one(/총/,w=>!bu||same(w,bu)),ig=one(/일\s*간/,w=>!bu||same(w,bu)),gi=one(/기\s*간/);
+  if(bu&&kk){const A=bu.x0-(/^일/.test(bu.t)?0:hh(bu)*1.3),B=kk.x0-(/^일/.test(kk.t)?0:hh(kk)*1.3),S=B-A,y0=Math.min(bu.y0,kk.y0)-48,y1=Math.max(bu.y1,kk.y1)+30;const z=(a,b)=>[A+a*S,y0,A+b*S,y1];out.img.per=snapC(c,[gi?gi.x0-10:A-2*S,y0,ig?ig.x1+10:B+S,y1],720);
+    const ph=Math.round(hh(bu)*1.25);const yl=Math.max(gi?gi.x1+18:0,A-1.6*S);out.py=await hwDigits(c,[yl,y0,A-0.88*S,y1],ph);out.pm1=await hwDigits(c,z(-0.70,-0.47),ph);out.pd1=await hwDigits(c,z(-0.30,-0.04),ph);out.pm2=await hwDigits(c,z(0.38,0.62),ph);out.pd2=await hwDigits(c,z(0.74,0.97),ph);
+    if(ch&&ig)out.tot=await hwDigits(c,[ch.x1+4,y0,ig.x0-4,y1],ph)}
+  const kd=one(/구\s*분/);if(kd){out.kind=W.filter(w=>same(w,kd)&&w.x0>kd.x1+20).sort((a,b)=>a.x0-b.x0).map(w=>w.t).join('')}
+  const ba=one(/바\s*랍|허\s*가\s*하/),si=one(/^신$|신\s*청\s*인/,w=>!ba||w.y0>ba.y1);prog&&prog(0.75,'신청한 날 읽기');
+  if(ba){const y0=ba.y1+20,y1=si?si.y0-20:ba.y1+300;const xa=bu&&kk?Math.max(0,bu.x0-(kk.x0-bu.x0)*1.7):PW*0.22,xb=bu&&kk?kk.x0+(kk.x0-bu.x0)*0.5:PW*0.75;const bx=[xa,y0,xb,y1];out.img.app=snapC(c,bx,560);const mk=await printedMask(c,bx,/^[년월일이원]$/);out.app=await hwDigits(c,bx,Math.round(hh(ba)*1.15),mk);out.appMask=mk.length}
+  const gj=one(/귀\s*중/);if(gj)out.comp=W.filter(w=>same(w,gj)&&w.x1<=gj.x0+5).sort((a,b)=>a.x0-b.x0).map(w=>w.t).join('');
+  out.ok=!!(rrnL||bu);return out}
 async function prep(file){
   let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('사진을 열지 못했습니다'));i.src=URL.createObjectURL(file)})}
   const w=bmp.width,h=bmp.height,L=Math.max(w,h),s=L>2400?2400/L:L<1400?1400/L:1;
   let c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);let x=c.getContext('2d');x.drawImage(bmp,0,0,c.width,c.height);
-  let flat=false;const fc=flatten(c);if(fc){c=fc;x=c.getContext('2d');flat=true}
+  let flat=false;const fc=flatten(c);if(fc){c=fc;x=c.getContext('2d');flat=true}else{try{const tc=tableFlatten(c);if(tc){c=tc;x=c.getContext('2d');flat='표'}}catch(e){}}
   try{const dk=deskew(c);if(dk!==c){c=dk;x=c.getContext('2d');flat=true}}catch(e){}
+  const page=document.createElement('canvas');page.width=c.width;page.height=c.height;page.getContext('2d').drawImage(c,0,0);
   try{const d=x.getImageData(0,0,c.width,c.height),a=d.data;let mn=255,mx=0;const g=new Uint8ClampedArray(a.length/4);
     for(let i=0,j=0;i<a.length;i+=4,j++){const v=a[i]*.3+a[i+1]*.59+a[i+2]*.11;g[j]=v;if(v<mn)mn=v;if(v>mx)mx=v}
     const r=Math.max(40,mx-mn);for(let i=0,j=0;i<a.length;i+=4,j++){const v=Math.max(0,Math.min(255,(g[j]-mn)*255/r));a[i]=a[i+1]=a[i+2]=v}x.putImageData(d,0,0);try{const d2=x.getImageData(0,0,c.width,c.height);const kp={};unline(d2,c.width,c.height,kp);c._ul=d2;c._bn=kp.bn}catch(e){}}catch(e){}
   const thumb=(()=>{const t=document.createElement('canvas'),k=160/Math.max(c.width,c.height);t.width=Math.round(c.width*k);t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);return t.toDataURL('image/jpeg',.6)})();
-  const view=await new Promise(ok=>c.toBlob(ok,'image/png'));let blob=view;if(c._ul){const u=document.createElement('canvas');u.width=c.width;u.height=c.height;u.getContext('2d').putImageData(c._ul,0,0);blob=await new Promise(ok=>u.toBlob(ok,'image/png'))}return {blob,view,thumb,flat,bn:c._bn?{d:c._bn,w:c.width,h:c.height}:null}}
+  const view=await new Promise(ok=>c.toBlob(ok,'image/png'));let blob=view;if(c._ul){const u=document.createElement('canvas');u.width=c.width;u.height=c.height;u.getContext('2d').putImageData(c._ul,0,0);blob=await new Promise(ok=>u.toBlob(ok,'image/png'))}return {blob,view,thumb,flat,page,bn:c._bn?{d:c._bn,w:c.width,h:c.height}:null}}
 async function hash(file){try{const b=await file.arrayBuffer();const h=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(h)).slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return file.name+'_'+file.size}}
 /* 날짜 찾기: 2025.03.10 / 2025-3-10 / 2025년 3월 10일 / 25.03.10 / 3월 10일 / 3/10 */
 function dates(t,yHint){const out=[];
@@ -179,6 +267,7 @@ async function read(file,prog){if(!root.DR)throw new Error('문서 읽는 부품
   const text=await root.DR.text(f2,(p,s)=>prog&&prog(0.1+p*0.45,s==='recognizing text'?'글자 읽는 중 (1차: 표 칸)':'글자 읽기 준비'),'4');
   const alt=await root.DR.text(f2,(p,s)=>prog&&prog(0.55+p*0.45,'글자 읽는 중 (2차: 체크 칸)'),'3');
   let cum=[];try{prog&&prog(0.96,'3. 연차일자 칸 날짜 읽는 중');cum=await cumDates(blob,P.bn)}catch(e){}
-  return {text,alt,thumb,flat,cum}}
-root.LO={cumDates,cumYears,flatten,findQuad,prep,hash,parse,parseAll,read,key,workDays};
+  let form=null;try{form=await formRead(P.page,(p,t)=>prog&&prog(0.97+p*0.03,'양식 칸 따로 읽기: '+t))}catch(e){form=null}
+  return {text,alt,thumb,flat,cum,form}}
+root.LO={formRead,tableFlatten,cumDates,cumYears,flatten,findQuad,prep,hash,parse,parseAll,read,key,workDays};
 })(this);
