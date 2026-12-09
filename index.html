@@ -150,7 +150,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.184</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.186</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -212,14 +212,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=184"></script>
-<script src="scpick.js?v=184"></script>
-<script src="sync_cfg.js?v=184"></script>
-<script src="sync.js?v=184"></script>
-<script src="lawcheck.js?v=184"></script>
+<script src="calc.js?v=186"></script>
+<script src="scpick.js?v=186"></script>
+<script src="sync_cfg.js?v=186"></script>
+<script src="sync.js?v=186"></script>
+<script src="lawcheck.js?v=186"></script>
 <script>
 'use strict';
-const VER='0.184',ICON_V='1';
+const VER='0.186',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -237,9 +237,47 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* ---------- 안내 띠: 1초에 7글자, 최소 6초 ---------- */
 let toastTm=null;
-function toast(m,ms){const t=$('#toast');$('#toastT').textContent=m;t.style.display='flex';clearTimeout(toastTm);
+function toast(m,ms){if(typeof PAY!=='undefined')m=PAY.mask(m);const t=$('#toast');$('#toastT').textContent=m;t.style.display='flex';clearTimeout(toastTm);
   toastTm=setTimeout(()=>t.style.display='none',Math.max(ms||0,6000,m.length/7*1000))}
 $('#toastX').onclick=()=>{$('#toast').style.display='none'};
+/* 0.185 급여 비밀번호: 근로계약서 원본·기본급·통상시급·퇴사 정산 금액·재계약 메모처럼 급여가 나오는 곳은 관리자 비밀번호와 별개인 급여 비밀번호를 넣어야 보임.
+   창(직원 창·원본 보기 등)을 다 닫거나, 앱·창을 1분 넘게 내려 두면 다시 잠김. "이 기기 기억하기"와 상관없이 늘 다시 물음. 지문(관리자 지문 켠 기기)으로도 열림. */
+const PAY={on:false,amtRe:/\d{1,3}(?:,\d{3})+(?:\.\d+)?\s*원|\d{5,}(?:\.\d+)?\s*원/g};
+PAY.cfg=()=>db&&db.set&&db.set.pay&&db.set.pay.h?db.set.pay:null;
+PAY.mask=t=>PAY.on?t:String(t).replace(PAY.amtRe,'●●●원');
+PAY.failG=()=>{try{return JSON.parse(localStorage.getItem('al_payfail')||'{}')||{}}catch(e){return {}}};
+PAY.failS=f=>{try{localStorage.setItem('al_payfail',JSON.stringify(f))}catch(e){}};
+PAY.lockLeft=()=>{const f=PAY.failG();let bot=0;try{bot=((JSON.parse(localStorage.getItem('al_rate_pay')||'{}')||{}).bot||0)-Date.now()}catch(e){}return Math.max(0,(f.until||0)-Date.now(),bot)};
+PAY.lock=()=>{if(PAY.on){PAY.on=false}};
+PAY.box=(what,id)=>'<div class="note noprint" style="margin:6px 0;background:#f2f2f2;border:1.5px dashed #888;border-radius:8px;padding:8px 10px;font-size:15px" data-tip="급여가 나오는 곳이라 급여 비밀번호를 넣어야 보입니다. 직원과 같이 쓰는 PC에서도 급여가 보이지 않게 하려는 것입니다.&#10;창을 다 닫거나 1분 넘게 다른 화면에 있으면 다시 잠깁니다.">🔒 '+what+'은(는) 급여 비밀번호로 잠겨 있습니다. <button type="button" class="btn sm" data-payopen="'+(id||'')+'" style="margin-left:6px">🔓 급여 보기</button></div>';
+PAY.wire=after=>document.querySelectorAll('[data-payopen]').forEach(b=>b.onclick=async()=>{if(await PAY.need())after(b.dataset.payopen)});
+PAY.need=function(){return new Promise(async done=>{if(PAY.on){done(true);return}const a=PAY.cfg();
+  const w=document.createElement('div');w.id='payAsk';w.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center';
+  const bio=!!a&&typeof ADM!=='undefined'&&ADM.bioOn();
+  w.innerHTML='<div style="background:#fff;border-radius:14px;padding:20px;max-width:440px;width:92%;font-size:16px;line-height:1.6;box-shadow:0 8px 30px rgba(0,0,0,.35)"><h3 style="margin:0 0 8px">💰 '+(a?'급여 비밀번호 확인':'급여 비밀번호 정하기')+'</h3>'+
+   '<div class="note" style="font-size:15px">'+(a?'근로계약서·급여가 나오는 곳입니다. <b>관리자 비밀번호와 다른</b> 급여 비밀번호를 두 번 넣어 주세요.':'근로계약서 원본, 기본급·통상시급, 퇴사 정산 금액, 재계약 메모처럼 <b>급여가 나오는 곳</b>은 이 비밀번호를 넣어야 보입니다. <b>관리자 비밀번호와 다르게</b> 정해 주세요 (4자 이상).<br><b class="neg">잊으면 급여 부분을 볼 수 없습니다. 종이에 적어 안전한 곳에 두십시오.</b>')+'</div>'+
+   (bio?'<button class="btn" id="pyBio" style="font-size:19px;width:100%;margin:8px 0;background:#2b5fa8">👆 지문으로 열기</button><div class="note" style="text-align:center">또는 아래에 비밀번호를 두 번 넣으세요</div>':'')+
+   '<label style="display:block;margin-top:8px">급여 비밀번호<input id="pyP1" type="password" autocomplete="off" style="font-size:18px;width:100%;box-sizing:border-box"></label>'+
+   '<label style="display:block;margin-top:6px">한 번 더<input id="pyP2" type="password" autocomplete="off" style="font-size:18px;width:100%;box-sizing:border-box"></label>'+
+   (a?'':'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:15px"><label data-tip="급여 비밀번호를 이 횟수만큼 틀리면 아래 시간 동안 막습니다.">틀린 횟수 <select id="pyN">'+[1,2,3,4,5,6,7,8,9,10].map(i=>'<option'+(i===3?' selected':'')+' value="'+i+'">'+i+'번</option>').join('')+'</select></label><label data-tip="막히는 시간입니다.">잠금 시간 <select id="pyM">'+[1,2,3,4,5,6,7,8,9,10].map(i=>'<option'+(i===10?' selected':'')+' value="'+i+'">'+i+'분</option>').join('')+'</select></label></div>')+
+   '<label style="font-size:14px"><input type="checkbox" id="pySee"> 비밀번호 보기</label><div id="pyMsg" style="min-height:24px;color:#c0392b;font-weight:700;margin-top:6px"></div>'+
+   '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="pyGo" style="font-size:17px;flex:1">'+(a?'🔓 급여 보기':'💾 정하고 보기')+'</button><button class="btn gray" id="pyNo">취소</button></div></div>';
+  document.body.appendChild(w);const p1=w.querySelector('#pyP1'),p2=w.querySelector('#pyP2'),msg=w.querySelector('#pyMsg'),go=w.querySelector('#pyGo');
+  const end=ok=>{clearInterval(tm);w.remove();if(ok){PAY.on=true;PAY.failS({})}done(ok)};
+  w.querySelector('#pyNo').onclick=()=>end(false);w.querySelector('#pySee').onchange=e=>{p1.type=p2.type=e.target.checked?'text':'password'};
+  let tm=null;const tick=()=>{if(!a)return;const L=PAY.lockLeft();if(L>0){const s=Math.ceil(L/1000);msg.textContent='⛔ 급여 비밀번호를 여러 번 틀렸거나 너무 빠르게 시도해 '+Math.floor(s/60)+'분 '+(s%60)+'초 동안 넣을 수 없습니다';p1.disabled=p2.disabled=go.disabled=true}else if(go.disabled){msg.textContent='';p1.disabled=p2.disabled=go.disabled=false}};tick();tm=setInterval(tick,1000);
+  const bb=w.querySelector('#pyBio');if(bb){const b=async()=>{if(PAY.lockLeft()>0)return;bb.disabled=true;const r=await ADM.bioAsk(false);bb.disabled=false;if(r.ok){end(true);return}if(r.m&&r.m!=='cancel')msg.textContent='지문으로 열지 못했습니다: '+r.m};bb.onclick=b;setTimeout(b,300)}else setTimeout(()=>p1.focus(),50);
+  const tryGo=async()=>{const x=p1.value,y=p2.value;if(!x||!y){msg.textContent='두 칸 모두 넣어 주세요';return}
+    if(!a){if(x.length<4){msg.textContent='4자 이상으로 정해 주세요';return}if(x!==y){msg.textContent='두 칸이 서로 다릅니다';return}
+      const ad=typeof ADM!=='undefined'&&ADM.cfg();if(ad){let h='';try{h=await ADM.hash(x,ad.s)}catch(e){}if(h===ad.h){msg.textContent='관리자 비밀번호와 다르게 정해 주세요';return}}
+      const sa=ADM.b64(crypto.getRandomValues(new Uint8Array(16)));db.set.pay={s:sa,h:await ADM.hash(x,sa),n:+w.querySelector('#pyN').value,m:+w.querySelector('#pyM').value,at:new Date().toISOString()};save('급여 비밀번호 정함');toast('✔ 급여 비밀번호를 정했습니다. 급여가 나오는 곳은 이제 이 비밀번호를 넣어야 보입니다',9000);end(true);return}
+    if(PAY.lockLeft()>0)return;if(AL.rate('pay')>0){tick();return}go.disabled=true;let h='';try{h=await ADM.hash(x,a.s)}catch(e){}go.disabled=false;
+    if(x===y&&h===a.h){end(true);return}const f=PAY.failG();f.n=(f.n||0)+1;p1.value=p2.value='';
+    if(f.n>=a.n){f.n=0;f.until=Date.now()+a.m*60000;PAY.failS(f);tick()}else{PAY.failS(f);msg.textContent=(x!==y?'두 칸이 서로 다릅니다':'급여 비밀번호가 맞지 않습니다')+' ('+f.n+'/'+a.n+'번 틀림, '+a.n+'번 틀리면 '+a.m+'분 동안 막힘)';p1.focus()}};
+  go.onclick=tryGo;p2.onkeydown=e=>{if(e.key==='Enter')tryGo()};p1.onkeydown=e=>{if(e.key==='Enter')p2.focus()}})};
+/* 0.185·0.186 앱·창을 1분 넘게 내려 두면 급여 잠금 + 관리자 잠금 다시 걸림 */
+let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}if(hidAt&&Date.now()-hidAt>60000){PAY.lock();try{sessionStorage.removeItem('al_unlk')}catch(e){}if(typeof ADM!=='undefined')ADM.check();if($('#sheet').classList.contains('on')&&$('#sbox').querySelector('[data-zfind],#dkBox,#res'))closeS()}hidAt=0});
+
 
 /* ---------- 지금 하는 일 + 앱 작업 공간 % ---------- */
 function job(name,pct,stage){$('#jobT').textContent='지금 하는 일: '+name+(stage?' · 지금 단계: '+stage:'');
@@ -481,7 +519,7 @@ async function dkEnsure(){if(dkPw())return true;const v=await dkAsk('계약서 �
 /* 직원 창 칸 */
 /* 0.119 지금 법 규정 검토 기준 계약서 요약 + 연차유급휴가 수당 1일 단가 (통상시급 × 하루 소정 8시간) */
 function ctDaily(c){const P=c&&c.pay||{};const hrs=P.hrs||209;let h=+P.hourly||0,est=false;if(!h&&P.base){h=Math.round((P.base+(P.pos||0))/hrs);est=true}return h?{h,day:h*8,est}:null}
-function ctNowHtml(e){const c=e.ct;if(!c||!c.pay)return '';const P=c.pay,w=v=>(+v||0).toLocaleString('ko-KR')+'원',d=ctDaily(c);
+function ctNowHtml(e){const c=e.ct;if(!c||!c.pay)return '';if(!PAY.on)return PAY.box('지금 기준 계약서의 기본급·통상시급·연차유급휴가 수당 단가','emp:'+e.id);const P=c.pay,w=v=>(+v||0).toLocaleString('ko-KR')+'원',d=ctDaily(c);
   return '<div class="note" style="margin:0 0 6px;background:#eef7f3;border-radius:8px;padding:6px 8px" data-tip="가장 최근 근로계약서(계약일이 가장 늦은 것, 계약일이 없으면 가장 나중에 넣은 것)로 최저임금·연장근로수당 등 법 규정 검토와 연차유급휴가 수당 단가를 계산합니다.&#10;새 계약서(예: 급여 인상 재계약)를 이 창에 끌어다 놓으면 예전 계약서를 지우지 않아도 저절로 새 계약서 기준으로 바뀌고, 바뀐 값은 알림과 [📜 바뀐 이력]에 남습니다.">'+
     '<b>지금 기준 계약서</b>'+(c.cdate?' (계약일 '+AL.dot(AL.pd(c.cdate))+')':'')+': 기본급 '+w(P.base)+(P.pos?' · 직책수당 '+w(P.pos):'')+(P.meal?' · 식대 '+w(P.meal):'')+(P.car?' · 자가운전보조금 '+w(P.car):'')+(P.ot?' · 연장근로수당 '+w(P.ot):'')+(P.total?' · 급여 총액 '+w(P.total):'')+
     (d?'<br>통상시급 '+w(d.h)+(d.est?' (계약서에 없어 기본급+직책수당 ÷ '+(P.hrs||209)+'시간으로 셈)':'')+' → <b>연차유급휴가 수당 1일 단가 '+w(d.day)+'</b> (통상시급 × 8시간)':'')+
@@ -639,7 +677,7 @@ async function pdfPagesHtml(buf){await loadDR();await DR.need('pdf');const doc=a
     const tc=await pg.getTextContent();let marks='';tc.items.forEach(it=>{if(!it.str||!it.str.trim())return;const [x,y]=vp1.convertToViewportPoint(it.transform[4],it.transform[5]);const hh=Math.abs(it.transform[3])||10;marks+='<span data-zt="'+esc(it.str)+'" style="position:absolute;left:'+(x/vp1.width*100)+'%;top:'+((y-hh)/vp1.height*100)+'%;width:'+((it.width||hh)/vp1.width*100)+'%;height:'+(hh*1.3/vp1.height*100)+'%"></span>'});
     h+='<div style="position:relative;background:#fff;margin:0 0 8px;box-shadow:0 1px 4px rgba(0,0,0,.25)"><img data-pg="1" src="'+cv.toDataURL('image/png')+'" style="width:100%;display:block">'+marks+'</div>'}
   return h}
-async function dkView(e,d){if(!d)return;const pw=await dkAsk('계약서를 보려면 비밀번호를 넣어 주세요',false);if(!pw)return;
+async function dkView(e,d){if(!d)return;/* 0.185 원본 보기는 급여 비밀번호로 (전에는 원본 잠금 비밀번호를 물었음) */if(!await PAY.need())return;let pw=dkPw();if(!pw){pw=await dkAsk('계약서를 보려면 비밀번호를 넣어 주세요',false);if(!pw)return}
   if(pw!==dkPw()){toast('비밀번호가 맞지 않습니다',6000);return}
   let r;try{r=await dkTx('readonly',s=>s.get(d.id))}catch(x){r=null}
   if(!r&&window.SY&&SY.on()){toast('다른 기기에서 넣은 원본을 받아 오는 중입니다…',6000);while(BL.busy)await new Promise(o=>setTimeout(o,300));await blSync(true);try{r=await dkTx('readonly',s=>s.get(d.id))}catch(x){r=null}}
@@ -720,9 +758,9 @@ function ctMemo(L){const E=esc;const won=n=>Math.round(n||0).toLocaleString('ko-
     '<table class="sg" style="margin-top:12px"><tr><th style="width:100px">처리한 날</th><td></td><th style="width:100px">처리한 사람</th><td></td><th style="width:60px">확인</th><td style="width:80px"></td></tr></table>'+
     (e.ctDue?'<div style="margin-top:6px;font-size:14px"><b>재계약 예정일: '+E(AL.dot(AL.pd(e.ctDue)))+'</b></div>':'')+'<div class="ft">'+E(c.at)+(e.ct?' 근로계약서 검사 ('+E(c.file||'')+')':' 직접 적은 고칠 점')+' · 연차유급휴가계산기 Ver'+VER+' · 노무사 확인을 권합니다</div></div>'};
   return '<!doctype html><html><head><meta charset="utf-8"><title>재계약 때 고칠 것</title><style>@page{size:A4;margin:14mm 15mm}body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#111;font-size:12.5px;line-height:1.5;margin:0}.sh{page-break-after:always;max-width:780px;margin:0 auto}.sh:last-child{page-break-after:auto}.bar{background:#c0392b;color:#fff;font-size:26px;font-weight:700;text-align:center;padding:12px;letter-spacing:2px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sub{text-align:center;font-size:15px;margin:6px 0 12px}table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #333;padding:4px 7px}th{background:#f1f1f1;font-weight:400}td.n{text-align:right}tr.hl td{background:#fff3cd;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}h2{font-size:15px;margin:10px 0 3px;border-left:6px solid #c0392b;padding-left:8px}ol{margin:4px 0;padding-left:22px}li{margin:3px 0}.sg td{height:32px}.ft{font-size:10px;color:#555;text-align:center;margin-top:6px}</style></head><body>'+L.map(one).join('')+'</body></html>'}
-function ctPrint(L){const h=ctMemo(L);const w=window.ALApp?{document:{write(x){ALApp.print(x,'재계약 때 고칠 것')},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
+function ctPrint(L){if(!PAY.on){PAY.need().then(ok=>{if(ok)ctPrint(L)});return}const h=ctMemo(L);const w=window.ALApp?{document:{write(x){ALApp.print(x,'재계약 때 고칠 것')},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
   w.document.write(window.ALApp?h:h.replace('</body>','<script>setTimeout(()=>print(),300)<\/script></body>'));w.document.close();const d=today();L.forEach(e=>e.ctPr=d);save();ctBtn()}
-function openCt(){const L=ctList();const D=db.emps.filter(e=>e.ctDone&&ctBad(e)).slice(0,30);
+function openCt(){if(!PAY.on){PAY.need().then(ok=>{if(ok)openCt()});return}const L=ctList();const D=db.emps.filter(e=>e.ctDone&&ctBad(e)).slice(0,30);
   openS('<h3>📋 재계약 때 고칠 직원 ('+L.length+'명)</h3><div class="sec"><div class="note" style="font-size:15px;line-height:1.7">불러온 근로계약서를 살펴보니 재계약 때 고쳐야 할 점이 있는 직원입니다. [🖨 메모 출력]으로 A4 한 장 메모를 출력해 직원 파일에 넣어 두십시오. 출력한 뒤에도 알림(위쪽 단추 깜빡임)은 계속됩니다. 알림을 끄려면 직원마다 [🔕 알림 끄기]를 누르십시오 (다시 켤 수 있습니다). 재계약을 마치면 [✔ 재계약 끝남]을 누르십시오. 최저임금은 '+Object.keys(AL.MW).slice(-2).map(y=>y+'년 '+AL.MW[y].toLocaleString('ko-KR')+'원').join(', ')+' 기준입니다.</div>'+
    (L.length?'<div class="foot"><button class="btn" id="ctAll" data-tip="목록의 모든 직원 메모를 한 사람에 한 장씩 이어서 출력합니다 (회사 순서: 오늘까세 → 새로고침 → 현대상사).">🖨 모두 출력 ('+L.length+'장)</button></div>':'')+
    L.map(e=>'<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0'+(ctAlarm(e)?';border-color:#c0392b':'')+'"><div style="font-size:16px"><button class="btn gray" style="font-size:16px;padding:2px 10px;font-weight:700" data-cte="'+e.id+'" data-tip="이 직원의 수정 창(직원 창)을 엽니다. 시각·직위·고칠 점 등을 바로 고칠 수 있습니다.">✏ '+esc(e.name)+'</button> · '+esc((comp(e.cid)||{}).name||'')+(e.ctPr?' <span class="note">'+esc(AL.dot(AL.pd(e.ctPr)))+' 출력함</span>':' <span class="note">아직 출력 안 함</span>')+(ctAlarm(e)?' <span class="neg">🔔 알림 켜짐</span>':' <span class="note">🔕 알림 꺼짐</span>')+(e.ctDue?' <span class="'+(ctSoon(e)?'neg':'note')+'">재계약 '+esc(AL.dot(AL.pd(e.ctDue)))+'</span>':'')+'</div><ul style="margin:4px 0;padding-left:20px;font-size:14px">'+ctItems(e).filter(x=>x.lv!=='info').map(x=>ctLi(x,esc,e.id)).join('')+'</ul><div class="foot"><button class="btn" data-ctp="'+e.id+'" data-tip="이 직원의 재계약 메모(A4 한 장)를 출력합니다.">🖨 메모 출력</button><button class="btn gray" data-ctm="'+e.id+'" data-tip="'+(e.ctMute?'이 직원의 재계약 알림을 다시 켭니다. 위쪽 단추가 다시 깜빡입니다.':'이 직원의 재계약 알림(위쪽 단추 깜빡임)만 끕니다. 목록과 메모는 그대로 남고, 언제든 다시 켤 수 있습니다.&#10;재계약 예정일을 넣어 두면 30일 전부터 다시 깜빡입니다.')+'">'+(e.ctMute?'🔔 알림 켜기':'🔕 알림 끄기')+'</button><button class="btn gray" data-ctd="'+e.id+'" data-tip="재계약을 마쳐 고칠 점을 고쳤으면 누릅니다. 목록에서 빠지고 아래 [재계약 끝난 직원]으로 옮겨집니다. 새 근로계약서를 불러오면 다시 살펴봅니다.">✔ 재계약 끝남</button></div></div>').join('')+
@@ -755,6 +793,7 @@ function empMergeInto(ex,e){let n=0;['pos','dept','tel','tel2','addr','leave','m
 function mergeDb(d,tag){let add=0,mix=0,uN=0;const cmap={};
   try{if(d&&d.set&&d.set.signIds)db.set.signIds=[...new Set((db.set.signIds||[]).concat(d.set.signIds))]}catch(e){}
   /* 0.168 관리자 비밀번호는 더 나중에 정한 쪽을 따름 */
+  try{const x=d&&d.set&&d.set.pay,y=db.set.pay;if(x&&x.h&&(!y||String(x.at||'')>String(y.at||'')))db.set.pay=x}catch(e){}/* 0.185 급여 비밀번호도 관리자 기기끼리 같게 */
   try{const x=d&&d.set&&d.set.adm,y=db.set.adm;if(x&&x.h&&(!y||String(x.at||'')>String(y.at||''))&&!(db.set.admOffAt&&db.set.admOffAt>String(x.at||'')))db.set.adm=x}catch(e){}
   (d.companies||[]).forEach(c=>{c.name=String(c.name||'').replace(/오늘\s*[까가]\s*[세스]/g,'오늘까세');let x=db.companies.find(y=>y.name===c.name);if(!x){x=Object.assign({},c);if(db.companies.some(y=>y.id===x.id))x.id='c'+uid();db.companies.push(x)}cmap[c.id]=x.id;if(c.basis==='fy'&&!x.basis)x.basis='fy';if(c.fyM&&!x.fyM)x.fyM=c.fyM});
   (d.emps||[]).forEach(e=>{const cid=cmap[e.cid]||e.cid;const cn=(comp(cid)||{}).name;const ex=db.emps.find(y=>sameEmp(y,e,(comp(y.cid)||{}).name,cn));
@@ -841,7 +880,7 @@ function sxMore(){const B=$('#sbox'),S=$('#sheet');if(!B||!S.classList.contains(
 let sxTm=null;const sxSoon=()=>{clearTimeout(sxTm);sxTm=setTimeout(sxMore,250)};
 new MutationObserver(m=>{if(m.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>!(n.classList&&n.classList.contains('sxM')))))sxSoon()}).observe(document.getElementById('sbox'),{childList:true,subtree:true});
 addEventListener('resize',sxSoon);
-function closeS(){$('#sheet').classList.remove('on');window._draftNow=null;curEmp=null;render()}
+function closeS(){PAY.lock();$('#sheet').classList.remove('on');window._draftNow=null;curEmp=null;render()}
 /* 0.145 두 번 빠르게 누르면 두 번째 누름이 창 밖 어두운 곳에 닿아 방금 연 창을 닫던 문제: 연 지 0.8초 안의 바깥 누름은 무시 */
 $('#sheet').addEventListener('mousedown',e=>{if(e.target.id==='sheet'&&Date.now()-(window._sOpenAt||0)>800)closeS()});
 /* Ver0.78 직원 지우기: 동명이인 고려 (고유 번호 id로 이 한 사람만 지움, 누구인지 보여 주고 같은 이름이 또 있으면 알림) */
@@ -1006,7 +1045,7 @@ function openEmp(id,isNew,preset){if(!id&&!db.companies.length){toast("직원을
         Object.assign(e,o);change('직원 넣음: '+e.name+' ('+((comp(e.cid)||{}).name||'')+')',()=>db.emps.push(e));toast(e.name+' 저장했습니다. 사용 내역을 넣으면 남은 연차유급휴가에서 뺍니다');openEmp(e.id)};
       $('#bCancel').onclick=closeS}
     else{$('#bDel').onclick=()=>delEmp(e);
-      ctNoteWire(e);dkWire(e);hireAskWire(e);if(ctNeedRe(e))ctRecheck(e).then(ch=>{if(ch&&curEmp===e.id)openEmp(e.id)});
+      ctNoteWire(e);dkWire(e);hireAskWire(e);PAY.wire(()=>{const y=$('#sheet').scrollTop;openEmp(e.id);setTimeout(()=>{$('#sheet').scrollTop=y},0)});if(ctNeedRe(e))ctRecheck(e).then(ch=>{if(ch&&curEmp===e.id)openEmp(e.id)});
       $('#eTopS').onclick=()=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();setTimeout(()=>{closeS();toast(e.name+' 저장했습니다. 고친 기록은 [📜 바뀐 이력]에 남고 [↶ 되돌리기]로 되돌릴 수 있습니다',7000)},60)};
       $('#eTopU').onclick=()=>{const u=undo[undo.length-1];if(!u||!String(u.m||'').includes(e.name)){toast('이 직원 창에서 되돌릴 것이 없습니다');return}$('#bUndo').click();const x=emp(e.id);if(x)openEmp(x.id);else closeS()};
       $('#eTopH').onclick=()=>openHist(e.name,e.id);
@@ -1062,7 +1101,7 @@ function settleMoney(t,B,r){if(!r||!r.leave||!B||B.pay==null)return null;const L
   const h=AL.pd(t.hire);const from=h&&h.getFullYear()===L.getFullYear()&&h.getMonth()===L.getMonth()?h.getDate():1;const wd=L.getDate()-from+1;
   const day2=mo?Math.round(mo/dim):0;
   return {pay:B.pay,day:d?d.day:0,h:d?d.h:0,est:d?d.est:false,amt:d?Math.round(d.day*B.pay):0,mo,dim,day2,wd,month:(L.getMonth()+1),y:L.getFullYear(),last:day2*wd}}
-function settleHtml(t,B,r){const m=settleMoney(t,B,r);if(!m)return '';const w=v=>Number(v).toLocaleString('ko-KR')+'원';
+function settleHtml(t,B,r){const m=settleMoney(t,B,r);if(!m)return '';if(!PAY.on)return PAY.box('퇴사 정산 금액','emp:'+(t.id||''));const w=v=>Number(v).toLocaleString('ko-KR')+'원';
   return '<div class="note" style="margin:6px 0 0;background:#fff8e6;border-radius:8px;padding:6px 8px;line-height:1.7" data-tip="내규 3-⑥ (Ver0.182).&#10;① 퇴사 때 남은 연차유급휴가 수당 = 통상시급 × 8시간 × 남은 일수.&#10;② 남은 연차유급휴가를 모두 사용하고 퇴사하면, 퇴사하는 달 급여의 하루치 = 통상 월급(받는 급여) ÷ 그 달의 날수 (30일인 달은 30, 31일인 달은 31, 2월은 28·29). 연차유급휴가를 사용한 날도 유급이라 일수에 넣습니다.&#10;금액은 가장 새 근로계약서로 셉니다.">'+
    '<b>① 남은 연차유급휴가 수당으로 받으면</b>: '+(m.day?'통상시급 '+w(m.h)+(m.est?' (추정)':'')+' × 8시간 = 하루 '+w(m.day)+' × '+n2(m.pay)+'일 = <b>'+w(m.amt)+'</b>':'근로계약서를 넣으면 통상시급 × 8시간 × '+n2(m.pay)+'일로 금액을 셉니다')+
    '<br><b>② 남은 연차유급휴가를 모두 사용하고 퇴사하면</b>: '+(m.mo?m.y+'년 '+m.month+'월은 '+m.dim+'일인 달이라 하루치 = 통상 월급 '+w(m.mo)+' ÷ '+m.dim+'일 = <b>'+w(m.day2)+'</b> · 그 달 급여 '+w(m.day2)+' × '+m.wd+'일 = '+w(m.last):'근로계약서를 넣으면 통상 월급 ÷ 퇴사하는 달의 날수('+m.dim+'일)로 하루치를 셉니다')+'</div>'}
@@ -1092,7 +1131,7 @@ function drawRes(t){const r=calcE(t),el=$('#res');if(!el)return;if(r.err){el.inn
    '<div>경조사·대체휴무 등 따로 쓴 날: <b>'+n2(r.other)+'일</b>'+(r.other?' ('+Object.entries(r.otherBy).map(([k,v])=>esc(k.replace(/^경조사-/,''))+' '+n2(v)).join(', ')+')':'')+'</div>'+
    (out?'<div>퇴사 때 남은 연차유급휴가 ('+esc(BN[B.main])+'): <b>'+n2(r.pay)+'일</b> · 정산은 유리한 쪽 <b>'+n2(B.pay!=null?B.pay:r.pay)+'일</b></div>':'')+
    '<div>연차유급휴가 정산: <b>'+(t.settled?'끝냄 ('+AL.dot(AL.pd(t.settled))+')':'남아 있음')+'</b></div>'+
-  '</div></div>'+cmp}
+  '</div></div>'+cmp;PAY.wire(()=>drawRes(t))}
 function pickDate(inp){if(!inp)return;const p=$('#dPick');const v=normDate(inp.value);p.value=v||today();
   p.onchange=()=>{inp.value=AL.dot(AL.pd(p.value));inp.dispatchEvent(new Event('change'));inp.dispatchEvent(new Event('input'))};
   try{p.showPicker()}catch(e){p.focus();p.click()}}
@@ -1479,7 +1518,7 @@ $('#bCsv').onclick=()=>{const L=db.emps.filter(e=>curC==='all'||e.cid===curC).so
   dl('연차현황_'+cn+'_'+stamp()+'.csv','﻿'+rows.join('\r\n')+'\r\n\r\n'+U.join('\r\n'),'text/csv;charset=utf-8');lastJob='엑셀로 받기 100%';job('엑셀 파일 만들기',100,'끝');toast('엑셀 파일을 받았습니다 ('+L.length+'명)')};
 $('#bHist').onclick=()=>openHist('');
 function openHist(q,back){let f=q||'';const draw=()=>{const L=db.hist.filter(x=>!f||x.m.includes(f)).slice(-500).reverse();
-  $('#hl').innerHTML='<table><tr><th>언제</th><th>누가</th><th>무엇을</th></tr>'+L.map(x=>'<tr><td>'+esc(new Date(x.t).toLocaleString('ko-KR'))+'</td><td>'+esc(x.who)+'</td><td>'+esc(x.m)+'</td></tr>').join('')+'</table>'};
+  $('#hl').innerHTML='<table><tr><th>언제</th><th>누가</th><th>무엇을</th></tr>'+L.map(x=>'<tr><td>'+esc(new Date(x.t).toLocaleString('ko-KR'))+'</td><td>'+esc(x.who)+'</td><td>'+esc(PAY.mask(x.m))+'</td></tr>').join('')+'</table>'};
   openS('<h3>📜 '+(q?esc(q)+' 고친 기록':'바뀐 이력')+'</h3><div class="tools"><input id="hq" placeholder="이름 등으로 찾기" value="'+esc(f)+'"><button class="btn gray" id="hU">↶ 마지막 것 되돌리기</button>'+(back?'<button class="btn" id="hB">← 직원 창으로</button>':'')+'</div><div class="tw" id="hl"></div>',()=>{if(back)$('#hB').onclick=()=>openEmp(back);$('#hq').oninput=()=>{f=$('#hq').value.trim();draw()};$('#hU').onclick=()=>{$('#bUndo').click();draw()};draw()})};
 $('#bSet').onclick=()=>openS('<h3>⚙ 설정</h3><div class="grid"><label class="w2" data-tip="이력과 지금 접속에 보이는 이 기기 사용자 이름입니다.">이 기기 사용자 이름<input id="sU" value="'+esc(db.set.user)+'" placeholder="예: 총무 김대리"></label>'+
   '<label data-tip="1년간 80% 이상 출근했을 때 받는 기본 연차유급휴가 (법 15일)">기본 연차유급휴가 (일)<input id="sB" type="number" value="'+esc(db.set.base)+'"></label><label data-tip="가산휴가를 포함한 총 연차유급휴가일수 한도 (법 25일)">한도 (일)<input id="sC" type="number" value="'+esc(db.set.cap)+'"></label></div>'+
@@ -2052,7 +2091,8 @@ ADM.failS=f=>{try{localStorage.setItem('al_admfail',JSON.stringify(f))}catch(e){
 /* 0.175 이 기기 기억: 관리자 본인 기기는 한 번 열면 정한 기간(1·7·30일 또는 계속) 동안 다시 묻지 않음. 비밀번호를 바꾸면 다시 물음 */
 ADM.trustG=()=>{try{return JSON.parse(localStorage.getItem('al_trust')||'null')}catch(e){return null}};
 ADM.trustS=(h,days)=>{try{if(!days){localStorage.removeItem('al_trust');return}localStorage.setItem('al_trust',JSON.stringify({h,until:days<0?0:Date.now()+days*86400000,days}))}catch(e){}};
-ADM.trusted=()=>{const a=ADM.cfg(),t=ADM.trustG();return !!(a&&t&&t.h===a.h&&(!t.until||t.until>Date.now()))};
+/* 0.186 관리자 지시: PC·모바일 폰 모두 열 때마다 처음부터 비밀번호(또는 지문)를 넣어야 열림. 이 기기 기억하기 없앰 */
+ADM.trusted=()=>false;try{localStorage.removeItem('al_trust')}catch(e){}
 ADM.ok=()=>{const a=ADM.cfg();if(!a)return true;if(ADM.trusted())return true;try{return sessionStorage.getItem('al_unlk')===a.h}catch(e){return false}};
 ADM.botLeft=()=>{try{return Math.max(0,((JSON.parse(localStorage.getItem('al_rate_adm')||'{}')||{}).bot||0)-Date.now())}catch(e){return 0}};
 ADM.lockLeft=()=>{const f=ADM.failG();return Math.max(0,(f.until||0)-Date.now(),ADM.botLeft())};
@@ -2063,7 +2103,7 @@ ADM.ask=function(cfg,title,note,done,full){const w=document.createElement('div')
   w.innerHTML='<div style="background:#fff;border-radius:14px;padding:20px;max-width:430px;width:92%;font-size:16px;line-height:1.6;box-shadow:0 8px 30px rgba(0,0,0,.35)"><h3 style="margin:0 0 8px">🔐 '+title+'</h3><div class="note" style="font-size:15px">'+note+'</div>'+
    '<label style="display:block;margin-top:8px">관리자 비밀번호<input id="amP1" type="password" autocomplete="current-password" style="font-size:18px;width:100%;box-sizing:border-box"></label>'+
    '<label style="display:block;margin-top:6px">한 번 더<input id="amP2" type="password" autocomplete="off" style="font-size:18px;width:100%;box-sizing:border-box"></label>'+
-   '<label style="font-size:14px"><input type="checkbox" id="amSee"> 비밀번호 보기</label>'+(full?'<label style="display:block;font-size:15px;margin-top:6px" data-tip="관리자 본인의 PC·모바일 폰이면 [계속]을 고르세요. 그 기기에서는 다음부터 묻지 않습니다. 직원과 같이 쓰는 기기면 [하지 않음]을 고르세요.">이 기기 기억하기 <select id="amTrust" style="font-size:16px"><option value="-1" selected>계속 (관리자 본인 기기)</option><option value="30">30일</option><option value="7">7일</option><option value="1">1일</option><option value="0">하지 않음 (열 때마다 묻기)</option></select></label>':'')+'<div id="amMsg" style="min-height:24px;color:#c0392b;font-weight:700;margin-top:6px"></div>'+
+   '<label style="font-size:14px"><input type="checkbox" id="amSee"> 비밀번호 보기</label>'+(full?'<div class="note" style="font-size:14px;margin-top:6px">PC·모바일 폰 모두 열 때마다 묻습니다 (1분 넘게 다른 화면에 있다 돌아와도 다시 묻습니다).</div>':'')+'<div id="amMsg" style="min-height:24px;color:#c0392b;font-weight:700;margin-top:6px"></div>'+
    (full&&ADM.bioOn()?'<button class="btn" id="amBio" style="font-size:19px;width:100%;margin:6px 0;background:#2b5fa8">👆 지문으로 열기</button><div class="note" style="text-align:center">또는 아래에 비밀번호를 두 번 넣으세요</div>':'')+'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="amGo" style="font-size:17px;flex:1">🔓 들어가기</button>'+(full?'':'<button class="btn gray" id="amNo">취소</button>')+(full?'<button class="btn gray" id="amOut" style="font-size:17px" data-tip="관리자 화면에 들어가지 않고 나갑니다.">🚪 나가기</button>':'')+'</div></div>';
   document.body.appendChild(w);const p1=w.querySelector('#amP1'),p2=w.querySelector('#amP2'),msg=w.querySelector('#amMsg'),go=w.querySelector('#amGo');
   const tsel=w.querySelector('#amTrust');ADM.lastTrust=tsel?+tsel.value:0;if(tsel)tsel.onchange=()=>{ADM.lastTrust=+tsel.value};
@@ -2082,7 +2122,7 @@ ADM.ask=function(cfg,title,note,done,full){const w=document.createElement('div')
     const f=ADM.failG();f.n=(f.n||0)+1;p1.value=p2.value='';
     if(f.n>=cfg.n){f.n=0;f.until=Date.now()+cfg.m*60000;ADM.failS(f);tick()}else{ADM.failS(f);msg.textContent=(a!==b?'두 칸의 비밀번호가 서로 다릅니다':'비밀번호가 맞지 않습니다')+' ('+f.n+'/'+cfg.n+'번 틀림, '+cfg.n+'번 틀리면 '+cfg.m+'분 동안 막힘)';p1.focus()}};
   go.onclick=tryGo;p2.onkeydown=e=>{if(e.key==='Enter')tryGo()};p1.onkeydown=e=>{if(e.key==='Enter')p2.focus()}};
-ADM.check=function(){if(ADM.out)return;const a=ADM.cfg();if(!a||ADM.ok()){document.body.classList.remove('admLocked');return}
+ADM.check=function(){if(ADM.out)return;const a=ADM.cfg();if(!a&&!ADM.nag&&db&&db.emps&&db.emps.length){ADM.nag=1;setTimeout(()=>{if($('#sheet').classList.contains('on')||document.getElementById('payAsk')){ADM.nag=0;return}if(!ADM.cfg()){openAdm();toast('관리자 비밀번호가 아직 없습니다. 열 때마다 묻도록 먼저 정해 주세요',10000)}},1500)}if(!a||ADM.ok()){document.body.classList.remove('admLocked');return}
   if(document.getElementById('admLock'))return;document.body.classList.add('admLocked');
   ADM.ask(a,'관리자 확인','연차유급휴가계산기 관리자 화면입니다. 관리자 비밀번호를 두 번 넣어 주세요.<br><b>직원은 이 화면에 들어올 수 없습니다.</b> 직원용 연차유급휴가신청서 주소를 따로 받으세요.',()=>{try{sessionStorage.setItem('al_unlk',a.h)}catch(e){}ADM.trustS(a.h,ADM.lastTrust);document.body.classList.remove('admLocked');try{render()}catch(e){}
     setTimeout(async()=>{if(ADM.bioOn())return;let asked='';try{asked=localStorage.getItem('al_bioAsked')||''}catch(e){}if(asked===a.h||!(await ADM.bioCan()))return;try{localStorage.setItem('al_bioAsked',a.h)}catch(e){}
@@ -2114,7 +2154,7 @@ function openAdm(){const a=ADM.cfg();const n=a?a.n:5,m=a?a.m:10;
    '<label style="font-size:16px">새 비밀번호 한 번 더<input id="adP2" type="password" autocomplete="new-password" style="font-size:18px;width:100%"></label>'+
    '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:16px"><label data-tip="비밀번호를 이 횟수만큼 틀리면 아래 시간 동안 막습니다.">틀린 횟수 <select id="adN" style="font-size:17px">'+ADM.opts(1,10,n,'번')+'</select></label><span>틀리면</span><label data-tip="막히는 시간입니다. 시간이 지나면 다시 넣을 수 있습니다.">잠금 시간 <select id="adM" style="font-size:17px">'+ADM.opts(1,10,m,'분')+'</select></label><span>동안 들어올 수 없음</span></div>'+
    '<label style="font-size:14px"><input type="checkbox" id="adSee"> 비밀번호 보기</label>'+
-   (a?'<div class="sec" style="margin-top:10px"><b style="font-size:16px">📱 이 기기 기억</b><div style="font-size:16px;margin:4px 0">지금: <b>'+(ADM.trusted()?(ADM.trustG().until?new Date(ADM.trustG().until).toLocaleDateString('ko-KR')+'까지 묻지 않음':'계속 묻지 않음 (관리자 본인 기기)'):'열 때마다 물음')+'</b></div>'+(ADM.trusted()?'<div class="foot" style="margin:4px 0 0"><button class="btn gray" id="adTrOff">이 기기 잊게 하기 (다음부터 다시 묻기)</button></div>':'')+'</div>'+'<div class="sec" style="margin-top:10px"><b style="font-size:16px">👆 이 기기에서 지문으로 열기</b><div class="note">켜 두면 이 기기에서는 비밀번호 두 번 대신 지문(또는 얼굴·Windows Hello)으로 관리자 화면이 열립니다. 지문은 기기 안에만 있고 이 프로그램으로 오지 않습니다. 관리자 비밀번호를 바꾸면 다시 켜야 합니다.</div><div style="font-size:16px;margin:4px 0">지금: <b>'+(ADM.bioOn()?'켜짐':'꺼짐')+'</b></div><div class="foot" style="margin:4px 0 0">'+(ADM.bioOn()?'<button class="btn gray" id="adBioOff">지문으로 열기 끄기</button>':'<button class="btn" id="adBioOn" style="background:#2b5fa8">👆 지문으로 열기 켜기</button>')+'</div></div>':'')+'<div class="foot" style="flex-wrap:wrap"><button class="btn" id="adGo" style="font-size:17px">💾 저장</button>'+(a?'<button class="btn gray" id="adOff">비밀번호 끄기</button>':'')+'</div></div>',
+   (a?'<div class="sec" style="margin-top:10px"><b style="font-size:16px">📱 열 때마다 묻기</b><div class="note">Ver0.186부터 이 기기 기억하기는 없습니다. PC·모바일 폰 모두 열 때마다 관리자 비밀번호(또는 지문)를 넣어야 열립니다.</div></div>'+'<div class="sec" style="margin-top:10px"><b style="font-size:16px">👆 이 기기에서 지문으로 열기</b><div class="note">켜 두면 이 기기에서는 비밀번호 두 번 대신 지문(또는 얼굴·Windows Hello)으로 관리자 화면이 열립니다. 지문은 기기 안에만 있고 이 프로그램으로 오지 않습니다. 관리자 비밀번호를 바꾸면 다시 켜야 합니다.</div><div style="font-size:16px;margin:4px 0">지금: <b>'+(ADM.bioOn()?'켜짐':'꺼짐')+'</b></div><div class="foot" style="margin:4px 0 0">'+(ADM.bioOn()?'<button class="btn gray" id="adBioOff">지문으로 열기 끄기</button>':'<button class="btn" id="adBioOn" style="background:#2b5fa8">👆 지문으로 열기 켜기</button>')+'</div></div>':'')+'<div class="foot" style="flex-wrap:wrap"><button class="btn" id="adGo" style="font-size:17px">💾 저장</button>'+(a?'<button class="btn gray" id="adOff">비밀번호 끄기</button>':'')+'</div></div>',
    ()=>{$('#adSee').onchange=e=>{['#adOld','#adP1','#adP2'].forEach(k=>{const x=$(k);if(x)x.type=e.target.checked?'text':'password'})};
     const need=async()=>{if(!a)return true;if(AL.rate('adm')>0){toast('너무 빠르게 여러 번 시도해 기계 접근으로 보고 60분 동안 막았습니다',9000);return false}const o=$('#adOld').value;if(!o){toast('지금 비밀번호를 넣어 주세요',6000);return false}if(ADM.lockLeft()>0){toast('비밀번호를 여러 번 틀려 잠시 막혀 있습니다',8000);return false}
       if(await ADM.hash(o,a.s)!==a.h){const f=ADM.failG();f.n=(f.n||0)+1;if(f.n>=a.n){f.n=0;f.until=Date.now()+a.m*60000}ADM.failS(f);toast('지금 비밀번호가 맞지 않습니다',7000);return false}return true};
