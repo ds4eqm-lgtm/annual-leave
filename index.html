@@ -150,7 +150,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.177</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver0.178</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -211,14 +211,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=177"></script>
-<script src="scpick.js?v=177"></script>
-<script src="sync_cfg.js?v=177"></script>
-<script src="sync.js?v=177"></script>
-<script src="lawcheck.js?v=177"></script>
+<script src="calc.js?v=178"></script>
+<script src="scpick.js?v=178"></script>
+<script src="sync_cfg.js?v=178"></script>
+<script src="sync.js?v=178"></script>
+<script src="lawcheck.js?v=178"></script>
 <script>
 'use strict';
-const VER='0.177',ICON_V='1';
+const VER='0.178',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1768,13 +1768,20 @@ async function stNudge(){const el=$('#stNudge');if(!el)return;const miss=[];for(
   $('#stNudgeB').onclick=()=>{const f=$('#stAllF');if(f)f.click();else toast('아래 [✍ 대표이사 서명·회사 도장] 칸을 열어 주세요',8000)}}
 async function signDraw(){const el=$('#signBox');if(!el)return;const u=await signGet();el.innerHTML=(u?'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="border:1px solid #000;width:96px;height:64px;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/12px 12px"><img src="'+u+'" style="max-width:86px;max-height:60px"></div><span class="note">이 기기에 잠가 보관 중 · 결재란 대표이사 칸에 이 크기로 찍힙니다 (체크무늬 = 투명한 바탕)</span></div>':'<div class="note">아직 서명 그림이 없습니다. 흰 종이에 검은 펜으로 쓴 서명을 찍거나 스캔해 올려 주세요.</div>')+
   '<div class="foot" style="margin:6px 0 0"><button class="btn sm" id="signUp">✍ 서명 그림 올리기</button>'+(u?'<button class="btn gray sm" id="signDel">지우기</button>':'')+'<input type="file" id="signF" accept="image/*" style="display:none"></div>';
-  const box=u2=>'<div style="border:1px solid #000;width:72px;height:64px;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/12px 12px">'+(u2?'<img src="'+u2+'" style="max-width:66px;max-height:60px">':'<span class="note" style="margin:0">없음</span>')+'</div>';
+  const box=(u2,cid)=>'<div data-stdrop="'+cid+'" data-tip="도장 그림 파일(또는 회사도장_3개.zip)을 여기에 끌어다 놓으면 이 회사 도장으로 들어갑니다." style="border:1px solid #000;width:72px;height:64px;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/12px 12px">'+(u2?'<img src="'+u2+'" style="max-width:66px;max-height:60px">':'<span class="note" style="margin:0">없음</span>')+'</div>';
   let st='<h4 style="margin:12px 0 4px">🔴 회사 도장 (회사마다 · 있으면 서명 대신 도장이 찍힘)</h4><div class="note">그 회사 직원의 신청서를 승인하면 결재란 대표이사 칸에 그 회사 도장이 찍힙니다. 도장이 없는 회사는 위 대표이사 서명이 찍힙니다.</div>';
-  for(const c of db.companies){const u2=await signGet('stamp_'+c.id);st+='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0">'+box(u2)+'<b style="min-width:200px">'+esc(cFull(c))+'</b><button class="btn sm" data-stu="'+c.id+'">도장 그림 올리기</button>'+(u2?'<button class="btn gray sm" data-std="'+c.id+'">지우기</button>':'')+'</div>'}
+  for(const c of db.companies){const u2=await signGet('stamp_'+c.id);st+='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0">'+box(u2,c.id)+'<b style="min-width:200px">'+esc(cFull(c))+'</b><button class="btn sm" data-stu="'+c.id+'">도장 그림 올리기</button>'+(u2?'<button class="btn gray sm" data-std="'+c.id+'">지우기</button>':'')+'</div>'}
   st+='<div class="foot" style="margin:6px 0 0"><button class="btn sm" id="stAll" data-tip="도장 그림 여러 장을 한꺼번에 고르면 파일 이름(오늘까세·새로고침·현대상사)을 보고 회사마다 알아서 넣습니다.">🔴 도장 그림 한꺼번에 넣기 (여러 장 또는 압축 파일째)</button><input type="file" id="stAllF" accept="image/*,.zip,application/zip" multiple style="display:none"></div>';
   el.insertAdjacentHTML('beforeend',st+'<input type="file" id="stF" accept="image/*" style="display:none">');let stC='';
-  $('#stAll').onclick=()=>$('#stAllF').click();$('#stAllF').onchange=async ev=>{const fs=await stUnzip([...ev.target.files]);ev.target.value='';let n=0;const miss=[];for(const f of fs){const k=hwpKey({name:f.name.normalize('NFC')});const c=k&&db.companies.find(x=>hwpKey(x)===k);if(!c){miss.push(f.name);continue}try{await signSet(f,'stamp_'+c.id,cFull(c)+' 도장');n++}catch(x){miss.push(f.name)}}
+  $('#stAll').onclick=()=>$('#stAllF').click();const stAllGo=async fs0=>{const fs=await stUnzip(fs0);let n=0;const miss=[];for(const f of fs){const k=hwpKey({name:f.name.normalize('NFC')});const c=k&&db.companies.find(x=>hwpKey(x)===k);if(!c){miss.push(f.name);continue}try{await signSet(f,'stamp_'+c.id,cFull(c)+' 도장');n++}catch(x){miss.push(f.name)}}
     toast(n+'개 회사 도장을 넣었습니다'+(miss.length?'. 회사를 알 수 없어 넣지 못한 파일: '+miss.join(', '):''),10000);signDraw();stNudge()};
+  $('#stAllF').onchange=ev=>{const fs=[...ev.target.files];ev.target.value='';stAllGo(fs)};
+  /* 0.178 끌어다 놓기: 회사마다 "없음" 칸에 놓으면 그 회사 도장, [한꺼번에 넣기]·빨간 칸에 놓으면 파일 이름으로 나눠 넣기 */
+  const dz=(d,fn)=>{d.addEventListener('dragover',ev=>{ev.preventDefault();ev.stopPropagation();d.style.outline='3px dashed #c0392b'});d.addEventListener('dragleave',()=>{d.style.outline=''});
+    d.addEventListener('drop',async ev=>{ev.preventDefault();ev.stopPropagation();d.style.outline='';document.body.classList.remove('dragging');const fs=[...((ev.dataTransfer||{}).files||[])];if(fs.length)await fn(fs)})};
+  el.querySelectorAll('[data-stdrop]').forEach(d=>dz(d,async fs0=>{const c=comp(d.dataset.stdrop);if(!c)return;const fs=(await stUnzip(fs0)).filter(f=>/^image\//.test(f.type)||/\.(png|jpe?g|gif|webp|bmp)$/i.test(f.name));if(!fs.length){toast('그림 파일이 아닙니다 (png·jpg 또는 zip)',8000);return}
+    const k=hwpKey(c);const f=fs.find(x=>k&&hwpKey({name:x.name.normalize('NFC')})===k)||fs[0];try{await signSet(f,'stamp_'+c.id,cFull(c)+' 도장')}catch(x){toast('도장 그림을 읽지 못했습니다',7000)}signDraw();stNudge()}));
+  dz($('#stAll'),stAllGo);const nz=$('#stNudge');if(nz&&!nz.dataset.dz){nz.dataset.dz=1;dz(nz,stAllGo)}
   el.querySelectorAll('[data-stu]').forEach(b=>b.onclick=()=>{stC=b.dataset.stu;$('#stF').click()});$('#stF').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';const c=comp(stC);if(f&&c){try{await signSet(f,'stamp_'+c.id,cFull(c)+' 도장')}catch(x){toast('도장 그림을 읽지 못했습니다',7000)}signDraw()}};
   el.querySelectorAll('[data-std]').forEach(b=>b.onclick=async()=>{const c=comp(b.dataset.std);await signDel('stamp_'+c.id,cFull(c)+' 도장');signDraw()});
   $('#signUp').onclick=()=>$('#signF').click();$('#signF').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(f){try{await signSet(f)}catch(x){toast('서명 그림을 읽지 못했습니다',7000)}signDraw()}};const dbn=$('#signDel');if(dbn)dbn.onclick=async()=>{await signDel();signDraw()}}
