@@ -72,6 +72,14 @@ SY.exists=async function(pw){if(!CFG())throw new Error('저장소가 아직 정�
 SY.start=async function(pw){if(!CFG())throw new Error('저장소가 아직 정해지지 않았습니다');if(!pw||pw.length<6)throw new Error('비밀번호는 6자 이상으로 해 주세요');
   const d=st.dev;st={dev:d,pw,rev:0,ut:'',dirty:false};stSave();key=null;docId='';SY.dirty=false;await derive(pw);loop();return SY.go(true)};
 SY.stop=function(){const d=st.dev;st={dev:d};stSave();key=null;docId='';clearInterval(poll);show('',0,'')};
+/* 0.177 근로계약서 원본·도장 그림도 관리자 기기끼리 동기화: 이 기기에서 한 번 더 잠근(AES-GCM) 암호문만 docId_b<해시>_i 칸에 올림 */
+async function bh(id){return 'b'+hex(await crypto.subtle.digest('SHA-256',te.encode(docId+'|'+id))).slice(0,20)}
+async function ready(){if(!SY.on())throw new Error('관리자 PC 전송이 꺼져 있습니다');if(!key||!docId)await derive(st.pw)}
+SY.blobPut=async function(id,obj){await ready();const L=await lock(obj);const h=await bh(id);const parts=[];for(let i=0;i<L.ct.length;i+=PART)parts.push(L.ct.slice(i,i+PART));
+  for(let i=0;i<parts.length;i++)await req('PATCH',docId+'_'+h+'_'+i,F({d:parts[i]}));await req('PATCH',docId+'_'+h,F({iv:L.iv,z:L.z,n:parts.length,at:new Date().toISOString(),dev:devId}));return true};
+SY.blobGet=async function(id){await ready();const h=await bh(id);const m=await req('GET',docId+'_'+h);if(!m)return null;const n=G(m,'n')||1;let ct='';
+  for(let i=0;i<n;i++){const p=await req('GET',docId+'_'+h+'_'+i);if(!p)return null;ct+=G(p,'d')}return unlock(G(m,'iv'),ct,G(m,'z'))};
+SY.blobDel=async function(id){await ready();const h=await bh(id);const m=await req('GET',docId+'_'+h);const n=m?(G(m,'n')||1):1;await req('DELETE',docId+'_'+h).catch(()=>{});for(let i=0;i<n;i++)await req('DELETE',docId+'_'+h+'_'+i).catch(()=>{})};
 SY.lastAt=()=>st.last||'';SY.devId=devId;
 function loop(){clearInterval(poll);poll=setInterval(()=>{if(SY.on()&&!document.hidden&&!SY.busy)SY.go()},20000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SY.on())SY.go()});
