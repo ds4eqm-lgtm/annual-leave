@@ -151,7 +151,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.197</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.198</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -213,14 +213,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.odt,.rtf,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,.jpg,.jpeg,.jfif,.png,.heic,.heif,.tif,.tiff,.webp,.bmp,.gif,.avif,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=197"></script>
-<script src="scpick.js?v=197"></script>
-<script src="sync_cfg.js?v=197"></script>
-<script src="sync.js?v=197"></script>
-<script src="lawcheck.js?v=197"></script>
+<script src="calc.js?v=198"></script>
+<script src="scpick.js?v=198"></script>
+<script src="sync_cfg.js?v=198"></script>
+<script src="sync.js?v=198"></script>
+<script src="lawcheck.js?v=198"></script>
 <script>
 'use strict';
-const VER='0.197',ICON_V='1';
+const VER='0.198',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -259,6 +259,17 @@ PWS.clear=r=>(r||document).querySelectorAll('input.pws,input[type=password]').fo
 new MutationObserver(M=>{for(const m of M){if(m.type==='attributes'){if(m.target.type==='password')PWS.fix(m.target)}else m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches&&n.matches('input[type=password]'))PWS.fix(n);else if(n.querySelectorAll)PWS.all(n)}})}}).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['type']});
 document.addEventListener('change',ev=>{const t=ev.target;if(t&&t.type==='checkbox'&&/See$/.test(t.id||'')){let box=t.parentElement;while(box&&box!==document.body&&!box.querySelector('input.pws,input[type=password]'))box=box.parentElement;if(box)box.classList.toggle('pwshow',t.checked)}},true);
 PWS.all();
+/* 0.198 브라우저(크롬·엣지)에 이미 저장된 이 프로그램 비밀번호를 엉터리 값으로 덮어써 못 쓰게 함 (Credential Management API).
+   저장된 항목을 브라우저에서 꺼내 같은 이름으로 엉터리 비밀번호를 저장 → 브라우저가 "업데이트할까요?" 물음 → [업데이트]. 파이어폭스·사파리는 이 기능이 없어 설정에서 직접 지워야 함 */
+async function pwJunk(quiet){if(!('PasswordCredential' in window)||!navigator.credentials){if(!quiet)toast('이 브라우저는 저장된 비밀번호를 바꿀 수 없습니다. 브라우저 설정 → 비밀번호에서 ds4eqm-lgtm.github.io 를 직접 지워 주세요',12000);return false}
+  let c=null;try{c=await navigator.credentials.get({password:true,mediation:quiet?'silent':'optional'})}catch(e){c=null}
+  if(!c||c.type!=='password'){if(!quiet)toast('브라우저에 저장된 이 프로그램 비밀번호를 찾지 못했습니다 (이미 없거나 브라우저가 알려 주지 않음). 남아 있으면 chrome://password-manager/passwords 에서 ds4eqm-lgtm.github.io 를 지워 주세요',12000);return false}
+  const junk=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('')+'!';
+  try{await navigator.credentials.store(new PasswordCredential({id:c.id,password:junk,name:c.name||c.id}));try{await navigator.credentials.preventSilentAccess()}catch(e){}
+    toast('브라우저가 "비밀번호를 업데이트할까요?"라고 물으면 [업데이트]를 눌러 주세요. 그러면 저장돼 있던 진짜 비밀번호가 엉터리로 바뀝니다',14000);return true}
+  catch(e){if(!quiet)toast('바꾸지 못했습니다: '+(e&&e.message||e)+' · chrome://password-manager/passwords 에서 직접 지워 주세요',12000);return false}}
+/* 관리자 화면에 들어온 뒤 한 번: 브라우저가 몰래 알려 주는 저장 비밀번호가 있으면 엉터리로 바꾸자고 물음 */
+setTimeout(async()=>{try{if(sessionStorage.getItem('al_junkAsked'))return;sessionStorage.setItem('al_junkAsked','1');if(!('PasswordCredential' in window))return;let c=null;try{c=await navigator.credentials.get({password:true,mediation:'silent'})}catch(e){}if(c&&c.type==='password'&&await dkConfirm('🧹 저장된 비밀번호 발견','이 브라우저에 이 프로그램 비밀번호가 저장돼 있습니다. 직원이 볼 수 없게 엉터리 글자로 바꿀까요?<br>바꾸면 브라우저가 "업데이트할까요?"라고 물으니 [업데이트]를 눌러 주세요.','엉터리로 바꾸기'))pwJunk(false)}catch(e){}},8000);
 /* 0.196 비밀번호 창에서 [취소]·[닫기]·[나가기]를 누르면 넣은 비밀번호를 먼저 지우고 닫음 (브라우저가 저장하자고 물을 거리를 남기지 않음) */
 document.addEventListener('click',ev=>{const t=ev.target&&ev.target.closest&&ev.target.closest('button');if(t&&/취소|닫기|나가기/.test(t.textContent||''))PWS.clear(document)},true);
 
@@ -2212,7 +2223,7 @@ function openAdm(){const a=ADM.cfg();const n=a?a.n:5,m=a?a.m:10;
    '<label style="font-size:16px">새 비밀번호 한 번 더<input id="adP2" type="password" autocomplete="off" style="font-size:18px;width:100%"></label>'+
    '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:16px"><label data-tip="비밀번호를 이 횟수만큼 틀리면 아래 시간 동안 막습니다.">틀린 횟수 <select id="adN" style="font-size:17px">'+ADM.opts(1,10,n,'번')+'</select></label><span>틀리면</span><label data-tip="막히는 시간입니다. 시간이 지나면 다시 넣을 수 있습니다.">잠금 시간 <select id="adM" style="font-size:17px">'+ADM.opts(1,10,m,'분')+'</select></label><span>동안 들어올 수 없음</span></div>'+
    '<label style="font-size:14px"><input type="checkbox" id="adSee"> 비밀번호 보기</label>'+
-   (a?'<div class="sec" style="margin-top:10px"><b style="font-size:16px">📱 열 때마다 묻기</b><div class="note">Ver 0.186부터 이 기기 기억하기는 없습니다. PC·모바일 폰 모두 열 때마다 관리자 비밀번호(또는 지문)를 넣어야 열립니다.</div></div>'+'<div class="sec" style="margin-top:10px"><b style="font-size:16px">👆 이 기기에서 지문으로 열기</b><div class="note">켜 두면 이 기기에서는 비밀번호 두 번 대신 지문(또는 얼굴·Windows Hello)으로 관리자 화면이 열립니다. 지문은 기기 안에만 있고 이 프로그램으로 오지 않습니다. 관리자 비밀번호를 바꾸면 다시 켜야 합니다.</div><div style="font-size:16px;margin:4px 0">지금: <b>'+(ADM.bioOn()?'켜짐':'꺼짐')+'</b></div><div class="foot" style="margin:4px 0 0">'+(ADM.bioOn()?'<button class="btn gray" id="adBioOff">지문으로 열기 끄기</button>':'<button class="btn" id="adBioOn" style="background:#2b5fa8">👆 지문으로 열기 켜기</button>')+'</div></div>':'')+'<div class="foot" style="flex-wrap:wrap"><button class="btn" id="adGo" style="font-size:17px">💾 저장</button>'+(a?'<button class="btn gray" id="adOff">비밀번호 끄기</button>':'')+'</div></div>',
+   (a?'<div class="sec" style="margin-top:10px"><b style="font-size:16px">🧹 브라우저에 저장된 비밀번호 못 쓰게 하기</b><div class="note">예전에 크롬·엣지가 저장해 둔 이 프로그램 비밀번호를 엉터리 글자로 바꿔 둡니다. 누르면 브라우저가 "비밀번호를 업데이트할까요?"라고 물으니 [업데이트]를 눌러 주세요. 그러면 저장된 것으로는 열리지 않습니다.</div><div class="foot" style="margin:4px 0 0"><button type="button" class="btn" id="adJunk">🧹 저장된 비밀번호를 엉터리로 바꾸기</button></div></div>'+'<div class="sec" style="margin-top:10px"><b style="font-size:16px">📱 열 때마다 묻기</b><div class="note">Ver 0.186부터 이 기기 기억하기는 없습니다. PC·모바일 폰 모두 열 때마다 관리자 비밀번호(또는 지문)를 넣어야 열립니다.</div></div>'+'<div class="sec" style="margin-top:10px"><b style="font-size:16px">👆 이 기기에서 지문으로 열기</b><div class="note">켜 두면 이 기기에서는 비밀번호 두 번 대신 지문(또는 얼굴·Windows Hello)으로 관리자 화면이 열립니다. 지문은 기기 안에만 있고 이 프로그램으로 오지 않습니다. 관리자 비밀번호를 바꾸면 다시 켜야 합니다.</div><div style="font-size:16px;margin:4px 0">지금: <b>'+(ADM.bioOn()?'켜짐':'꺼짐')+'</b></div><div class="foot" style="margin:4px 0 0">'+(ADM.bioOn()?'<button class="btn gray" id="adBioOff">지문으로 열기 끄기</button>':'<button class="btn" id="adBioOn" style="background:#2b5fa8">👆 지문으로 열기 켜기</button>')+'</div></div>':'')+'<div class="foot" style="flex-wrap:wrap"><button class="btn" id="adGo" style="font-size:17px">💾 저장</button>'+(a?'<button class="btn gray" id="adOff">비밀번호 끄기</button>':'')+'</div></div>',
    ()=>{$('#adSee').onchange=e=>{['#adOld','#adP1','#adP2'].forEach(k=>{const x=$(k);if(x)x.type=e.target.checked?'text':'password'})};
     const need=async()=>{if(!a)return true;if(AL.rate('adm')>0){toast('너무 빠르게 여러 번 시도해 기계 접근으로 보고 60분 동안 막았습니다',9000);return false}const o=$('#adOld').value;if(!o){toast('지금 비밀번호를 넣어 주세요',6000);return false}if(ADM.lockLeft()>0){toast('비밀번호를 여러 번 틀려 잠시 막혀 있습니다',8000);return false}
       if(await ADM.hash(o,a.s)!==a.h){const f=ADM.failG();f.n=(f.n||0)+1;if(f.n>=a.n){f.n=0;f.until=Date.now()+a.m*60000}ADM.failS(f);toast('지금 비밀번호가 맞지 않습니다',7000);return false}return true};
@@ -2225,6 +2236,7 @@ function openAdm(){const a=ADM.cfg();const n=a?a.n:5,m=a?a.m:10;
       if(p1){const s=ADM.b64(crypto.getRandomValues(new Uint8Array(16)));c.s=s;c.h=await ADM.hash(p1,s)}
       c.n=N;c.m=M;c.at=new Date().toISOString();db.set.adm=c;try{sessionStorage.setItem('al_unlk',c.h)}catch(e){}ADM.trustS(c.h,-1);ADM.failS({});
       save('관리자 비밀번호 '+(a?(p1?'바꿈':'잠금 횟수·시간 바꿈'):'정함')+' ('+N+'번 틀리면 '+M+'분 막힘)');closeS();toast('✔ 관리자 비밀번호를 저장했습니다. 다음에 열 때부터 두 번 넣어야 들어옵니다',9000)};
+    if($('#adJunk'))$('#adJunk').onclick=()=>pwJunk(false);
     if(a)$('#adOff').onclick=async()=>{if(!await need())return;if(!confirm('관리자 비밀번호를 끌까요? 그러면 주소만 있으면 누구나 관리자 화면에 들어올 수 있습니다.'))return;delete db.set.adm;db.set.admOffAt=new Date().toISOString();save('관리자 비밀번호 끔');closeS();toast('관리자 비밀번호를 껐습니다',8000)}})}
 $('#bAdm').onclick=openAdm;
 /* 0.177 근로계약서 원본·도장 그림도 관리자 기기끼리 동기화 (관리자 PC 전송이 켜져 있을 때). 이 기기에 잠긴 기록을 한 번 더 잠가 올리고, 없는 기기는 받아 넣음 */
