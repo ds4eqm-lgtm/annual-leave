@@ -1,4 +1,4 @@
-/* Ver0.5 근로계약서·직원 문서에서 글자 꺼내기 + 직원 정보 찾기
+/* Ver 0.5 근로계약서·직원 문서에서 글자 꺼내기 + 직원 정보 찾기
    읽는 파일: 한글(.hwp, .hwpx), 워드(.docx), PDF, 글(.txt), 사진(.jpg .png 등, 글자 읽기)
    모든 읽기는 이 기기 안에서만 합니다 (파일을 인터넷으로 보내지 않음). 사진 글자 읽기는 처음 한 번 글자 모양 자료만 받아 옵니다. */
 (function(root){
@@ -48,7 +48,7 @@ async function pdfText(buf,prog){await need('pdf');const doc=await pdfjsLib.getD
   for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const tc=await pg.getTextContent();let lastY=null,line='';const L=[];
     tc.items.forEach(it=>{const y=Math.round(it.transform[5]);if(lastY!==null&&Math.abs(y-lastY)>3){L.push(line);line=''}line+=(line&&!/\s$/.test(line)&&!/^\s/.test(it.str)?' ':'')+it.str;lastY=y;if(it.hasEOL){L.push(line);line='';lastY=null}});
     if(line)L.push(line);out.push(L.join('\n'));
-    /* Ver0.74 칸 위치대로 줄 맞춘 글 (근로계약서 급여 표: 이름과 금액이 한 줄에) */
+    /* Ver 0.74 칸 위치대로 줄 맞춘 글 (근로계약서 급여 표: 이름과 금액이 한 줄에) */
     const G=[];tc.items.filter(it=>String(it.str).trim()).map(it=>({x:it.transform[4],y:it.transform[5],s:it.str})).sort((a,b)=>b.y-a.y||a.x-b.x).forEach(it=>{const g=G.find(g=>Math.abs(g.y-it.y)<=4);if(g)g.a.push(it);else G.push({y:it.y,a:[it]})});
     lay.push(G.sort((a,b)=>b.y-a.y).map(g=>g.a.sort((a,b)=>a.x-b.x).map(x=>x.s).join('  ')).join('\n'));if(prog)prog(i/doc.numPages)}
   DRlay=lay.join('\n');return out.join('\n')}
@@ -125,15 +125,15 @@ function parse(raw){
   /* 월 임금 */
   m=t.match(/(?:월\s*(?:\(\s*일\s*,?\s*시간\s*\)\s*)?급|월\s*급\s*여|기\s*본\s*급|월\s*임\s*금|월\s*급)\s*[:：]?\s*(?:금\s*)?([\d,]{5,})\s*원/);
   if(m){const n=+m[1].replace(/,/g,'');if(n>=100000)out.monthly=String(n)}
-  /* Ver0.24 근로시간·휴게시간 (예: 09시 00분부터 18시 00분까지, 휴게시간 12:00~13:00) */
-  /* Ver0.47: "1일 8시간"의 8시간은 시각이 아님, 줄이 바뀌어도 다음 두 줄까지 봄, "A ~ B" 짝을 먼저 찾음 */
+  /* Ver 0.24 근로시간·휴게시간 (예: 09시 00분부터 18시 00분까지, 휴게시간 12:00~13:00) */
+  /* Ver 0.47: "1일 8시간"의 8시간은 시각이 아님, 줄이 바뀌어도 다음 두 줄까지 봄, "A ~ B" 짝을 먼저 찾음 */
   const TM=/(오전|오후)?\s*(\d{1,2})\s*(?:시(?!\s*간)|:|：)\s*(?:(\d{1,2})\s*분?)?/g;
   const tOf=x=>{let h=+x[2];const mi=+(x[3]||0);if(x[1]==='오후'&&h<12)h+=12;if(h>24||mi>59)return null;return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')};
   const times=seg=>{const o=[];let x;TM.lastIndex=0;while((x=TM.exec(seg))&&o.length<4){const v=tOf(x);if(v)o.push(v)}return o};
   const pair=seg=>{const R=/((?:오전|오후)?\s*\d{1,2}\s*(?:시(?!\s*간)|:|：)\s*(?:\d{1,2}\s*분?)?)\s*(?:부\s*터|~|∼|〜|-|–|에서)\s*((?:오전|오후)?\s*\d{1,2}\s*(?:시(?!\s*간)|:|：)\s*(?:\d{1,2}\s*분?)?)/;const m=seg.match(R);
     if(m){const a=times(m[1])[0],b=times(m[2])[0];if(a&&b&&a<b)return [a,b]}const T=times(seg);if(T.length>=2&&T[0]<T[1])return [T[0],T[1]];return null};
   const segAfter=(re,stop)=>{const m=t.match(re);if(!m)return '';let seg=t.slice(m.index+m[0].length,m.index+m[0].length+200).split('\n').slice(0,3).join(' ');if(stop){const k=seg.search(stop);if(k>=0)seg=seg.slice(0,k)}return seg};
-  /* Ver0.74 같은 말이 여러 번 나오면 (예: 제4조 [근로시간 및 휴게시간]) 시각이 나오는 곳을 차례로 찾음 */
+  /* Ver 0.74 같은 말이 여러 번 나오면 (예: 제4조 [근로시간 및 휴게시간]) 시각이 나오는 곳을 차례로 찾음 */
   const pairAny=(re,stop)=>{const g=new RegExp(re.source,'g');let m;while((m=g.exec(t))){let seg=t.slice(m.index+m[0].length,m.index+m[0].length+200).split('\n').slice(0,3).join(' ');if(stop){const k=seg.search(stop);if(k>=0)seg=seg.slice(0,k)}const P=pair(seg);if(P)return P;if(g.lastIndex===m.index)g.lastIndex++}return null};
   let P=pairAny(/(?:소\s*정\s*)?근\s*[로무]\s*시\s*간/,/휴\s*게|근\s*무\s*일|휴\s*일|임\s*금/);if(P){out.ws=P[0];out.we=P[1]}
   if(!out.ws){P=pair(segAfter(/근\s*로\s*일\s*(?:및|과)?\s*근\s*로\s*시\s*간|근\s*무\s*시\s*간|업\s*무\s*시\s*간|출\s*퇴\s*근/,/휴\s*게/));if(P){out.ws=P[0];out.we=P[1]}}

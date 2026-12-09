@@ -1,10 +1,10 @@
-/* Ver0.15 옛 종이 연차 휴가 신청서 사진 → 글자 읽기 → 신청 내용 찾기
+/* Ver 0.15 옛 종이 연차 휴가 신청서 사진 → 글자 읽기 → 신청 내용 찾기
    사진은 이 기기 안에서만 읽습니다 (인터넷으로 보내지 않음). 글자 읽기 부품은 처음 한 번만 받아 옵니다.
    LO.read(file, prog) → {text, items:[{n,c,p,k,am,f,t,d,r,warn}]}, LO.hash(file), LO.key(item) */
 (function(root){
 'use strict';
 const pad=n=>String(n).padStart(2,'0');
-/* Ver0.148 종이 반듯하게 펴기: 사진에서 흰 종이(가장 큰 밝은 덩어리)의 네 귀퉁이를 찾아, 기울기·원근(비스듬히 찍힘)을 바로잡아 직사각형으로 폄.
+/* Ver 0.148 종이 반듯하게 펴기: 사진에서 흰 종이(가장 큰 밝은 덩어리)의 네 귀퉁이를 찾아, 기울기·원근(비스듬히 찍힘)을 바로잡아 직사각형으로 폄.
    찾지 못하거나 미덥지 않으면 펴지 않고 그대로 씀. 원본 사진 파일은 바꾸지 않음 (펴는 것은 글자 읽기용 사본) */
 function homo(src,dst){/* dst(u,v) → src(x,y) 8개 미지수 */const A=[],b=[];
   for(let i=0;i<4;i++){const [u,v]=dst[i],[x,y]=src[i];A.push([u,v,1,0,0,0,-u*x,-v*x]);b.push(x);A.push([0,0,0,u,v,1,-u*y,-v*y]);b.push(y)}
@@ -131,7 +131,7 @@ function parse(text,names,alt){const t=String(text||'').replace(/\r/g,'').replac
   let rr=/[가-힣]/.test(r)?r:'';if(!rr&&alt){const a2=parse(alt,names);if(a2.r)rr=a2.r}
   return {n,c,p,k,am,f,t:to||f,d,r:rr,app:appDate,warn}}
 
-/* Ver0.18 누적 신청서: 같은 양식에 달마다 날짜 줄이 하나씩 늘어나는 것 → 날짜 줄마다 한 건씩 */
+/* Ver 0.18 누적 신청서: 같은 양식에 달마다 날짜 줄이 하나씩 늘어나는 것 → 날짜 줄마다 한 건씩 */
 function lineKind(l){if(/반\s*반\s*차/.test(l))return '반반차';if(/반\s*차|오\s*전|오\s*후/.test(l))return '반차';if(/하\s*계|여\s*름/.test(l))return '하계휴가';if(/건\s*강\s*검\s*진/.test(l))return '건강검진';if(/경\s*조/.test(l))return '경조사';if(/대\s*체/.test(l))return '대체휴무';return ''}
 function parseAll(text,names,alt){const base=parse(text,names,alt);const t=String(text||'').replace(/\r/g,'');
   const yy=(t.match(/(20\d{2})\s*[.\-\/년]/)||[])[1];

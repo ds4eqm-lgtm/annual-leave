@@ -43,7 +43,7 @@ const KINDS=[
   {k:'특수건강검진',days:1,cut:false},{k:'업무상 재해 휴업',days:1,cut:false},{k:'대체휴무',days:1,cut:false},{k:'기타(빼지 않음)',days:1,cut:false}];
 /* 0.97 관리자 지시: 새로 고르는 구분은 이 넷만 (예전 기록의 다른 종류는 그대로 보임) */
 const PICK=[['연차','연차유급휴가 (종일, 1일)'],['반차|오전','반차 (오전, 0.5일)'],['반차|오후','반차 (오후, 0.5일)'],['회사 지정 연차','회사 지정 연차유급휴가 (택배 없는 날 등, 개별 동의서 함께 출력)']];
-/* Ver0.58 참고사항 (법정 휴가): 관리자가 [실시함]을 체크한 것만 사용 종류에 나옴. 모두 연차유급휴가에서 빼지 않음. att=연차유급휴가 계산 때 출근으로 봄 (60조 6항) */
+/* Ver 0.58 참고사항 (법정 휴가): 관리자가 [실시함]을 체크한 것만 사용 종류에 나옴. 모두 연차유급휴가에서 빼지 않음. att=연차유급휴가 계산 때 출근으로 봄 (60조 6항) */
 const LEGAL=[
   {id:'birth',gov:'고용보험 출산전후휴가급여: 우선지원대상기업(중소기업)은 90일(다태아 120일) 모두 고용보험이 지급, 월 상한 220만 원 (2026.01.01 시작분부터, 2025년 210만 원). 회사는 앞 60일 동안 통상임금과 급여의 차액만 부담. 대기업은 앞 60일 회사, 뒤 30일 고용보험. 근로자가 고용24(고용센터)에 신청, 회사는 휴가 확인서 제출.',k:'출산전후휴가',days:90,pay:'앞 60일 유급 (다태아 75일)',law:'근로기준법 74조',att:1,m:'90일(다태아 120일). 출산 뒤 45일(다태아 60일) 이상. 우선지원대상기업은 고용보험이 90일분 지원, 회사는 앞 60일 차액만.'},
   {id:'spouse',gov:'고용보험 배우자 출산휴가급여: 우선지원대상기업은 20일 모두 고용보험이 지급, 20일 상한 1,684,210원 (2026년, 2025년 1,607,650원). 회사는 통상임금과의 차액만 부담. 대기업은 지원 없음 (회사 부담). 근로자가 고용24에 신청.',k:'경조사-배우자 출산',days:20,pay:'유급',law:'남녀고용평등법 18조의2',must:1,m:'20일. 출산일부터 120일 안에 3회까지 나눠 사용함. 경조사 휴가의 배우자 출산을 이 법정 휴가로 봄 (5일→20일).'},
@@ -57,7 +57,7 @@ const LEGAL=[
   {id:'civic',gov:'지원 없음 (투표 시간 임금은 회사 부담).',k:'공민권 행사(투표 등)',days:0,pay:'필요한 시간을 줌',law:'근로기준법 10조',m:'선거 투표 등. 근로자가 청구하면 필요한 시간을 줌.'}];
 LEGAL.forEach(L=>{if(!KINDS.find(x=>x.k===L.k))KINDS.push({k:L.k,days:L.days,cut:false,legal:L.id,att:L.att})});
 KINDS.forEach(x=>{const L=LEGAL.find(l=>l.k===x.k);if(L){x.legal=L.id;if(L.must)x.must=1}});
-/* Ver0.59 종류 이름 보여 주기: 저장된 종류(연차, 회사 지정 연차)는 그대로 두고 화면에는 연차유급휴가로 */
+/* Ver 0.59 종류 이름 보여 주기: 저장된 종류(연차, 회사 지정 연차)는 그대로 두고 화면에는 연차유급휴가로 */
 function kLabel(k){return String(k||'').replace(/연차(?!유급)/g,'연차유급휴가')}
 function kindOf(k){return KINDS.find(x=>x.k===k)||(/^경조사|대체휴무|빼지 않음|특수건강검진|업무상 재해/.test(k||'')?{k:k,days:1,cut:false}:{k:k||'연차',days:1,cut:true})}
 
@@ -122,7 +122,7 @@ function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Da
     year:L?null:(()=>{let k=0;while(after(s,12*(k+1))<=today)k++;return k})()};
   /* 퇴사 정산: 퇴사일까지 남은(사라지지 않은) 연차유급휴가 = 수당 대상 */
   if(L){r.pay=r.live;}
-  /* Ver0.19 한 해 쓰고 마무리: 지금(퇴사자는 퇴사일) 사용할 수 있는 기한 안의 연차유급휴가만 "올해"로 셈. 기한이 지나면 사라짐(이월 없음) */
+  /* Ver 0.19 한 해 쓰고 마무리: 지금(퇴사자는 퇴사일) 사용할 수 있는 기한 안의 연차유급휴가만 "올해"로 셈. 기한이 지나면 사라짐(이월 없음) */
   const curG=grants.filter(g=>g.got&&g.at<=until&&g.exp>=until&&!(lastDay&&g.exp<lastDay));
   r.cur=curG;r.curGot=sum(curG.map(g=>g.days));r.curUsed=sum(curG.map(g=>g.usedHere));
   r.curEnd=curG.length?curG.reduce((m,g)=>g.exp>m?g.exp:m,curG[0].exp):null;
@@ -132,7 +132,7 @@ function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Da
   return r}
 /* 통상임금 월급 → 1일 통상임금 (주 40시간, 월 209시간 × 8시간) */
 function dailyFromMonthly(m,h){h=h||209;return Math.round((+m||0)/h*8)}
-/* Ver0.23 연차유급휴가 규칙: 공휴일(대체공휴일·임시공휴일 포함)과 연휴 뒤 첫 영업일 */
+/* Ver 0.23 연차유급휴가 규칙: 공휴일(대체공휴일·임시공휴일 포함)과 연휴 뒤 첫 영업일 */
 const HOL={'2026-01-01':'새해','2026-02-16':'설','2026-02-17':'설','2026-02-18':'설','2026-03-01':'3·1절','2026-03-02':'대체공휴일','2026-05-01':'노동절','2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거','2026-06-06':'현충일','2026-07-17':'제헌절','2026-08-15':'광복절','2026-08-17':'대체공휴일','2026-09-24':'추석','2026-09-25':'추석','2026-09-26':'추석','2026-10-03':'개천절','2026-10-05':'대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절',
  '2027-01-01':'새해','2027-02-06':'설','2027-02-07':'설','2027-02-08':'설','2027-02-09':'대체공휴일','2027-03-01':'3·1절','2027-05-01':'노동절','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-07-17':'제헌절','2027-08-15':'광복절','2027-08-16':'대체공휴일','2027-09-14':'추석','2027-09-15':'추석','2027-09-16':'추석','2027-10-03':'개천절','2027-10-04':'대체공휴일','2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'};
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -148,15 +148,15 @@ function workList(f,t,R){const out=[];if(!f)return out;t=t&&t>=f?t:f;let d=f,g=0
 /* 같은 부서(한 명만 쉬는 부서)인가: 띄어쓰기·'부'·'팀' 빼고 비교 */
 function deptKey(x){return String(x||'').replace(/\s/g,'').replace(/(부|팀|파트)$/,'')}
 function oneDept(dept,R){const k=deptKey(dept);if(!k)return '';const L=(R&&R.one)||['기획부','영업부'];const m=L.find(x=>deptKey(x)===k);return m?deptKey(m):''}
-/* Ver0.27 회사 연차유급휴가신청서 양식 그대로 (결재란·1.대상자 인적사항·2.내용·3.연차유급휴가일자·귀중) */
+/* Ver 0.27 회사 연차유급휴가신청서 양식 그대로 (결재란·1.대상자 인적사항·2.내용·3.연차유급휴가일자·귀중) */
 function calDays(f,t){if(!f)return 0;t=t&&t>=f?t:f;return Math.round((pd(t)-pd(f))/864e5)+1}
-/* Ver0.73 회사 동의가 필요한 날 (회사 지정, 택배 없는 날, 대체 공휴일, 기념일, 회사 쉬는 날) → 개인 동의서 칸 자동 */
+/* Ver 0.73 회사 동의가 필요한 날 (회사 지정, 택배 없는 날, 대체 공휴일, 기념일, 회사 쉬는 날) → 개인 동의서 칸 자동 */
 const CONS_RE=/택배|기념일|창립|대체\s*(공)?휴일|회사\s*(휴무|지정|전체|쉬는)|연휴|여름\s*휴가\s*기간|근로자의\s*날|노동절/;
 function needCons(q,I){const k=String(q.k||'');if(/회사 지정/.test(k))return true;if(/대체휴무|대체 휴무/.test(k)||!kindOf(k).cut)return false;
   if(CONS_RE.test(String(q.r||'')))return true;const off=((I||{}).R||{}).off||[];return !!(q.f&&off.some(d=>d===q.f||(q.t&&d>=q.f&&d<=q.t)))}
 function consBox(q,I,blank,E){const c=q.c||'회사';const why=q.r?' ('+E(q.r)+')':'';
   return '<div style="margin-top:6px;border:1.5px solid #000;padding:5px 8px;font-size:11px;line-height:1.45;page-break-inside:avoid"><b>회사 지정일 연차유급휴가 사용 개별 동의서</b> <span style="font-size:10px">('+E(c)+')</span><br>본인은 '+E(c)+'가 지정한 위 날'+why+'에 본인의 자유로운 의사로 연차유급휴가를 사용하는 데 동의합니다. 동의하지 않아도 어떠한 불이익도 없으며, 동의하지 않으면 그날은 근무하거나 회사와 따로 정한다는 안내를 받았습니다.<div style="text-align:right;margin-top:3px">'+(blank?'&nbsp;&nbsp;&nbsp;&nbsp;년 &nbsp;&nbsp;&nbsp;월 &nbsp;&nbsp;&nbsp;일':new Date().getFullYear()+'년 '+(new Date().getMonth()+1)+'월 '+new Date().getDate()+'일')+' &nbsp;&nbsp; 동의자: '+E(q.n)+' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(서명)</div></div>'}
-/* Ver0.73 회사별 개별 동의서 (여러 명이 한 장에 서명): G=[{c, d, k, r, L:[{n,dp,p}]}] 회사마다 한 장씩 */
+/* Ver 0.73 회사별 개별 동의서 (여러 명이 한 장에 서명): G=[{c, d, k, r, L:[{n,dp,p}]}] 회사마다 한 장씩 */
 function consentSheet(G){const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const D=s=>{const d=pd(s);return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+'일월화수목금토'[d.getDay()]+')'};
   const one=g=>{let rows='';const N=Math.max(g.L.length,8);for(let i=0;i<N;i++){const x=g.L[i]||{};rows+='<tr><td>'+(x.n?i+1:'')+'</td><td>'+E(x.dp||'')+'</td><td>'+E(x.p||'')+'</td><td>'+E(x.n||'')+'</td><td></td><td></td></tr>'}
@@ -166,7 +166,7 @@ function consentSheet(G){const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({
     '<div class="dt">'+new Date().getFullYear()+'년 '+(new Date().getMonth()+1)+'월 '+new Date().getDate()+'일</div><div class="to">'+E(g.c)+' 귀중</div>'+
     '<div class="ft">※ 근로기준법 62조의 근로자대표 서면 합의가 없을 때, 직원 한 사람 한 사람의 동의를 받아 두는 서류입니다. 서명은 직원이 직접 손으로 합니다. 3년 이상 보관하십시오.</div></div>'};
   return '<!doctype html><html><head><meta charset="utf-8"><title>개별 동의서</title><style>body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;margin:0;padding:20px;color:#111}.sh{max-width:780px;margin:0 auto 30px;page-break-after:always}.sh:last-child{page-break-after:auto}h1{text-align:center;font-size:24px;letter-spacing:2px;margin:10px 0 18px}table{border-collapse:collapse;width:100%}table.i th,table.i td,table.l th,table.l td{border:1px solid #000;padding:6px 8px;font-size:15px}table.i th{width:90px;font-weight:400;background:#f3f3f3}table.l th{font-weight:400;background:#f3f3f3}table.l td{height:34px;text-align:center}.tx{font-size:14px;line-height:1.7;margin:14px 0}.dt{text-align:center;margin-top:22px;font-size:17px}.to{text-align:right;margin-top:22px;font-size:22px;letter-spacing:2px}.ft{font-size:11px;color:#555;margin-top:14px;text-align:center}@media print{body{padding:0}}</style></head><body>'+G.map(one).join('')+'</body></html>'}
-/* Ver0.74 근로계약서 검사 (재계약 때 고칠 점): 최저임금·연장근로수당·문구 */
+/* Ver 0.74 근로계약서 검사 (재계약 때 고칠 점): 최저임금·연장근로수당·문구 */
 const MW={2024:9860,2025:10030,2026:10320,2027:10700};
 /* 0.119 계약서 날짜(계약일): ① 계약일·작성일·체결일 칸 ② 날짜만 있는 줄(서명 위 날짜) 가운데 마지막 ③ 계약기간 시작일. 'YYYY-MM-DD' 또는 '' */
 function ctDate(T0){const T=String(T0||'').replace(/\r/g,'');const DR='((?:19|20)\\d{2})\\s*[.\\-/년]\\s*(\\d{1,2})\\s*[.\\-/월]\\s*(\\d{1,2})\\s*일?';
