@@ -151,7 +151,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.188</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.189</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -213,14 +213,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=188"></script>
-<script src="scpick.js?v=188"></script>
-<script src="sync_cfg.js?v=188"></script>
-<script src="sync.js?v=188"></script>
-<script src="lawcheck.js?v=188"></script>
+<script src="calc.js?v=189"></script>
+<script src="scpick.js?v=189"></script>
+<script src="sync_cfg.js?v=189"></script>
+<script src="sync.js?v=189"></script>
+<script src="lawcheck.js?v=189"></script>
 <script>
 'use strict';
-const VER='0.188',ICON_V='1';
+const VER='0.189',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -396,9 +396,19 @@ function online(){const n=db.set.user||'이 기기';let h='지금 접속: <span 
   h+=' <span id="syncChip"></span>';$('#online').innerHTML=h;syncDraw()}
 /* 지시 12 (Ver 0.40): 관리자 PC에 전송하기 (비밀번호로 잠근 암호문만 올림) */
 function syncDraw(){if(typeof syncNudge==='function')syncNudge();const c=$('#syncChip');if(!c||!window.SY)return;if(!SY.ready()){c.innerHTML='';return}
-  if(!SY.on()){c.innerHTML='<span class="chip" style="background:#eee" data-tip="아직 이 기기 기록만 씁니다. [☁ 관리자 PC에 전송하기]를 누르면 PC와 모바일 폰이 같은 기록을 씁니다.">☁ 관리자 PC 전송 꺼짐</span>';return}
-  const bad=/틀림|못/.test(SY.state);const p=SY.state==='동기화됨'?100:SY.pct;
-  c.innerHTML='<span class="chip" style="background:'+(bad?'#fdecea':SY.state==='동기화됨'?'#e7f4ee':'#fff7d6')+'" data-tip="관리자 PC에 전송하기 상태입니다.&#10;'+esc(SY.msg||'')+'&#10;마지막으로 동기화한 때: '+esc((SY.lastAt()||'').replace('T',' ').slice(0,16))+'">☁ 동기화 '+esc((SY.state||'기다림').replace('동기화됨','됨'))+(SY.state&&SY.state!=='동기화됨'&&!bad?' '+p+'%':'')+(bad?' — '+esc(SY.msg):'')+'</span>';
+  if(!SY.on()){c.innerHTML='<span class="chip" style="background:#eee" data-tip="아직 이 기기 기록만 씁니다. [☁ 관리자 PC에 전송하기]를 누르면 PC와 모바일 폰이 같은 기록을 씁니다.">✖ 동기화 꺼짐 (관리자 PC 전송 꺼짐)</span>';return}
+  /* 0.189 켜짐·꺼짐·완료가 한눈에 보이게: 기록 동기화 + 근로계약서 원본·도장이 이 기기에 모두 있는지까지 보고 "✔ 동기화 완료" */
+  const bad=/틀림|못/.test(SY.state);const p=SY.state==='동기화됨'?100:SY.pct;const okR=SY.state==='동기화됨';const S=window.BL&&BL.stat;
+  const hm=t=>t?new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'';
+  let bg,tx,tip='기록 동기화: '+(SY.msg||'')+'&#10;마지막으로 동기화한 때: '+esc((SY.lastAt()||'').replace('T',' ').slice(0,16));
+  if(S)tip+='&#10;&#10;근로계약서 원본·도장 '+S.n+'개 가운데 이 기기에 있는 것 '+S.have+'개'+(S.pend?'&#10;이 기기에만 있어 아직 올리지 못한 것 '+S.pend+'개 (곧 올립니다)':'')+(S.miss?'&#10;아직 받지 못한 것 '+S.miss+'개'+(S.from?' (넣은 기기: '+esc(S.from)+'. 그 기기를 켜 두면 올라와 저절로 받습니다)':''):'')+'&#10;마지막 확인: '+hm(S.at);
+  tip+='&#10;&#10;✔ 동기화 완료 = 직원 기록과 원본이 모두 이 기기에 있습니다. 다른 PC를 꺼도 이 기기에서 관리자 비밀번호로 모두 볼 수 있습니다.';
+  if(bad){bg='#fdecea';tx='✖ 동기화 안 됨 — '+esc(SY.msg)}
+  else if(!okR||(window.BL&&BL.busy)){bg='#fff7d6';tx='⟳ 동기화 중 '+(window.BL&&BL.busy?(BL.pct||0):p)+'%'}
+  else if(S&&S.pend){bg='#fff7d6';tx='⟳ 원본 '+S.pend+'개 올리는 중'}
+  else if(S&&S.miss){bg='#ffe8cc';tx='⚠ 원본 '+S.miss+'개 아직 못 받음'+(S.from?' ('+esc(S.from)+'을 켜 두세요)':'')}
+  else{bg='#d8f3e3';tx='✔ 동기화 완료'+(S?' · 원본 '+S.n+'개 모두 있음':'')+(S&&S.at?' · '+hm(S.at):'')}
+  c.innerHTML='<span class="chip" id="syChipB" style="background:'+bg+';font-weight:700;cursor:pointer" data-tip="'+tip+'&#10;누르면 직원별 근로계약서 원본 점검표가 나옵니다.">'+tx+' ▸</span>';const cb=$('#syChipB');if(cb)cb.onclick=()=>openDocChk();
   if(SY.busy&&typeof jobSet==='function')try{jobSet('PC·모바일 폰 동기화: '+SY.msg,p)}catch(e){}}
 function openSync(){if(!SY.ready()){toast('저장소가 아직 정해지지 않았습니다',8000);return}const on=SY.on();
   openS('<h3>☁ 관리자 PC에 전송하기</h3><div class="sec" style="border:3px solid #c0392b;background:#fdecea;font-size:16px;line-height:1.7"><b class="neg" style="font-size:18px">⚠ 주의: 관리자 전용</b><br>이 기능은 직원 기록 전체(주민등록번호 포함)를 관리자의 다른 PC·모바일 폰으로 보내는 곳입니다. <b>직원에게 이 화면, 연결 주소, QR을 절대 보내거나 보여 주지 마십시오.</b> 직원에게는 [📝 연차유급휴가신청서]의 직원용 주소만 보냅니다.</div><div class="sec"><div class="note" style="font-size:15px;line-height:1.8">PC와 모바일 폰에 <b>같은 비밀번호</b>를 한 번씩 넣으면 두 기기가 같은 직원 기록을 씁니다. 한쪽에서 고치면 몇 초 안에 다른 쪽도 저절로 바뀝니다.<br>기록은 이 기기 안에서 비밀번호로 잠근 뒤 <b>암호문으로만</b> 올라갑니다. 주민번호를 포함해 아무도(Claude도, 저장소 주인도) 비밀번호 없이는 읽을 수 없습니다.<br>처음 켤 때 이 기기 기록과 다른 기기 기록은 빠짐없이 합칩니다 (같은 직원은 하나로, 사용 내역은 모두).<br><b class="neg">비밀번호를 잊으면 인터넷 기록은 열 수 없습니다.</b> 각 기기 안의 기록은 그대로 남습니다. 종이에 적어 안전한 곳에 두십시오.</div>'+
@@ -2190,7 +2200,22 @@ function openAdm(){const a=ADM.cfg();const n=a?a.n:5,m=a?a.m:10;
     if(a)$('#adOff').onclick=async()=>{if(!await need())return;if(!confirm('관리자 비밀번호를 끌까요? 그러면 주소만 있으면 누구나 관리자 화면에 들어올 수 있습니다.'))return;delete db.set.adm;db.set.admOffAt=new Date().toISOString();save('관리자 비밀번호 끔');closeS();toast('관리자 비밀번호를 껐습니다',8000)}})}
 $('#bAdm').onclick=openAdm;
 /* 0.177 근로계약서 원본·도장 그림도 관리자 기기끼리 동기화 (관리자 PC 전송이 켜져 있을 때). 이 기기에 잠긴 기록을 한 번 더 잠가 올리고, 없는 기기는 받아 넣음 */
-const BL={busy:false};
+var BL={busy:false,stat:null,nt:new Set(),pct:0};
+/* 0.189 원본이 이 기기에 모두 있는지 셈 (동기화 칩에 보임) */
+async function blStat(){try{if(!window.indexedDB||!db)return;let keys=[];try{keys=await dkTx('readonly',s=>s.getAllKeys())}catch(x){}const have=new Set(keys),W=blWanted(),up=blUpG();
+  const miss=[...W].filter(k=>!have.has(k)),fromS=new Set();miss.forEach(k=>{db.emps.forEach(e=>(e.docs||[]).forEach(d=>{if(d.id===k)fromS.add(d.devN||'다른 기기')}))});
+  BL.stat={n:W.size,have:[...W].filter(k=>have.has(k)).length,pend:window.SY&&SY.on()?[...W].filter(k=>have.has(k)&&!up.has(k)).length:0,miss:miss.length,from:[...fromS].join(', '),at:Date.now()};syncDraw()}catch(e){}}
+setTimeout(blStat,3000);
+/* 0.189 직원별 근로계약서 원본 점검표: 이 기기에 있음 / 아직 받지 못함(올라가 있으면 곧 받음) / 넣은 기기에서 아직 안 올림 */
+async function openDocChk(){let keys=[];try{keys=await dkTx('readonly',s=>s.getAllKeys())}catch(x){}const have=new Set(keys),up=blUpG(),me=dkDev();
+  const rows=[];let tot=0,ok=0;
+  compSort();db.emps.filter(e=>!e.leave||true).forEach(e=>{const del=new Set(e.docsDel||[]);const L=(e.docs||[]).filter(d=>!del.has(d.id));
+    const st=L.map(d=>{tot++;if(have.has(d.id)){ok++;return {d,k:'ok',t:'✔ 이 기기에 있음'+(d.dev===me&&window.SY&&SY.on()&&!up.has(d.id)?' (올리는 중)':'')}}return BL.nt.has(d.id)?{d,k:'no',t:'✖ 아직 안 올라감 — '+(d.devN||'넣은 기기')+'를 켜 두세요'}:{d,k:'wait',t:'⟳ 받는 중 (90초 안에 받음)'}});
+    rows.push('<tr'+(st.some(x=>x.k!=='ok')?' style="background:#fff3e0"':'')+'><td style="white-space:nowrap">'+esc((comp(e.cid)||{}).name||'')+'</td><td style="white-space:nowrap"><b>'+esc(e.name)+'</b></td><td>'+(L.length?st.map(x=>'<div style="white-space:normal">'+esc(x.d.name)+' — <span style="color:'+(x.k==='ok'?'#1e6e5a':x.k==='no'?'#c0392b':'#b26a00')+';font-weight:700">'+esc(x.t)+'</span></div>').join(''):'<span class="sub">보관한 계약서 없음</span>')+'</td></tr>')});
+  const all=tot&&ok===tot;
+  openS('<h3>📄 직원별 근로계약서 원본 점검 ('+ok+'/'+tot+'개 이 기기에 있음)</h3><div class="sec" style="font-size:16px;line-height:1.7;background:'+(all?'#d8f3e3':'#fff3e0')+'">'+(all?'✔ 모든 직원의 근로계약서 원본이 <b>이 기기</b>에 있습니다. 원본을 넣은 다른 PC를 꺼도 이 기기에서 관리자 비밀번호·급여 비밀번호로 모두 볼 수 있습니다.':'아직 이 기기에 없는 원본이 '+(tot-ok)+'개 있습니다. "받는 중"은 90초 안에 저절로 받습니다. "아직 안 올라감"은 그 원본을 넣은 기기를 켜서 프로그램을 몇 분 열어 두면 올라옵니다.')+'</div>'+
+    '<div class="foot"><button class="btn" id="dcGo">⟳ 지금 다시 동기화하고 점검</button></div><div class="tw"><table class="tbl"><tr><th>회사</th><th>이름</th><th>근로계약서 원본</th></tr>'+rows.join('')+'</table></div>',
+    ()=>{$('#dcGo').onclick=async()=>{$('#dcGo').disabled=true;$('#dcGo').textContent='동기화하는 중…';while(BL.busy)await new Promise(o=>setTimeout(o,300));await blSync(false);openDocChk()}})}
 function bufB64(u){u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 function b64Buf(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 const encS=o=>o?{iv:bufB64(o.iv),ct:bufB64(o.ct)}:null,encD=o=>o?{iv:b64Buf(o.iv),ct:b64Buf(o.ct).buffer}:null;
@@ -2202,12 +2227,12 @@ async function blSync(quiet){if(BL.busy||!window.SY||!SY.on()||!SY.blobPut||!win
     const si=new Set(db.set.signIds||[]);let ch=false;keys.filter(k=>/^(sign_|stamp_)/.test(k)).forEach(k=>{if(!si.has(k)){si.add(k);ch=true}});if(ch){db.set.signIds=[...si];save('도장·서명 동기화 목록',true)}
     const W=blWanted(),have=new Set(keys),up=blUpG();const toUp=[...have].filter(k=>W.has(k)&&!up.has(k)),toDn=[...W].filter(k=>!have.has(k));
     const N=toUp.length+toDn.length;if(!N)return 0;let i=0,okU=0,bad=0;
-    for(const k of toUp){i++;job('근로계약서 원본·도장 동기화 (올리기)',Math.round(100*i/N),i+'/'+N);try{const r=await dkTx('readonly',s=>s.get(k));if(!r)continue;try{await dkDec(pw,r.f)}catch(x){bad++;up.add(k);blUpS(up);continue}
+    for(const k of toUp){i++;job('근로계약서 원본·도장 동기화 (올리기)',BL.pct=Math.round(100*i/N),i+'/'+N);syncDraw();try{const r=await dkTx('readonly',s=>s.get(k));if(!r)continue;try{await dkDec(pw,r.f)}catch(x){bad++;up.add(k);blUpS(up);continue}
       await SY.blobPut(k,Object.assign({},r,{f:encS(r.f),t:encS(r.t)}));up.add(k);blUpS(up);okU++}catch(x){}}
-    for(const k of toDn){i++;job('근로계약서 원본·도장 동기화 (받기)',Math.round(100*i/N),i+'/'+N);try{const o=await SY.blobGet(k);if(!o)continue;await dkTx('readwrite',s=>s.put(Object.assign({},o,{f:encD(o.f),t:encD(o.t)})));up.add(k);blUpS(up);okD++;if(k==='sign_ceo')SIGN=null;else delete SIGNC[k]}catch(x){}}
+    for(const k of toDn){i++;job('근로계약서 원본·도장 동기화 (받기)',BL.pct=Math.round(100*i/N),i+'/'+N);syncDraw();try{const o=await SY.blobGet(k);if(!o){BL.nt.add(k);continue}BL.nt.delete(k);await dkTx('readwrite',s=>s.put(Object.assign({},o,{f:encD(o.f),t:encD(o.t)})));up.add(k);blUpS(up);okD++;if(k==='sign_ceo')SIGN=null;else delete SIGNC[k]}catch(x){}}
     job('근로계약서 원본·도장 동기화',100,'끝');if(!quiet&&(okU||okD))toast('근로계약서 원본·도장 동기화: 올림 '+okU+' · 받음 '+okD+(bad?' · 이 비밀번호로 열 수 없는 원본 '+bad:''),8000);
     if(okD){setTimeout(()=>ctRecheckAll(),300);try{if($('#signBox'))signDraw().then(()=>typeof stNudge==='function'&&stNudge())}catch(e){}}
-  }finally{BL.busy=false}return okD}
+  }finally{BL.busy=false;BL.pct=0;blStat()}return okD}
 setTimeout(()=>blSync(true),6000);setInterval(()=>blSync(true),90000);
 /* 0.180 같은 회사에 이름이 똑같은 직원이 둘 이상이면 목록 위에 알림 → 나란히 보고 [하나로 합치기] 또는 [다른 사람(동명이인)으로 두기] */
 function dupGroups(){const M={};db.emps.forEach(e=>{const n=String(e.name||'').trim();if(!n)return;const k=e.cid+'|'+n;(M[k]=M[k]||[]).push(e)});
