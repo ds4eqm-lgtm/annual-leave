@@ -151,7 +151,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.191</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.192</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -213,14 +213,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.odt,.rtf,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,.jpg,.jpeg,.jfif,.png,.heic,.heif,.tif,.tiff,.webp,.bmp,.gif,.avif,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=191"></script>
-<script src="scpick.js?v=191"></script>
-<script src="sync_cfg.js?v=191"></script>
-<script src="sync.js?v=191"></script>
-<script src="lawcheck.js?v=191"></script>
+<script src="calc.js?v=192"></script>
+<script src="scpick.js?v=192"></script>
+<script src="sync_cfg.js?v=192"></script>
+<script src="sync.js?v=192"></script>
+<script src="lawcheck.js?v=192"></script>
 <script>
 'use strict';
-const VER='0.191',ICON_V='1';
+const VER='0.192',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -407,9 +407,14 @@ function syncDraw(){if(typeof syncNudge==='function')syncNudge();const c=$('#syn
   else if(!okR||(window.BL&&BL.busy)){bg='#fff7d6';tx='⟳ 동기화 중 '+(window.BL&&BL.busy?(BL.pct||0):p)+'%'}
   else if(S&&S.pend){bg='#fff7d6';tx='⟳ 원본 '+S.pend+'개 올리는 중'}
   else if(S&&S.miss){bg='#ffe8cc';tx='⚠ 원본 '+S.miss+'개 아직 못 받음'+(S.from?' ('+esc(S.from)+'을 켜 두세요)':'')}
-  else{bg='#d8f3e3';tx='✔ 동기화 완료'+(S?' · 원본 '+S.n+'개 모두 있음':'')+(S&&S.at?' · '+hm(S.at):'')}
-  c.innerHTML='<span class="chip" id="syChipB" style="background:'+bg+';font-weight:700;cursor:pointer" data-tip="'+tip+'&#10;누르면 직원별 근로계약서 원본 점검표가 나옵니다.">'+tx+' ▸</span>';const cb=$('#syChipB');if(cb)cb.onclick=()=>openDocChk();
+  else{bg='#d8f3e3';const la=SY.lastAt&&SY.lastAt();tx='✔ 동기화 완료'+(S?' · 원본 '+S.n+'개 모두 있음':'')+(la||S&&S.at?' · '+hm(la||S.at):'')}
+  c.innerHTML='<span class="chip" id="syChipB" style="background:'+bg+';font-weight:700;cursor:pointer" data-tip="'+tip+'&#10;누르면 직원별 근로계약서 원본 점검표가 나옵니다.">'+tx+' ▸</span> <button type="button" class="btn sm" id="syNowB" style="padding:2px 10px;font-size:14px" data-tip="지금 바로 다른 기기와 직원 기록·근로계약서 원본을 맞춥니다. 방금 다른 PC에서 넣은 것도 바로 받아 옵니다.">⟳ 지금 다시 동기화</button>';const cb=$('#syChipB');if(cb)cb.onclick=()=>openDocChk();const nb=$('#syNowB');if(nb)nb.onclick=syncNow;
   if(SY.busy&&typeof jobSet==='function')try{jobSet('PC·모바일 폰 동기화: '+SY.msg,p)}catch(e){}}
+/* 0.192 [⟳ 지금 다시 동기화]: 기록 동기화 → 원본·도장 동기화 → 원본 점검, 끝나면 시각과 함께 알림 */
+async function syncNow(){if(!window.SY||!SY.on())return;const b=$('#syNowB');if(b){b.disabled=true;b.textContent='⟳ 동기화하는 중…'}window._syNow=1;
+  try{job('지금 다시 동기화 (직원 기록)',20,'다른 기기와 맞추는 중');await SY.go(true);job('지금 다시 동기화 (근로계약서 원본)',60,'원본·도장 맞추는 중');while(window.BL&&BL.busy)await new Promise(o=>setTimeout(o,300));await blSync(true);await blStat();job('지금 다시 동기화',100,'끝');
+    const S=BL.stat;toast('✔ 동기화 완료 ('+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+') · 직원 '+db.emps.length+'명'+(S?' · 원본 '+S.have+'/'+S.n+'개 이 기기에 있음':'')+(S&&S.miss?' · 아직 못 받은 원본 '+S.miss+'개':''),9000)}
+  catch(e){toast('동기화하지 못했습니다: '+(e&&e.message||e),9000)}finally{window._syNow=0;try{render()}catch(e){}syncDraw()}}
 function openSync(){if(!SY.ready()){toast('저장소가 아직 정해지지 않았습니다',8000);return}const on=SY.on();
   openS('<h3>☁ 관리자 PC에 전송하기</h3><div class="sec" style="border:3px solid #c0392b;background:#fdecea;font-size:16px;line-height:1.7"><b class="neg" style="font-size:18px">⚠ 주의: 관리자 전용</b><br>이 기능은 직원 기록 전체(주민등록번호 포함)를 관리자의 다른 PC·모바일 폰으로 보내는 곳입니다. <b>직원에게 이 화면, 연결 주소, QR을 절대 보내거나 보여 주지 마십시오.</b> 직원에게는 [📝 연차유급휴가신청서]의 직원용 주소만 보냅니다.</div><div class="sec"><div class="note" style="font-size:15px;line-height:1.8">PC와 모바일 폰에 <b>같은 비밀번호</b>를 한 번씩 넣으면 두 기기가 같은 직원 기록을 씁니다. 한쪽에서 고치면 몇 초 안에 다른 쪽도 저절로 바뀝니다.<br>기록은 이 기기 안에서 비밀번호로 잠근 뒤 <b>암호문으로만</b> 올라갑니다. 주민번호를 포함해 아무도(Claude도, 저장소 주인도) 비밀번호 없이는 읽을 수 없습니다.<br>처음 켤 때 이 기기 기록과 다른 기기 기록은 빠짐없이 합칩니다 (같은 직원은 하나로, 사용 내역은 모두).<br><b class="neg">비밀번호를 잊으면 인터넷 기록은 열 수 없습니다.</b> 각 기기 안의 기록은 그대로 남습니다. 종이에 적어 안전한 곳에 두십시오.</div>'+
    (on?'<div style="font-size:16px;margin:8px 0">지금: <b>켜짐</b> · '+esc(SY.state||'')+' · '+esc(SY.msg||'')+'</div><div class="sec" style="border:2px solid #2b5fa8"><b style="font-size:16px">🔗 다른 관리자 기기 한 번에 연결하기</b><div class="note" style="font-size:15px;line-height:1.7">아래 QR을 모바일 폰 카메라로 찍거나, [연결 주소 복사] 뒤 다른 PC 주소창에 붙여 넣으면 비밀번호를 치지 않아도 그 기기가 같은 기록으로 연결됩니다. 한 번만 하면 그 뒤로는 저절로 동기화됩니다.<br><b class="neg">이 주소와 QR에는 비밀번호가 들어 있습니다. 관리자 기기에서만 여시고 직원에게는 절대 보내지 마십시오.</b> (직원용 연차유급휴가신청서 주소에서는 직원 기록이 보이지 않습니다.)</div><div class="foot" style="flex-wrap:wrap"><button class="btn" id="syQr">📱 연결 QR 보기</button><button class="btn" id="syLink">📋 연결 주소 복사</button></div><div id="syQrBox" style="margin-top:8px"></div></div><div class="foot" style="flex-wrap:wrap"><button class="btn" id="syNow" data-tip="이 기기 기록과 관리자의 다른 PC·모바일 폰 기록을 지금 바로 서로 똑같이 맞춥니다(동기화). 평소에는 고칠 때마다 몇 초 안에 저절로 동기화됩니다.">⟳ PC·모바일 폰 지금 동기화</button><button class="btn gray" id="syOff" data-tip="이 기기에서만 관리자 PC 전송을 끕니다. 이 기기 기록과 인터넷의 잠긴 기록은 지워지지 않습니다.">이 기기에서 끄기</button></div>':
