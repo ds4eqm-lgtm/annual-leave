@@ -174,8 +174,14 @@ function parse(raw){
   P=pairAny(/휴\s*게\s*(?:시\s*간)?/,/근\s*[로무]\s*시\s*간|근\s*무\s*일|휴\s*일|임\s*금|\d+\s*\.\s*[가-힣]/);if(P){out.ls=P[0];out.le=P[1]}
   /* 0.93: 직위·부서가 숫자뿐이면 잘못 읽은 것 (엑셀 다른 칸 번호) */if(/^[\d\s.,\-]*$/.test(out.pos))out.pos='';if(/^[\d\s.,\-]*$/.test(out.dept))out.dept='';
   /* 0.93: 고용승계 메모 */{const g=t.match(/[^\n|]*고\s*용\s*승\s*계[^\n|]*/);if(g)out.succ=g[0].replace(/\s+/g,' ').trim().slice(0,60)}
-  /* 0.199 계약서에 적힌 날짜를 모두 줄과 함께 모음 (입사일 줄이 없을 때 관리자가 골라 고칠 수 있게) */
-  {const seen=new Set();out.dates=[];String(t).split(/\n/).forEach(ln=>{const re=new RegExp(DATE_RE,'g');let k;while((k=re.exec(ln))){const d=dateOf(k[1]);const y=+d.slice(0,4);if(!d||y<1950||y>new Date().getFullYear()+2)continue;const line=ln.replace(/\s+/g,' ').trim().slice(0,90);const key=d+'|'+line;if(seen.has(key))continue;seen.add(key);if(out.dates.length<30)out.dates.push({d,line})}})}
+  /* 0.199 계약서에 적힌 날짜를 모두 줄과 함께 모음 (입사일 줄이 없을 때 관리자가 골라 고칠 수 있게). 0.202 윗줄(prev)도 함께, 생년월일은 k='birth' */
+  {const seen=new Set();out.dates=[];const LN=String(t).split(/\n/);let bd='';if(out.rrn&&out.rrn.length>=7){const c=+out.rrn[6];const cy=c===1||c===2||c===5||c===6?'19':c===9||c===0?'18':'20';bd=cy+out.rrn.slice(0,2)+'-'+out.rrn.slice(2,4)+'-'+out.rrn.slice(4,6)}out.birthD=bd;
+   let prev='';LN.forEach(ln=>{const re=new RegExp(DATE_RE,'g');let k;while((k=re.exec(ln))){const d=dateOf(k[1]);const y=+d.slice(0,4);if(!d||y<1900||y>new Date().getFullYear()+2)continue;const line=ln.replace(/\s+/g,' ').trim().slice(0,90);const key=d+'|'+line;if(seen.has(key))continue;seen.add(key);
+     const it={d,line,prev:prev.slice(0,90)};if(d===bd||/생\s*년\s*월\s*일|출\s*생|성\s*명|생\s*일/.test(line.replace(k[1],''))&&!/입\s*사|개\s*시|계\s*약\s*기\s*간|시\s*작/.test(line))it.k='birth';if(out.dates.length<30)out.dates.push(it)}
+     if(ln.trim())prev=ln.replace(/\s+/g,' ').trim()});
+   /* 0.202 이름표가 윗줄에 따로 있고 날짜만 다음 줄에 있는 표 (PDF 칸 나눔): 윗줄 끝이 입사일 이름표면 입사일 */
+   if(!out.hire){const HL=/(최\s*초\s*입\s*사\s*일|입\s*사\s*(?:일\s*자?|년\s*월\s*일|날\s*짜)?|근\s*로\s*개\s*시\s*일|근\s*무\s*(?:개\s*시|시\s*작)\s*일?|근\s*로\s*시\s*작\s*일|채\s*용\s*일|고\s*용\s*일|취\s*업\s*일)\s*[:：|]?\s*$/;
+     const h=out.dates.find(x=>!x.k&&new RegExp('^\\s*'+DATE_RE+'\\s*(?:부\\s*터)?\\s*$').test(x.line)&&HL.test(x.prev));if(h){out.hire=h.d;out.hireLab=(h.prev.match(HL)[1]||'입사일').replace(/\s+/g,'')}}}
   if(out.hire){const h=out.dates.find(x=>x.d===out.hire);out.hireLine=h?h.line:''}
   /* 0.91: 1950년 전이나 2년 뒤 날짜는 잘못 읽은 것 → 비움 */const yOk=d=>{const y=+String(d).slice(0,4);return y>=1950&&y<=new Date().getFullYear()+2};if(out.hire&&!yOk(out.hire))out.hire='';if(out.end&&!yOk(out.end))out.end='';
   out.found=['name','company','rrn','tel','addr','hire','pos','monthly','ws'].filter(k=>out[k]);
