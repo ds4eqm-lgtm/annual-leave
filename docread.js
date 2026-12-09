@@ -17,7 +17,19 @@ function need(k){if(libs[k])return libs[k];
 async function imgPages(file){const x=((file.name||'').match(/\.([a-z0-9]+)$/i)||[])[1]||'';const e=x.toLowerCase();
   if(/^hei[cf]$/.test(e)||/hei[cf]/i.test(file.type||'')){await need('heic');const r=await heic2any({blob:file,toType:'image/jpeg',quality:0.95,multiple:true});return [].concat(r)}
   if(/^tiff?$/.test(e)||/tiff/i.test(file.type||'')){await need('tif');const buf=await file.arrayBuffer();const ifds=UTIF.decode(buf);const out=[];for(const d of ifds){try{UTIF.decodeImage(buf,d);const rgba=UTIF.toRGBA8(d);const c=document.createElement('canvas');c.width=d.width;c.height=d.height;const id=c.getContext('2d').createImageData(d.width,d.height);id.data.set(rgba);c.getContext('2d').putImageData(id,0,0);out.push(await new Promise(ok=>c.toBlob(ok,'image/png')))}catch(err){}}if(!out.length)throw new Error('TIFF 사진을 열지 못했습니다');return out}
+  if(/^ps[db]$/.test(e)){/* 0.200 포토샵(.psd .psb): 합쳐진 그림(맨 아래 이미지 자료)을 꺼내 보통 그림으로 바꿈 */const c=psdCanvas(await file.arrayBuffer());return [await new Promise(ok=>c.toBlob(ok,'image/png'))]}
   return [file]}
+function psdCanvas(buf){const u=new Uint8Array(buf),dv=new DataView(buf);if(dv.getUint32(0)!==0x38425053)throw new Error('포토샵 파일 모양이 아닙니다');const big=dv.getUint16(4)===2;
+  const ch=dv.getUint16(12),H=dv.getUint32(14),W=dv.getUint32(18),dep=dv.getUint16(22),mode=dv.getUint16(24);if(dep!==8&&dep!==16)throw new Error('포토샵 '+dep+'비트 그림은 펴지 못합니다');
+  let p=26;p+=4+dv.getUint32(p);p+=4+dv.getUint32(p);if(big){p+=8+Number(dv.getBigUint64(p))}else p+=4+dv.getUint32(p);
+  const comp=dv.getUint16(p);p+=2;const bpc=dep/8,rowB=W*bpc,nc=Math.min(ch,mode===4?4:mode===3?3:1);const plane=[];
+  if(comp===0){for(let c=0;c<nc;c++){plane.push(u.subarray(p,p+rowB*H));p+=rowB*H}}
+  else if(comp===1){const cnt=[];const N=ch*H;for(let i=0;i<N;i++){cnt.push(big?dv.getUint32(p):dv.getUint16(p));p+=big?4:2}
+    for(let c=0;c<ch;c++){const out=new Uint8Array(rowB*H);for(let y=0;y<H;y++){const end=p+cnt[c*H+y];let o=y*rowB;while(p<end&&o<(y+1)*rowB){const n=u[p]<128?u[p]:u[p]-256;p++;if(n>=0){out.set(u.subarray(p,p+n+1),o);o+=n+1;p+=n+1}else if(n!==-128){out.fill(u[p],o,o+1-n);o+=1-n;p++}}p=end}if(c<nc)plane.push(out)}}
+  else throw new Error('압축된 포토샵 그림 방식('+comp+')은 펴지 못합니다. 포토샵에서 [최대 호환성]을 켜고 저장하거나 PNG·JPG로 저장해 주세요');
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const id=x.createImageData(W,H),d=id.data;const g=(c,i)=>plane[c][i*bpc];
+  for(let i=0;i<W*H;i++){let r,gg,b;if(mode===3&&nc>=3){r=g(0,i);gg=g(1,i);b=g(2,i)}else if(mode===4&&nc>=4){const k=255-g(3,i);r=(255-g(0,i))*k/255;gg=(255-g(1,i))*k/255;b=(255-g(2,i))*k/255}else{r=gg=b=g(0,i)}d[i*4]=r;d[i*4+1]=gg;d[i*4+2]=b;d[i*4+3]=255}
+  x.putImageData(id,0,0);return cv}
 /* 0.190 사진 글자 읽기 전에 손질: 작은 사진은 키우고(가로 2400px 안팎) 회색으로 바꿔 또렷하게 (원본 파일은 그대로 보관) */
 async function ocrPrep(blob){try{const bm=await createImageBitmap(blob);const W=bm.width,H=bm.height;const k=Math.max(1,Math.min(3,2400/Math.max(W,H)));const c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);return c}catch(e){return blob}}
 /* 0.190 계약서 사진은 '한 덩어리 글'(6)과 '단 나눔'(4) 두 방식으로 읽어, 근로계약서 낱말이 더 많이 읽힌 쪽을 씀 */
@@ -29,8 +41,8 @@ async function pdfOcr(buf,prog){await need('pdf');const doc=await pdfjsLib.getDo
     out.push(await ocrBest(c,p=>prog&&prog((i-1+(p||0))/doc.numPages)))}return out.join('\n')}
 const ent=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n)).replace(/&amp;/g,'&');
 function kind(name){if(/\.(odt|rtf)$/i.test(name))return (name.match(/\.(odt|rtf)$/i)[1]).toLowerCase();const e=(name.match(/\.([a-z0-9]+)$/i)||[])[1];e&&(e.toLowerCase());const x=(e||'').toLowerCase();
-  if(x==='hwp')return 'hwp';if(x==='hwpx')return 'hwpx';if(x==='docx')return 'docx';if(x==='pdf')return 'pdf';if(x==='txt'||x==='md')return 'txt';
-  if(/^(jpe?g|jfif|pjpeg|png|apng|webp|bmp|dib|gif|heic|heif|avif|tiff?|ico)$/.test(x))return 'img';if(/^(xlsx|xls|xlsm|csv|tsv)$/.test(x))return 'sheet';if(x==='doc')return 'doc';return ''}
+  if(x==='psd'||x==='psb')return 'img';if(x==='ai'||x==='eps')return 'ai';if(x==='hwp')return 'hwp';if(x==='hwpx')return 'hwpx';if(x==='docx')return 'docx';if(x==='pdf')return 'pdf';if(x==='txt'||x==='md')return 'txt';
+  if(/^(jpe?g|jfif|pjpeg|png|apng|webp|bmp|dib|gif|heic|heif|avif|tiff?|ico|psd|psb)$/.test(x))return 'img';if(/^(xlsx|xls|xlsm|csv|tsv)$/.test(x))return 'sheet';if(x==='doc')return 'doc';return ''}
 async function inflateRaw(u8){if(typeof DecompressionStream==='undefined')throw new Error('이 브라우저는 한글(.hwp) 압축을 풀 수 없습니다. 크롬·엣지로 열어 주세요');
   const ds=new DecompressionStream('deflate-raw');const w=ds.writable.getWriter();w.write(u8).catch(()=>{});w.close().catch(()=>{});
   const r=ds.readable.getReader();const parts=[];let n=0;for(;;){let v;try{v=await r.read()}catch(e){break}if(v.done)break;parts.push(v.value);n+=v.value.length}
@@ -80,6 +92,8 @@ async function ocrWords(blob,psm,wl){await need('ocr');if(!ocrW){ocrW=await Tess
 async function text(file,prog,psm){DRlay=null;const k=kind(file.name);const buf=k==='img'?null:await file.arrayBuffer();
   if(k==='txt'){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){return new TextDecoder('euc-kr').decode(buf)}}
   if(k==='docx')return docxText(buf);if(k==='hwpx')return hwpxText(buf);if(k==='hwp')return hwpText(buf);
+  if(k==='ai'){/* 0.200 일러스트레이터(.ai): 보통 PDF 호환으로 저장돼 있어 PDF처럼 읽음 */const h=new TextDecoder('latin1').decode(new Uint8Array(buf.slice(0,1024)));if(h.includes('%PDF'))return text(new File([buf],String(file.name).replace(/\.(ai|eps)$/i,'.pdf')),prog,psm);
+    const r=new TextDecoder('latin1').decode(buf);const T=[];r.replace(/\(((?:\\.|[^()\\]){1,200})\)\s*(?:Tj|Tx|TX|')/g,(m,x)=>{T.push(x)});const out=T.join('\n');if(out.replace(/\s/g,'').length<20)throw new Error('일러스트레이터 파일에서 글자를 꺼내지 못했습니다. 일러스트레이터에서 [PDF 호환 파일 만들기]를 켜고 저장하거나 PDF로 저장해 주세요');return out}
   if(k==='pdf'){const t=await pdfText(buf.slice(0),prog);if(t.replace(/\s/g,'').length<20){DRlay=null;const o=await pdfOcr(buf,prog);if(o.replace(/\s/g,'').length<10)throw new Error('스캔한 PDF에서 글자를 읽지 못했습니다 (흐리거나 글자가 없는 문서)');return o}return t}
   if(k==='img'){const P=await imgPages(file);const T=[];for(let i=0;i<P.length;i++)T.push(await ocrBest(psm?P[i]:await ocrPrep(P[i]),p=>prog&&prog((i+(p||0))/P.length),psm));return T.join('\n')}
   if(k==='odt'){await need('zip');const z=await JSZip.loadAsync(buf);const f=z.file('content.xml');if(!f)throw new Error('ODT 문서 모양이 아닙니다');return xmlParas(await f.async('string'),'text:p','text:span','table:table-cell')}
@@ -136,6 +150,8 @@ function parse(raw){
   m=t.match(new RegExp('(?:근\\s*로\\s*계\\s*약\\s*기\\s*간|계\\s*약\\s*기\\s*간|근\\s*로\\s*조\\s*건\\s*적\\s*용\\s*기\\s*간)[\\s:：|]*'+DATE_RE+'[\\s|]*(?:부터|~|-)?[\\s|~]*'+DATE_RE+'?'));
   if(m){if(!out.hire){out.hire=dateOf(m[1]);out.hireLab='계약기간 시작'}if(m[2])out.end=dateOf(m[2])}
   if(!out.hire){m=t.match(new RegExp('(?:입\\s*사\\s*일(?:\\s*자)?|채\\s*용\\s*일|근\\s*무\\s*시\\s*작\\s*일|고\\s*용\\s*일)[\\s:：|]*'+DATE_RE));if(m){out.hire=dateOf(m[1]);out.hireLab='입사일'}}
+  /* 0.199 입사일 칸 이름 더 넓게: 입사 일자·입사년월일·근무 개시일·근로 시작일·취업일·근무 시작 */
+  if(!out.hire){m=t.match(new RegExp('(?:입\\s*사\\s*(?:년\\s*월\\s*일|일\\s*자|날\\s*짜)|근\\s*무\\s*개\\s*시\\s*일|근\\s*로\\s*시\\s*작\\s*일|취\\s*업\\s*일|근\\s*무\\s*시\\s*작|입\\s*사)[\\s:：|)]*'+DATE_RE));if(m){out.hire=dateOf(m[1]);out.hireLab='입사일'}}
   if(!out.hire){m=t.match(new RegExp(DATE_RE+'\\s*부\\s*터'));if(m){out.hire=dateOf(m[1]);out.hireLab='…부터'}}
   /* 직위·업무·근무장소 */
   out.birth=dateOf(pick(val(worker,'birth'))||pick(val(t,'birth')));out.dept=pick(val(worker,'dept')).slice(0,20);
@@ -158,6 +174,9 @@ function parse(raw){
   P=pairAny(/휴\s*게\s*(?:시\s*간)?/,/근\s*[로무]\s*시\s*간|근\s*무\s*일|휴\s*일|임\s*금|\d+\s*\.\s*[가-힣]/);if(P){out.ls=P[0];out.le=P[1]}
   /* 0.93: 직위·부서가 숫자뿐이면 잘못 읽은 것 (엑셀 다른 칸 번호) */if(/^[\d\s.,\-]*$/.test(out.pos))out.pos='';if(/^[\d\s.,\-]*$/.test(out.dept))out.dept='';
   /* 0.93: 고용승계 메모 */{const g=t.match(/[^\n|]*고\s*용\s*승\s*계[^\n|]*/);if(g)out.succ=g[0].replace(/\s+/g,' ').trim().slice(0,60)}
+  /* 0.199 계약서에 적힌 날짜를 모두 줄과 함께 모음 (입사일 줄이 없을 때 관리자가 골라 고칠 수 있게) */
+  {const seen=new Set();out.dates=[];String(t).split(/\n/).forEach(ln=>{const re=new RegExp(DATE_RE,'g');let k;while((k=re.exec(ln))){const d=dateOf(k[1]);const y=+d.slice(0,4);if(!d||y<1950||y>new Date().getFullYear()+2)continue;const line=ln.replace(/\s+/g,' ').trim().slice(0,90);const key=d+'|'+line;if(seen.has(key))continue;seen.add(key);if(out.dates.length<30)out.dates.push({d,line})}})}
+  if(out.hire){const h=out.dates.find(x=>x.d===out.hire);out.hireLine=h?h.line:''}
   /* 0.91: 1950년 전이나 2년 뒤 날짜는 잘못 읽은 것 → 비움 */const yOk=d=>{const y=+String(d).slice(0,4);return y>=1950&&y<=new Date().getFullYear()+2};if(out.hire&&!yOk(out.hire))out.hire='';if(out.end&&!yOk(out.end))out.end='';
   out.found=['name','company','rrn','tel','addr','hire','pos','monthly','ws'].filter(k=>out[k]);
   return out}
