@@ -1,5 +1,5 @@
 /* Ver 0.5 근로계약서·직원 문서에서 글자 꺼내기 + 직원 정보 찾기
-   읽는 파일: 한글(.hwp, .hwpx), 워드(.docx), PDF, 글(.txt), 사진(.jpg .png 등, 글자 읽기)
+   읽는 파일: 한글(.hwp, .hwpx), 워드(.docx .doc), ODT, RTF, PDF(글자 PDF + 스캔 PDF), 글(.txt), 엑셀, 사진(.jpg .png .heic .tiff .webp .bmp .gif 등, 글자 읽기)
    모든 읽기는 이 기기 안에서만 합니다 (파일을 인터넷으로 보내지 않음). 사진 글자 읽기는 처음 한 번 글자 모양 자료만 받아 옵니다. */
 (function(root){
 'use strict';
@@ -10,11 +10,27 @@ function need(k){if(libs[k])return libs[k];
   if(k==='pdf')libs[k]=window.pdfjsLib?Promise.resolve():loadJs('lib/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js').then(()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.js',location.href).href}catch(e){}});
   if(k==='cfb')libs[k]=window.XLSX?Promise.resolve():loadJs('xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
   if(k==='ocr')libs[k]=window.Tesseract?Promise.resolve():loadJs('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  if(k==='heic')libs[k]=window.heic2any?Promise.resolve():loadJs('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');
+  if(k==='tif')libs[k]=window.UTIF?Promise.resolve():loadJs('https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js').then(()=>loadJs('https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js'));
   return libs[k]}
+/* 0.190·0.191 모든 사진 형식: 브라우저가 못 여는 HEIC(아이폰·갤럭시 고효율 사진)·TIFF(스캐너)는 먼저 보통 그림으로 바꿈. 여러 쪽 TIFF는 쪽마다 */
+async function imgPages(file){const x=((file.name||'').match(/\.([a-z0-9]+)$/i)||[])[1]||'';const e=x.toLowerCase();
+  if(/^hei[cf]$/.test(e)||/hei[cf]/i.test(file.type||'')){await need('heic');const r=await heic2any({blob:file,toType:'image/jpeg',quality:0.95,multiple:true});return [].concat(r)}
+  if(/^tiff?$/.test(e)||/tiff/i.test(file.type||'')){await need('tif');const buf=await file.arrayBuffer();const ifds=UTIF.decode(buf);const out=[];for(const d of ifds){try{UTIF.decodeImage(buf,d);const rgba=UTIF.toRGBA8(d);const c=document.createElement('canvas');c.width=d.width;c.height=d.height;const id=c.getContext('2d').createImageData(d.width,d.height);id.data.set(rgba);c.getContext('2d').putImageData(id,0,0);out.push(await new Promise(ok=>c.toBlob(ok,'image/png')))}catch(err){}}if(!out.length)throw new Error('TIFF 사진을 열지 못했습니다');return out}
+  return [file]}
+/* 0.190 사진 글자 읽기 전에 손질: 작은 사진은 키우고(가로 2400px 안팎) 회색으로 바꿔 또렷하게 (원본 파일은 그대로 보관) */
+async function ocrPrep(blob){try{const bm=await createImageBitmap(blob);const W=bm.width,H=bm.height;const k=Math.max(1,Math.min(3,2400/Math.max(W,H)));const c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);return c}catch(e){return blob}}
+/* 0.190 계약서 사진은 '한 덩어리 글'(6)과 '단 나눔'(4) 두 방식으로 읽어, 근로계약서 낱말이 더 많이 읽힌 쪽을 씀 */
+const ocrScore=t=>(String(t).match(/성\s*명|입\s*사|주\s*소|사\s*업\s*장|근\s*로|기\s*본\s*급|계\s*약|연\s*락|생\s*년|부\s*서|직\s*위|임\s*금/g)||[]).length*10+(String(t).match(/[가-힣]/g)||[]).length/50;
+async function ocrBest(img,prog,psm){if(psm)return imgText(img,prog,psm);const a=await imgText(img,p=>prog&&prog((p||0)/2),'6');if(ocrScore(a)>=40)return a;const b=await imgText(img,p=>prog&&prog(.5+(p||0)/2),'4');return ocrScore(b)>ocrScore(a)?b:a}
+/* 0.190 글자 없는 PDF(스캔본·사진 PDF): 쪽마다 그림으로 그려 글자 읽기 */
+async function pdfOcr(buf,prog){await need('pdf');const doc=await pdfjsLib.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise;const out=[];
+  for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const v0=pg.getViewport({scale:1});const sc=Math.min(3,2400/Math.max(v0.width,v0.height));const v=pg.getViewport({scale:sc});const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;
+    out.push(await ocrBest(c,p=>prog&&prog((i-1+(p||0))/doc.numPages)))}return out.join('\n')}
 const ent=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n)).replace(/&amp;/g,'&');
-function kind(name){const e=(name.match(/\.([a-z0-9]+)$/i)||[])[1];e&&(e.toLowerCase());const x=(e||'').toLowerCase();
+function kind(name){if(/\.(odt|rtf)$/i.test(name))return (name.match(/\.(odt|rtf)$/i)[1]).toLowerCase();const e=(name.match(/\.([a-z0-9]+)$/i)||[])[1];e&&(e.toLowerCase());const x=(e||'').toLowerCase();
   if(x==='hwp')return 'hwp';if(x==='hwpx')return 'hwpx';if(x==='docx')return 'docx';if(x==='pdf')return 'pdf';if(x==='txt'||x==='md')return 'txt';
-  if(/^(jpe?g|png|webp|bmp|gif|heic|tiff?)$/.test(x))return 'img';if(/^(xlsx|xls|xlsm|csv|tsv)$/.test(x))return 'sheet';if(x==='doc')return 'doc';return ''}
+  if(/^(jpe?g|jfif|pjpeg|png|apng|webp|bmp|dib|gif|heic|heif|avif|tiff?|ico)$/.test(x))return 'img';if(/^(xlsx|xls|xlsm|csv|tsv)$/.test(x))return 'sheet';if(x==='doc')return 'doc';return ''}
 async function inflateRaw(u8){if(typeof DecompressionStream==='undefined')throw new Error('이 브라우저는 한글(.hwp) 압축을 풀 수 없습니다. 크롬·엣지로 열어 주세요');
   const ds=new DecompressionStream('deflate-raw');const w=ds.writable.getWriter();w.write(u8).catch(()=>{});w.close().catch(()=>{});
   const r=ds.readable.getReader();const parts=[];let n=0;for(;;){let v;try{v=await r.read()}catch(e){break}if(v.done)break;parts.push(v.value);n+=v.value.length}
@@ -64,9 +80,11 @@ async function ocrWords(blob,psm,wl){await need('ocr');if(!ocrW){ocrW=await Tess
 async function text(file,prog,psm){DRlay=null;const k=kind(file.name);const buf=k==='img'?null:await file.arrayBuffer();
   if(k==='txt'){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){return new TextDecoder('euc-kr').decode(buf)}}
   if(k==='docx')return docxText(buf);if(k==='hwpx')return hwpxText(buf);if(k==='hwp')return hwpText(buf);
-  if(k==='pdf'){const t=await pdfText(buf,prog);if(t.replace(/\s/g,'').length<20)throw new Error('글자가 없는 PDF(스캔본)입니다. 사진처럼 글자 읽기를 하려면 PDF를 사진(.jpg)으로 저장해 불러와 주세요');return t}
-  if(k==='img')return imgText(file,prog,psm);
-  if(k==='doc')throw new Error('옛 워드(.doc)는 읽지 못합니다. 워드에서 .docx로 저장해 주세요');
+  if(k==='pdf'){const t=await pdfText(buf.slice(0),prog);if(t.replace(/\s/g,'').length<20){DRlay=null;const o=await pdfOcr(buf,prog);if(o.replace(/\s/g,'').length<10)throw new Error('스캔한 PDF에서 글자를 읽지 못했습니다 (흐리거나 글자가 없는 문서)');return o}return t}
+  if(k==='img'){const P=await imgPages(file);const T=[];for(let i=0;i<P.length;i++)T.push(await ocrBest(psm?P[i]:await ocrPrep(P[i]),p=>prog&&prog((i+(p||0))/P.length),psm));return T.join('\n')}
+  if(k==='odt'){await need('zip');const z=await JSZip.loadAsync(buf);const f=z.file('content.xml');if(!f)throw new Error('ODT 문서 모양이 아닙니다');return xmlParas(await f.async('string'),'text:p','text:span','table:table-cell')}
+  if(k==='rtf'){const r=new TextDecoder('latin1').decode(buf);return r.replace(/\\u(-?\d+)\??/g,(m,n)=>String.fromCharCode((+n+65536)%65536)).replace(/\\'([0-9a-f]{2})/gi,'').replace(/\\par[d]?/g,'\n').replace(/\\[a-z]+-?\d* ?/gi,'').replace(/[{}]/g,'')}
+  if(k==='doc'){/* 옛 워드(.doc): 문서 속 글자(UTF-16)를 그대로 꺼냄 */const u=new Uint8Array(buf);let out='',run='';for(let i=0;i+1<u.length;i+=2){const c=u[i]|(u[i+1]<<8);if((c>=0xAC00&&c<=0xD7A3)||(c>=0x20&&c<0x7F)||c===13||c===9||(c>=0x3131&&c<=0x318E)){run+=c===13?'\n':String.fromCharCode(c)}else{if(run.replace(/\s/g,'').length>=4)out+=run+'\n';run=''}}if(run.replace(/\s/g,'').length>=4)out+=run;if(out.replace(/\s/g,'').length<20)throw new Error('옛 워드(.doc)에서 글자를 꺼내지 못했습니다. 워드에서 .docx로 저장해 주세요');return out}
   throw new Error('읽을 수 없는 파일 종류입니다')}
 
 /* ---------- 글자에서 직원 정보 찾기 ---------- */
@@ -143,5 +161,5 @@ function parse(raw){
   /* 0.91: 1950년 전이나 2년 뒤 날짜는 잘못 읽은 것 → 비움 */const yOk=d=>{const y=+String(d).slice(0,4);return y>=1950&&y<=new Date().getFullYear()+2};if(out.hire&&!yOk(out.hire))out.hire='';if(out.end&&!yOk(out.end))out.end='';
   out.found=['name','company','rrn','tel','addr','hire','pos','monthly','ws'].filter(k=>out[k]);
   return out}
-root.DR={ocrWords,kind,text,parse,need,okVal,lay:()=>DRlay};
+root.DR={imgPages,ocrWords,kind,text,parse,need,okVal,lay:()=>DRlay};
 })(this);
