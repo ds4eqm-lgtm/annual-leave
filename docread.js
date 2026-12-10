@@ -86,7 +86,7 @@ async function imgText(file,prog,psm){await need('ocr');if(!ocrW){ocrW=await Tes
   const r=await ocrW.recognize(file);return r.data.text||''}
 /* 0.153 글자 위치까지: 옛 신청서 3. 연차일자 칸(2/27 4/1 …)을 한 줄로 모아 읽으려고 낱말마다 자리(x,y)를 돌려줌. wl = 읽을 글자만 (예: 숫자와 /) */
 /* 0.208 빠르게: 글자 읽는 일꾼을 여러 개(PC 3, 모바일 폰 2) 두고 사진 여러 장을 한꺼번에 읽음 */
-const wPool=[],wWait=[];const wMax=()=>{const hc=navigator.hardwareConcurrency||2,mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent||'');const dm=navigator.deviceMemory||4;return Math.max(1,Math.min(mob?2:3,hc-1,dm<3?1:3))};
+const wPool=[],wWait=[];const wMax=()=>{const hc=navigator.hardwareConcurrency||2,mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent||'');const dm=navigator.deviceMemory||4;return Math.max(1,Math.min(mob?(hc>=8&&dm>=6?3:2):3,hc-1,dm<3?1:3))};
 async function wGet(){await need('ocr');const f=wPool.find(w=>!w.busy);if(f){f.busy=true;return f}
   if(wPool.length<wMax()){const o={busy:true,w:null};wPool.push(o);try{o.w=await Tesseract.createWorker('kor',1)}catch(e){wPool.splice(wPool.indexOf(o),1);throw e}return o}
   return new Promise(ok=>wWait.push(ok))}

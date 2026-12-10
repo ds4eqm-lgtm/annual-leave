@@ -95,9 +95,9 @@ function tableFlatten(c){const F=tableQuad(c);if(!F)return null;
 let DG=null;async function dgLoad(){if(DG)return DG;const j=await (await fetch(new URL('lib/digits.json',document.baseURI||location.href).href)).json();const L=[];for(let i=0;j['w'+i];i++){const bin=atob(j['w'+i]);const q=new Int8Array(bin.length);for(let k=0;k<bin.length;k++)q[k]=(bin.charCodeAt(k)<<24)>>24;const [r,c]=j['sh'+i];const W=new Float32Array(r*c);for(let k=0;k<W.length;k++)W[k]=q[k]*j['s'+i];L.push({W,r,c,b:j['b'+i]})}DG=L;return L}
 function dgRun(v){let x=v;DG.forEach((l,i)=>{const o=new Float32Array(l.c);for(let cI=0;cI<l.c;cI++){let s=l.b[cI];for(let rI=0;rI<l.r;rI++)s+=x[rI]*l.W[rI*l.c+cI];o[cI]=i<DG.length-1?Math.max(0,s):s}x=o});const m=Math.max(...x);const e=Array.from(x,z=>Math.exp(z-m));const t=e.reduce((a,b)=>a+b,0);return e.map(z=>z/t)}
 /* 칸 안 손글씨 숫자 나누기: 어두운 점 덩어리 → 인쇄 글자(작음)·표 선(너무 김)·티끌 빼고 → 가로로 겹치는 덩어리 묶기 → 16×16으로 줄여 알아봄 */
-async function hwDigits(c,box,minH,mask){await dgLoad();let [x0,y0,x1,y1]=box.map(Math.round);x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(c.width,x1);y1=Math.min(c.height,y1);const w=x1-x0,h=y1-y0;if(w<6||h<6)return {v:'',p:[]};
+async function hwDigits(c,box,minH,mask,thr){await dgLoad();let [x0,y0,x1,y1]=box.map(Math.round);x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(c.width,x1);y1=Math.min(c.height,y1);const w=x1-x0,h=y1-y0;if(w<6||h<6)return {v:'',p:[]};
   const a=c.getContext('2d').getImageData(x0,y0,w,h).data;const g=new Float32Array(w*h);let sum=0;for(let i=0,j=0;j<w*h;i+=4,j++){g[j]=a[i]*.3+a[i+1]*.59+a[i+2]*.11;sum+=g[j]}const bg=[...g].sort((p,q)=>p-q)[Math.floor(w*h*0.6)];
-  const m=new Uint8Array(w*h);for(let j=0;j<w*h;j++)m[j]=g[j]<bg-45?1:0;const lab=new Int32Array(w*h),q=new Int32Array(w*h);const C=[];let L=0;
+  const m=new Uint8Array(w*h);for(let j=0;j<w*h;j++)m[j]=g[j]<bg-(thr||45)?1:0;const lab=new Int32Array(w*h),q=new Int32Array(w*h);const C=[];let L=0;
   for(let s0=0;s0<w*h;s0++){if(!m[s0]||lab[s0])continue;L++;let qh=0,qt=0;q[qt++]=s0;lab[s0]=L;let n=0,ax=w,bx=0,ay=h,by=0;while(qh<qt){const p=q[qh++];n++;const px=p%w,py=(p/w)|0;if(px<ax)ax=px;if(px>bx)bx=px;if(py<ay)ay=py;if(py>by)by=py;for(const d of [1,-1,w,-w,w+1,w-1,-w+1,-w-1]){const np=p+d;if(np<0||np>=w*h)continue;const nx=np%w;if(Math.abs(nx-px)>1)continue;if(m[np]&&!lab[np]){lab[np]=L;q[qt++]=np}}}
     C.push({L,n,ax,bx,ay,by})}
   const inMask=o=>{if(!mask)return false;const mx=x0+(o.ax+o.bx)/2,my=y0+(o.ay+o.by)/2;return mask.some(k=>mx>=k[0]&&mx<=k[2]&&my>=k[1]&&my<=k[3])};
@@ -119,6 +119,12 @@ async function hwDigits(c,box,minH,mask){await dgLoad();let [x0,y0,x1,y1]=box.ma
     /* 세로 막대 하나(가로:세로 1:3 이상)는 1 */if(cw/ch<0.34){bi=1;pr[1]=Math.max(pr[1],0.9)}
     out.push(bi);P.push(Math.round(pr[bi]*100)/100)}
   return {v:out.join(''),p:P,n:keep.length}}
+/* 0.219 손글씨 신청기간은 천천히 꼼꼼히: 칸을 조금씩 옮기고(좌우·위아래) 잉크 기준을 세 가지로 바꿔 9번 읽은 뒤, 맞는 범위(월 1~12, 일 1~31, 연도 20xx) 안에서 가장 많이 나온 값을 씀 */
+async function hwVote(c,box,ph,ok){const [x0,y0,x1,y1]=box,w=x1-x0,h=y1-y0;const V={},P={};let first=null;
+  const shifts=[[0,0],[-0.06,0],[0.06,0],[0,-0.12],[0,0.12]],thrs=[45,32,60];
+  for(const [dx,dy] of shifts)for(const t of (dx||dy?[45]:thrs)){const r=await hwDigits(c,[x0+dx*w,y0+dy*h,x1+dx*w,y1+dy*h],ph,null,t);if(!first)first=r;const v=r.v;if(!v||(ok&&!ok(v)))continue;V[v]=(V[v]||0)+1;P[v]=Math.max(P[v]||0,(r.p||[]).reduce((a,b)=>a+b,0)/Math.max(1,(r.p||[]).length))}
+  const best=Object.keys(V).sort((a,b)=>V[b]-V[a]||P[b]-P[a])[0];if(!best)return first||{v:'',p:[]};return {v:best,p:[P[best]],votes:V[best],all:V}}
+const okM=v=>+v>=1&&+v<=12&&v.length<=2,okD=v=>+v>=1&&+v<=31&&v.length<=2,okY=v=>/^(20[12]\d|2[0-9]|[12]\d)$/.test(v)||/20[12]\d/.test(v);
 /* 0.206 이 회사 "휴가 신청서" 양식 손글씨 칸 따로 읽기: 인쇄 글자(성명·주민등록번호·휴가중연락처·신청기간·일부터·일까지·총·일간·구분·귀중)를 기준점으로 손글씨 칸만 잘라 크게, 숫자만 읽게 해서 여러 방식(psm 7·8·13)으로 읽고 많이 나온 값을 씀 */
 const toB=c=>new Promise(ok=>c.toBlob(ok,'image/png'));
 function cropC(c,x0,y0,x1,y1,sc){x0=Math.max(0,Math.round(x0));y0=Math.max(0,Math.round(y0));x1=Math.min(c.width,Math.round(x1));y1=Math.min(c.height,Math.round(y1));const w=x1-x0,h=y1-y0;if(w<8||h<8)return null;sc=sc||2;const o=document.createElement('canvas');o.width=Math.round(w*sc)+40;o.height=Math.round(h*sc)+40;const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.imageSmoothingQuality='high';x.drawImage(c,x0,y0,w,h,20,20,w*sc,h*sc);return o}
@@ -155,8 +161,8 @@ const W=W0.filter(w=>w.c>30&&w.t.trim());
   prog&&prog(0.4,'신청기간 손글씨 숫자 읽기');
   const bu=one(/^(일?부|부터|부)/),kk=one(/^(일?까|까지|까)/,w=>!bu||same(w,bu)),ch=one(/총/,w=>!bu||same(w,bu)),ig=one(/일\s*간/,w=>!bu||same(w,bu)),gi=one(/기\s*간/);
   if(bu&&kk){const A=bu.x0-(/^일/.test(bu.t)?0:hh(bu)*1.3),B=kk.x0-(/^일/.test(kk.t)?0:hh(kk)*1.3),S=B-A,y0=Math.min(bu.y0,kk.y0)-48,y1=Math.max(bu.y1,kk.y1)+30;const z=(a,b)=>[A+a*S,y0,A+b*S,y1];out.img.per=snapC(c,[gi?gi.x0-10:A-2*S,y0,ig?ig.x1+10:B+S,y1],720);
-    const ph=Math.round(hh(bu)*1.25);const yl=Math.max(gi?gi.x1+18:0,A-1.6*S);out.py=await hwDigits(c,[yl,y0,A-0.88*S,y1],ph);out.pm1=await hwDigits(c,z(-0.70,-0.47),ph);out.pd1=await hwDigits(c,z(-0.30,-0.04),ph);out.pm2=await hwDigits(c,z(0.38,0.62),ph);out.pd2=await hwDigits(c,z(0.74,0.97),ph);
-    if(ch&&ig)out.tot=await hwDigits(c,[ch.x1+4,y0,ig.x0-4,y1],ph)}
+    const ph=Math.round(hh(bu)*1.25);const yl=Math.max(gi?gi.x1+18:0,A-1.6*S);out.py=await hwVote(c,[yl,y0,A-0.88*S,y1],ph,okY);out.pm1=await hwVote(c,z(-0.70,-0.47),ph,okM);out.pd1=await hwVote(c,z(-0.30,-0.04),ph,okD);out.pm2=await hwVote(c,z(0.38,0.62),ph,okM);out.pd2=await hwVote(c,z(0.74,0.97),ph,okD);
+    if(ch&&ig)out.tot=await hwVote(c,[ch.x1+4,y0,ig.x0-4,y1],ph,v=>+v>=1&&+v<=31)}
   const kd=one(/구\s*분/);if(kd){out.kind=W.filter(w=>same(w,kd)&&w.x0>kd.x1+20).sort((a,b)=>a.x0-b.x0).map(w=>w.t).join('')}
   const ba=one(/바\s*랍|허\s*가\s*하/),si=one(/^신$|신\s*청\s*인/,w=>!ba||w.y0>ba.y1);prog&&prog(0.75,'신청한 날 읽기');
   if(ba){const y0=ba.y1+20,y1=si?si.y0-20:ba.y1+300;const xa=bu&&kk?Math.max(0,bu.x0-(kk.x0-bu.x0)*1.7):PW*0.22,xb=bu&&kk?kk.x0+(kk.x0-bu.x0)*0.5:PW*0.75;const bx=[xa,y0,xb,y1];out.img.app=snapC(c,bx,560);out.app=await hwDigits(c,bx,Math.round(hh(ba)*1.15))}
