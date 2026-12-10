@@ -151,7 +151,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.234</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.237</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -214,14 +214,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.odt,.rtf,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,.jpg,.jpeg,.jfif,.png,.heic,.heif,.tif,.tiff,.webp,.bmp,.gif,.avif,.psd,.psb,.ai,.eps,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=234"></script>
-<script src="scpick.js?v=234"></script>
-<script src="sync_cfg.js?v=234"></script>
-<script src="sync.js?v=234"></script>
-<script src="lawcheck.js?v=234"></script>
+<script src="calc.js?v=237"></script>
+<script src="scpick.js?v=237"></script>
+<script src="sync_cfg.js?v=237"></script>
+<script src="sync.js?v=237"></script>
+<script src="lawcheck.js?v=237"></script>
 <script>
 'use strict';
-const VER='0.234',ICON_V='1';
+const VER='0.237',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1583,29 +1583,57 @@ async function hireCompare(files){let R;try{R=await harvest(files,'계약서로 
   openHireChk(h)}
 $('#bHChk').onclick=()=>openHireChk();
 /* 0.95: 올해 이전 연차유급휴가 한꺼번에 마무리 (e.settled + e.closeLog) */
+/* 0.236 까닭 남은 날 10가지 + 넘친 날 10가지 [id, 이름, 풀이, 넘친 날이면 1, 정산 끝내지 않고 기록만이면 'k', ⚠ 법으로 볼 점] */
 const PREV_WHY=[['used','모두 사용함','올해 이전 연차유급휴가는 모두 사용했습니다.'],['paid','안 쉬었지만 수당으로 유급 처리함','남은 날은 쉬지 않았지만 연차유급휴가 미사용 수당으로 지급(유급 처리)했습니다.'],['promo','사용촉진 2번 하고 소멸','61조 사용촉진(서면 1차·2차)을 했는데도 사용하지 않아 수당 없이 소멸했습니다.'],
-  /* 0.224 넘친 날(앞당겨 사용) 까닭 */['minus','넘친 날 급여에서 빼고 지급함 (차인 지급)','앞당겨 사용해 넘친 날만큼 급여에서 빼고(차인) 지급했습니다.',1],['unpaid','넘친 날 무급 휴무로 처리함','넘친 날은 무급(결근·무급 휴무)으로 처리했습니다.',1],['carry','넘친 날 다음 연차유급휴가에서 뺌','정산을 끝내지 않고, 넘친 날은 다음에 생기는 연차유급휴가에서 뺍니다 (기록만 남김).',1]];
-const PV_OVER=['minus','unpaid','carry'];
+  ['lpaid','퇴사 정산 때 수당으로 지급함','퇴사하면서 남은 날을 미사용 수당으로 정산해 지급했습니다 (퇴사일부터 14일 안, 36조).'],
+  ['reqpay','직원이 쉬는 대신 수당을 원해 지급함','직원이 쉬지 않고 수당으로 받기를 원해 지급했습니다.',0,0,'수당을 실제로 줬을 때만 됩니다. 미리 "수당을 포기한다"는 약속은 무효입니다.'],
+  ['carryL','다음 해로 넘겨 쓰기로 직원과 합의함','남은 날을 다음 해로 넘겨(이월) 쓰기로 직원과 합의했습니다 (정산을 끝내지 않고 기록만 남김).',0,'k','넘긴 해에도 쓰지 못하면 그때 수당을 줘야 합니다. 합의서를 남겨 두세요.'],
+  ['subst','근로자대표 서면 합의로 대체휴가 처리함','근로자대표와 서면 합의(62조)로 특정 근로일(택배 없는 날 등)에 쉬게 해 남은 날을 사용한 것으로 처리했습니다.',0,0,'근로자대표 서면 합의가 없으면 개별 동의서가 있어야 합니다.'],
+  ['leaveL','휴직·병가로 사용 못 해 수당 지급함','휴직·병가 등으로 쉬지 못한 남은 날을 수당으로 지급했습니다.',0,0,'쓸 수 없던 기간이어도 수당은 줘야 합니다 (사용촉진도 할 수 없었음).'],
+  ['coDay','회사 지정 연차로 이미 쉰 날을 정리함','회사 지정 연차유급휴가(택배 없는 날 등)로 이미 쉬었는데 기록에 빠져 있던 것을 정리했습니다.'],
+  ['fixL','기록 잘못을 바로잡음 (남은 날)','입사일·발생 계산·사용 기록이 잘못되어 생긴 남은 날을 바로잡았습니다.'],
+  /* 0.224 넘친 날(앞당겨 사용) 까닭 */['minus','넘친 날 급여에서 빼고 지급함 (차인 지급)','앞당겨 사용해 넘친 날만큼 급여에서 빼고(차인) 지급했습니다.',1,0,'미리 직원 동의를 받아 두어야 안전합니다 (43조 임금 전액 지급).'],['unpaid','넘친 날 무급 휴무로 처리함','넘친 날은 무급(결근·무급 휴무)으로 처리했습니다.',1],['carry','넘친 날 다음 연차유급휴가에서 뺌','정산을 끝내지 않고, 넘친 날은 다음에 생기는 연차유급휴가에서 뺍니다 (기록만 남김).',1,'k'],
+  ['lmin','퇴사 정산 때 넘친 날만큼 빼고 지급함','퇴사하면서 앞당겨 사용한 날만큼 퇴사 정산 금액에서 뺐습니다.',1,0,'퇴사 정산 때 빼는 것은 판례상 허용되는 편이지만 동의서를 남겨 두세요.'],
+  ['toFam','경조사 휴가로 바꿔 처리함','넘친 날은 경조사 휴가(연차유급휴가에서 빼지 않음)였던 것으로 바로잡았습니다.',1],
+  ['toCo','회사 사정 휴무로 바꿈','넘친 날은 회사 사정으로 쉰 날(휴업)로 바꿨습니다.',1,0,'회사 사정으로 쉬게 했으면 평균임금 70% 이상 휴업수당을 줘야 합니다 (46조).'],
+  ['subW','대체 근무로 메움','넘친 날만큼 쉬는 날(휴일)에 일해 메웠습니다.',1,0,'휴일에 일한 날은 휴일근로수당(1.5배) 대신 대체로 메운다는 합의가 있어야 합니다.'],
+  ['free','회사가 부담함 (무상 휴가)','넘친 날은 회사가 그냥 쉬게 해 준 것으로 하고 급여에서 빼지 않았습니다.',1],
+  ['sick','병가로 바꿔 처리함','넘친 날은 회사 규정의 병가로 바꿔 처리했습니다.',1],
+  ['fixO','기록 잘못을 바로잡음 (넘친 날)','입사일·발생 계산·사용 기록이 잘못되어 생긴 넘친 날을 바로잡았습니다.',1]];
+const PV_OVER=PREV_WHY.filter(w=>w[3]).map(w=>w[0]);
+function pvIsO(id){return PV_OVER.includes(id)||/^co:/.test(id)}
+function pvKeep(id){const w=PREV_WHY.find(x=>x[0]===id);return !!(w&&w[4]==='k')}
+/* 0.236 넘침·남음이 어떻게 나왔는지 풀이: 입사일부터 기준일 전까지 생긴 날·사용한 날·기한 지나 사라진 날·앞당겨 사용한 날 */
+function prevBreak(e,cut){try{const lv=e.leave&&e.leave<cut?e.leave:AL.addDay(cut,-1);const r=AL.calc(Object.assign({},e,{settled:'',leave:lv,uses:(e.uses||[]).filter(u=>u.d&&u.d<cut)}),Object.assign(opt(),basisOf(e)));return r}catch(x){return null}}
 function prevOver(e,cut){try{const lv=e.leave&&e.leave<cut?e.leave:AL.addDay(cut,-1);const r=AL.calc(Object.assign({},e,{settled:'',leave:lv,uses:(e.uses||[]).filter(u=>u.d&&u.d<cut)}),Object.assign(opt(),basisOf(e)));return Math.round((r.ahead||0)*100)/100}catch(x){return 0}}
-function prevWhys(){return PREV_WHY.concat((db.set.prevWhy||[]).map(t=>['c:'+t,t,'직접 더한 까닭']))}
+function prevWhys(){return PREV_WHY.concat((db.set.prevWhy||[]).map(t=>['c:'+t,t,'직접 더한 까닭']),(db.set.prevWhyL||[]).map(t=>['cl:'+t,t,'직접 더한 까닭']),(db.set.prevWhyO||[]).map(t=>['co:'+t,t,'직접 더한 까닭',1]))}
+/* 0.237 묶음마다 [＋ 까닭 더하기] + 직접 더한 까닭 고치기·지우기 */
+function pvGroup(o){const R=w=>'<label style="display:flex;gap:6px;align-items:flex-start;margin:4px 0"><input type="radio" name="pvW" value="'+esc(w[0])+'"'+(w[0]==='used'?' checked':'')+' style="margin-top:4px"><span>'+esc(w[1])+' <span class="sub">— '+esc(w[2])+'</span>'+(w[5]?'<br><span style="color:#c62828;font-size:14px">⚠ '+esc(w[5])+'</span>':'')+(/^c[lo]?:/.test(w[0])?' <button type="button" class="btn gray sm" data-pve="'+esc(w[0])+'">✏ 고치기</button> <button type="button" class="btn gray sm" data-pvx="'+esc(w[0])+'">🗑 지우기</button>':'')+'</span></label>';
+  const L=prevWhys().filter(w=>o?pvIsO(w[0]):!pvIsO(w[0]));const k=o?'O':'L';
+  return '<div class="sub" style="margin:'+(o?'10px':'4px')+' 0 0;font-weight:700'+(o?';color:#c62828':'')+'">'+(o?'넘친 날(앞당겨 사용)이 있을 때':'남은 날이 있을 때')+' ('+L.length+'가지)</div>'+L.map(R).join('')+'<div style="margin:4px 0 0 26px"><input id="pvNew'+k+'" placeholder="'+(o?'예: 다음 달 급여에서 나눠 뺌':'예: 퇴사 정산 때 함께 지급함')+'" style="width:55%;font-size:15px"> <button type="button" class="btn sm" data-pva="'+k+'" data-tip="[＋ 까닭 더하기] 이 묶음('+(o?'넘친 날':'남은 날')+')에 처리 까닭을 직접 적어 더합니다. 더한 까닭은 다음에도 이 묶음에 남고, ✏ 고치기·🗑 지우기를 할 수 있으며 고친 기록에 남습니다.">＋ 까닭 더하기</button></div>'}
 function prevLeft(e,cut){try{const r=AL.calc(Object.assign({},e,{settled:''}),Object.assign(opt(),basisOf(e)));const c=AL.pd(cut);return Math.round(r.grants.filter(g=>g.got&&g.ok&&g.at<c).reduce((a,g)=>a+g.left,0)*100)/100}catch(x){return 0}}
 function openPrev(only){const E=esc;const y=new Date().getFullYear();let cut=y+'-01-01';
   const L=(only?[only]:db.emps.filter(e=>(curC==='all'||e.cid===curC)&&!(e.leave&&e.leave<cut))).slice().sort((a,b)=>compRank(comp(a.cid))-compRank(comp(b.cid))||String(a.name).localeCompare(String(b.name)));
-  const draw=()=>{const rows=L.map(e=>{const done=e.settled&&e.settled>=cut,left=prevLeft(e,cut),ov=prevOver(e,cut);return '<tr'+((left>0||ov>0)&&!done?' class="hcb"':'')+'><td><input type="checkbox" data-pv="'+e.id+'"'+(done?'':' checked')+'></td><td>'+E(cName(e.cid))+'</td><td>'+E(e.name)+'</td><td>'+AL.dot(AL.pd(e.hire))+'</td><td class="num">'+(ov>0?'<b style="color:#c62828">넘침 '+n2(ov)+'일</b>'+(left>0?'<br>남음 '+n2(left)+'일':''):left>0?'남음 '+n2(left)+'일':'0일 (딱 맞음)')+'</td><td>'+(done?'처리 끝 ('+AL.dot(AL.pd(e.settled))+(e.closeLog&&e.closeLog.length?', '+E(e.closeLog[e.closeLog.length-1].t):'')+')':'')+'</td></tr>'}).join('');
+  const draw=()=>{const rows=L.map(e=>{const done=e.settled&&e.settled>=cut,left=prevLeft(e,cut),ov=prevOver(e,cut);return '<tr'+((left>0||ov>0)&&!done?' class="hcb"':'')+'><td><input type="checkbox" data-pv="'+e.id+'"'+(done?'':' checked')+'></td><td>'+E(cName(e.cid))+'</td><td>'+E(e.name)+'</td><td>'+AL.dot(AL.pd(e.hire))+'</td><td class="num">'+(ov>0?'<b style="color:#c62828">넘침 '+n2(ov)+'일</b>'+(left>0?'<br>남음 '+n2(left)+'일':''):left>0?'남음 '+n2(left)+'일':'0일 (딱 맞음)')+(()=>{const r=prevBreak(e,cut);if(!r||r.err)return '';return '<div class="sub" style="font-size:12.5px;line-height:1.4;white-space:normal;max-width:330px">입사 '+AL.dot(AL.pd(e.hire))+' ~ '+AL.dot(AL.pd(AL.addDay(cut,-1)))+': 생긴 날 '+n2(r.got)+'일 · 사용한 날 '+n2(r.used)+'일'+(r.gone?' · 기한 지나 사라진 날 '+n2(r.gone)+'일':'')+(r.ahead?' · 그때 쓸 날이 없어 앞당겨 사용 '+n2(r.ahead)+'일':'')+'</div>'})()+'</td><td>'+(done?'처리 끝 ('+AL.dot(AL.pd(e.settled))+(e.closeLog&&e.closeLog.length?', '+E(e.closeLog[e.closeLog.length-1].t):'')+')':'')+'</td></tr>'}).join('');
     $('#pvT').innerHTML='<tr><th>처리</th><th>회사</th><th>이름</th><th>입사일</th><th>그 전에 남거나 넘친 날</th><th>지금</th></tr>'+rows};
   openS('<h3>📦 남거나 넘친 연차유급휴가 정상 끝냄 (까닭 고르기)'+(only?' — '+E(only.name):'')+'</h3>'+
    '<div class="sec"><label style="font-size:16px">이 날 전에 생긴 연차유급휴가와 사용 내역을 처리 끝으로 합니다 <input id="pvD" value="'+AL.dot(AL.pd(cut))+'" inputmode="numeric" style="width:130px;font-size:16px"></label>'+
-   '<div style="font-size:16px;margin-top:8px"><b>처리 까닭</b><br>'+'<div class="sub" style="margin:4px 0 0">남은 날이 있을 때</div>'+prevWhys().filter(w=>!PV_OVER.includes(w[0])&&!/^c:/.test(w[0])).map((w,i)=>'<label style="display:block;margin:4px 0"><input type="radio" name="pvW" value="'+esc(w[0])+'"'+(i?'':' checked')+'> '+w[1]+' <span class="sub">— '+w[2]+'</span></label>').join('')+'<div class="sub" style="margin:8px 0 0;color:#c62828">넘친 날(앞당겨 사용)이 있을 때</div>'+prevWhys().filter(w=>PV_OVER.includes(w[0])).map(w=>'<label style="display:block;margin:4px 0"><input type="radio" name="pvW" value="'+esc(w[0])+'"> '+w[1]+' <span class="sub">— '+w[2]+'</span></label>').join('')+(prevWhys().some(w=>/^c:/.test(w[0]))?'<div class="sub" style="margin:8px 0 0">직접 더한 까닭</div>'+prevWhys().filter(w=>/^c:/.test(w[0])).map(w=>'<label style="display:block;margin:4px 0"><input type="radio" name="pvW" value="'+esc(w[0])+'"> '+w[1]+'</label>').join(''):'')+'<div style="margin-top:6px"><input id="pvNew" placeholder="예: 퇴사 정산 때 함께 지급함" style="width:60%;font-size:16px"> <button class="btn sm" id="pvAdd" data-tip="[＋ 까닭 더하기] 목록에 없는 처리 까닭을 직접 적어 더합니다. 더한 까닭은 다음에도 목록에 남습니다.">＋ 까닭 더하기</button></div></div></div>'+
+   '<div style="font-size:16px;margin-top:8px"><b>처리 까닭</b> <span class="sub">(⚠ 빨간 글은 법으로 볼 점)</span><br>'+pvGroup(0)+pvGroup(1)+'</div></div>'+
    '<div class="sec" style="border:2px solid #c0392b;font-size:15px;line-height:1.7"><b>⚖ 법으로 볼 점</b><br>· 사용하지 않은 연차유급휴가는 1년이 지나면 쉬는 권리는 사라지지만, 회사가 61조 사용촉진(남은 날 서면 알림 2번)을 하지 않았다면 <b>그만큼 수당을 줘야 합니다</b> (임금이라 3년 동안 청구할 수 있음).<br>· 직원과 "합의"만으로 이 수당을 없앨 수는 없습니다. 미리 포기시키는 약속은 무효입니다.<br>· 그래서 남은 날의 까닭은 ① 실제로 모두 사용함 ② 안 쉬었지만 수당으로 유급 처리함 ③ 사용촉진 2번 하고 소멸 가운데서 고르게 했습니다.<br>· 넘친 날(아직 생기지 않은 연차유급휴가를 앞당겨 사용함)을 급여에서 빼고 주려면(차인 지급) 미리 직원 동의를 받아 두는 것이 안전합니다 (43조 임금 전액 지급 원칙). 퇴사 정산 때 빼는 것은 판례상 허용되는 편입니다.<br>· 빨간 줄은 그 전에 남거나 넘친 날이 있는 직원입니다. 까닭을 확인하세요.</div>'+
-   '<div style="overflow:auto"><table class="hc" id="pvT"></table></div><div class="foot"><button class="btn" id="pvGo" style="font-size:17px">✔ 체크한 직원 처리 끝으로 하기</button><button class="btn gray" id="pvAll">모두 체크/풀기</button></div>',
+   '<div style="overflow:auto"><table class="hc" id="pvT"></table></div><div class="foot"><button class="btn" id="pvGo" style="font-size:17px">✔ 체크한 직원 처리 끝으로 하기</button><button class="btn gray" id="pvAll">모두 체크/풀기</button><button class="btn" id="pvCal" style="background:#1e6e5a" data-tip="[📅 달력으로 돌아가기] 그 직원의 달력을 크게 열어 넘치거나 남은 날이 어디서 생겼는지 봅니다. 직원이 여럿이면 체크한 첫 직원(또는 빨간 줄 첫 직원)의 달력을 엽니다.">📅 달력으로 돌아가기</button></div>',
    ()=>{draw();$('#pvD').onchange=()=>{const v=normDate($('#pvD').value);if(!v){toast('날짜를 2026.01.01 처럼 넣어 주세요');return}cut=v;$('#pvD').value=AL.dot(AL.pd(v));draw()};
-    $('#pvAdd').onclick=()=>{const t=$('#pvNew').value.trim();if(!t){toast('더할 까닭을 적어 주세요');return}if(prevWhys().some(w=>w[1]===t)){toast('이미 있는 까닭입니다');return}const d=$('#pvD').value,ck=[...document.querySelectorAll('[data-pv]')].filter(x=>!x.checked).map(x=>x.dataset.pv);change('올해 이전 마무리 까닭 더함: '+t,()=>{(db.set.prevWhy=db.set.prevWhy||[]).push(t)});openPrev(only);$('#pvD').value=d;$('#pvD').onchange();ck.forEach(id=>{const c=document.querySelector('[data-pv="'+id+'"]');if(c)c.checked=false});const r=[...document.querySelectorAll('[name=pvW]')].find(x=>x.value==='c:'+t);if(r)r.checked=true;toast('까닭 "'+t+'"을(를) 더했습니다',6000)};
+    const keepUi=(sel)=>{const d=$('#pvD').value,ck=[...document.querySelectorAll('[data-pv]')].filter(x=>!x.checked).map(x=>x.dataset.pv);openPrev(only);$('#pvD').value=d;$('#pvD').onchange();ck.forEach(id=>{const c=document.querySelector('[data-pv="'+id+'"]');if(c)c.checked=false});if(sel){const r=[...document.querySelectorAll('[name=pvW]')].find(x=>x.value===sel);if(r){r.checked=true;r.scrollIntoView({block:'center'})}}};
+    const keyOf=id=>/^co:/.test(id)?'prevWhyO':/^cl:/.test(id)?'prevWhyL':'prevWhy';
+    document.querySelectorAll('[data-pva]').forEach(b=>b.onclick=()=>{const k=b.dataset.pva,inp=$('#pvNew'+k),t=inp.value.trim();if(!t){toast('더할 까닭을 적어 주세요');inp.focus();return}if(prevWhys().some(w=>w[1]===t)){toast('이미 있는 까닭입니다');return}const key=k==='O'?'prevWhyO':'prevWhyL';change('정상 끝냄 까닭 더함 ('+(k==='O'?'넘친 날':'남은 날')+'): '+t,()=>{(db.set[key]=db.set[key]||[]).push(t)});keepUi((k==='O'?'co:':'cl:')+t);toast('까닭 "'+t+'"을(를) 더했습니다',6000)});
+    document.querySelectorAll('[data-pve]').forEach(b=>b.onclick=ev=>{ev.preventDefault();const id=b.dataset.pve,key=keyOf(id),old=id.replace(/^c[lo]?:/,'');const nv=(prompt('까닭을 고쳐 적어 주세요',old)||'').trim();if(!nv||nv===old)return;if(prevWhys().some(w=>w[1]===nv)){toast('이미 있는 까닭입니다');return}change('정상 끝냄 까닭 고침: '+old+' → '+nv,()=>{const A=db.set[key]||[];const i=A.indexOf(old);if(i>=0)A[i]=nv});keepUi(id.replace(old,nv))});
+    document.querySelectorAll('[data-pvx]').forEach(b=>b.onclick=async ev=>{ev.preventDefault();const id=b.dataset.pvx,key=keyOf(id),old=id.replace(/^c[lo]?:/,'');if(!await dkConfirm('까닭 지우기','"'+esc(old)+'" 까닭을 목록에서 지웁니다. 이미 처리한 기록은 그대로 남고, ↶ 되돌리기로 되살릴 수 있습니다.','지우기'))return;change('정상 끝냄 까닭 지움: '+old,()=>{db.set[key]=(db.set[key]||[]).filter(x=>x!==old)});keepUi()});
+    $('#pvCal').onclick=()=>{let x=only;if(!x){const ck=[...document.querySelectorAll('[data-pv]:checked')].map(c=>db.emps.find(e=>e.id===c.dataset.pv)).filter(Boolean);x=ck.find(e=>prevLeft(e,cut)>0||prevOver(e,cut)>0)||ck[0]}if(!x){toast('달력을 볼 직원을 체크해 주세요');return}const id=x.id;openEmp(id);setTimeout(()=>{if($('#calSec'))calBig(true)},150)};
     $('#pvAll').onclick=()=>{const c=[...document.querySelectorAll('[data-pv]')];const on=!c.every(x=>x.checked);c.forEach(x=>x.checked=on)};
     $('#pvGo').onclick=()=>{const ids=[...document.querySelectorAll('[data-pv]:checked')].map(x=>x.dataset.pv);if(!ids.length){toast('처리할 직원을 체크해 주세요');return}
       const w=prevWhys().find(x=>x[0]===(document.querySelector('[name=pvW]:checked')||{}).value)||PREV_WHY[0];
-      const isO=PV_OVER.includes(w[0]);const leftN=ids.map(id=>db.emps.find(e=>e.id===id)).filter(e=>e&&(isO?prevOver(e,cut)<=0:(w[0]==='used'&&prevLeft(e,cut)>0)||prevOver(e,cut)>0));
+      const isO=pvIsO(w[0]);const leftN=ids.map(id=>db.emps.find(e=>e.id===id)).filter(e=>e&&(isO?prevOver(e,cut)<=0:(w[0]==='used'&&prevLeft(e,cut)>0)||prevOver(e,cut)>0));
       if(leftN.length&&!$('#pvOk')){const d=document.createElement('div');d.className='sec';d.style.border='2px solid #c0392b';d.innerHTML='<b>'+esc(leftN.map(e=>e.name).join(', '))+'</b> 은(는) '+(isO?'넘친 날이 없습니다':'남은 날이나 넘친 날이 있습니다')+'. 고른 까닭 "'+esc(w[1])+'"이 맞으면 [그래도 처리]를 누르세요. 아니면 위에서 까닭을 바꿔 주세요.<div class="foot"><button class="btn" id="pvOk">그래도 처리</button></div>';$('#pvGo').parentNode.before(d);$('#pvOk').onclick=()=>$('#pvGo').onclick();return}
-      change('남거나 넘친 연차유급휴가 정상 끝냄 '+ids.length+'명 ('+w[1]+', '+AL.dot(AL.pd(cut))+' 전)',()=>ids.forEach(id=>{const e=db.emps.find(x=>x.id===id);if(!e)return;const left=prevLeft(e,cut),over=prevOver(e,cut);if(w[0]!=='carry'&&(!e.settled||e.settled<cut))e.settled=cut;(e.closeLog=e.closeLog||[]).push({d:cut,w:w[0],t:w[1],left,over,at:new Date().toISOString().slice(0,10)})}));
+      change('남거나 넘친 연차유급휴가 정상 끝냄 '+ids.length+'명 ('+w[1]+', '+AL.dot(AL.pd(cut))+' 전)',()=>ids.forEach(id=>{const e=db.emps.find(x=>x.id===id);if(!e)return;const left=prevLeft(e,cut),over=prevOver(e,cut);if(!pvKeep(w[0])&&(!e.settled||e.settled<cut))e.settled=cut;(e.closeLog=e.closeLog||[]).push({d:cut,w:w[0],t:w[1],left,over,at:new Date().toISOString().slice(0,10)})}));
       toast('✔ '+ids.length+'명 처리 끝 ('+w[1]+'). ↶ 되돌리기로 되돌릴 수 있습니다',9000);openPrev(only)}})}
 $('#bPrev').onclick=()=>openPrev();
 function pickDocs(folder,target){docTarget=target||null;if(folder&&window.ALApp&&ALApp.nextFolder)ALApp.nextFolder();$(folder?'#foldIn':'#docIn').click()}
