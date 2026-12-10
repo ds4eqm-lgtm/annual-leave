@@ -151,7 +151,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.240</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.241</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -172,7 +172,6 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
     <button class="btn org" id="bImp" hidden data-tip="근로계약서·이력서·근로자 명부 파일을 골라 직원 정보를 저절로 넣습니다.&#10;읽는 파일: 한글(.hwp .hwpx), 워드(.docx), PDF, 엑셀(.xlsx .xls .csv), 사진(.jpg .png, 글자 읽기).&#10;이름·회사·주민번호·전화번호·개인 연락처·주소·입사일(근로개시일)·직위·월급을 찾아 미리 보기에 보여 주고, 확인한 뒤 넣습니다.&#10;여러 파일을 한꺼번에 골라도 되고, 화면 아무 곳에나 끌어다 놓아도 됩니다.&#10;먼저 위에서 회사 탭을 고르면, 계약서에 회사 이름이 없을 때 그 회사로 넣습니다.">📥 파일에서 불러오기</button>
     <button class="btn" id="bReq" style="background:#c46a12" data-tip="직원이 보낸 연차유급휴가신청서를 보고 승인·반려합니다.&#10;승인하면 그 직원의 사용 내역에 저절로 들어가 남은 연차유급휴가가 바로 바뀌고, 직원에게 남은 연차유급휴가를 답장으로 보냅니다.&#10;직원에게 신청서 주소(신청서만 쓸 수 있는 화면)를 보내는 단추도 여기 있습니다.">📝 연차유급휴가신청서<span class="n" id="reqN"></span></button>
     <button class="btn" id="bAll" style="background:#8a5a00" data-tip="택배 없는 날이나 택배사 사정으로 회사가 쉬는 날, 직원 모두에게 연차유급휴가 사용을 한 번에 넣습니다.&#10;아직 생기지 않은 연차유급휴가는 앞당겨 사용한 것으로 계산하고, 다음에 생기는 연차유급휴가에서 뺍니다.">🚚 회사 전체 연차유급휴가 쓰기</button>
-    <button class="btn" id="bPast" hidden style="background:#7a4fa0;font-size:17px" data-tip="예전에 종이로 사용한 연차유급휴가신청서를 사진으로 찍거나 불러와서 사용 내역에 넣습니다.&#10;사진 여러 장을 한꺼번에 골라도 되고, 같은 신청서가 여러 번 찍혀 있거나 이미 넣은 것이면 저절로 한 번만 넣습니다.&#10;사진 글자는 이 기기 안에서만 읽고, 넣기 전에 표에서 고칠 수 있습니다.&#10;">📷 옛 연차유급휴가신청서 사진 올리기</button>
     <label style="display:inline-flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap;flex:0 0 auto" data-tip="체크하면 퇴사한 직원을 목록에서 감춥니다. 감춰도 기록은 그대로 있습니다."><input type="checkbox" id="hideOut" style="width:20px;height:20px"> 퇴사자 감추기</label>
   </div>
   <div id="dupBar"></div>
@@ -214,14 +213,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.odt,.rtf,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,.jpg,.jpeg,.jfif,.png,.heic,.heif,.tif,.tiff,.webp,.bmp,.gif,.avif,.psd,.psb,.ai,.eps,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=240"></script>
-<script src="scpick.js?v=240"></script>
-<script src="sync_cfg.js?v=240"></script>
-<script src="sync.js?v=240"></script>
-<script src="lawcheck.js?v=240"></script>
+<script src="calc.js?v=241"></script>
+<script src="scpick.js?v=241"></script>
+<script src="sync_cfg.js?v=241"></script>
+<script src="sync.js?v=241"></script>
+<script src="lawcheck.js?v=241"></script>
 <script>
 'use strict';
-const VER='0.240',ICON_V='1';
+const VER='0.241',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1842,14 +1841,14 @@ SCP.init({name:FY?'연차유급휴가계산기 (회계연도)':'연차유급휴�
 function verCmp(a,b){const x=String(a).split('.').map(n=>parseInt(n,10)||0),y=String(b).split('.').map(n=>parseInt(n,10)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0}
 let updRun=false,updAt=0;
 function updShow(t,p){$('#upd').style.display='block';$('#updT').textContent=t;$('#updB').style.width=Math.max(0,Math.min(100,p))+'%';job('업데이트',p,t)}
-function updBusy(){const a=document.activeElement;if(typeof pastBusy!=='undefined'&&pastBusy)return true;/* 0.218 옛 신청서 사진을 읽는 중에는 창을 닫아도 새 판으로 바꾸지 않음 (바꾸면 읽기가 멈췄음) */return (a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='search')||$('#sheet').classList.contains('on')}
+function updBusy(){const a=document.activeElement;return (a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='search')||$('#sheet').classList.contains('on')}
 function verBase(){return LIVE?location.origin+location.pathname.replace(/[^\/]*$/,''):OFFICIAL}
 function getVer(){return fetch(verBase()+'version.json?ts='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)}
 function checkUpd(force){if(updRun||!LIVE)return;if(!force&&Date.now()-updAt<10*60000)return;updAt=Date.now();
   getVer().then(j=>{if(!j||!j.ver||verCmp(j.ver,VER)<=0)return;let tn=0;try{tn=+sessionStorage.getItem('al_auto_'+j.ver)||0}catch(x){}if(tn>=2)return;
     const go=()=>{if(updBusy()){updShow('새 판 Ver '+j.ver+'이 있습니다. 적고 있는 것을 마치고 창을 닫으면 저절로 바뀝니다.',0);setTimeout(go,4000);return}
       try{sessionStorage.setItem('al_auto_'+j.ver,String(tn+1))}catch(x){}updRun=true;runUpd(j.ver)};go()}).catch(()=>{})}
-function runUpd(v){lsS('al_upd_done',v);const fs=['./','index.html','calc.js','scpick.js','xlsx.full.min.js','docread.js','lib/jszip.min.js','lib/pdf.min.js','lib/pdf.worker.min.js','leaveocr.js','lib/digits.json','manifest.json','sw.js'];let n=0;
+function runUpd(v){lsS('al_upd_done',v);const fs=['./','index.html','calc.js','scpick.js','xlsx.full.min.js','docread.js','lib/jszip.min.js','lib/pdf.min.js','lib/pdf.worker.min.js','manifest.json','sw.js'];let n=0;
   updShow('① 새 판 Ver '+v+' 받는 중 0%',0);let done=false;
   const fin=()=>{if(done)return;done=true;let p=0;const t=setInterval(()=>{p=Math.min(100,p+20);updShow('① 새 판 100% 받음 ✔ → ② 설치 중 '+p+'%',p);if(p>=100){clearInterval(t);location.reload()}},150)};
   Promise.all(fs.map(u=>fetch(u+(u.includes('.')?'?ts='+Date.now():''),{cache:'reload'}).catch(()=>{}).then(()=>{n++;const p=Math.round(n*100/fs.length);updShow('① 새 판 Ver '+v+' 받는 중 '+p+'%',p)})))
@@ -1897,27 +1896,19 @@ function halfStat(t,r){const G=(r&&r.cur)||[];const d=x=>x instanceof Date?AL.ym
   const live=r&&r.live>0?r.live:0;return {half,full,left:Math.floor(live*2+1e-9),live}}
 function rqSecDraw(t){const el=$('#rqSec');if(!el)return;let r=null;try{r=calcE(t)}catch(x){}if(!r||r.err){el.innerHTML='';return}
   const L=empReqs(t),st={wait:'답을 기다리는 중',ok:'승인함',no:'반려함'};const H=halfStat(t,r);
-  const old=(t.uses||[]).filter(u=>/^옛 신청서/.test(u.memo||''));
   const nOk=L.filter(x=>x.st==='ok').length,nW=L.filter(x=>x.st==='wait').length,nN=L.filter(x=>x.st==='no').length;
-  el.innerHTML='<h4 data-tip="이 직원이 PC나 모바일 폰으로 낸 연차유급휴가신청서와, 사진으로 넣은 옛 종이 신청서를 모아 봅니다.&#10;승인하면 사용 내역에 저절로 들어가고, 아래 숫자가 저절로 다시 계산됩니다.">📝 '+esc(t.name)+' 님이 낸 연차유급휴가신청서 ('+(L.length+old.length)+'건)</h4>'+
+  el.innerHTML='<h4 data-tip="이 직원이 PC나 모바일 폰으로 낸 연차유급휴가신청서를 모아 봅니다.&#10;승인하면 사용 내역에 저절로 들어가고, 아래 숫자가 저절로 다시 계산됩니다.">📝 '+esc(t.name)+' 님이 낸 연차유급휴가신청서 ('+L.length+'건)</h4>'+
    '<div class="tiles"><div class="tile" data-tip="올해(지금 사용할 수 있는 기한 안) 사용한 연차유급휴가 가운데 하루 단위로 사용한 일수입니다."><div class="k">올해 하루씩 사용</div><div class="v">'+n2(H.full)+'일</div></div>'+
    '<div class="tile" data-tip="올해 사용한 반차 횟수입니다. 반차 한 번 = 0.5일."><div class="k">올해 사용한 반차</div><div class="v">'+H.half+'번</div></div>'+
    '<div class="tile big" data-tip="올해 남은 연차유급휴가 일수입니다. 사용하면 저절로 줄어듭니다."><div class="k">남은 연차유급휴가</div><div class="v">'+n2(r.live)+'일</div></div>'+
    '<div class="tile" data-tip="남은 연차유급휴가를 모두 반차로 쓰면 몇 번인지 셉니다 (남은 일수 × 2). 하루와 반차를 섞어 쓰면 그만큼 줄어듭니다."><div class="k">반차로 쓰면 남은 횟수</div><div class="v">'+H.left+'번</div></div></div>'+
-   '<div class="note">승인 '+nOk+'건 · 답을 기다리는 중 '+nW+'건 · 반려 '+nN+'건 · 옛 종이 신청서(사진) '+old.length+'건. 승인하면 사용 내역에 저절로 들어가고 위 숫자가 바로 바뀝니다.</div>'+
-   ((L.length||old.length)?'<div class="tw"><table><tr><th>낸 방법</th><th>상태</th><th>날짜</th><th>종류</th><th class="num">일수</th><th>사유</th><th class="noprint"></th></tr>'+
+   '<div class="note">승인 '+nOk+'건 · 답을 기다리는 중 '+nW+'건 · 반려 '+nN+'건'+'. 승인하면 사용 내역에 저절로 들어가고 위 숫자가 바로 바뀝니다.</div>'+
+   (L.length?'<div class="tw"><table><tr><th>낸 방법</th><th>상태</th><th>날짜</th><th>종류</th><th class="num">일수</th><th>사유</th><th class="noprint"></th></tr>'+
     L.map(q=>'<tr class="row" data-rqo="'+esc(q.id)+'" style="cursor:pointer"><td>'+(q.src==='paper'?'종이':'PC·모바일 폰')+'</td><td><span class="tag'+(q.st==='ok'?' ok':q.st==='no'?' q':'')+'">'+st[q.st]+'</span></td><td>'+AL.dot(AL.pd(q.f))+(q.t&&q.t!==q.f?' ~ '+AL.dot(AL.pd(q.t)):'')+'</td><td>'+esc(reqKindTxt(q))+'</td><td class="num">'+n2(q.d)+'</td><td>'+esc(q.r||'')+'</td><td class="noprint"><button class="btn gray sm" data-rqo2="'+esc(q.id)+'">열기</button></td></tr>').join('')+
-    old.map(u=>'<tr><td>옛 종이 (사진)</td><td><span class="tag ok">넣음</span></td><td>'+AL.dot(AL.pd(u.d))+(u.to?' ~ '+AL.dot(AL.pd(u.to)):'')+'</td><td>'+esc(AL.kLabel(u.kind)+(u.am?' ('+u.am+')':''))+'</td><td class="num">'+n2(u.days)+'</td><td>'+esc(String(u.memo||'').replace(/^옛 신청서 \S+\s*(· )?/,''))+'</td><td class="noprint">'+(u.ph?'<button class="btn gray sm" data-php="'+esc(u.ph)+'" data-tip="보관해 둔 원본 사진을 크게 봅니다 (비밀번호 필요).">📷 원본</button>':'')+'</td></tr>').join('')+'</table></div>':'<div class="note" style="padding:8px">아직 낸 신청서가 없습니다.</div>')+
+    ''+'</table></div>':'<div class="note" style="padding:8px">아직 낸 신청서가 없습니다.</div>')+
    '<div class="foot noprint" style="margin:6px 0 0"><button class="btn blue sm" id="rqPast">📅 날짜 눌러 넣기</button></div>';
   el.querySelectorAll('[data-rqo],[data-rqo2]').forEach(x=>x.onclick=ev=>{ev.stopPropagation();openReq(x.dataset.rqo||x.dataset.rqo2)});
-  el.querySelectorAll('[data-php]').forEach(b=>b.onclick=()=>phView(t,b.dataset.php));
   const bp=$('#rqPast');if(bp)bp.onclick=()=>{const c=$('#calSec');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})}}
-async function phView(t,id){const pw=await dkAsk('원본 사진을 보려면 비밀번호를 넣어 주세요',false);if(!pw)return;if(pw!==dkPw()){toast('비밀번호가 맞지 않습니다',6000);return}
-  let r;try{r=await dkTx('readonly',s=>s.get(id))}catch(x){r=null}if(!r){toast('이 기기에는 이 사진 원본이 없습니다 (사진을 넣은 기기에 있음)',8000);return}
-  let buf;try{buf=await dkDec(pw,r.f)}catch(x){toast('원본을 열지 못했습니다',8000);return}
-  const url=URL.createObjectURL(new Blob([buf],{type:r.type||'image/jpeg'}));
-  openS('<h3>📷 옛 연차유급휴가신청서 원본 사진 ('+esc(t.name)+')</h3><div class="note">찍은 그대로의 원본입니다 (반듯하게 편 것은 글자 읽기에만 씀).</div>'+zoomBar()+'<div id="zv" style="overflow:auto;max-height:78vh;border:1px solid #bbb;background:#f4f4f4;cursor:grab;touch-action:pan-x pan-y;position:relative"><div id="zi" style="transform-origin:0 0"><img src="'+url+'" style="width:100%;display:block"></div></div>'+
-   '<div class="foot"><a class="btn gray" id="phDl" href="'+url+'" download="'+esc(r.name||'photo.jpg')+'">⬇ 원본 내려받기</a><button class="btn" id="phBack">닫기 ✕ (직원 창으로)</button></div>',()=>{zoomWire();$('#phBack').onclick=()=>{if(t.id&&emp(t.id))openEmp(t.id);else pastOpen(pastDef)};if(window.ALApp)$('#phDl').onclick=ev=>{ev.preventDefault();dl(r.name||'photo.jpg',buf,r.type||'image/jpeg')}})}
 /* 0.149 예전 한글 휴가 신청서 양식 (forms/, 귀중만 회사마다 다름) */
 function hwpKey(c){const n=String(c&&(c.name+' '+(c.full||''))||'');return /오늘\s*까세/.test(n)?'kkase':/새로\s*고침/.test(n)?'serogochim':/현대\s*상사/.test(n)?'hyundai':''}
 function reqKindTxt(q){return AL.kLabel(q.k)+(q.am?' ('+q.am+')':'')}
@@ -2215,36 +2206,6 @@ function openPromo(){const app=!!(window.ALApp&&ALApp.setPromoQueue);const perm=
     toast('이 화면에는 직원 기록이 없습니다. 연차유급휴가계산기 앱이나 크롬에서 열어 주세요',10000);return}
   const r=reqTake(q,true);if(r)setTimeout(()=>openReq(r.id),300)})();
 
-/* ---------- Ver 0.15 옛 종이 신청서 사진 → 사용 내역 (같은 것은 한 번만) ---------- */
-let LOp=null;function loadLO(){return loadDR().then(()=>{if(window.LO)return;if(!LOp)LOp=new Promise((ok,no)=>{const s=document.createElement('script');s.src='leaveocr.js?v='+VER;s.onload=ok;s.onerror=()=>{LOp=null;no(new Error('사진 읽는 부품을 받지 못했습니다'))};document.head.appendChild(s)});return LOp})}
-let pastRows=[];db.photoH=db.photoH||[];
-function empByName(n,c){const L=db.emps.filter(e=>e.name===n);const cc=db.companies.find(x=>x.name===c);const L2=cc?L.filter(e=>e.cid===cc.id):[];return L2.length===1?L2[0]:L.length===1?L[0]:null}
-function pastState(r){const e=r.eid&&emp(r.eid);if(!e)return 'noemp';if(!r.f)return 'nodate';
-  if((e.uses||[]).some(u=>u.d===r.f&&u.kind===r.k))return 'have';
-  const k=r.eid+'|'+r.f+'|'+r.k;if(pastRows.some(x=>x!==r&&x.on&&x.eid+'|'+x.f+'|'+x.k===k&&pastRows.indexOf(x)<pastRows.indexOf(r)))return 'dup';return 'new'}
-const PST={new:['새것','ok'],have:['이미 있음 (건너뜀)','q'],dup:['겹침 (한 번만)','q'],noemp:['직원 고르기','q'],nodate:['날짜 넣기','q']};
-/* 0.206 양식 칸 읽은 값 교차 확인: ① 주민번호·연락처를 직원 기록과 견주어 사람 찾기(이름 손글씨는 못 읽어도) ② 회사(귀중)와 직원 회사 ③ 날짜 앞뒤·총 일수·신청한 날 ④ 연도는 신청기간 연도와 신청한 날 연도가 같아야 확인됨 */
-function levD(a,b){a=String(a);b=String(b);const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
-function formCross(F,txt){if(!F||!F.ok)return null;const N=[];const dg=x=>String(x&&x.v||'').replace(/\D/g,'');const D=s2=>String(s2||'').replace(/\D/g,'');
-  const m1=+dg(F.pm1),d1=+dg(F.pd1),m2=+dg(F.pm2)||m1,d2=+dg(F.pd2)||d1;if(!(m1>=1&&m1<=12&&d1>=1&&d1<=31))return null;
-  /* 0.209 회사 이름: 한 글자쯤 잘못 읽어도(련대상사 → 현대상사) 같은 회사로 봄 */const cOk=(e,cn)=>{if(!cn)return false;const ids=[e.cid].concat((e.moves||[]).map(m=>m.from));return ids.some(id=>cOk1(id,cn))},cOk1=(cid,cn)=>{const x=comp(cid);if(!x||!cn)return false;const h=(cFull(x)+'|'+x.name).replace(/\s|주식회사|㈜|\(주\)/g,''),q=String(cn).replace(/\s|주식회사|㈜|\(주\)|귀중/g,'').slice(0,4);if(!q)return false;if(h.includes(q))return true;for(let i=0;i+q.length<=h.length;i++)if(levD(h.slice(i,i+q.length),q)<=1&&q.length>=3)return true;return false};
-  /* 사람 찾기 */const rr=dg(F.rrn),tl=dg(F.tel);const sc=db.emps.map(e=>{const a=D(e.rrn),t1=D(e.tel),t2=D(e.tel2);const sr=a&&rr.length>=6?1-levD(rr,a)/Math.max(a.length,rr.length):0;const st=Math.max(t1&&tl.length>=6?1-levD(tl,t1)/Math.max(t1.length,tl.length):0,t2&&tl.length>=6?1-levD(tl,t2)/Math.max(t2.length,tl.length):0);const cm=cOk(e,F.comp)?0.1:0;return {e,sr,st,s:Math.max(sr,st)+Math.min(sr,st)*0.5+cm}}).sort((a,b)=>b.s-a.s);
-  let e=null;const b0=sc[0],b1=sc[1];if(b0&&(b0.sr>=0.55||b0.st>=0.6)&&(!b1||b0.s-b1.s>=0.15)){e=b0.e;N.push('✔ 직원 '+e.name+' ('+cName(e.cid)+'): 주민번호 '+Math.round(b0.sr*100)+'% · 연락처 '+Math.round(b0.st*100)+'% 같음'+(b1?' (다음 후보 '+b1.e.name+' '+Math.round(b1.s*50)+'점)':''))}
-  else N.push('⚠ 확인 필요: 주민번호·연락처 손글씨로 직원을 확실히 찾지 못했습니다 (직원을 골라 주세요)');
-  if(F.comp){const ok=e&&cOk(e,F.comp),okNow=e&&cOk1(e.cid,F.comp);N.push((ok?'✔ ':'⚠ ')+'회사: 신청서 "'+F.comp+' 귀중"'+(e?(okNow?' = 직원 회사':ok?' = 옮기기 전 회사 (지금은 '+cName(e.cid)+', 같은 사람 기록에 그대로 넣음)':' ≠ 지금 회사 '+cName(e.cid)+' (그래도 같은 사람 기록에 넣음. 상호가 바뀌었거나 회사를 옮겼으면 직원 창 [🏢 회사 옮기기]로 적어 두면 이 표시가 사라집니다)'):''))}
-  /* 연도 */const yNow=new Date().getFullYear();const yv=v=>{const m=String(v||'').match(/(20[12]\d)/);return m&&+m[1]<=yNow?+m[1]:0};const yP=yv(dg(F.py)),yA=yv(dg(F.app));let Y=0,yChk=false;
-  if(yP&&yA&&yP===yA){Y=yP;N.push('✔ 연도 '+Y+': 신청기간과 신청한 날이 같음')}else if(yP&&yA&&Math.abs(yP-yA)<=1){Y=yP;N.push('✔ 휴가 연도 '+Y+' (신청한 날은 '+yA+'년: 미리 낸 신청서라 그대로 둠)')}else if(yP||yA){Y=yP||yA;yChk=true;N.push('⚠ 연도 확인 필요: '+(yP?'신청기간 '+yP:'')+(yA?' 신청한 날 '+yA:'')+' (한쪽만 읽힘)')}
-  else if(yv((String(txt||'').match(/(20[12]\d)\s*년/)||[])[1])){Y=yv(String(txt).match(/(20[12]\d)\s*년/)[1]);yChk=true;N.push('⚠ 연도 확인 필요: 손글씨 숫자로는 못 읽고 글자 읽기로 '+Y+'년을 얻었습니다. 사진을 보고 확인해 주세요')}
-  else{const hy=e&&e.hire?+e.hire.slice(0,4):0;Y=yNow;const md=m1*100+d1,nmd=(new Date().getMonth()+1)*100+new Date().getDate();if(md>nmd)Y--;yChk=true;N.push('⚠ 연도 확인 필요: 손글씨 연도를 읽지 못해 '+Y+'년으로 넣었습니다. 사진을 보고 고쳐 주세요'+(hy?' (입사 '+hy+'년)':''))}
-  const f=Y+'-'+String(m1).padStart(2,'0')+'-'+String(d1).padStart(2,'0');let t=Y+(m2<m1?1:0)+'-'+String(m2).padStart(2,'0')+'-'+String(d2).padStart(2,'0');if(t<f)t=f;
-  const cal=Math.round((new Date(t)-new Date(f))/864e5)+1,wk=LO.workDays(f,t);const tot=+dg(F.tot);let d=tot||wk||cal;
-  if(tot){N.push(tot===cal||tot===wk?'✔ 총 '+tot+'일 = 날짜 ('+AL.dot(AL.pd(f))+(t!==f?' ~ '+AL.dot(AL.pd(t)):'')+')와 맞음':'⚠ 확인 필요: 적힌 총 '+tot+'일 ≠ 날짜로 센 '+cal+'일')}
-  const wd=new Date(f).getDay();if(wd===0||wd===6)N.push('⚠ '+AL.dot(AL.pd(f))+'은 '+(wd===6?'토':'일')+'요일입니다 (연도가 맞는지, 그날 근무일이었는지 확인)');
-  const am=String(F.app&&F.app.v||'');const k=/반\s*차/.test(F.kind||'')?'반차':/연\s*차/.test(F.kind||'')?'연차':'연차';if(F.kind)N.push('✔ 구분: '+F.kind);
-  /* 0.210 신청한 날(제출일): 휴가 날짜보다 늦거나 순서가 뒤섞여도 막지 않고 그대로 적어 둠 */
-  let app='';{const g=dg(F.app),m=g.match(/(20[12]\d)(\d{1,2}?)(\d{1,2})$/);if(m&&g.length>=7){const am_=+m[2],ad=+m[3];if(am_>=1&&am_<=12&&ad>=1&&ad<=31)app=m[1]+'-'+String(am_).padStart(2,'0')+'-'+String(ad).padStart(2,'0')}}
-  if(app&&app>f)N.push('ℹ 신청한 날 '+AL.dot(AL.pd(app))+'이 휴가 날보다 늦습니다. 종이 신청서는 그럴 수 있어 그대로 넣습니다');
-  return {e,f,t,d,k,comp:F.comp||'',yChk,notes:N,img:F.img||null,app}}
 /* 0.221 날짜 펼쳐 찍기 (관리자 지시): 입사한 달부터 퇴사한 달(없으면 이번 달)까지 달력을 견본책처럼 쭉 펼치고, 사용한 날을 여러 날 눌러 한꺼번에 넣음.
    신청서로 들어온 날(파랑)과 직접 넣은 날(초록)을 함께 보이고, 같은 날이 두 번 들어가려 하면 알림 */
 function useDayMap(e){const M={};(e.uses||[]).forEach(u=>{if(!u.d)return;const end=u.to&&u.to>u.d?u.to:u.d;let n=0;for(let d=u.d;d<=end&&n<400;d=AL.addDay(d,1),n++){if(d!==u.d&&AL.isOff(d,db.set.rules||{}))continue;(M[d]=M[d]||[]).push(u)}});return M}
@@ -2309,7 +2270,7 @@ function calDraw(e,redraw){const el=$('#calSec');if(!el)return;if(CAL.eid!==e.id
       let tip=out?'입사 전·퇴사 뒤':us?us.map(u=>AL.kLabel(u.kind)+(u.am?' '+u.am:'')+' '+u.days+'일'+(cutK(u.kind)?'':' (연차유급휴가에서 빼지 않음)')+(/^rq/.test(String(u.id))?' · 신청서':'')+(u.memo?' · '+u.memo:'')).join(' / '):(off?(AL.holName(ds,R)||'토·일'):'');if(ab)tip+=' · ⚠ 휴일 뒤 첫 영업일 (관리자 승인 필요)';if(MO[ds])tip+=' · ⚠ 월요일 1년 '+R.once+'번 넘음';if(xn)tip+=' · 그해 관리자 허가 '+xn+'번째 (!'+xn+')';
       cells+='<b class="'+c+'"'+(xn?' data-x="!'+xn+'"':'')+(out?'':' data-cd="'+ds+'"')+(tip?' title="'+esc(tip)+'"':'')+'>'+(/ch-am/.test(c)?'<i class="hs hs-a" style="'+hC('오전')+'">오전 반차</i>':'')+d+(/ch-pm/.test(c)?'<i class="hs hs-p" style="'+hC('오후')+'">오후 반차</i>':'')+'</b>'}
     h+='<div class="calM" id="calM'+y+'_'+m+'"><div class="calH">'+y+'년 '+m+'월'+(mu?' · '+mu+'일':'')+'</div><div class="calD"><u>일</u><u>월</u><u>화</u><u>수</u><u>목</u><u>금</u><u>토</u>'+cells+'</div></div>'}
-  h+='</div></div><div style="margin:6px 0"><button type="button" class="btn sm gray" id="calPrev" data-tip="[📦 남거나 넘친 날 정상 끝냄] 어느 날 전까지의 연차유급휴가가 남았거나(안 쉼) 넘쳤을 때(앞당겨 사용) 까닭을 골라 정상으로 끝냅니다.&#10;남음: 모두 사용함 / 안 쉬었지만 수당으로 유급 처리함 / 사용촉진 2번 하고 소멸&#10;넘침: 급여에서 빼고 지급함(차인 지급) / 무급 휴무로 처리함 / 다음 연차유급휴가에서 뺌&#10;직접 까닭을 더할 수도 있고, 고친 기록에 남고 되돌릴 수 있습니다.">📦 남거나 넘친 날 정상 끝냄 (까닭 고르기)</button>'+((e.closeLog||[]).length?' <span class="note">마지막: '+AL.dot(AL.pd(e.closeLog[e.closeLog.length-1].d))+' 전 · '+esc(e.closeLog[e.closeLog.length-1].t)+'</span>':'')+'</div><div class="foot" style="position:sticky;bottom:0;background:#fff;padding:6px 0;flex-wrap:wrap;align-items:center"><span id="calN" style="font-weight:700">고른 날 '+CAL.sel.size+'개 ('+n2([...CAL.sel.values()].reduce((a,k)=>a+(k.includes('|')?0.5:Math.min(AL.kindOf(k).days||1,1)),0))+'일)'+(CAL.sel.size?' <span style="color:#c62828">← 아직 넣지 않았습니다. [✔ 고른 날 넣기]를 눌러야 사용 내역에 들어갑니다</span>':'')+'</span>'+pick+'<input id="calMemo" placeholder="메모 (예: 옛 종이 신청서)" style="max-width:200px"><button class="btn" id="calGo">✔ 고른 날 넣기</button><button class="btn gray" id="calClr">고른 것 비우기</button><button class="btn gray sm" id="calNow">이번 달로</button><button class="btn sm" id="calUn" style="background:#5d4037"'+(CAL.ops.length?'':' disabled')+' data-tip="[↶ 되돌리기] 달력에서 방금 한 일(날 고르기·고른 날 넣기·빼기)을 하나씩 되돌립니다. 되돌린 날은 잠깐 깜박여 어느 날인지 보입니다. 달력 자리는 그대로입니다.">↶ 되돌리기'+(CAL.ops.length?' ('+CAL.ops.length+')':'')+'</button><button class="btn sm" id="calRe" style="background:#2e7d32"'+(CAL.rops.length?'':' disabled')+' data-tip="[↷ 다시 하기] 되돌린 것을 다시 합니다.">↷ 다시 하기'+(CAL.rops.length?' ('+CAL.rops.length+')':'')+'</button></div>';
+  h+='</div></div><div style="margin:6px 0"><button type="button" class="btn sm gray" id="calPrev" data-tip="[📦 남거나 넘친 날 정상 끝냄] 어느 날 전까지의 연차유급휴가가 남았거나(안 쉼) 넘쳤을 때(앞당겨 사용) 까닭을 골라 정상으로 끝냅니다.&#10;남음: 모두 사용함 / 안 쉬었지만 수당으로 유급 처리함 / 사용촉진 2번 하고 소멸&#10;넘침: 급여에서 빼고 지급함(차인 지급) / 무급 휴무로 처리함 / 다음 연차유급휴가에서 뺌&#10;직접 까닭을 더할 수도 있고, 고친 기록에 남고 되돌릴 수 있습니다.">📦 남거나 넘친 날 정상 끝냄 (까닭 고르기)</button>'+((e.closeLog||[]).length?' <span class="note">마지막: '+AL.dot(AL.pd(e.closeLog[e.closeLog.length-1].d))+' 전 · '+esc(e.closeLog[e.closeLog.length-1].t)+'</span>':'')+'</div><div class="foot" style="position:sticky;bottom:0;background:#fff;padding:6px 0;flex-wrap:wrap;align-items:center"><span id="calN" style="font-weight:700">고른 날 '+CAL.sel.size+'개 ('+n2([...CAL.sel.values()].reduce((a,k)=>a+(k.includes('|')?0.5:Math.min(AL.kindOf(k).days||1,1)),0))+'일)'+(CAL.sel.size?' <span style="color:#c62828">← 아직 넣지 않았습니다. [✔ 고른 날 넣기]를 눌러야 사용 내역에 들어갑니다</span>':'')+'</span>'+pick+'<input id="calMemo" placeholder="메모 (예: 종이 신청서)" style="max-width:200px"><button class="btn" id="calGo">✔ 고른 날 넣기</button><button class="btn gray" id="calClr">고른 것 비우기</button><button class="btn gray sm" id="calNow">이번 달로</button><button class="btn sm" id="calUn" style="background:#5d4037"'+(CAL.ops.length?'':' disabled')+' data-tip="[↶ 되돌리기] 달력에서 방금 한 일(날 고르기·고른 날 넣기·빼기)을 하나씩 되돌립니다. 되돌린 날은 잠깐 깜박여 어느 날인지 보입니다. 달력 자리는 그대로입니다.">↶ 되돌리기'+(CAL.ops.length?' ('+CAL.ops.length+')':'')+'</button><button class="btn sm" id="calRe" style="background:#2e7d32"'+(CAL.rops.length?'':' disabled')+' data-tip="[↷ 다시 하기] 되돌린 것을 다시 합니다.">↷ 다시 하기'+(CAL.rops.length?' ('+CAL.rops.length+')':'')+'</button></div>';
   el.innerHTML=h;calSelSave();
   const wrap=$('#calWrap');const scrollTo=()=>{const k=$('#calM'+(+nowM.slice(0,4))+'_'+(+nowM.slice(5,7)));if(k){const wr=wrap.getBoundingClientRect(),fr=k.getBoundingClientRect();wrap.scrollTop+=fr.top-wr.top-(wrap.clientHeight-k.offsetHeight)/2}};calPlace(wrap,scrollTo);
   if(CAL.flash.length){const F=CAL.flash;setTimeout(()=>{if(CAL.flash!==F)return;CAL.flash=[];document.querySelectorAll('#calSec .cl-fl').forEach(x=>x.classList.remove('cl-fl'))},3600)}
@@ -2334,117 +2295,6 @@ function calDraw(e,redraw){const el=$('#calSec');if(!el)return;if(CAL.eid!==e.id
     const lab=d=>{const kv=CAL.sel.get(d).split('|');return AL.dot(AL.pd(d))+(kv[1]?' '+kv[1]+' 반차':kv[0]==='연차'?'':' '+AL.kLabel(kv[0]))};
     calAnchor();const mm=e.name+' 사용 '+add.length+'개 넣음 (달력): '+add.map(lab).join(', ');const selB=[...CAL.sel.entries()];change(mm,()=>{e.uses=e.uses||[];add.forEach(d=>{const kv=CAL.sel.get(d).split('|');const n=kv[1]?0.5:Math.min(AL.kindOf(kv[0]).days||1,1);const u={id:uid(),d,kind:kv[0],days:n,memo};if(kv[1])u.am=kv[1];e.uses.push(u)})});
     calOp({t:'db',m:mm,ds:add.slice(),sel:selB});CAL.sel.clear();redraw();const r=calcE(e);toast(add.length+'개를 넣었습니다. 남은 연차유급휴가 '+n2(r.remain)+'일. ↶ 되돌리기로 되돌릴 수 있습니다',9000)}}
-let pastDef='';function pastAdd(it,src){const e=empByName(it.n,it.c)||(pastDef?emp(pastDef):null);pastRows.push(Object.assign({rid:uid(),eid:e?e.id:'',src:src||'사진'},it));const r=pastRows[pastRows.length-1];r.on=pastState(r)==='new'||pastState(r)==='noemp'||pastState(r)==='nodate';return r}
-function pastOpen(eid){pastDef=typeof eid==='string'?eid:'';openS('<h3>📷 옛 연차유급휴가신청서 사진으로 넣기'+(pastDef&&emp(pastDef)?' ('+esc(emp(pastDef).name)+')':'')+'</h3>'+
-  '<div id="psProg" style="position:sticky;top:-2px;z-index:6;background:#fff;padding:6px 0 8px;border-bottom:1px solid #e3e3e3;margin-bottom:6px"><div id="psJob" style="font-weight:700;font-size:16px">사진을 고르면 여기에 전체 진행과 지금 읽는 사진이 %로 보입니다.</div><div style="height:14px;background:#e8eef0;border-radius:7px;overflow:hidden;margin:5px 0"><div id="psBarI" style="height:100%;width:0;background:#1e6e5a;transition:width .3s"></div></div><div id="psJob2" class="note" style="font-size:14px"></div></div>'+
-  '<div class="note">예전 종이 신청서를 모바일 폰으로 찍거나, 찍어 둔 사진을 여러 장 한꺼번에 고릅니다. 이름·종류·날짜·일수·사유를 읽어 아래 표에 넣습니다. 같은 사진, 같은 신청서가 여러 번 찍힌 것, 이미 사용 내역에 있는 것은 저절로 한 번만 넣습니다. 달마다 날짜가 한 줄씩 늘어나는 누적 신청서는 날짜 줄마다 한 건으로 읽고, 겹치는 날짜는 한 번만 넣습니다. 표에서 고친 뒤 [✔ 고른 것 사용 내역에 넣기]를 누르세요.</div><div class="note" style="color:#1e6e5a;font-weight:700">스캔하지 않아도 됩니다. 모바일 폰으로 찍으면 종이의 네 귀퉁이를 찾아 비스듬히 찍힌 것·기울어진 것을 반듯하게 펴서 읽습니다. 바닥이 종이보다 어두운 곳(책상 위 등)에 놓고 네 귀퉁이가 다 보이게 찍으면 가장 잘 됩니다. 크게 접히거나 둥글게 말린 종이는 손으로 눌러 편 뒤 찍어 주세요. 원본 사진은 바꾸지 않고 비밀번호로 잠가 이 기기에 그대로 보관합니다.</div><div class="note">사진이 옆으로 눕거나 거꾸로 찍혀도 저절로 바로 세워 읽습니다. 휴가 날짜와 신청서를 낸 순서가 달라도(예: 12/30 휴가를 먼저 내고 나중에 12/12 휴가를 냄) 막지 않고 그대로 넣습니다. 표는 신청한 날 순서로 보여 주고, 남은 일수는 실제 휴가 날짜로 셉니다.</div>'+
-  '<div class="foot" style="margin:6px 0"><button class="btn" id="psCam" data-tip="모바일 폰 카메라가 열립니다. 신청서 한 장을 화면 가득 반듯하게 찍으세요. 찍을 때마다 표에 더해집니다.">📷 사진 찍어 넣기</button><button class="btn blue" id="psPick" data-tip="이미 찍어 둔 신청서 사진을 여러 장 한꺼번에 고릅니다 (갤러리·PC 폴더). 같은 사진을 두 번 골라도 한 번만 읽습니다.">🖼 사진 불러오기 (여러 장)</button><button class="btn gray" id="psRow" data-tip="사진 없이 한 줄을 직접 더합니다.">＋ 직접 한 줄</button></div>'+
-  '<input type="file" id="psCamI" accept="image/*" capture="environment" style="display:none"><input type="file" id="psPickI" accept="image/*" multiple style="display:none">'+
-  '<div id="psWarn"></div><div class="tw" id="psT"></div>'+
-  '<div class="foot"><button class="btn" id="psGo">✔ 고른 것 사용 내역에 넣기</button><button class="btn gray" id="psClr" data-tip="표를 비웁니다 (넣은 사용 내역은 그대로).">표 비우기</button></div>',()=>{
-  $('#psCam').onclick=()=>$('#psCamI').click();$('#psPick').onclick=()=>$('#psPickI').click();
-  $('#psCamI').onchange=ev=>{pastFiles([...ev.target.files]);ev.target.value=''};$('#psPickI').onchange=ev=>{pastFiles([...ev.target.files]);ev.target.value=''};
-  $('#psRow').onclick=()=>{pastRows.push({rid:uid(),eid:'',n:'',k:'연차',f:'',t:'',d:1,r:'',on:true,src:'직접',warn:[]});pastDraw()};
-  $('#psClr').onclick=()=>{pastDesc={};pastRows=[];pastOwn={};pastWarn=[];pastSeenH={};pastDoneH={};pastResumeH=new Set();pastDraw();pastWarnDraw();pastSaveNow()};
-  $('#psGo').onclick=pastCommit;pastDraw();pastWarnDraw();
-  /* 0.208 창을 열 때 글자 읽는 일꾼을 미리 깨워 둠 (첫 사진이 몇 초 빨라짐) */
-  if(!pastRows.length&&!pastBusy)pastLoad().then(n=>{if(n){pastDraw();pastWarnDraw();const k=Object.keys(pastSeenH).length;const j=$('#psJob');if(j)j.textContent='지난번에 읽어 둔 사진 '+k+'장 · 표 '+pastRows.length+'줄을 다시 불러왔습니다. 나머지 사진은 같은 사진을 모두 다시 고르면 읽어 둔 것은 건너뛰고 나머지만 읽습니다.';toast('지난번에 읽어 둔 표 '+pastRows.length+'줄을 다시 불러왔습니다 (사진 '+k+'장)',10000)}});
-  setTimeout(()=>{loadLO().then(()=>window.DR&&DR.warm&&DR.warm(DR.wMax())).catch(()=>{})},400)})}
-function pastDraw(){pastSave();const el=$('#psT');if(!el)return;if(!pastRows.length){el.innerHTML='<div class="note" style="padding:10px">아직 읽은 신청서가 없습니다.</div>';return}
-  const eo=id=>'<option value="">(직원 고르기)</option>'+db.emps.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko')).map(x=>'<option value="'+x.id+'"'+(x.id===id?' selected':'')+'>'+esc(x.name)+' ('+esc((comp(x.cid)||{}).name||'')+')</option>').join('');
-  const ko=k=>AL.KINDS.map(x=>'<option value="'+esc(x.k)+'"'+(x.k===k?' selected':'')+'>'+esc(AL.kLabel(x.k))+'</option>').join('')+(AL.KINDS.some(x=>x.k===k)?'':'<option selected>'+esc(k)+'</option>');
-  el.innerHTML='<table><tr><th>넣기</th><th>사진</th><th>직원</th><th>종류</th><th data-tip="신청서를 낸 날입니다. 표는 이 날 순서(신청한 순서)로 보여 줍니다. 휴가 날짜보다 늦거나 순서가 뒤섞여도 그대로 넣습니다.">신청한 날</th><th>시작</th><th>끝</th><th class="num">일수</th><th>사유</th><th>상태</th></tr>'+pastRows.map((r,ix)=>[r,ix]).sort((A,B)=>{const a=A[0].app||'~',b=B[0].app||'~';return a!==b?(a<b?-1:1):A[1]-B[1]}).map(([r])=>{const st=pastState(r);
-    return '<tr data-p="'+r.rid+'"><td><input type="checkbox" data-f="on"'+(r.on?' checked':'')+' style="width:22px;height:22px"></td><td>'+(r.thumb?'<img src="'+r.thumb+'" style="width:56px;border-radius:4px;cursor:zoom-in" data-big="1">':esc(r.src||''))+'</td><td><select data-f="eid">'+eo(r.eid)+'</select>'+(r.n&&!r.eid?'<div class="note">읽은 이름: '+esc(r.n)+'</div>':'')+'</td><td><select data-f="k">'+ko(r.k)+'</select></td><td><input type="date" data-f="app" value="'+esc(r.app||'')+'" style="max-width:150px"></td><td><input type="date" data-f="f" value="'+esc(r.f)+'"'+(r.yChk?' style="background:#fff3cd;outline:2px solid #e67e22" title="연도를 사진에서 확실히 읽지 못했습니다. 사진을 보고 연도를 확인해 주세요"':'')+'></td><td><input type="date" data-f="t" value="'+esc(r.t||r.f)+'"></td><td><input type="number" step="0.25" min="0" data-f="d" value="'+(r.d||0)+'" style="width:70px"></td><td><input data-f="r" value="'+esc(r.r||'')+'" style="min-width:110px"></td><td><span class="tag '+PST[st][1]+'">'+PST[st][0]+'</span>'+(r.warn&&r.warn.length?'<div class="note">'+esc(r.warn.join(', '))+'</div>':'')+(r.xc&&r.xc.length?'<div style="font-size:13px;line-height:1.5;margin-top:4px">'+r.xc.map(x=>'<div style="color:'+(x[0]==='✔'?'#1e8449':'#c0392b')+'">'+esc(x)+'</div>').join('')+'</div>':'')+(r.crops?'<details style="margin-top:4px"><summary style="cursor:pointer;font-size:13px">🔍 읽은 칸 사진 보기</summary>'+['per','app','rrn','tel'].filter(k=>r.crops[k]).map(k=>'<div class="sub" style="font-size:12px">'+{per:'휴가 신청기간',app:'신청한 날',rrn:'주민등록번호',tel:'휴가중 연락처'}[k]+'</div><img src="'+r.crops[k]+'" style="max-width:340px;width:100%;border:1px solid #ccc;border-radius:4px;display:block">').join('')+'</details>':'')+'</td></tr>'}).join('')+'</table>';
-  el.querySelectorAll('[data-p]').forEach(tr=>{const r=pastRows.find(x=>x.rid===tr.dataset.p);tr.querySelectorAll('[data-f]').forEach(i=>i.onchange=()=>{const f=i.dataset.f;r[f]=f==='on'?i.checked:f==='d'?+i.value:i.value;if(f==='f'&&(!r.t||r.t<r.f))r.t=r.f;if((f==='eid'||f==='f'||f==='k')){const s2=pastState(r);if(s2==='have'||s2==='dup')r.on=false;else if(f==='eid'&&r.eid)r.on=true}pastDraw()});
-    const im=tr.querySelector('[data-big]');if(im)im.onclick=()=>pastPhoto(r.big||'',((r.eid&&emp(r.eid)?emp(r.eid).name:r.n)||'')+' '+(r.f?AL.dot(AL.pd(r.f)):''),r.ph,r.eid)})}
-/* 0.152~0.154 옛 신청서 사진 여러 장을 직원 구분 없이 한꺼번에: 사진 속 성명으로 직원을 찾아 나눠 넣고, 3. 연차일자 칸의 누적 휴가일(2/27 4/1 …)을 날짜마다 한 줄로 읽음.
-   이름이 직원과 다르면 넣기 전에 묻고, 같은 사진·같은 신청서가 두 번이면 알리고, 누적 칸에는 있는데 그날 신청서 사진이 없으면 "빠진 신청서"로 알림 */
-let pastDesc={},pastOwn={},pastWarn=[],pastSeenH={},pastBusy=null,pastResumeH=new Set(),pastDoneH={};
-/* 0.214 읽은 표를 저절로 보관: 넣기 전에 화면이 꺼지거나 앱이 닫혀도 다시 열면 그대로 이어짐 (비밀번호로 잠가 이 기기에만). 같은 사진을 다시 고르면 읽어 둔 것은 건너뛰고 나머지만 읽음 */
-let pastSvT=0;function pastSave(){clearTimeout(pastSvT);pastSvT=setTimeout(pastSaveNow,700)}
-async function pastSaveNow(){try{const rows=pastRows.map(r=>{const o=Object.assign({},r);delete o.big;return o});const st={v:1,at:Date.now(),rows,seen:pastDoneH,own:pastOwn,warn:pastWarn.map(w=>typeof w==='string'?w:Object.assign({},w,{big:''}))};
-  const pw=dkPw();if(!rows.length&&!Object.keys(pastDoneH).length){try{localStorage.removeItem('al_past')}catch(e){}if(pw)await dkTx('readwrite',x=>x.delete('past_state')).catch(()=>{});return}
-  if(pw&&window.indexedDB){const e=await dkEnc(pw,new TextEncoder().encode(JSON.stringify(st)));await dkTx('readwrite',x=>x.put({id:'past_state',kind:'past',f:e,t:e,at:st.at}));try{localStorage.removeItem('al_past')}catch(x){}}
-  else{const st2=Object.assign({},st,{rows:rows.map(r=>Object.assign({},r,{crops:null}))});localStorage.setItem('al_past',JSON.stringify(st2))}}catch(e){}}
-async function pastLoad(){let st=null;try{const pw=dkPw();if(pw&&window.indexedDB){const r=await dkTx('readonly',x=>x.get('past_state')).catch(()=>null);if(r)st=JSON.parse(new TextDecoder().decode(await dkDec(pw,r.f)))}}catch(e){st=null}
-  if(!st)try{st=JSON.parse(localStorage.getItem('al_past')||'null')}catch(e){st=null}
-  if(!st||!st.rows)return 0;pastRows=st.rows;pastSeenH=Object.assign({},st.seen||{});pastDoneH=Object.assign({},st.seen||{});pastOwn=st.own||{};pastWarn=st.warn||[];pastResumeH=new Set(Object.keys(pastSeenH));return pastRows.length+Object.keys(pastSeenH).length}
-function lev(a,b){a=String(a||'');b=String(b||'');const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return d[a.length][b.length]}
-function nearEmp(n){if(!n)return null;const L=db.emps.filter(e=>e.name&&e.name.length===n.length&&lev(e.name,n)===1);return L.length===1?L[0]:null}
-function pastNames(text){/* 성명 칸 옆 이름 (직원 이름과 한 글자 다른 것도 찾으려고) */const m=String(text||'').match(/성\s*명[\s|「:.]*([가-힣]{2,4})/);return m?m[1]:''}
-/* 0.216 알림은 파일 이름 대신 직원 이름·신청서 날짜로, 옆에 그 사진의 작은 그림 (누르면 크게) */
-function pastWarnDraw(){const el=$('#psWarn');if(!el)return;el.innerHTML=pastWarn.length?'<div class="warn" style="margin:6px 0"><b>⚠ 확인해 주세요</b>'+pastWarn.map((w,i)=>{const o=typeof w==='string'?{t:w}:w;return '<div style="display:flex;gap:8px;align-items:flex-start;margin-top:6px;padding-top:6px;border-top:1px dashed #e0c98a">'+(o.th?'<img src="'+o.th+'" data-wi="'+i+'" style="width:48px;border-radius:4px;cursor:zoom-in;flex:none">':'')+'<div>'+esc(o.t)+'</div></div>'}).join('')+'</div>':'';
-  el.querySelectorAll('[data-wi]').forEach(im=>im.onclick=()=>{const o=pastWarn[+im.dataset.wi]||{};pastPhoto(o.big||'','알림의 신청서 사진 크게 보기',o.ph,o.eid)})}
-const pwT=w=>typeof w==='string'?w:(w&&w.t)||'';
-/* 0.220 사진을 누르면 원본 크기로 크게 (＋·－·원래 크기, 끌어서 옮기기, 두 손가락 벌리기). 작은 그림은 표에 보여 주려고 줄인 것일 뿐 읽을 때는 원본을 씀 */
-function pastPhoto(url,title,ph,eid){if(!url){if(ph){phView(emp(eid)||{name:title||'',id:eid},ph);return}toast('원본 사진이 이 화면에 없습니다 (앱을 다시 연 뒤에는 표의 줄에서 [📷 원본]으로 봅니다)',8000);return}
-  openS('<h3>📷 '+esc(title||'옛 연차유급휴가신청서 사진')+'</h3><div class="note" id="ppInfo">찍은 그대로의 원본입니다.</div>'+zoomBar()+'<div id="zv" style="overflow:auto;max-height:78vh;border:1px solid #bbb;background:#f4f4f4;cursor:grab;touch-action:pan-x pan-y;position:relative"><div id="zi" style="transform-origin:0 0"><img id="ppImg" src="'+url+'" style="width:100%;display:block"></div></div>'+
-   '<div class="foot"><button class="btn" id="ppBack">← 사진 표로 돌아가기</button></div>',()=>{zoomWire();$('#ppBack').onclick=()=>pastOpen(pastDef);const im=$('#ppImg');im.onload=()=>{const L=Math.max(im.naturalWidth,im.naturalHeight);const k=L>2400?2400/L:1;$('#ppInfo').textContent='찍은 그대로의 원본입니다 ('+im.naturalWidth+'×'+im.naturalHeight+' 픽셀). 글자를 읽을 때는 이 원본을 긴 쪽 '+Math.round(L*k)+'픽셀로 맞춘 뒤 종이를 반듯하게 펴고 흑백으로 다듬어 읽습니다. 표와 알림의 작은 그림은 자리만 보여 주려고 줄인 것입니다.'}})}
-function qThumb(f){return new Promise(ok=>{createImageBitmap(f,{imageOrientation:'from-image'}).then(b=>{const k=160/Math.max(b.width,b.height),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.6))}).catch(()=>ok(''))})}
-const pdLab=(e,rn,d,app)=>((e?e.name:rn)||'이름 못 읽음')+' · '+(d?AL.dot(AL.pd(d))+' 휴가':'날짜 못 읽음')+' 신청서'+(app?' (신청한 날 '+AL.dot(AL.pd(app))+')':'');
-async function pastFiles(files){files=files.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp|bmp)$/i.test(f.name));if(!files.length){toast('사진 파일을 골라 주세요');return}
-  try{await loadLO()}catch(e){toast(e.message,8000);return}
-  /* 0.148 원본 사진은 계약서처럼 비밀번호로 잠가 이 기기에 그대로 보관 (바이트 그대로, 다시 줄이지 않음) */
-  try{await dkEnsure()}catch(e){}
-  const names=db.emps.map(e=>e.name);let i=0,pastBad=[],okN=0,dupN=0;
-  /* 0.208 빠르게: 사진마다 지문(해시)을 먼저 보고, 겹치지 않는 사진은 일꾼 수만큼 한꺼번에 읽음. 표에는 고른 순서대로 넣음 */
-  const t0=performance.now(),NF=files.length,fr=new Array(NF).fill(0),fst=[],HS=[],RD=[];let nDone=0;pastBusy={n:NF,done:0};let rsN=0;let wl=null;try{if(window.ALApp&&ALApp.keepOn)ALApp.keepOn(true);else if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}
-  const sayAll=s=>{const pc=Math.round(fr.reduce((a,b)=>a+b,0)/NF*100);const sec=(performance.now()-t0)/1000;const el=sec.toFixed(1);const fd=fr.reduce((a,b)=>a+b,0);const eta=fd>0.3&&fd<NF?Math.round(sec/fd*(NF-fd)):0;job('옛 신청서 사진 읽기 '+nDone+'/'+NF,pc,s);
-    const j=$('#psJob');if(j)j.textContent='전체: 사진 '+NF+'장 가운데 '+nDone+'장 읽음 · '+pc+'% · '+el+'초 지남'+(eta?' · 남은 시간 약 '+eta+'초':'');const bi=$('#psBarI');if(bi)bi.style.width=pc+'%';
-    const j2=$('#psJob2');if(j2){const act=[];fr.forEach((v,q)=>{if(v>0&&v<1)act.push('사진 '+(q+1)+' '+Math.round(v*100)+'%'+(fst[q]?' ('+fst[q]+')':''))});j2.textContent=act.length?'지금 읽는 사진: '+act.join(' · '):''}};
-  /* 0.218 고르자마자 사진을 앱 안으로 복사해 둠: 앱이 뒤로 가 있는 동안 모바일 폰이 갤러리 사진을 다시 열어 주지 않아 "사진을 열지 못했습니다"가 나던 것을 막음 */
-  for(let q=0;q<NF;q++){let h='';try{const f=files[q];const buf=await f.arrayBuffer();h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf))).slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('');files[q]=new File([buf],f.name||('사진 '+(q+1)),{type:f.type||'image/jpeg',lastModified:f.lastModified})}catch(e){h=await LO.hash(files[q])}HS.push(h);if(q%5===4){fr.fill(0);const j=$('#psJob');if(j)j.textContent='사진을 앱 안으로 옮기는 중 '+(q+1)+'/'+NF}}const seen0={};
-  /* 0.217 다른 앱을 써도 계속 읽기: 앱은 알림 칸에 "읽는 중 N%"를 띄우는 앞쪽 서비스로 살려 둠 */
-  const bgSay=t=>{try{if(window.ALApp&&ALApp.bgRead)ALApp.bgRead(true,t)}catch(e){}};bgSay('옛 신청서 사진 '+NF+'장 읽는 중');
-  const W=Math.max(1,Math.min(NF,(window.DR&&DR.wMax&&DR.wMax())||1));let nx=0;const RS=[];for(let q=0;q<NF;q++){RD[q]=new Promise((a,b)=>{RS[q]={a,b}});RD[q].catch(()=>{})}let bgT=0;const go1=async()=>{while(nx<NF){const q=nx++;const h=HS[q];if(seen0[h]||pastSeenH[h]||db.photoH.includes(h)){seen0[h]=seen0[h]||1;fr[q]=1;RS[q].a(null);continue}seen0[h]=1;
-    const res=RS[q].a,rej=RS[q].b;fr[q]=0.01;let fq=0.01;const tk=setInterval(()=>{const cap=Math.min(0.9,fq+0.15);if(fr[q]<cap){fr[q]=Math.min(cap,fr[q]+0.004);sayAll('')}},300);const pr=(p,s)=>{fq=Math.max(fq,p);fr[q]=Math.max(fr[q],p);fst[q]=s||fst[q];sayAll('사진 '+(q+1)+': '+(s||''))};let out=null,err=null;for(let t=0;t<3;t++){try{out=await LO.read(files[q],pr);err=null;break}catch(e){err=e;await new Promise(r=>setTimeout(r,800*(t+1)))}}if(err)rej(err);else res(out);clearInterval(tk);fr[q]=1;nDone++;if(pastBusy)pastBusy.done=nDone;sayAll('사진 '+(q+1)+' 다 읽음');if(Date.now()-bgT>1500){bgT=Date.now();bgSay('옛 신청서 사진 '+NF+'장 가운데 '+nDone+'장 읽음 · '+Math.round(fr.reduce((a,b)=>a+b,0)/NF*100)+'%')}}};
-  const pool=[];for(let k=0;k<W;k++)pool.push(go1());const waitR=q=>RD[q];
-  for(const f of files){i++;const say=(p,s)=>sayAll(s);
-    const h=HS[i-1];const fn=f.name||('사진 '+i);
-    if(pastResumeH.has(h)){okN++;rsN++;continue}
-    if(pastSeenH[h]||db.photoH.includes(h)){dupN++;const th=await qThumb(f);const ds_=pastDesc[h];pastWarn.push({big:URL.createObjectURL(f),t:(pastSeenH[h]?'같은 사진을 두 번 골랐습니다'+(ds_?': '+ds_:'')+'. 한 번만 읽었습니다.':'이미 사용 내역에 넣은 신청서 사진입니다. 다시 넣지 않았습니다.'),th});pastWarnDraw();continue}
-    pastSeenH[h]=fn;
-    try{const {text,alt,thumb,flat,cum,form}=await waitR(i-1);const big=URL.createObjectURL(f);let ph=null;if(dkPw())try{const m=await dkPut(f,text,'leave');ph=m&&m.id;if(ph){db.photoK=db.photoK||[];if(!db.photoK.includes(ph))db.photoK.push(ph)}}catch(x){}
-      let P=LO.parseAll(text,names,alt);let FX=null;try{FX=formCross(form,text+'\n'+alt)}catch(x){FX=null}
-      if(FX&&FX.f){P=[Object.assign({},P[0]||{},{n:FX.e?FX.e.name:(P[0]&&P[0].n)||'',c:FX.comp||(P[0]&&P[0].c)||'',k:FX.k||'연차',f:FX.f,t:FX.t,d:FX.d,app:FX.app||'',warn:[]})]}
-      const p0=P.find(x=>x.n)||P[0]||{};const rn=p0.n||pastNames(text+'\n'+alt);
-      /* 이름 → 직원: 똑같으면 바로, 한 글자 다르면 그 직원으로 두되 넣기 전에 물음, 없으면 직원 고르기 */
-      let e=(FX&&FX.e)||empByName(rn,p0.c),ask='',askMsg='';if(!e&&rn){const ne=nearEmp(rn);if(ne){e=ne;ask=rn;askMsg='사진의 이름은 "'+rn+'"인데 직원 "'+ne.name+'"('+cFull(comp(ne.cid))+')에게 넣을까요?'}}if(!e&&pastDef&&!rn)e=emp(pastDef);
-      /* 0.163 직원 창에서 올렸는데 사진 속 이름이 다른 직원이면 먼저 물음 */
-      const pd0=pastDef&&emp(pastDef);if(pd0&&e&&e.id!==pd0.id){askMsg=pd0.name+' 님 창인데 사진에는 "'+(rn||e.name)+'"(이)라고 적혀 있습니다. '+e.name+' 님('+cFull(comp(e.cid))+')에게 넣을까요?';ask=ask||rn||e.name}
-      const f0=(P.find(x=>x.f)||{}).f||'';pastDesc[h]=pdLab(e,rn,f0,p0.app);
-      if(!rn&&!(cum&&cum.length)&&!P.some(x=>x.f)){pastBad.push(1);const sn=String(text+' '+alt).replace(/\s+/g,' ').replace(/[^\s가-힣0-9.~\/:-]/g,'').trim().slice(0,90);pastWarn.push({t:'이름과 날짜를 읽지 못한 사진입니다 (흐리거나 신청서가 아닐 수 있음).'+(sn?' 읽은 글자: "'+sn+'…".':'')+' 그림을 눌러 크게 보고 [＋ 직접 한 줄]로 넣어 주세요.',th:thumb,big,ph})}else if(!rn&&!e){pastBad.push(1);pastWarn.push({t:pdLab(null,'',f0,p0.app)+': 이름을 읽지 못했습니다. 표에서 직원을 골라 주세요.',th:thumb,big,ph})}
-      /* 0.164 누적 칸 수 맞추기: 잔여 X일 / Y일이면 사용 = Y−X개여야 함 */
-      const mR=cum&&cum.length?String(text+'\n'+alt).match(/잔\s*여[^\n]{0,20}?\n?[^\n]{0,12}?(\d{1,2}(?:\.\d)?)\s*일?\s*\/\s*(\d{1,2})\s*[일2]?/):null;
-      const yr=+(String(p0.app||'').slice(0,4))||+(P.map(x=>x.f).filter(Boolean).sort().pop()||'').slice(0,4)||new Date().getFullYear();
-      const mk=(o)=>{const it=Object.assign({n:rn,c:p0.c,p:p0.p,k:'연차',am:'',d:1,r:'',warn:[]},o);it.thumb=thumb;it.h=h;it.big=big;it.txt=text;it.ph=ph;it.flat=flat;it.fn=fn;if(flat)it.warn.push('종이를 반듯하게 펴서 읽음');if(form&&form.rot)it.warn.push('사진이 '+(form.rot===180?'거꾸로':form.rot===90?'왼쪽으로 누워':'오른쪽으로 누워')+' 있어 바로 세워 읽음');const r=pastAdd(it,'사진');r.eid=e?e.id:'';r.ask=askMsg?ask:'';r.askMsg=askMsg;if(askMsg){r.warn.push('넣기 전에 물음: '+askMsg)}r.on=['new','noemp','nodate'].includes(pastState(r));if(FX&&FX.f){r.xc=FX.notes;r.crops=FX.img;r.yChk=FX.yChk;if(FX.yChk)r.on=false}return r};
-      if(cum&&cum.length>=1&&!(FX&&FX.f)){const ds=LO.cumYears(cum,yr);const own=ds[ds.length-1];const key=(e?e.id:rn)+'|'+own;
-        pastDesc[h]=pdLab(e,rn,own,p0.app);
-        if(pastOwn[key]){pastWarn.push({t:'같은 신청서 사진이 2장 있습니다: '+pdLab(e,rn,own,p0.app)+'. 한 장은 지워도 됩니다.',th:thumb,big,ph,eid:e?e.id:''});toast('같은 신청서 사진이 2장 있습니다: '+(e?e.name:rn)+' '+AL.dot(AL.pd(own)),9000)}else pastOwn[key]=fn;
-        if(mR&&pastOwn[key]===fn){const used=Math.round((+mR[2]-(+mR[1]))*10)/10;if(used>0&&used!==ds.length&&Number.isInteger(used)){const md=x=>{const z=AL.pd(x);return (z.getMonth()+1)+'/'+z.getDate()};pastWarn.push({t:pdLab(e,rn,own,p0.app)+': 잔여 '+mR[1]+'일 / '+mR[2]+'일이면 3. 연차일자 칸에 '+used+'개가 있어야 하는데 '+ds.length+'개만 읽었습니다. 읽은 날: '+ds.map(md).join(', ')+'. 종이와 견주어 빠진 날을 표에 [＋ 직접 한 줄]로 넣어 주세요.',th:thumb,big,ph,eid:e?e.id:''})}}
-        ds.forEach((d,j)=>{const last=j===ds.length-1;const r=mk({f:d,t:d,src:'사진',cumOf:last?'':own});r.warn.push(last?'이 신청서의 휴가일':'누적 칸 '+(j+1)+'번째 (앞 신청서에 적힌 날)')})}
-      else if(rn||P.some(x=>x.f))P.forEach(it=>mk(it));if(rn||(e&&(cum&&cum.length||P.some(x=>x.f))))okN++;pastDoneH[h]=fn}
-    catch(e){pastBad.push(1);pastWarn.push({t:'읽다가 멈춘 사진입니다 ('+e.message+'). 다시 골라 주세요.',th:await qThumb(f),big:URL.createObjectURL(f)});toast('사진 하나를 읽다가 멈췄습니다: '+e.message,8000)}pastDraw();pastMissing()}
-  /* 0.164 올린 사진 수와 읽어 나눈 수가 하나라도 다르면 알림 */
-  if(okN+dupN<files.length||pastBad.length){pastWarn.push('올린 사진 '+files.length+'장 가운데 '+okN+'장만 직원에게 나눴습니다'+(dupN?' (같은 사진 '+dupN+'장은 한 번만 읽음)':'')+'.'+(pastBad.length?' 못 읽은 사진 '+pastBad.length+'장은 위에 작은 그림과 함께 적었습니다.':''));pastWarnDraw();toast('올린 사진 '+files.length+'장 가운데 '+okN+'장만 나눴습니다. 위 알림을 확인해 주세요',10000)}
-  await Promise.all(pool);pastBusy=null;try{if(window.ALApp&&ALApp.bgRead)ALApp.bgRead(false,'옛 신청서 사진 '+NF+'장 다 읽음');if(window.ALApp&&ALApp.keepOn)ALApp.keepOn(false);if(wl)wl.release()}catch(e){}pastSaveNow();const sec=((performance.now()-t0)/1000).toFixed(1);
-  lastJob='옛 신청서 사진 '+files.length+'장 읽음 ('+sec+'초)';job('옛 신청서 사진 읽기',100,'끝 '+sec+'초');const bi=$('#psBarI');if(bi)bi.style.width='100%';const j2=$('#psJob2');if(j2)j2.textContent='';const j=$('#psJob');if(j)j.textContent='✔ 100% · 사진 '+files.length+'장을 '+sec+'초에 읽었습니다 (한 장에 '+(sec/Math.max(1,files.length-rsN)).toFixed(1)+'초, 한꺼번에 '+W+'장씩'+(rsN?', 지난번에 읽어 둔 '+rsN+'장은 건너뜀':'')+'). 이름으로 직원을 찾아 나눠 두었습니다. 표를 확인하고 넣어 주세요.';pastDraw();pastMissing()}
-/* 0.154 빠진 신청서 찾기: 누적 칸에는 적혀 있는데 그날 자기 신청서 사진은 없는 날 */
-function pastMissing(){const own=new Set(),cum={};pastRows.forEach(r=>{if(!r.h)return;const who=(r.eid?(emp(r.eid)||{}).name:r.n)||'이름 못 읽은 신청서';if(r.cumOf===''&&r.f)own.add(who+'|'+r.f);if(r.cumOf){(cum[who]=cum[who]||new Set()).add(r.f)}});
-  const miss=[];Object.keys(cum).forEach(w=>{const L=[...cum[w]].filter(d=>!own.has(w+'|'+d)).sort();if(!L.length)return;const Y={};L.forEach(d=>{const x=AL.pd(d);(Y[x.getFullYear()]=Y[x.getFullYear()]||[]).push((x.getMonth()+1)+'/'+x.getDate())});miss.push(w+' — '+Object.keys(Y).sort().map(y=>y+'년: '+Y[y].join(', ')).join(' · '))});
-  pastWarn=pastWarn.filter(x=>!/^빠진 신청서/.test(pwT(x)));miss.forEach(m=>pastWarn.push('빠진 신청서가 있을 수 있습니다 (누적 칸에는 있는데 그날 신청서 사진이 없음): '+m));pastWarnDraw()}
-async function pastCommit(){let go=pastRows.filter(r=>r.on);if(!go.length){toast('넣을 줄을 체크해 주세요');return}
-  const asks={};go.forEach(r=>{if(r.askMsg&&r.eid)(asks[r.askMsg+'\u0001'+r.eid]=asks[r.askMsg+'\u0001'+r.eid]||[]).push(r)});
-  for(const k of Object.keys(asks)){const [msg,eid]=k.split('\u0001'),x=emp(eid);const ok=await dkConfirm('확인해 주세요',msg+' ('+asks[k].length+'줄)',x.name+' 님에게 넣기');asks[k].forEach(r=>{if(ok){r.ask='';r.askMsg=''}else r.on=false})}
-  go=go.filter(r=>r.on);if(!go.length){pastDraw();return}
-  /* 0.211 아직 읽는 중이면 지금까지 읽은 줄만 넣고 읽기는 계속함. 직원·날짜·일수가 빈 줄은 표에 남기고 나머지만 넣음 */
-  if(pastBusy){const ok=await dkConfirm('아직 사진을 읽는 중입니다','사진 '+pastBusy.n+'장 가운데 '+pastBusy.done+'장을 읽었습니다. 지금 누르면 지금까지 읽어 체크된 '+go.length+'줄만 넣고, 나머지 사진은 계속 읽어 표에 더합니다. 다 읽은 뒤 한 번 더 누르면 됩니다. 같은 날은 두 번 들어가지 않습니다.','지금까지 읽은 것 넣기');if(!ok)return}
-  const bad=go.filter(r=>!r.eid||!r.f||!(r.d>0));go=go.filter(r=>!bad.includes(r));if(!go.length){toast(bad.length+'줄은 직원·날짜·일수가 비어 있습니다. 표에서 직원을 고르거나 날짜를 채워 주세요',9000);return}
-  let n=0,sk=0;change('옛 신청서 사진으로 사용 내역 넣기 '+go.length+'줄',()=>{const seen=new Set();go.forEach(r=>{const e=emp(r.eid);const k=r.eid+'|'+r.f+'|'+r.k;
-    if(seen.has(k)||(e.uses||[]).some(u=>u.d===r.f&&u.kind===r.k)){sk++;return}seen.add(k);e.uses=e.uses||[];const u={id:uid(),d:r.f,kind:r.k,days:r.d,memo:'옛 신청서 '+(r.src||'사진')+(r.am?' '+r.am:'')+(r.r?' · '+r.r:'')+(r.app?' · 신청 '+AL.dot(AL.pd(r.app)):'')};if(r.app)u.app=r.app;if(r.ph)u.ph=r.ph;if(r.t&&r.t>r.f)u.to=r.t;e.uses.push(u);n++;if(r.h&&!db.photoH.includes(r.h))db.photoH.push(r.h)});
-    if(db.photoH.length>3000)db.photoH.splice(0,db.photoH.length-3000)});
-  const gs=new Set(go);pastRows=pastRows.filter(r=>!gs.has(r));pastDraw();toast(n+'줄을 사용 내역에 넣었습니다'+(sk?' (이미 있거나 겹친 '+sk+'줄은 건너뜀)':'')+(bad.length?'. 직원·날짜·일수가 빈 '+bad.length+'줄은 표에 남겨 두었습니다 (직원을 골라 다시 눌러 주세요)':'')+'. ↶ 되돌리기로 되돌릴 수 있습니다',11000)}
-$('#bPast').onclick=pastOpen;
 /* 0.168 관리자 비밀번호: 관리자 화면에 들어올 때 두 번 넣기, 틀린 횟수(1~10번)를 넘으면 정한 시간(1~10분) 동안 들어올 수 없음.
    비밀번호 자체는 어디에도 저장하지 않고 PBKDF2 지문(db.set.adm)만 둡니다. 관리자 PC 전송을 켜면 다른 관리자 기기에도 같은 잠금이 걸립니다. */
 const ADM={};
@@ -2604,7 +2454,7 @@ function dupOpen(ids){const L=ids.map(emp).filter(Boolean);if(L.length<2){render
       toast(keep.name+' 기록을 하나로 합쳤습니다 (근로계약서 원본 '+((keep.docs||[]).length)+'개, 옮긴 사용 내역 '+n+'줄). ↶ 되돌리기로 되돌릴 수 있습니다',10000);closeS();openEmp(keep.id)};
     $('#dupNo').onclick=()=>{change(L[0].name+' 동명이인으로 둠',()=>{L.forEach(e=>{e.notDup=[...new Set((e.notDup||[]).concat(L.filter(o=>o!==e).map(o=>o.id)))]})});toast('다른 사람으로 두었습니다. 이 알림은 다시 뜨지 않습니다',8000);closeS()}})}
 if(window.SY)SY.boot();
-window.ALAPP={db:()=>db,render,openEmp,calcE,openReqs,reqTake,pastOpen,pastFiles,pastRows:()=>pastRows};
+window.ALAPP={db:()=>db,render,openEmp,calcE,openReqs,reqTake};
 </script>
 </body>
 </html>
