@@ -72,7 +72,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.224</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.230</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -158,10 +158,10 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 </div>
 <div id="toast"><span id="toastT"></span><button id="toastX">닫기</button></div>
 <div id="tip"><div class="b" id="tipB"></div><div class="f"><button id="tipCopy">복사</button><button id="tipNo">오늘 더 이상 보지 않기</button><button id="tipX">닫기</button></div></div>
-<script src="calc.js?v=224"></script>
-<script src="scpick.js?v=224"></script>
+<script src="calc.js?v=230"></script>
+<script src="scpick.js?v=230"></script>
 <script>
-const VER='0.224',ICON_V='1';
+const VER='0.230',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -196,7 +196,7 @@ $('#fF').value=today();$('#fE').value=today();
 function kindBase(v){return v.split('|')[0]}
 /* Ver 0.23 연차유급휴가 규칙 (관리자가 보낸 전용 주소·답장에 든 규칙) + Ver 0.37 반차 시각 */
 const d6=x=>x&&/^\d{6}$/.test(x)?'20'+x.slice(0,2)+'-'+x.slice(2,4)+'-'+x.slice(4):'';
-let RS=(()=>{let o=null;try{o=JSON.parse(lsG('ap_rule')||'null')}catch(e){}const k=KEY&&KEY.bt?KEY:null;if(k&&(!o||String(k.bt)>=String(o.bt||'')))o={bt:k.bt,rr:k.rr,b:k.b,dp:k.dp,hf:k.hf,ab:k.ab,yt:k.yt,rh:k.rh,sm:k.sm,lg:k.lg,kx:k.kx};return o||{}})();
+let RS=(()=>{let o=null;try{o=JSON.parse(lsG('ap_rule')||'null')}catch(e){}const k=KEY&&KEY.bt?KEY:null;if(k&&(!o||String(k.bt)>=String(o.bt||'')))o={bt:k.bt,rr:k.rr,b:k.b,dp:k.dp,hf:k.hf,ab:k.ab,yt:k.yt,rh:k.rh,sm:k.sm,lg:k.lg,kx:k.kx,ph:k.ph,pr:k.pr};return o||{}})();
 AL.addKinds((KEY&&KEY.kx)||RS.kx||[]);const KIND_L=AL.PICK; /* 0.97 구분 넷만 */
 $('#fK').innerHTML=KIND_L.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('');
 function ruleR(){const r=RS.rr||{};return {once:r.once==null?1:+r.once,run:r.run||1,wk:false,off:String(r.off||'').split(',').map(d6).filter(Boolean),work:String(r.work||'').split(',').map(d6).filter(Boolean)}}
@@ -226,7 +226,7 @@ AL.autoDash(document,{rrn:'#fRrn',tel:'#fT,.fTx'});
 /* 0.160 오늘까세는 법인이 아니라 결재 칸 이름이 '대표' */
 if(KEY&&/오늘\s*까세/.test(KEY.c||'')){const t=$('#apCeo');if(t)t.textContent='대표'}
 /* 0.150 본인 확인 뒤 기본값: 링크에 주민등록번호 앞 7자리(rf, 예: 900101-1)가 있으면, 직원은 나머지 6자리만 비밀번호처럼 넣음 → 맞으면 900101-1****** 로 가려서 보이고 다음 칸들은 관리자 기록대로 채워져 있음 */
-(function(){if(!KEY||!KEY.rf||!RS.rh)return;const R0=$('#fRrn'),L=R0.closest('label');R0.style.display='none';
+(function(){return; /* 0.226 주민등록번호 6자리로 들어가기는 뺌 → 아래 본인 비밀번호 */const R0=$('#fRrn'),L=R0.closest('label');R0.style.display='none';
   const w=document.createElement('span');w.id='rrnBox';w.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0';
   w.innerHTML='<b id="rrnF" style="font-size:16px;letter-spacing:1px">'+KEY.rf.replace(/[<&]/g,'')+'</b><input id="fRrnB" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="나머지 6자리 (비밀번호)" style="flex:1;min-width:120px">';
   R0.after(w);L.dataset.tip='본인 확인입니다. 주민등록번호 뒷자리 첫 숫자 다음의 나머지 6자리를 비밀번호처럼 넣어 주세요.&#10;맞으면 뒷자리는 별표(******)로 가려 보이고, 이름·부서·직책·입사일·연락처는 관리자 기록대로 채워져 있습니다.';
@@ -236,8 +236,38 @@ if(KEY&&/오늘\s*까세/.test(KEY.c||'')){const t=$('#apCeo');if(t)t.textConten
       if(rrnH(R0.value)===RS.rh){try{localStorage.removeItem(fk)}catch(e){}w.innerHTML='<b style="font-size:16px;letter-spacing:1px">'+KEY.rf.replace(/[<&]/g,'')+'******</b><span class="tag" style="background:#e3f4ec;color:#1e6e5a;padding:2px 8px;border-radius:8px">✔ 본인 확인됨</span>';try{toast('본인 확인이 끝났습니다. 다른 칸은 관리자 기록대로 채워져 있습니다',6000)}catch(e){}}else{F.n=(F.n||0)+1;if(F.n>=5){F.n=0;F.until=now+600000}try{localStorage.setItem(fk,JSON.stringify(F))}catch(e){}B.style.outline='2px solid #c0392b';try{toast('비밀번호(주민등록번호 나머지 6자리)가 맞지 않습니다'+(F.until>now?'. 5번 틀려 10분 동안 막힙니다':' ('+F.n+'/5번 틀림, 5번 틀리면 10분 동안 막힘)'),7000)}catch(e){}}}
     R0.dispatchEvent(new Event('input'))};
   const g0=gate;window.gate=gate=function(){const r=g0.apply(this,arguments);const b=$('#fRrnB');if(b&&!b.closest('body'))return r;if(b)b.style.outline=R0.style.outline;return r}})();
+/* 0.226 본인이 정한 비밀번호로 내 신청서 열기 (주민등록번호로 들어가기 대신). 비밀번호 그 자체는 어디에도 남기지 않고 PBKDF2 지문만 이 기기와 관리자에게 감.
+   0.227 [🔑 비밀번호 모름]: 관리자에게 새로 정하기를 부탁 → 관리자가 [🔑 비밀번호 새로] 주소를 본인 번호로 문자·카톡 → 열면 새로 정함 */
+const PW={ok:false,loc:null};
+async function pwHash(pw,s){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(s),iterations:120000},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function pwLoc(){try{const o=JSON.parse(lsG('ap_pw')||'null');return o&&o.k===(KEY&&KEY.k)?o:null}catch(e){return null}}
+function pwMode(){const L=pwLoc();if(RS.pr&&!(L&&L.n===RS.pr))return 'new';if(RS.ph&&RS.ph.h)return 'ask';if(L)return 'ask';return 'new'}
+function pwTarget(){return RS.ph&&RS.ph.h&&!(RS.pr)?RS.ph:pwLoc()}
+function pwFail(){const fk='al_pwfail',now=Date.now();let F={};try{F=JSON.parse(lsG('al_pwfail')||'{}')||{}}catch(e){}return {F,fk,now,left:Math.max(AL.rate('apw'),(F.until||0)-now)}}
+function pwOpen(){PW.ok=true;try{localStorage.removeItem('al_pwfail')}catch(e){}const R0=$('#fRrn');R0.value=(KEY.rf||'000000-0')+'******';const w=$('#rrnBox');if(w)w.innerHTML='<b style="font-size:16px;letter-spacing:1px">'+(KEY.rf?String(KEY.rf).replace(/[<&]/g,'')+'******':'관리자 기록')+'</b><span class="tag" style="background:#e3f4ec;color:#1e6e5a;padding:2px 8px;border-radius:8px">✔ 본인 확인됨 (비밀번호)</span>';const y=$('#ytBox');if(y)y.style.display='';draw()}
+function pwSay(m,bad){const s=$('#pwSay');if(s){s.textContent=m;s.style.color=bad?'#c0392b':'#1e6e5a'}}
+function pwDraw(){const R0=$('#fRrn');if(!R0||!KEY)return;const L=R0.closest('label');R0.style.display='none';let w=$('#rrnBox');if(!w){w=document.createElement('span');w.id='rrnBox';w.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0';R0.after(w)}
+  const lab=L.querySelector('span');if(lab&&!/비밀번호/.test(lab.textContent))lab.innerHTML='<span class="rq">*</span>본인 비밀번호';
+  L.dataset.tip='본인 확인입니다. 이 신청서는 본인이 정한 비밀번호로 엽니다 (주민등록번호를 넣지 않습니다).&#10;처음에는 비밀번호를 두 번 넣어 정하고, 다음부터는 한 번 넣으면 열립니다.&#10;잊었으면 [🔑 비밀번호 모름]을 누르세요. 관리자는 비밀번호와 상관없이 기록을 봅니다.';
+  const y=$('#ytBox');if(y)y.style.display='none';
+  try{const a=+lsG('ap_admpv')||0;if(a&&Date.now()-a<180000){try{localStorage.removeItem('ap_admpv')}catch(e){}pwOpen();const s=$('#rrnBox');if(s)s.insertAdjacentHTML('beforeend','<span class="tag">관리자 미리 보기 (비밀번호 없이)</span>');return}}catch(e){}
+  const m=pwMode();const ip='type="password" autocomplete="new-password" style="flex:1;min-width:130px"';
+  w.innerHTML=(m==='new'?'<input id="pw1" '+ip+' placeholder="새 비밀번호 (4자 이상)"><input id="pw2" '+ip+' placeholder="한 번 더"><button type="button" class="btn sm" id="pwGo">정하기</button>':'<input id="pw1" '+ip+' placeholder="내 비밀번호"><button type="button" class="btn sm" id="pwGo">열기</button><button type="button" class="btn sm gray" id="pwLost">🔑 비밀번호 모름</button>')+'<div id="pwSay" class="note" style="width:100%;margin:2px 0 0">'+(m==='new'?(RS.pr?'관리자가 비밀번호를 새로 정하게 했습니다. 새 비밀번호를 두 번 넣어 주세요.':'처음 여셨습니다. 내 신청서를 여는 비밀번호를 두 번 넣어 정해 주세요. 관리자에게는 비밀번호가 아니라 알아볼 수 없는 지문만 갑니다.'):'내 비밀번호를 넣고 [열기]를 누르세요.')+'</div>';
+  const go=async()=>{const f=pwFail();if(f.left>0){pwSay((AL.rate('apw')>0?'너무 빠르게 여러 번 넣어 기계 접근으로 보고 막았습니다. ':'비밀번호를 5번 틀렸습니다. ')+Math.ceil(f.left/60000)+'분 뒤에 다시 넣어 주세요',1);return}
+    const a=$('#pw1').value;if(m==='new'){const b=$('#pw2').value;if(a.length<4){pwSay('비밀번호는 4자 이상으로 정해 주세요',1);return}if(a!==b){pwSay('두 번 넣은 비밀번호가 다릅니다',1);return}
+      const s=(KEY.k||'')+'.'+Math.random().toString(36).slice(2,10);const h=await pwHash(a,s);try{localStorage.setItem('ap_pw',JSON.stringify({k:KEY.k,h,s,n:RS.pr||''}))}catch(e){}toast('비밀번호를 정했습니다. 다음 신청서를 보낼 때 관리자에게 함께 등록됩니다',8000);pwOpen();return}
+    const T=pwTarget();if(!T){pwSay('비밀번호 기록이 없습니다. [🔑 비밀번호 모름]을 눌러 주세요',1);return}const h=await pwHash(a,T.s);
+    if(h===T.h){if(!pwLoc()||pwLoc().h!==T.h)try{localStorage.setItem('ap_pw',JSON.stringify({k:KEY.k,h:T.h,s:T.s,n:RS.pr||''}))}catch(e){}pwOpen();toast('본인 확인이 끝났습니다',5000)}
+    else{const F=f.F;F.n=(F.n||0)+1;if(F.n>=5){F.n=0;F.until=f.now+600000}try{localStorage.setItem(f.fk,JSON.stringify(F))}catch(e){}$('#pw1').value='';pwSay('비밀번호가 맞지 않습니다'+(F.until>f.now?'. 5번 틀려 10분 동안 막힙니다':' ('+F.n+'/5번 틀림, 5번 틀리면 10분 동안 막힘)'),1)}};
+  $('#pwGo').onclick=go;w.querySelectorAll('input').forEach(i=>i.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();go()}});
+  if($('#pwLost'))$('#pwLost').onclick=pwLost}
+function pwLost(){const nm=$('#fN').value||KEY.n||'';const txt='[연차유급휴가신청서 비밀번호 새로 정하기 부탁]\n'+(KEY.c||'')+' '+nm+'\n비밀번호를 잊었습니다. 새로 정하는 주소를 제 번호로 보내 주세요.\n\n(관리자: 연차유급휴가계산기 → 📝 연차유급휴가신청서 → 공유 칸 '+nm+' 줄 [🔑 비밀번호 새로] → [문자]나 [카톡]으로 보내기)';
+  let d=$('#pwLostBox');if(d){d.remove();return}d=document.createElement('div');d.id='pwLostBox';d.className='w2';d.style.cssText='background:#f6effa;border:2px solid #8e24aa;border-radius:8px;padding:10px;margin:6px 0;font-size:15px;line-height:1.6';
+  d.innerHTML='<b>🔑 비밀번호를 잊으셨나요?</b><br>비밀번호는 관리자도 알 수 없게 지문으로만 남아 있어 찾아 드릴 수는 없고, <b>새로 정할 수 있습니다.</b><br>① 아래 단추로 관리자에게 부탁을 보냅니다.<br>② 관리자가 [🔑 비밀번호 새로]를 눌러 <b>본인 모바일 폰 번호로 문자(또는 카톡)</b>를 보냅니다.<br>③ 받은 주소를 열면 새 비밀번호를 두 번 넣어 정합니다. 본인 번호로 받은 주소만 쓸 수 있어 그것이 본인 확인이 됩니다.<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn sm" style="background:#fee500;color:#191919" data-pl="kakao">카톡으로 부탁</button><button type="button" class="btn sm org" data-pl="sms">문자로 부탁</button><button type="button" class="btn sm gray" data-pl="other">다른 앱 (메일 등)</button><button type="button" class="btn sm gray" data-pl="copy">글 복사</button></div>';
+  $('#rrnBox').after(d);d.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>sendText(txt,b.dataset.pl,'비밀번호 새로 정하기 부탁'))}
+if(KEY)try{pwDraw()}catch(e){}
 const SEQ=['fN','fRrn','fDp','fP','fHd','fT','fK','fF','fE','fD','fR','fM']; /* 0.100 구분을 먼저 고를 수 있게 (회사 지정 연차유급휴가는 회사 쉬는 날도 됨) */
-const NEED={fN:v=>v.trim().length>=2||'성명을 적어 주세요',fRrn:v=>(AL.rrnBad(v)?'주민등록번호가 이상합니다: '+AL.rrnBad(v)+'. 다시 확인해 주세요':/^\d{6}-?[1-8]\d{6}$/.test(v.replace(/\s/g,''))?(RS.rh&&rrnH(v)!==RS.rh?'주민등록번호가 관리자 기록과 다릅니다. 본인 주민등록번호를 다시 확인해 주세요':true):false)||'주민등록번호 13자리를 적어 주세요 (예: 900101-1234567). 고용노동부 노무 처리에 참고 자료가 됩니다',fDp:v=>!!v.trim()||'부서명을 적어 주세요 (예: 영업부, 기획부)',
+const NEED={fN:v=>v.trim().length>=2||'성명을 적어 주세요',fRrn:v=>KEY?(PW.ok||'본인 비밀번호를 넣어 [열기]를 눌러 주세요 (처음이면 두 번 넣어 정하기)'):(AL.rrnBad(v)?'주민등록번호가 이상합니다: '+AL.rrnBad(v)+'. 다시 확인해 주세요':/^\d{6}-?[1-8]\d{6}$/.test(v.replace(/\s/g,''))?(RS.rh&&rrnH(v)!==RS.rh?'주민등록번호가 관리자 기록과 다릅니다. 본인 주민등록번호를 다시 확인해 주세요':true):false)||'주민등록번호 13자리를 적어 주세요 (예: 900101-1234567). 고용노동부 노무 처리에 참고 자료가 됩니다',fDp:v=>!!v.trim()||'부서명을 적어 주세요 (예: 영업부, 기획부)',
   fHd:v=>/^\d{4}-\d{2}-\d{2}$/.test(v)||'입사일자를 넣어 주세요',fT:v=>v.replace(/\D/g,'').length>=9||'연차유급휴가 중 연락처를 적어 주세요 (사용촉진 통보도 이 번호로 갑니다)',fF:v=>!v?'연차유급휴가 시작일을 넣어 주세요':(offIn(v,v).length?'시작일 '+offIn(v,v)[0]+'은(는) 쉬는 날입니다. 일하는 날로 다시 골라 주세요':true),fE:v=>!(v&&v>=$('#fF').value)?'연차유급휴가 끝나는 날을 넣어 주세요':(()=>{const L=offIn($('#fF').value,v);return L.length?'신청 기간에 쉬는 날이 들어 있습니다: '+L.join(', ')+'. 쉬는 날은 빼고 일하는 날만 골라 주세요 (쉬는 날 앞뒤로 나눠 따로 신청)':true})()};
 /* 0.100 신청 기간 안 휴무일(토·일·공휴일·회사 쉬는 날) 찾기 */
 function offIn(a,b){const R=ruleR();if(/회사 지정/.test(($('#fK')||{}).value||''))R.off=[]; /* 회사 지정 연차유급휴가는 회사가 정한 쉬는 날에 쓰는 것이라 막지 않음 */const W=['일','월','화','수','목','금','토'],o=[];if(!a||!b||b<a)return o;let d=a,g=0;while(d<=b&&g++<400){if(AL.isOff(d,R)){const w=AL.pd(d).getDay();o.push(AL.dot(AL.pd(d))+'('+W[w]+(AL.holName(d,R)?' '+AL.holName(d,R):'')+')')}d=AL.addDay(d,1)}return o}
@@ -250,14 +280,14 @@ let gateMsg='';function gate(){let bad=-1;for(let i=0;i<SEQ.length;i++){const id
 function totShow(){const f=$('#fF').value,t=$('#fE').value;if(!f){$('#fTot').textContent='';return}const n=AL.calDays(f,t);const d=+$('#fD').value||0;$('#fTot').textContent='(총 '+n+'일간'+(d&&d!==n?', 연차유급휴가 '+d+'일':'')+')'}
 function ytShow(){const el=$('#ytBox');if(!el)return;const h=AL.formHtml(req(),ytInfo());const m=h.match(/<table class="y">[\s\S]*?<\/table>/);el.innerHTML=m?m[0].replace('class="y"','class="yt"').replace(/class="c (\w)"/g,'class="$1"'):''}
 function ytInfo(){const y=RS.yt||{};return Object.assign({},y,{R:ruleR()})}
-function req(){const v=$('#fK').value;return {rrn:$('#fRrn').value.replace(/\s/g,''),dp:$('#fDp').value.trim(),hd:$('#fHd').value,v:1,kc:KEY?KEY.k:'',id:(me.id||'')+Date.now().toString(36),c:$('#fC').value.trim(),n:$('#fN').value.trim(),p:$('#fP').value.trim(),tel:[AL.telFix($('#fT').value),txVal()].filter(Boolean).join(' / '),k:kindBase(v),am:v.split('|')[1]||'',f:$('#fF').value,t:$('#fE').value,d:+$('#fD').value||0,ht:(halfShow()||'').replace(/ \(근무 시간.*$/,'').replace(/^[^:]*: /,''),r:$('#fR').value.trim(),m:$('#fM').value.trim(),at:new Date().toISOString(),e:ED}}
+function req(){const v=$('#fK').value;return {rrn:$('#fRrn').value.replace(/\s/g,''),dp:$('#fDp').value.trim(),hd:$('#fHd').value,v:1,kc:KEY?KEY.k:'',id:(me.id||'')+Date.now().toString(36),c:$('#fC').value.trim(),n:$('#fN').value.trim(),p:$('#fP').value.trim(),tel:[AL.telFix($('#fT').value),txVal()].filter(Boolean).join(' / '),k:kindBase(v),am:v.split('|')[1]||'',f:$('#fF').value,t:$('#fE').value,d:+$('#fD').value||0,ht:(halfShow()||'').replace(/ \(근무 시간.*$/,'').replace(/^[^:]*: /,''),r:$('#fR').value.trim(),m:$('#fM').value.trim(),at:new Date().toISOString(),e:ED,pw:(()=>{const L=KEY&&pwLoc();return L?{h:L.h,s:L.s,n:L.n||''}:undefined})()}}
 function kindTxt(q){return AL.kLabel(q.k)+(q.am?' ('+q.am+(q.ht?', '+q.ht:'')+')':'')}
 function reqText(q){return '[연차유급휴가신청서]\n회사: '+q.c+'\n성명: '+q.n+(q.p?' ('+q.p+')':'')+'\n부서명: '+(q.dp||'')+'\n주민등록번호: '+String(q.rrn||'').replace(/\D/g,'').replace(/^(\d{6})(\d)\d*$/,'$1-$2******')+'\n입사일자: '+dot(q.hd||'')+'\n종류: '+kindTxt(q)+'\n연차유급휴가 신청기간: '+dot(q.f)+(q.t!==q.f?' ~ '+dot(q.t):'')+' (총 '+AL.calDays(q.f,q.t)+'일간, 연차유급휴가 '+q.d+'일)\n사유: '+(q.r||'-')+(q.m?'\n인계: '+q.m:'')+(q.tel?'\n연차유급휴가 중 연락처: '+q.tel:'')+'\n신청일: '+dot(q.at.slice(0,10))+'\n\n▶ 관리자 확인·승인 (눌러서 열기)\n'+ADMIN+'?req='+enc(q)}
 function monShow(){const L=$('#fF').value?AL.workList($('#fF').value,$('#fE').value||$('#fF').value,ruleR()):[];const M=L.filter(d=>AL.pd(d).getDay()===1);['fF','fE'].forEach(i=>{const d=$('#'+i).value;$('#'+i).style.background=d&&AL.pd(d).getDay()===1?'#fff27a':''});let b=$('#monBox');if(!b){b=document.createElement('div');b.id='monBox';b.className='w2';b.style.cssText='display:none;background:#fff27a;border:2px solid #d4b400;border-radius:8px;padding:8px;font-weight:700';$('#ruleBox').after(b)}b.style.display=M.length?'block':'none';b.textContent=M.length?'🟨 월요일('+M.map(d=>dot(d).slice(5)).join(', ')+')이 들어 있습니다. 월요일은 물량이 가장 많아 1년에 한 번만 쉴 수 있고, 연차유급휴가일자에 노란색으로 표시됩니다.':''}
 function rrnH(r){r=String(r||'').replace(/\D/g,'');if(r.length<13)return '';const t=r+'|'+(KEY?KEY.k:'');let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16)+(h1>>>0).toString(16)}
-function balShow(){const b=$('#balBox');const h=rrnH($('#fRrn').value);if(!h){b.style.display='none';return}b.style.display='block';
+function balShow(){const b=$('#balBox');if(KEY){if(!PW.ok){b.style.display='none';return}b.style.display='block';if(!RS.sm){b.innerHTML='내 연차유급휴가를 보려면 관리자에게 새 전용 주소를 받아 주세요.';return}}else{const h=rrnH($('#fRrn').value);if(!h){b.style.display='none';return}b.style.display='block';
   if(!RS.rh||!RS.sm){b.innerHTML='내 연차유급휴가를 보려면 관리자에게 새 전용 주소를 받아 주세요.';return}
-  if(RS.rh!==h){b.innerHTML='<b style="color:#c0392b">주민등록번호가 관리자 기록과 다릅니다.</b> 다시 확인해 주세요.';return}
+  if(RS.rh!==h){b.innerHTML='<b style="color:#c0392b">주민등록번호가 관리자 기록과 다릅니다.</b> 다시 확인해 주세요.';return}}
   const m=RS.sm;b.innerHTML='<b>내 연차유급휴가</b> ('+dot(m.at)+' 관리자 기록 기준)<br>올해 생긴 연차유급휴가 <b>'+m.g+'일</b> · 사용한 연차유급휴가 <b>'+m.u+'일</b> · 남은 연차유급휴가 <b style="font-size:20px;color:#1e6e5a">'+m.l+'일</b>'+(m.e?'<br>쓸 수 있는 마지막 날: '+dot(m.e):'')+'<div class="note" style="margin:4px 0 0">관리자가 승인 답장을 보내면 그 답장을 눌러 열 때 새 숫자로 바뀝니다.</div>'}
 function draw(){gate();try{balShow()}catch(e){}try{monShow()}catch(e){}totShow();ruleShow();halfShow();try{ytShow()}catch(e){};const q=req();$('#sum').textContent=reqText(q).split('\n\n▶')[0];jobIdle()}
 function check(q){if(!gate()){toast(gateMsg,8000);return false}if(ruleShow().length){toast('신청할 수 없는 날입니다. 관리자 허가가 필요합니다',9000);$('#ruleBox').scrollIntoView({behavior:'smooth',block:'center'});return false}if(!q.c){toast('회사를 적어 주세요');$('#fC').focus();return false}if(!q.n){toast('이름을 적어 주세요');$('#fN').focus();return false}if(!q.f){toast('시작일을 넣어 주세요');return false}if(!(q.d>0)){toast('일수를 넣어 주세요');$('#fD').focus();return false}return true}
@@ -287,7 +317,7 @@ $('#bPrint').onclick=()=>{const q=req();if(!check(q))return;const h=AL.formHtml(
 function drawMine(){const L=JSON.parse(lsG('ap_list')||'[]');const st={wait:['wait','답을 기다리는 중'],ok:['ok','승인'],no:['no','반려']};
   $('#mine').innerHTML=L.length?L.map(x=>'<div class="mine">'+dot(x.f)+(x.t!==x.f?' ~ '+dot(x.t):'')+' · '+esc(AL.kLabel(x.k))+' '+x.d+'일<span class="tag '+st[x.st][0]+'">'+st[x.st][1]+'</span>'+(x.left!=null?'<br>승인 뒤 남은 연차유급휴가: <b>'+x.left+'일</b>':'')+(x.why?'<br>관리자 말: '+esc(x.why):'')+'</div>').join(''):'<div class="note">아직 보낸 신청서가 없습니다.</div>'}
 (function(){const a=QS.get('ans');if(!a)return;const o=dec(a);if(!o)return;const L=JSON.parse(lsG('ap_list')||'[]');const x=L.find(y=>y.id===o.id);
-  if(o.bt&&String(o.bt)>=String(RS.bt||'')){RS={bt:o.bt,rr:o.rr,b:o.b,dp:o.dp,hf:o.hf,ab:o.ab,yt:o.yt,rh:o.rh,sm:o.sm,lg:o.lg,kx:o.kx};lsS('ap_rule',JSON.stringify(RS))}if(x){x.st=o.ok?'ok':'no';x.left=o.left;x.why=o.why||''}else L.unshift({id:o.id,k:o.k||'연차',f:o.f||'',t:o.t||o.f||'',d:o.d||0,at:'',st:o.ok?'ok':'no',left:o.left,why:o.why||''});lsS('ap_list',JSON.stringify(L));
+  if(o.bt&&String(o.bt)>=String(RS.bt||'')){RS={bt:o.bt,rr:o.rr,b:o.b,dp:o.dp,hf:o.hf,ab:o.ab,yt:o.yt,rh:o.rh,sm:o.sm,lg:o.lg,kx:o.kx,ph:o.ph||RS.ph,pr:o.pr!=null?o.pr:RS.pr};lsS('ap_rule',JSON.stringify(RS))}if(x){x.st=o.ok?'ok':'no';x.left=o.left;x.why=o.why||''}else L.unshift({id:o.id,k:o.k||'연차',f:o.f||'',t:o.t||o.f||'',d:o.d||0,at:'',st:o.ok?'ok':'no',left:o.left,why:o.why||''});lsS('ap_list',JSON.stringify(L));
   const b=$('#ansBox');b.style.display='block';b.innerHTML='<h2>'+(o.ok?'✔ 신청이 승인되었습니다':'✖ 신청이 반려되었습니다')+'</h2><div>'+esc(o.n||'')+' · '+dot(o.f)+(o.t&&o.t!==o.f?' ~ '+dot(o.t):'')+' '+esc(AL.kLabel(o.k||''))+' '+(o.d||'')+'일</div>'+(o.left!=null?'<div style="margin-top:8px">남은 연차유급휴가 <span class="left">'+o.left+'일</span></div>'+(o.used!=null?'<div class="note">지금까지 사용한 연차유급휴가 '+o.used+'일 · 생긴 연차유급휴가 '+o.got+'일 ('+esc(o.b||'')+')</div>':''):'')+(o.why?'<div class="note">'+(o.ok?'관리자 말: ':'반려 까닭: ')+esc(o.why)+'</div>':'')+(o.ok?'':'<div style="margin-top:8px;font-weight:700;color:#c46a12">다른 날을 골라 아래 신청서로 다시 신청해 주세요.</div>');
   try{history.replaceState(null,'',location.pathname)}catch(e){}})();
 
