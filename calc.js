@@ -40,9 +40,9 @@ const KINDS=[
   {k:'경조사-본인 결혼',days:5,cut:false},{k:'경조사-배우자 출산',days:20,cut:false},{k:'경조사-자녀 결혼',days:1,cut:false},
   {k:'경조사-배우자·본인 또는 부모 사망',days:5,cut:false},{k:'경조사-조부모·외조부모 사망',days:1,cut:false},
   {k:'경조사-자녀 및 그 배우자 사망',days:3,cut:false},{k:'경조사-형제·자매 사망',days:1,cut:false},
-  {k:'특수건강검진',days:1,cut:false},{k:'업무상 재해 휴업',days:1,cut:false},{k:'대체휴무',days:1,cut:false},{k:'기타(빼지 않음)',days:1,cut:false}];
+  {k:'특수건강검진',days:1,cut:false},{k:'업무상 재해 휴업',days:1,cut:false},{k:'대체휴무',days:1,cut:false},{k:'기타(빼지 않음)',days:1,cut:false},{k:'무급 휴가',days:1,cut:false,unpaid:true}];
 /* 0.97 관리자 지시: 새로 고르는 구분은 이 넷만 (예전 기록의 다른 종류는 그대로 보임) */
-const PICK=[['연차','연차유급휴가 (종일, 1일)'],['반차|오전','반차 (오전, 0.5일)'],['반차|오후','반차 (오후, 0.5일)'],['회사 지정 연차','회사 지정 연차유급휴가 (택배 없는 날 등, 개별 동의서 함께 출력)']];
+const PICK=[['연차','연차유급휴가 (종일, 1일)'],['반차|오전','반차 (오전, 0.5일)'],['반차|오후','반차 (오후, 0.5일)'],['무급 휴가','무급 휴가 (1일, 연차유급휴가에서 빼지 않음 · 급여 없음)'],['회사 지정 연차','회사 지정 연차유급휴가 (택배 없는 날 등, 개별 동의서 함께 출력)']];
 /* Ver 0.58 참고사항 (법정 휴가): 관리자가 [실시함]을 체크한 것만 사용 종류에 나옴. 모두 연차유급휴가에서 빼지 않음. att=연차유급휴가 계산 때 출근으로 봄 (60조 6항) */
 const LEGAL=[
   {id:'birth',gov:'고용보험 출산전후휴가급여: 우선지원대상기업(중소기업)은 90일(다태아 120일) 모두 고용보험이 지급, 월 상한 220만 원 (2026.01.01 시작분부터, 2025년 210만 원). 회사는 앞 60일 동안 통상임금과 급여의 차액만 부담. 대기업은 앞 60일 회사, 뒤 30일 고용보험. 근로자가 고용24(고용센터)에 신청, 회사는 휴가 확인서 제출.',k:'출산전후휴가',days:90,pay:'앞 60일 유급 (다태아 75일)',law:'근로기준법 74조',att:1,m:'90일(다태아 120일). 출산 뒤 45일(다태아 60일) 이상. 우선지원대상기업은 고용보험이 90일분 지원, 회사는 앞 60일 차액만.'},
@@ -59,7 +59,7 @@ LEGAL.forEach(L=>{if(!KINDS.find(x=>x.k===L.k))KINDS.push({k:L.k,days:L.days,cut
 KINDS.forEach(x=>{const L=LEGAL.find(l=>l.k===x.k);if(L){x.legal=L.id;if(L.must)x.must=1}});
 /* Ver 0.59 종류 이름 보여 주기: 저장된 종류(연차, 회사 지정 연차)는 그대로 두고 화면에는 연차유급휴가로 */
 function kLabel(k){return String(k||'').replace(/연차(?!유급)/g,'연차유급휴가')}
-function kindOf(k){return KINDS.find(x=>x.k===k)||(/^경조사|대체휴무|빼지 않음|특수건강검진|업무상 재해/.test(k||'')?{k:k,days:1,cut:false}:{k:k||'연차',days:1,cut:true})}
+function kindOf(k){return KINDS.find(x=>x.k===k)||(/^무급/.test(k||'')?{k:k,days:1,cut:false,unpaid:true}:/^경조사|대체휴무|빼지 않음|특수건강검진|업무상 재해/.test(k||'')?{k:k,days:1,cut:false}:{k:k||'연차',days:1,cut:true})}
 
 /* e: {hire, leave, noMonths:[1..11 개근 못 한 달], lowYears:{k:개근 달 수}, uses:[{d,kind,days,memo}]}
    opt: {today, cap, base} */
