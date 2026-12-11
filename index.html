@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.278</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.279</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -226,7 +226,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=253"></script>
 <script>
 'use strict';
-const VER='0.278',ICON_V='1';
+const VER='0.279',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1226,7 +1226,7 @@ function openEmp(id,isNew,preset){if(!id&&!db.companies.length){toast("직원을
   (draft?'':'<div class="sec noprint" id="calSec"></div>')+
   '<div class="sec" id="useSec">'+(draft?'':'<button type="button" class="btn sm noprint" id="useBigB" style="float:right;background:#1e6e5a" data-tip="[⛶ 사용 내역만 크게 보기] 사용 내역 표(1번째, 2번째 … 넣은 순서 그대로)만 화면 가득 크게 펼칩니다. 달력·넣기 칸 같은 다른 칸은 숨깁니다. 출력해 서명한 종이와 견주어 볼 때 씁니다. 한 번 더 누르면 원래 화면으로 돌아갑니다.">⛶ 사용 내역만 크게 보기</button>')+'<h4>사용 내역 '+(draft?'':svHtml())+'</h4>'+
    '<div class="addu noprint"><label>날짜<span class="dt"><input id="uD" value="'+AL.dot(AL.pd(today()))+'" inputmode="numeric"><button type="button" data-pick="uD">📅</button></span></label>'+
-   '<label data-tip="여러 날을 한 번에 쓸 때 마지막 날을 넣으면, 토·일을 뺀 날 수를 일수 칸에 저절로 넣습니다. 공휴일은 일수 칸에서 직접 빼 주세요.">끝 날짜 (여러 날, 선택)<span class="dt"><input id="uE" inputmode="numeric" placeholder="하루면 비움"><button type="button" data-pick="uE">📅</button></span></label>'+
+   '<label data-tip="여러 날을 한 번에 쓸 때 마지막 날을 넣으면, 토·일·공휴일·회사 쉬는 날을 뺀 날 수를 일수 칸에 저절로 넣습니다. 거꾸로 일수 칸에 2, 3 처럼 넣으면 끝 날짜가 저절로 맞춰집니다. 두 칸 가운데 어느 쪽을 고쳐도 됩니다.">끝 날짜 (여러 날, 선택)<span class="dt"><input id="uE" inputmode="numeric" placeholder="하루면 비움"><button type="button" data-pick="uE">📅</button></span></label>'+
    '<label>구분<span style="display:flex;gap:4px;flex-wrap:wrap"><select id="uK">'+AL.PICK.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('')+'</select><button type="button" class="btn sm gray" id="uKAdd" data-tip="[＋ 구분 추가] 목록에 없는 연차유급휴가 구분을 더합니다.&#10;이름, 며칠로 치는지, 연차유급휴가에서 빼는지를 적으면 직원 창과 직원용 연차유급휴가신청서 목록에 함께 나옵니다.">＋ 구분 추가</button></span></label>'+
    '<label>일수<input id="uN" type="number" step="0.25" min="0" value="1" inputmode="decimal"></label>'+
    '<label class="m">메모<input id="uM" placeholder="예: 달력에서 직접 넣음, 개인 사정"></label>'+
@@ -1268,9 +1268,8 @@ function openEmp(id,isNew,preset){if(!id&&!db.companies.length){toast("직원을
       inp.value=v?AL.dot(AL.pd(v)):'';commit('settled',v);if(on)toast(AL.dot(AL.pd(v))+' 에 연차유급휴가 정산을 끝낸 것으로 했습니다. 날짜가 다르면 고쳐 주세요',8000)};
     $('#rrnEye').onclick=()=>{const i=$('#rrnI');i.value=fmtRrn(i.dataset.real)||'(없음)';setTimeout(()=>{if(document.activeElement!==i)i.value=maskRrn(i.dataset.real)},10000)};
     box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>pickDate(/^u[DE]$/.test(b.dataset.pick)?$('#'+b.dataset.pick):box.querySelector('[data-f="'+b.dataset.pick+'"]')));
-    const wk=()=>{const a=normDate($('#uD').value),z=normDate($('#uE').value);if(!a||!z)return;let n=0;for(let d=AL.pd(a);d<=AL.pd(z);d=new Date(d.getTime()+86400000)){const w=d.getUTCDay();if(w&&w<6)n++}
-      $('#uE').value=AL.dot(AL.pd(z));{const kd=AL.kindOf($('#uK').value.split('|')[0]).days;$('#uN').value=kd>0&&kd<1?n*kd:n}toast(AL.dot(AL.pd(a))+' ~ '+AL.dot(AL.pd(z))+': 토·일 빼고 '+n+'일')};
-    $('#uE').onchange=wk;$('#uD').addEventListener('change',()=>{const n=normDate($('#uD').value);if(n)$('#uD').value=AL.dot(AL.pd(n));wk()});
+    /* 0.279 관리자 지시: 끝 날짜 ↔ 일수 두 방향 (끝 날짜를 넣으면 일수, 일수를 넣으면 끝 날짜) */
+    if($('#uD')&&$('#uE')&&$('#uN'))useLink($('#uD'),$('#uE'),$('#uN'),$('#uK'),true);
     window._draftNow=draft?()=>{const o=get();return {cid:o.cid,draft:o}}:null;
     if(draft){$('#eFold').onclick=()=>pickDocs(!matchMedia('(pointer:coarse)').matches,window._draftNow()); /* 0.117 파일 단추 없앰: PC는 폴더 고르기, 모바일 폰은 폴더 고르기가 안 되므로 파일 고르기 */
       $('#eTopS').onclick=()=>$('#bSaveNew').click();
@@ -2382,6 +2381,23 @@ function useOne(x){return !!x&&!!x.d&&!x.am&&!x.add&&(!x.to||x.to===x.d)&&+x.day
 function useNm(e,x,o){o=o||useOrdMap(e);const i=(e.uses||[]).indexOf(x);return (o[x.id]?o[x.id][0]+'번째':(i+1)+'째 줄')+' '+AL.dot(AL.pd(x.d))}
 function useInline(e,draw){const W=$('#uses');if(!W)return;
   W.querySelectorAll('td[data-ic]').forEach(td=>td.addEventListener('click',ev=>{if(td.querySelector('input,select'))return;ev.stopPropagation();useCell(e,td,draw)}))}
+/* 0.279 관리자 지시: 끝 날짜와 일수를 어느 쪽으로든 고침.
+   끝 날짜를 넣으면 → 시작~끝 사이 일하는 날(토·일·공휴일·회사 쉬는 날 뺌) 수를 일수 칸에,
+   일수를 넣으면 → 시작부터 그만큼 일하는 날을 세어 끝 날짜 칸에 (1일이면 끝 날짜 비움) */
+function useSpanN(a,z){return useDates({d:a,to:z}).length}
+function useEndOf(a,n){const sp=Math.max(1,Math.ceil(n));if(sp<2)return '';const c=useCover(a,sp);return c.length>1?c[c.length-1]:''}
+function useLink(D,E,N,K,say){if(!D||!E||!N)return;const kd=()=>{const k=K&&K.value?AL.kindOf(K.value.split('|')[0]):null;return k?+k.days:1};
+  let nt=E.parentNode&&E.parentNode.parentNode?E.parentNode.parentNode.querySelector('.uLinkN'):null;
+  if(!nt){nt=document.createElement('div');nt.className='note uLinkN';nt.style.cssText='margin:2px 0 0;font-size:12px;white-space:nowrap';(E.closest('label')||E.parentNode).appendChild(nt)}
+  const show=t=>{nt.textContent=t||''};
+  const fromEnd=()=>{const a=normDate(D.value),zr=String(E.value).trim();if(!zr){show('');return}const z=a?(normDate(zr)||useEndDate(a,zr)):'';if(!a||!z){show('');return}
+    if(z<a){show('⚠ 끝 날짜가 시작보다 앞');return}E.value=AL.dot(AL.pd(z));if(z===a){E.value='';N.value=kd()>0&&kd()<1?kd():1;show('하루 → 1일');return}
+    const n=useSpanN(a,z),k=kd(),v=k>0&&k<1?n*k:n;N.value=v;show('→ 일수 '+n2(v)+'일 (토·일·공휴일 뺌)');if(say)toast(AL.dot(AL.pd(a))+' ~ '+AL.dot(AL.pd(z))+': 토·일·공휴일 빼고 '+n+'일 → 일수 칸에 넣었습니다',6000)};
+  const fromN=()=>{const a=normDate(D.value),n=+String(dHalf(N.value)).replace(/[^0-9.]/g,'');if(!a||!(n>0)||n>100)return;const k=kd();if(k>0&&k<1)return;
+    const z=useEndOf(a,n);E.value=z?AL.dot(AL.pd(z)):'';show(z?'← 일수 '+n2(n)+'일로 끝 날짜를 맞춤':'')};
+  E.addEventListener('change',fromEnd);E.addEventListener('keydown',ev=>{if(ev.key==='Enter')fromEnd()});
+  N.addEventListener('input',fromN);N.addEventListener('change',fromN);
+  D.addEventListener('change',()=>{const a=normDate(D.value);if(a)D.value=AL.dot(AL.pd(a));if(String(E.value).trim())fromEnd();else if(+N.value>1)fromN()})}
 function useCell(e,td,draw){const c=td.dataset.ic,id=td.dataset.iu,u=(e.uses||[]).find(x=>x.id===id);if(!u)return;
   const tr=td.closest('tr');if(tr)tr.draggable=false;let done=false;const back=()=>{if(done)return;done=true;draw()};
   const stop=el=>['click','mousedown','dblclick','dragstart','keyup'].forEach(k=>el.addEventListener(k,ev=>ev.stopPropagation()));
@@ -2397,6 +2413,7 @@ function useCell(e,td,draw){const c=td.dataset.ic,id=td.dataset.iu,u=(e.uses||[]
   if(c==='d'){const s0=AL.dot(AL.pd(u.d)),e0=u.to&&u.to>u.d?AL.dot(AL.pd(u.to)):'';
     td.innerHTML='<span style="white-space:nowrap"><input class="uIn" data-w="s" value="'+esc(s0)+'" inputmode="numeric" style="width:112px"> ~ <input class="uIn" data-w="e" value="'+esc(e0)+'" placeholder="하루면 비움" inputmode="numeric" style="width:112px"></span><div class="note" style="margin:2px 0 0;white-space:normal">시작 ~ 끝 날짜 · 하루면 끝은 비움 · 엔터 저장 · Esc 취소</div>';
     const S=td.querySelector('[data-w="s"]'),E=td.querySelector('[data-w="e"]');stop(S);stop(E);
+    /* 0.279 끝 날짜를 치는 대로 몇 일이 되는지 보여 줌 (저장하면 일수 칸도 이 값으로 바뀜) */{const nn=td.querySelector('.note');const lv=()=>{const a=normDate(S.value),zr=String(E.value).trim(),z=a&&zr?(normDate(zr)||useEndDate(a,zr)):'';if(a&&z&&z>a)nn.textContent='→ 일수 '+useSpanN(a,z)+'일로 바뀜 (토·일·공휴일 뺌) · 엔터 저장 · Esc 취소';else nn.textContent='시작 ~ 끝 날짜 · 하루면 끝은 비움 · 엔터 저장 · Esc 취소'};E.addEventListener('input',lv);S.addEventListener('input',lv);lv()}
     const save=()=>{if(done)return;const a=String(S.value).trim(),z=String(E.value).trim();if(!a||(a===s0&&z===e0)){back();return}done=true;useSetRange(e,u,a,z,draw)};
     [S,E].forEach(x=>{x.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();save()}else if(ev.key==='Escape'){ev.preventDefault();back()}});x.addEventListener('blur',()=>setTimeout(()=>{if(!td.contains(document.activeElement))save()},0))});
     S.focus();try{S.select()}catch(x){}return}
@@ -2473,9 +2490,8 @@ function useEdit(e,id,draw){const W=$('#uses');if(!W)return;const old=W.querySel
   r.addEventListener('click',ev=>ev.stopPropagation());
   r.querySelectorAll('[data-uep]').forEach(b=>b.onclick=()=>pickDate(q('#'+b.dataset.uep)));
   const sa=el=>{const go=()=>{try{el.select()}catch(x){}};el.addEventListener('focus',()=>{go();setTimeout(go,0);setTimeout(go,60)});el.addEventListener('mouseup',ev=>{if(el._sa){ev.preventDefault();el._sa=false}});el.addEventListener('mousedown',()=>{if(document.activeElement!==el)el._sa=true})};sa(q('#ueN'));
-  const wk=()=>{const a=normDate(q('#ueD').value),z=normDate(q('#ueE').value);if(!a||!z||z<a)return;let n=0;for(let d=AL.pd(a);d<=AL.pd(z);d=new Date(d.getTime()+86400000)){const w=d.getUTCDay();if(w&&w<6)n++}q('#ueN').value=n};
-  q('#ueE').addEventListener('change',wk);q('#ueD').addEventListener('change',()=>{if(q('#ueE').value)wk()});
-  q('#ueK').onchange=()=>{if(!normDate(q('#ueE').value))q('#ueN').value=AL.kindOf(q('#ueK').value.split('|')[0]).days};
+  /* 0.279 끝 날짜 ↔ 일수 두 방향 */useLink(q('#ueD'),q('#ueE'),q('#ueN'),q('#ueK'),false);
+  q('#ueK').addEventListener('change',()=>{if(!normDate(q('#ueE').value))q('#ueN').value=AL.kindOf(q('#ueK').value.split('|')[0]).days});
   q('#ueNo').onclick=()=>r.remove();
   q('#ueOk').onclick=()=>{const d=normDate(q('#ueD').value),ed=normDate(q('#ueE').value),n=+String(q('#ueN').value).trim();
     if(!d){toast('사용 날짜를 2025.03.05 처럼 넣어 주세요');q('#ueD').focus();return}if(q('#ueE').value.trim()&&!ed){toast('끝 날짜를 2025.03.05 처럼 넣거나 비워 주세요');return}if(!(n>0)){toast('일수를 넣어 주세요 (반차 0.5)');q('#ueN').focus();return}
