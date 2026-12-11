@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.268</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.269</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -218,15 +218,15 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="impIn" accept=".xlsx,.xls,.xlsm,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" multiple style="display:none">
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.odt,.rtf,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,.jpg,.jpeg,.jfif,.png,.heic,.heif,.tif,.tiff,.webp,.bmp,.gif,.avif,.psd,.psb,.ai,.eps,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
-<input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=267"></script>
+<input type="date" id="dPick" tabindex="-1" aria-hidden="true" style="position:fixed;left:4px;top:4px;width:40px;height:2px;opacity:0;pointer-events:none;border:0;padding:0">
+<script src="calc.js?v=269"></script>
 <script src="scpick.js?v=253"></script>
 <script src="sync_cfg.js?v=253"></script>
 <script src="sync.js?v=253"></script>
 <script src="lawcheck.js?v=253"></script>
 <script>
 'use strict';
-const VER='0.268',ICON_V='1';
+const VER='0.269',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -486,12 +486,21 @@ function calcBoth(e){const c=comp(e.cid)||{};const fm=+(e._fyM||c.fyM)||1;const 
   if(!h.err&&!f.err){if(h.leave){best=(h.pay||0)>=(f.pay||0)?'h':'f';pay=Math.max(h.pay||0,f.pay||0)}else best=h.live>f.live?'h':f.live>h.live?'f':main}
   return {h,f,fm,main,best,pay,r:main==='f'?f:h}}
 const BN={h:'입사일 기준',f:'회계연도 기준'};
-function normDate(s){s=String(s||'').trim().replace(/\s/g,'');if(!s)return '';let m=s.match(/^(\d{4})(\d{2})(\d{2})$/);
-  if(!m){m=s.match(/^(\d{2})(\d{2})(\d{2})$/);if(m)m=[0,'20'+m[1],m[2],m[3]]}
-  if(!m)m=s.match(/^(\d{4})[.\-\/년](\d{1,2})[.\-\/월](\d{1,2})일?\.?$/);
-  if(!m){m=s.match(/^(\d{2})[.\-\/](\d{1,2})[.\-\/](\d{1,2})$/);if(m)m=[0,'20'+m[1],m[2],m[3]]}
-  if(!m)return null;const d=AL.pd(m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'));
-  if(!d||d.getUTCMonth()+1!==+m[2])return null;return AL.fd(d)}
+/* 0.269 관리자 지시: 날짜는 2025-0926, 2025-926, 2025.09.26, 2025.9.26, 20250926, 2025926, 250926, 25.9.26, 2025년 9월 26일 어느 모양으로 넣어도 같은 날. 넓은 글자(２０２５)도 보통 숫자로 읽음 */
+function dHalf(s){return String(s==null?'':s).replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[　。]/g,c=>c==='。'?'.':' ')}
+function normDate(s){s=dHalf(s).trim().replace(/\s+/g,'');if(!s)return '';s=s.replace(/일$/,'').replace(/\.$/,'').replace(/[년월]/g,'.').replace(/[\/,·]/g,'.').replace(/-/g,'.');
+  const ok=(y,mo,d)=>{if(!(mo>=1&&mo<=12&&d>=1&&d<=31))return null;const x=AL.pd(y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0'));if(!x||x.getUTCMonth()+1!==mo)return null;return AL.fd(x)};
+  const md=(y,t)=>{/* 월일 붙여 쓴 것: 4자리 MMDD, 3자리 MDD(926) 또는 MMD(112 → 11.2는 1.12로 먼저 봄), 2자리 MD */
+    if(t.length===4)return ok(y,+t.slice(0,2),+t.slice(2));if(t.length===3)return ok(y,+t[0],+t.slice(1))||ok(y,+t.slice(0,2),+t[2]);if(t.length===2)return ok(y,+t[0],+t[1]);return null};
+  let m;
+  if((m=s.match(/^(\d{4})\.?(\d{1,2})\.(\d{1,2})$/)))return ok(+m[1],+m[2],+m[3]);
+  if((m=s.match(/^(\d{2})\.(\d{1,2})\.(\d{1,2})$/)))return ok(2000+ +m[1],+m[2],+m[3]);
+  if((m=s.match(/^(\d{4})\.(\d{2,4})$/)))return md(+m[1],m[2]);
+  if((m=s.match(/^(\d{2})\.(\d{3,4})$/)))return md(2000+ +m[1],m[2]);
+  if((m=s.match(/^(\d{8})$/)))return ok(+s.slice(0,4),+s.slice(4,6),+s.slice(6));
+  if((m=s.match(/^(\d{7})$/)))return md(+s.slice(0,4),s.slice(4));
+  if((m=s.match(/^(\d{6})$/)))return ok(2000+ +s.slice(0,2),+s.slice(2,4),+s.slice(4));
+  return null}
 function maskRrn(r){r=String(r||'').replace(/[^0-9]/g,'');if(!r)return '';if(r.length<=6)return r;return r.slice(0,6)+'-'+r.slice(6,7)+'******'}
 function fmtRrn(r){r=String(r||'').replace(/[^0-9]/g,'');return r.length>6?r.slice(0,6)+'-'+r.slice(6,13):r}
 
@@ -1384,7 +1393,9 @@ function drawRes(t){const r=calcE(t),el=$('#res');if(!el)return;if(r.err){el.inn
    (out?'<div>퇴사 때 남은 연차유급휴가 ('+esc(BN[B.main])+'): <b>'+n2(r.pay)+'일</b> · 정산은 유리한 쪽 <b>'+n2(B.pay!=null?B.pay:r.pay)+'일</b></div>':'')+
    '<div>연차유급휴가 정산: <b>'+(t.settled?'끝냄 ('+AL.dot(AL.pd(t.settled))+')':'남아 있음')+'</b></div>'+
   '</div></div>'+cmp;PAY.wire(()=>drawRes(t))}
+/* 0.269 달력이 화면 왼쪽 밖에 떠서 끄트머리만 보이던 것: 숨은 날짜 칸을 화면 밖(-200px)에 두었기 때문. 이제 누른 날짜 칸 바로 밑에 두고 달력을 엶 (화면 안쪽으로 맞춤) */
 function pickDate(inp){if(!inp)return;const p=$('#dPick');const v=normDate(inp.value);p.value=v||today();
+  {const r=inp.getBoundingClientRect(),W=innerWidth,H=innerHeight;const x=Math.max(4,Math.min(r.left,W-300)),y=Math.max(4,Math.min(r.bottom,H-40));p.style.cssText='position:fixed;left:'+x+'px;top:'+y+'px;width:'+Math.max(40,Math.min(r.width,W-x-4))+'px;height:2px;opacity:0;pointer-events:none;z-index:99998;border:0;padding:0;margin:0'}
   p.onchange=()=>{inp.value=AL.dot(AL.pd(p.value));inp.dispatchEvent(new Event('change'));inp.dispatchEvent(new Event('input'))};
   try{p.showPicker()}catch(e){p.focus();p.click()}}
 

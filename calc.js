@@ -265,6 +265,15 @@ function rate(key){const K='al_rate_'+key,now=Date.now();let o={};try{o=JSON.par
   if((o.bot||0)>now)return o.bot-now;const t=(o.t||[]).filter(x=>now-x<60000);t.push(now);o.t=t.slice(-100);
   const sec=t.filter(x=>now-x<1000).length;if(sec>=5||t.length>=30){o.bot=now+3600000;o.t=[]}
   try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}return (o.bot||0)>now?o.bot-now:0}
-const api={rate,ctDate,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
+/* 0.269 모든 입력 칸(이름·메모·날짜·일수·전화 등): 한글 입력기 전각 모드로 친 넓은 글자(ｅｑｍ ２０２５)를 보통 글자로 바꿈.
+   입력기가 글자를 조합하는 동안에는 건드리지 않음 (두 번씩 들어가지 않게). 비밀번호 칸은 따로(PWS) 처리 */
+function fwHalf(v){return String(v==null?'':v).replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/　/g,' ')}
+if(typeof document!=='undefined'&&!document.__fwOn){document.__fwOn=1;const RX=/[！-～　]/;
+  const want=t=>t&&(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&/^(text|search|tel|email|url|number|)$/.test(t.getAttribute('type')||'')))&&!(t.classList&&t.classList.contains('pws'))&&!(t.dataset&&t.dataset.pwsN);
+  const fix=t=>{const o=t.value;if(!RX.test(o))return;const p=t.selectionStart,n=fwHalf(o);t.value=n;try{if(p!=null)t.setSelectionRange(p,p)}catch(e){}};
+  document.addEventListener('compositionstart',ev=>{if(want(ev.target))ev.target._fwc=true},true);
+  document.addEventListener('compositionend',ev=>{const t=ev.target;if(!want(t))return;t._fwc=false;setTimeout(()=>{if(!t._fwc){fix(t);t.dispatchEvent(new Event('input',{bubbles:true}))}},0)},true);
+  document.addEventListener('input',ev=>{const t=ev.target;if(!want(t)||ev.isComposing||t._fwc)return;fix(t)},true)}
+const api={rate,fwHalf,ctDate,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;
 })(this);
