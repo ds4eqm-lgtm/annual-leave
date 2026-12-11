@@ -99,7 +99,12 @@ function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Da
   const st=pd(e.settled);G.forEach(g=>{g.settled=!!(st&&g.at<st&&g.ok)});
   const grants=G.filter(g=>g.ok&&g.days>0&&!g.settled);
   /* 사용 내역: 날짜 순, 먼저 사라질 연차유급휴가부터 */
-  const uses=(e.uses||[]).map((u,i)=>Object.assign({i},u,{dd:pd(u.d),cut:kindOf(u.kind).cut,days:+u.days||0})).filter(u=>u.dd&&!(st&&u.dd<st)).sort((a,b)=>a.dd-b.dd||a.i-b.i);
+  /* 0.274 줄마다 [연차유급휴가에서] 뺌·따로 셈·더함: u.cut(0·1)이 있으면 종류보다 먼저 따르고, u.add=1 이면 그 날짜에 연차유급휴가를 그 일수만큼 더함 (그때 쓰고 있는 연차유급휴가와 같은 날 사라짐) */
+  const uses0=(e.uses||[]).map((u,i)=>Object.assign({i},u,{dd:pd(u.d),cut:u.add?false:(u.cut!=null?!!u.cut:kindOf(u.kind).cut),days:+u.days||0})).filter(u=>u.dd&&!(st&&u.dd<st)).sort((a,b)=>a.dd-b.dd||a.i-b.i);
+  const uses=uses0.filter(u=>!u.add);
+  uses0.filter(u=>u.add&&u.days>0).forEach(u=>{const b=G.filter(g=>g.ok&&g.type!=='더함'&&g.at<=u.dd&&g.exp>=u.dd).sort((a,c)=>c.exp-a.exp)[0];
+    const g={type:'더함',add:1,label:'더함 '+dot(u.dd),at:u.dd,from:u.dd,to:u.dd,days:u.days,exp:b?b.exp:addD(addMonths(u.dd,12),-1),ok:true,got:u.dd<=today,soon:u.dd>today,settled:false,usedHere:0,why:'연차유급휴가에 더함'+(u.memo?' · '+u.memo:''),p1:null,p2:null};
+    g.left=g.got?g.days:0;G.push(g);grants.push(g)});
   let ahead=0;const cutUses=[];let other=0;const otherBy={};
   const ev=[];grants.forEach(g=>{if(g.got)ev.push({t:g.at,g})});uses.forEach(u=>ev.push({t:u.dd,u}));
   ev.sort((a,b)=>a.t-b.t||(a.g?-1:1));
