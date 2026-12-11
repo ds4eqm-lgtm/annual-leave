@@ -72,7 +72,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.282</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.283</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -118,7 +118,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
     <div class="note">신청시 연차유급휴가사용일 누적하여 기입 / 연차유급휴가발생시 백색 칸으로 변경 / 월요일 휴무 사용시 노랑색 칸으로 변경(1년 1회). 이 표는 [🖨 출력해서 직접 서명하기]를 누르면 관리자 기록대로 채워져 나옵니다.</div>
     <div class="note" style="color:#8b1a10;font-weight:700">휴일 뒤 첫 영업일(대체공휴일 포함)은 관리자 승인이 필요합니다. 월요일은 1년에 한 번만 쉴 수 있고, 그 이상은 관리자 허가가 필요합니다. 사용한 월요일은 노란색으로 표시됩니다.</div>
     <div class="note" style="color:#1e6e5a;font-weight:700">근속연차유급휴가: 3년 이상 근속하면 2년마다 1일씩 늘어나며, 기본 연차유급휴가 15일을 합쳐 최대 25일 한도로 줍니다 (근로기준법 제60조 4항).</div>
-    <div id="ytBox" class="ytb" data-tip="3. 연차유급휴가일자 표입니다. 관리자 기록대로 채워져 있고, 지금 신청하는 날도 함께 들어갑니다.&#10;노란 칸은 월요일에 쉰 날입니다. 월요일은 1년에 한 번만 쉴 수 있습니다."></div>
+    <div id="ytBox" class="ytb" data-tip="3. 연차유급휴가일자 표입니다. 이미 쉰 날은 관리자 기록에서 저절로 채워지고, 지금 신청하는 날도 함께 들어갑니다.&#10;잔여 연차유급휴가 = 이번 신청까지 빼고 남은 날 / 올해 받은 날 (기본·근속 따로 셈).&#10;이미 쉰 날은 직원이 고칠 수 없습니다. 틀렸으면 아래 [✏ 지난 날짜가 틀렸어요]로 관리자에게 알립니다.&#10;노란 칸은 월요일에 쉰 날입니다. 월요일은 1년에 한 번만 쉴 수 있습니다."></div><div id="ytFixRow" style="margin:4px 0 8px"><span class="note" style="font-size:13px">이미 쉰 날과 잔여 일수는 관리자 기록에서 저절로 채워지며 직원은 고칠 수 없습니다.</span> <button type="button" class="btn sm gray" id="ytFix" data-tip="[✏ 지난 날짜가 틀렸어요] 3. 연차유급휴가일자 표의 이미 쉰 날이나 잔여 일수가 틀렸으면, 무엇이 틀렸는지 적어 관리자에게 카톡·문자로 알립니다. 관리자가 기록을 고치면 다음 신청서부터 맞게 나옵니다.">✏ 지난 날짜가 틀렸어요 (관리자에게 알리기)</button></div>
     <div class="lfEnd" data-tip="신청 문구입니다. 인쇄하면 이 아래에 신청 날짜와 신청인 이름, 서명 칸이 나옵니다.">위와 같이 연차유급휴가를 신청하오니 허가하여 주시기 바랍니다.</div>
     <div class="lfTo" id="fTo" data-tip="신청서를 받는 회사입니다. 소속 회사의 정식 이름으로 저절로 나옵니다 (오늘까세, 주식회사 새로고침, 현대상사 인더스트리 주식회사)."></div>
     <div id="gateMsg" style="display:none;background:#fff3cd;border:2px solid #e0a800;border-radius:8px;padding:8px;font-weight:700;margin:8px 0"></div>
@@ -161,7 +161,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 <script src="calc.js?v=274"></script>
 <script src="scpick.js?v=253"></script>
 <script>
-const VER='0.282',ICON_V='1';
+const VER='0.283',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -249,7 +249,7 @@ function pwSay(m,bad){const s=$('#pwSay');if(s){s.textContent=m;s.style.color=ba
 function pwDraw(){const R0=$('#fRrn');if(!R0||!KEY)return;const L=R0.closest('label');R0.style.display='none';let w=$('#rrnBox');if(!w){w=document.createElement('span');w.id='rrnBox';w.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0';R0.after(w)}
   const lab=L.querySelector('span');if(lab&&!/비밀번호/.test(lab.textContent))lab.innerHTML='<span class="rq">*</span>본인 비밀번호';
   L.dataset.tip='본인 확인입니다. 이 신청서는 본인이 정한 비밀번호로 엽니다 (주민등록번호를 넣지 않습니다).&#10;처음에는 비밀번호를 두 번 넣어 정하고, 다음부터는 한 번 넣으면 열립니다.&#10;잊었으면 [🔑 비밀번호 모름]을 누르세요. 관리자는 비밀번호와 상관없이 기록을 봅니다.';
-  const y=$('#ytBox');if(y)y.style.display='none';
+  const y=$('#ytBox');if(y)y.style.display='none';{const fr=$('#ytFixRow');if(fr)fr.style.display='none'}
   try{const a=+lsG('ap_admpv')||0;if(a&&Date.now()-a<180000){try{localStorage.removeItem('ap_admpv')}catch(e){}pwOpen();const s=$('#rrnBox');if(s)s.insertAdjacentHTML('beforeend','<span class="tag">관리자 미리 보기 (비밀번호 없이)</span>');return}}catch(e){}
   const m=pwMode();const ip='type="password" autocomplete="new-password" style="flex:1;min-width:130px"';
   w.innerHTML=(m==='new'?'<input id="pw1" '+ip+' placeholder="새 비밀번호 (4자 이상)"><input id="pw2" '+ip+' placeholder="한 번 더"><button type="button" class="btn sm" id="pwGo">정하기</button>':'<input id="pw1" '+ip+' placeholder="내 비밀번호"><button type="button" class="btn sm" id="pwGo">열기</button><button type="button" class="btn sm gray" id="pwLost">🔑 비밀번호 모름</button>')+'<div id="pwSay" class="note" style="width:100%;margin:2px 0 0">'+(m==='new'?(RS.pr?'관리자가 비밀번호를 새로 정하게 했습니다. 새 비밀번호를 두 번 넣어 주세요.':'처음 여셨습니다. 내 신청서를 여는 비밀번호를 두 번 넣어 정해 주세요. 관리자에게는 비밀번호가 아니라 알아볼 수 없는 지문만 갑니다.'):'내 비밀번호를 넣고 [열기]를 누르세요.')+'</div>';
@@ -266,6 +266,7 @@ function pwLost(){const nm=$('#fN').value||KEY.n||'';const txt='[연차유급휴
   d.innerHTML='<b>🔑 비밀번호를 잊으셨나요?</b><br>비밀번호는 관리자도 알 수 없게 지문으로만 남아 있어 찾아 드릴 수는 없고, <b>새로 정할 수 있습니다.</b><br>① 아래 단추로 관리자에게 부탁을 보냅니다.<br>② 관리자가 [🔑 비밀번호 새로]를 눌러 <b>본인 모바일 폰 번호로 문자(또는 카톡)</b>를 보냅니다.<br>③ 받은 주소를 열면 새 비밀번호를 두 번 넣어 정합니다. 본인 번호로 받은 주소만 쓸 수 있어 그것이 본인 확인이 됩니다.<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn sm" style="background:#fee500;color:#191919" data-pl="kakao">카톡으로 부탁</button><button type="button" class="btn sm org" data-pl="sms">문자로 부탁</button><button type="button" class="btn sm gray" data-pl="other">다른 앱 (메일 등)</button><button type="button" class="btn sm gray" data-pl="copy">글 복사</button></div>';
   $('#rrnBox').after(d);d.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>sendText(txt,b.dataset.pl,'비밀번호 새로 정하기 부탁'))}
 if(KEY)try{pwDraw()}catch(e){}
+{const b=document.getElementById('ytFix');if(b)b.onclick=ytFix}
 const SEQ=['fN','fRrn','fDp','fP','fHd','fT','fK','fF','fE','fD','fR','fM']; /* 0.100 구분을 먼저 고를 수 있게 (회사 지정 연차유급휴가는 회사 쉬는 날도 됨) */
 const NEED={fN:v=>v.trim().length>=2||'성명을 적어 주세요',fRrn:v=>KEY?(PW.ok||'본인 비밀번호를 넣어 [열기]를 눌러 주세요 (처음이면 두 번 넣어 정하기)'):(AL.rrnBad(v)?'주민등록번호가 이상합니다: '+AL.rrnBad(v)+'. 다시 확인해 주세요':/^\d{6}-?[1-8]\d{6}$/.test(v.replace(/\s/g,''))?(RS.rh&&rrnH(v)!==RS.rh?'주민등록번호가 관리자 기록과 다릅니다. 본인 주민등록번호를 다시 확인해 주세요':true):false)||'주민등록번호 13자리를 적어 주세요 (예: 900101-1234567). 고용노동부 노무 처리에 참고 자료가 됩니다',fDp:v=>!!v.trim()||'부서명을 적어 주세요 (예: 영업부, 기획부)',
   fHd:v=>/^\d{4}-\d{2}-\d{2}$/.test(v)||'입사일자를 넣어 주세요',fT:v=>v.replace(/\D/g,'').length>=9||'연차유급휴가 중 연락처를 적어 주세요 (사용촉진 통보도 이 번호로 갑니다)',fF:v=>!v?'연차유급휴가 시작일을 넣어 주세요':(offIn(v,v).length?'시작일 '+offIn(v,v)[0]+'은(는) 쉬는 날입니다. 일하는 날로 다시 골라 주세요':true),fE:v=>!(v&&v>=$('#fF').value)?'연차유급휴가 끝나는 날을 넣어 주세요':(()=>{const L=offIn($('#fF').value,v);return L.length?'신청 기간에 쉬는 날이 들어 있습니다: '+L.join(', ')+'. 쉬는 날은 빼고 일하는 날만 골라 주세요 (쉬는 날 앞뒤로 나눠 따로 신청)':true})()};
@@ -278,7 +279,13 @@ let gateMsg='';function gate(){let bad=-1;for(let i=0;i<SEQ.length;i++){const id
   ['bPrint','bKakao','bSms','bFlow','bOther','bCopy'].forEach(b=>{const x=$('#'+b);if(x)x.disabled=bad>=0});
   const g=$('#gateMsg');if(g){g.style.display=bad>=0?'block':'none';g.textContent=bad>=0?'★ '+gateMsg+' (이 칸을 채워야 다음 칸으로 넘어갑니다)':''}return bad<0}
 function totShow(){const f=$('#fF').value,t=$('#fE').value;if(!f){$('#fTot').textContent='';return}const n=AL.calDays(f,t);const d=+$('#fD').value||0;$('#fTot').textContent='(총 '+n+'일간'+(d&&d!==n?', 연차유급휴가 '+d+'일':'')+')'}
-function ytShow(){const el=$('#ytBox');if(!el)return;const h=AL.formHtml(req(),ytInfo());const m=h.match(/<table class="y">[\s\S]*?<\/table>/);el.innerHTML=m?m[0].replace('class="y"','class="yt"').replace(/class="c (\w)"/g,'class="$1"'):''}
+/* 0.283 관리자 지시: 이미 쉰 날은 직원이 고치지 못하고, 틀렸으면 관리자에게 알림 */
+function ytFix(){let d=$('#ytFixBox');if(d){d.remove();return}const nm=$('#fN').value||KEY.n||'';
+  d=document.createElement('div');d.id='ytFixBox';d.style.cssText='background:#fff4e5;border:2px solid #e67e22;border-radius:8px;padding:10px;margin:6px 0;font-size:15px;line-height:1.6';
+  d.innerHTML='<b>✏ 지난 날짜가 틀렸어요</b><br>무엇이 틀렸는지 적어 관리자에게 보냅니다. (예: 8/14는 쉬지 않았습니다, 7/29는 반차였습니다)<textarea id="ytFixT" rows="3" style="width:100%;box-sizing:border-box;font-size:15px;margin:6px 0"></textarea><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn sm" style="background:#fee500;color:#191919" data-yf="kakao">카톡으로 알리기</button><button type="button" class="btn sm org" data-yf="sms">문자로 알리기</button><button type="button" class="btn sm gray" data-yf="other">다른 앱 (메일 등)</button><button type="button" class="btn sm gray" data-yf="copy">글 복사</button></div>';
+  $('#ytFixRow').after(d);d.querySelectorAll('[data-yf]').forEach(b=>b.onclick=()=>{const w=$('#ytFixT').value.trim();if(!w){toast('무엇이 틀렸는지 먼저 적어 주세요');$('#ytFixT').focus();return}
+    sendText('[연차유급휴가 지난 날짜 고쳐 주세요]\n'+(KEY.c||'')+' '+nm+'\n'+w+'\n\n(관리자: 연차유급휴가계산기 → '+nm+' 직원 창 → 사용 내역에서 고친 뒤, 새 신청서부터 맞게 나옵니다)',b.dataset.yf,'지난 날짜 고쳐 주세요')})}
+function ytShow(){const el=$('#ytBox');if(!el)return;{const fr=$('#ytFixRow');if(fr)fr.style.display=el.style.display==='none'?'none':''}const h=AL.formHtml(req(),ytInfo());const m=h.match(/<table class="y">[\s\S]*?<\/table>/);el.innerHTML=m?m[0].replace('class="y"','class="yt"').replace(/class="c (\w)"/g,'class="$1"'):''}
 function ytInfo(){const y=RS.yt||{};return Object.assign({},y,{R:ruleR()})}
 function req(){const v=$('#fK').value;return {rrn:$('#fRrn').value.replace(/\s/g,''),dp:$('#fDp').value.trim(),hd:$('#fHd').value,v:1,kc:KEY?KEY.k:'',id:(me.id||'')+Date.now().toString(36),c:$('#fC').value.trim(),n:$('#fN').value.trim(),p:$('#fP').value.trim(),tel:[AL.telFix($('#fT').value),txVal()].filter(Boolean).join(' / '),k:kindBase(v),am:v.split('|')[1]||'',f:$('#fF').value,t:$('#fE').value,d:+$('#fD').value||0,ht:(halfShow()||'').replace(/ \(근무 시간.*$/,'').replace(/^[^:]*: /,''),r:$('#fR').value.trim(),m:$('#fM').value.trim(),at:new Date().toISOString(),e:ED,pw:(()=>{const L=KEY&&pwLoc();return L?{h:L.h,s:L.s,n:L.n||''}:undefined})()}}
 function kindTxt(q){return AL.kLabel(q.k)+(q.am?' ('+q.am+(q.ht?', '+q.ht:'')+')':'')}
