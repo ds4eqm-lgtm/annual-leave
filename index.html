@@ -151,7 +151,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.243</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.244</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -213,14 +213,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.odt,.rtf,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,.jpg,.jpeg,.jfif,.png,.heic,.heif,.tif,.tiff,.webp,.bmp,.gif,.avif,.psd,.psb,.ai,.eps,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=243"></script>
-<script src="scpick.js?v=243"></script>
-<script src="sync_cfg.js?v=243"></script>
-<script src="sync.js?v=243"></script>
-<script src="lawcheck.js?v=243"></script>
+<script src="calc.js?v=244"></script>
+<script src="scpick.js?v=244"></script>
+<script src="sync_cfg.js?v=244"></script>
+<script src="sync.js?v=244"></script>
+<script src="lawcheck.js?v=244"></script>
 <script>
 'use strict';
-const VER='0.243',ICON_V='1';
+const VER='0.244',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1603,14 +1603,17 @@ const PV_OVER=PREV_WHY.filter(w=>w[3]).map(w=>w[0]);
 function pvIsO(id){return PV_OVER.includes(id)||/^co:/.test(id)}
 function pvKeep(id){const w=PREV_WHY.find(x=>x[0]===id);return !!(w&&w[4]==='k')}
 /* 0.236 넘침·남음이 어떻게 나왔는지 풀이: 입사일부터 기준일 전까지 생긴 날·사용한 날·기한 지나 사라진 날·앞당겨 사용한 날 */
-function prevBreak(e,cut){try{const lv=e.leave&&e.leave<cut?e.leave:AL.addDay(cut,-1);const r=AL.calc(Object.assign({},e,{settled:'',leave:lv,uses:(e.uses||[]).filter(u=>u.d&&u.d<cut)}),Object.assign(opt(),basisOf(e)));return r}catch(x){return null}}
-function prevOver(e,cut){try{const lv=e.leave&&e.leave<cut?e.leave:AL.addDay(cut,-1);const r=AL.calc(Object.assign({},e,{settled:'',leave:lv,uses:(e.uses||[]).filter(u=>u.d&&u.d<cut)}),Object.assign(opt(),basisOf(e)));return Math.round((r.ahead||0)*100)/100}catch(x){return 0}}
+function prevBreak(e,cut){try{const lv=e.leave&&e.leave<cut?e.leave:AL.addDay(cut,-1);const r=AL.calc(Object.assign({},e,{settled:(e.settled&&e.settled<cut?e.settled:''),leave:lv,uses:(e.uses||[]).filter(u=>u.d&&u.d<cut)}),Object.assign(opt(),basisOf(e)));return r}catch(x){return null}}
+function prevOver(e,cut){try{if(e.settled&&e.settled>=cut)return 0;const lv=e.leave&&e.leave<cut?e.leave:AL.addDay(cut,-1);const r=AL.calc(Object.assign({},e,{settled:(e.settled&&e.settled<cut?e.settled:''),leave:lv,uses:(e.uses||[]).filter(u=>u.d&&u.d<cut)}),Object.assign(opt(),basisOf(e)));return Math.round((r.ahead||0)*100)/100}catch(x){return 0}}
 function prevWhys(){return PREV_WHY.concat((db.set.prevWhy||[]).map(t=>['c:'+t,t,'직접 더한 까닭']),(db.set.prevWhyL||[]).map(t=>['cl:'+t,t,'직접 더한 까닭']),(db.set.prevWhyO||[]).map(t=>['co:'+t,t,'직접 더한 까닭',1]))}
 /* 0.237 묶음마다 [＋ 까닭 더하기] + 직접 더한 까닭 고치기·지우기 */
 function pvGroup(o){const R=w=>'<label style="display:flex;gap:6px;align-items:flex-start;margin:4px 0"><input type="radio" name="pvW" value="'+esc(w[0])+'"'+(w[0]==='used'?' checked':'')+' style="margin-top:4px"><span>'+esc(w[1])+' <span class="sub">— '+esc(w[2])+'</span>'+(w[5]?'<br><span style="color:#c62828;font-size:14px">⚠ '+esc(w[5])+'</span>':'')+(/^c[lo]?:/.test(w[0])?' <button type="button" class="btn gray sm" data-pve="'+esc(w[0])+'">✏ 고치기</button> <button type="button" class="btn gray sm" data-pvx="'+esc(w[0])+'">🗑 지우기</button>':'')+'</span></label>';
   const L=prevWhys().filter(w=>o?pvIsO(w[0]):!pvIsO(w[0]));const k=o?'O':'L';
   return '<div class="sub" style="margin:'+(o?'10px':'4px')+' 0 0;font-weight:700'+(o?';color:#c62828':'')+'">'+(o?'넘친 날(앞당겨 사용)이 있을 때':'남은 날이 있을 때')+' ('+L.length+'가지)</div>'+L.map(R).join('')+'<div style="margin:4px 0 0 26px"><input id="pvNew'+k+'" placeholder="'+(o?'예: 다음 달 급여에서 나눠 뺌':'예: 퇴사 정산 때 함께 지급함')+'" style="width:55%;font-size:15px"> <button type="button" class="btn sm" data-pva="'+k+'" data-tip="[＋ 까닭 더하기] 이 묶음('+(o?'넘친 날':'남은 날')+')에 처리 까닭을 직접 적어 더합니다. 더한 까닭은 다음에도 이 묶음에 남고, ✏ 고치기·🗑 지우기를 할 수 있으며 고친 기록에 남습니다.">＋ 까닭 더하기</button></div>'}
-function prevLeft(e,cut){try{const r=AL.calc(Object.assign({},e,{settled:''}),Object.assign(opt(),basisOf(e)));const c=AL.pd(cut);return Math.round(r.grants.filter(g=>g.got&&g.ok&&g.at<c).reduce((a,g)=>a+g.left,0)*100)/100}catch(x){return 0}}
+function prevLeft(e,cut){try{if(e.settled&&e.settled>=cut)return 0;const r=AL.calc(Object.assign({},e,{settled:(e.settled&&e.settled<cut?e.settled:'')}),Object.assign(opt(),basisOf(e)));const c=AL.pd(cut);return Math.round(r.grants.filter(g=>g.got&&g.ok&&g.at<c).reduce((a,g)=>a+g.left,0)*100)/100}catch(x){return 0}}
+/* 0.244 정산 마친 해 (관리자 지시): 입사한 해부터 차례로 끝냈거나(기록만 남기는 까닭 빼고) 딱 맞은 해가 이어지는 마지막 해 다음 날 = 정산 마친 날. 끝낸 차례가 뒤섞여도 맞춤. 그 전 넘침·남음은 계산과 표시에서 빠지고, 앞당겨 사용한 날이 다음 해 연차유급휴가에서 또 빠지지 않음 */
+function ybSettle(e){let c='';for(const b of yearBal(e)){if(b.cur)break;const d=(e.closeY||{})[b.Y];if(b.bal===0||(d&&!pvKeep(d.w)))c=(b.Y+1)+'-01-01';else break}return c}
+function ybFixAll(L){const F=L.filter(e=>{const c=ybSettle(e);return c&&(!e.settled||e.settled<c)});if(!F.length)return;change('해마다 끝낸 것에 맞춰 정산 마친 날 맞춤 '+F.length+'명 ('+F.map(e=>e.name).join(', ')+')',()=>F.forEach(e=>{e.settled=ybSettle(e)}))}
 /* 0.238 해마다(회계연도 1~12월) 구획: 그해 생긴 날 − 그해 사용한 날 → 다 사용함 / 넘침 / 남음, 해마다 까닭 골라 끝냄 (e.closeY[해]) */
 function yearBal(e){const out=[];try{const r=AL.calc(Object.assign({},e,{settled:''}),Object.assign(opt(),basisOf(e)));if(!r||r.err)return out;const y0=+String(e.hire).slice(0,4),y1=+(e.leave&&e.leave<today()?e.leave:today()).slice(0,4);
   for(let Y=y0;Y<=y1;Y++){const G=(r.grants||[]).filter(g=>g.got&&g.ok&&g.at&&g.at.getFullYear()===Y);const got=G.reduce((a,g)=>a+(+g.days||0),0);
@@ -1627,12 +1630,12 @@ function ybWire(e,again){const box=$('#sbox');
   box.querySelectorAll('[data-ybgo]').forEach(a=>a.onclick=ev=>{ev.preventDefault();ybGo(e,a.dataset.ybgo)});
   box.querySelectorAll('[data-ybok]').forEach(b=>b.onclick=()=>{const Y=+b.dataset.ybok;const sel=box.querySelector('[data-ybw="'+Y+'"]');const w=prevWhys().find(x=>x[0]===(sel&&sel.value));if(!w){toast('까닭을 골라 주세요');return}const B=yearBal(e).find(x=>x.Y===Y)||{};
     change(e.name+' '+Y+'년 연차유급휴가 정상 끝냄 ('+(B.bal<0?'넘침 '+n2(-B.bal):'남음 '+n2(B.bal))+'일, '+w[1]+')',()=>{e.closeY=e.closeY||{};e.closeY[Y]={w:w[0],t:w[1],bal:B.bal,at:today()};(e.closeLog=e.closeLog||[]).push({d:(Y+1)+'-01-01',w:w[0],t:Y+'년: '+w[1],left:Math.max(0,B.bal||0),over:Math.max(0,-(B.bal||0)),at:today()});
-      /* 앞 해들이 모두 끝났거나 딱 맞으면 그 다음 날까지 정산 끝 (기록만 남기는 까닭은 정산하지 않음) */if(!pvKeep(w[0])){const all=yearBal(e).filter(x=>x.Y<=Y);if(all.every(x=>x.bal===0||(e.closeY[x.Y]&&!pvKeep(e.closeY[x.Y].w)))){const c=(Y+1)+'-01-01';if(!e.settled||e.settled<c)e.settled=c}}});
+      /* 0.244 앞 해들이 모두 끝났거나 딱 맞으면 정산 마친 날을 맞춤 (끝낸 차례가 뒤섞여도) */const c=ybSettle(e);if(c&&(!e.settled||e.settled<c))e.settled=c;});
     toast('✔ '+Y+'년 끝냄 ('+w[1]+'). ↶ 되돌리기로 되돌릴 수 있습니다',8000);again()});
   box.querySelectorAll('[data-ybu]').forEach(b=>b.onclick=()=>{const Y=+b.dataset.ybu;change(e.name+' '+Y+'년 정상 끝냄 풂',()=>{if(e.closeY)delete e.closeY[Y];const c=(Y+1)+'-01-01';if(e.settled&&e.settled>=Y+'-01-01')e.settled=Object.keys(e.closeY||{}).map(Number).filter(y=>y<Y).length?Y+'-01-01':''});again()})}
 function openPrev(only){const E=esc;const y=new Date().getFullYear();let cut=y+'-01-01';
-  const L=(only?[only]:db.emps.filter(e=>(curC==='all'||e.cid===curC)&&!(e.leave&&e.leave<cut))).slice().sort((a,b)=>compRank(comp(a.cid))-compRank(comp(b.cid))||String(a.name).localeCompare(String(b.name)));
-  const draw=()=>{const rows=L.map(e=>{const done=e.settled&&e.settled>=cut,left=prevLeft(e,cut),ov=prevOver(e,cut);return '<tr'+((left>0||ov>0)&&!done?' class="hcb"':'')+'><td><input type="checkbox" data-pv="'+e.id+'"'+(done?'':' checked')+'></td><td>'+E(cName(e.cid))+'</td><td>'+E(e.name)+(only?'':'<div>'+yearBal(e).filter(b=>b.bal!==0).map(b=>'<a href="#" class="tag" data-ybe="'+e.id+'" style="margin:1px;display:inline-block;'+(b.done?'opacity:.55;':'')+'">'+b.Y+' '+(b.bal<0?'넘침 '+n2(-b.bal):'남음 '+n2(b.bal))+(b.done?' ✔':'')+'</a>').join('')+'</div>')+'</td><td>'+AL.dot(AL.pd(e.hire))+'</td><td class="num">'+(ov>0?'<b style="color:#c62828">넘침 '+n2(ov)+'일</b>'+(left>0?'<br>남음 '+n2(left)+'일':''):left>0?'남음 '+n2(left)+'일':'0일 (딱 맞음)')+(()=>{const r=prevBreak(e,cut);if(!r||r.err)return '';return '<div class="sub" style="font-size:12.5px;line-height:1.4;white-space:normal;max-width:330px">입사 '+AL.dot(AL.pd(e.hire))+' ~ '+AL.dot(AL.pd(AL.addDay(cut,-1)))+': 생긴 날 '+n2(r.got)+'일 · 사용한 날 '+n2(r.used)+'일'+(r.gone?' · 기한 지나 사라진 날 '+n2(r.gone)+'일':'')+(r.ahead?' · 그때 쓸 날이 없어 앞당겨 사용 '+n2(r.ahead)+'일':'')+'</div>'})()+'</td><td>'+(done?'정산 마침 ('+AL.dot(AL.pd(e.settled))+(e.closeLog&&e.closeLog.length?', '+E(e.closeLog[e.closeLog.length-1].t):'')+')':'')+'</td></tr>'}).join('');
+  const L=(only?[only]:db.emps.filter(e=>(curC==='all'||e.cid===curC)&&!(e.leave&&e.leave<cut))).slice().sort((a,b)=>compRank(comp(a.cid))-compRank(comp(b.cid))||String(a.name).localeCompare(String(b.name)));ybFixAll(L);
+  const draw=()=>{const rows=L.map(e=>{const done=e.settled&&e.settled>=cut,left=prevLeft(e,cut),ov=prevOver(e,cut);return '<tr'+((left>0||ov>0)&&!done?' class="hcb"':'')+'><td><input type="checkbox" data-pv="'+e.id+'"'+(done?'':' checked')+'></td><td>'+E(cName(e.cid))+'</td><td>'+E(e.name)+(only?'':'<div>'+yearBal(e).filter(b=>b.bal!==0&&!b.done&&!(e.settled&&b.Y<+e.settled.slice(0,4))).map(b=>'<a href="#" class="tag" data-ybe="'+e.id+'" style="margin:1px;display:inline-block;'+(b.done?'opacity:.55;':'')+'">'+b.Y+' '+(b.bal<0?'넘침 '+n2(-b.bal):'남음 '+n2(b.bal))+(b.done?' ✔':'')+'</a>').join('')+'</div>')+'</td><td>'+AL.dot(AL.pd(e.hire))+'</td><td class="num">'+(done?'<span style="color:#2e7d32">정산 마침</span>':ov>0?'<b style="color:#c62828">넘침 '+n2(ov)+'일</b>'+(left>0?'<br>남음 '+n2(left)+'일':''):left>0?'남음 '+n2(left)+'일':'0일 (딱 맞음)')+(()=>{const r=prevBreak(e,cut);if(!r||r.err)return '';if(e.settled&&e.settled>=cut)return '<div class="sub">'+AL.dot(AL.pd(AL.addDay(e.settled,-1)))+'까지 정산 마침 (그 전 넘침·남음은 빼고 셈)</div>';return '<div class="sub" style="font-size:12.5px;line-height:1.4;white-space:normal;max-width:330px">'+(e.settled?AL.dot(AL.pd(AL.addDay(e.settled,-1)))+'까지는 정산 마침, 그 뒤 '+AL.dot(AL.pd(e.settled)):'입사 '+AL.dot(AL.pd(e.hire)))+' ~ '+AL.dot(AL.pd(AL.addDay(cut,-1)))+': 생긴 날 '+n2(r.got)+'일 · 사용한 날 '+n2(r.used)+'일'+(r.gone?' · 기한 지나 사라진 날 '+n2(r.gone)+'일':'')+(r.ahead?' · 그때 쓸 날이 없어 앞당겨 사용 '+n2(r.ahead)+'일':'')+'</div>'})()+'</td><td>'+(done?'정산 마침 ('+AL.dot(AL.pd(e.settled))+(e.closeLog&&e.closeLog.length?', '+E(e.closeLog[e.closeLog.length-1].t):'')+')':'')+'</td></tr>'}).join('');
     setTimeout(()=>document.querySelectorAll('[data-ybe]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const x=db.emps.find(z=>z.id===a.dataset.ybe);if(x)openPrev(x)}),0);
     $('#pvT').innerHTML='<tr><th>처리</th><th>회사</th><th>이름</th><th>입사일</th><th>그 전에 남거나 넘친 날</th><th>지금</th></tr>'+rows};
   openS('<h3>📦 남거나 넘친 연차유급휴가 정상 끝냄 (까닭 고르기)'+(only?' — '+E(only.name):'')+'</h3>'+(only?ybHtml(only)+'<div class="sub" style="margin:6px 0">아래는 예전 방식(어느 날 전까지 한꺼번에)입니다.</div>':'')+
@@ -2455,6 +2458,7 @@ function dupOpen(ids){const L=ids.map(emp).filter(Boolean);if(L.length<2){render
       toast(keep.name+' 기록을 하나로 합쳤습니다 (근로계약서 원본 '+((keep.docs||[]).length)+'개, 옮긴 사용 내역 '+n+'줄). ↶ 되돌리기로 되돌릴 수 있습니다',10000);closeS();openEmp(keep.id)};
     $('#dupNo').onclick=()=>{change(L[0].name+' 동명이인으로 둠',()=>{L.forEach(e=>{e.notDup=[...new Set((e.notDup||[]).concat(L.filter(o=>o!==e).map(o=>o.id)))]})});toast('다른 사람으로 두었습니다. 이 알림은 다시 뜨지 않습니다',8000);closeS()}})}
 if(window.SY)SY.boot();
+/* 0.244 켤 때 해마다 끝낸 것에 맞춰 정산 마친 날 맞춤 (직원 화면에도 바로 반영) */setTimeout(()=>{try{ybFixAll(db.emps.filter(e=>e.closeY&&Object.keys(e.closeY).length));render()}catch(x){}},1500);
 window.ALAPP={db:()=>db,render,openEmp,calcE,openReqs,reqTake};
 </script>
 </body>
