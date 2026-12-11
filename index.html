@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.265</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.266</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -226,7 +226,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=253"></script>
 <script>
 'use strict';
-const VER='0.265',ICON_V='1';
+const VER='0.266',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1073,11 +1073,30 @@ $('#q').oninput=render;$('#hideOut').onchange=render;
 let curEmp=null;
 function openS(html,after){$('#sbox').style.maxWidth='';$('#sbox').innerHTML='<button class="btn gray sm noprint" id="sX">닫기 ✕</button>'+html;$('#sheet').classList.add('on');window._sOpenAt=Date.now();$('#sX').onclick=closeS;if(after)after();$('#sheet').scrollTop=0}
 /* 0.172 (대표님 모든 프로그램 규칙): 긴 창은 맨 아래 오른쪽에도 [닫기 ✕], 두 화면 넘게 길면 화면마다 같은 [닫기 ✕]를 오른쪽에 하나씩 더 */
+/* 0.266 (관리자 지시) 아래쪽 [닫기 ✕]는 글씨를 가리지 않는 빈 자리에 놓고, 끌어서 옮길 수 있음 (짧게 누르면 닫기, 끌면 옮기기만) */
+let sxPos={},sxKey=0;
+function sxTextRects(B){const o=B.getBoundingClientRect(),R=[];const w=document.createTreeWalker(B,NodeFilter.SHOW_TEXT,{acceptNode:n=>{if(!/\S/.test(n.nodeValue))return NodeFilter.FILTER_REJECT;const e=n.parentElement;if(!e||e.closest('.sxM,#sX'))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});
+  const rg=document.createRange();let n,k=0;while((n=w.nextNode())&&k<6000){k++;rg.selectNodeContents(n);for(const r of rg.getClientRects())if(r.width&&r.height)R.push([r.left-o.left,r.top-o.top,r.right-o.left,r.bottom-o.top])}
+  B.querySelectorAll('input,select,textarea,button:not(.sxM):not(#sX),img,canvas').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.height)R.push([r.left-o.left,r.top-o.top,r.right-o.left,r.bottom-o.top])});return R}
+function sxFree(R,x,y,w,h){const p=4;return !R.some(r=>x-p<r[2]&&x+w+p>r[0]&&y-p<r[3]&&y+h+p>r[1])}
+function sxDrag(b,i){let sx=0,sy=0,ox=0,oy=0,mv=false,on=false;
+  b.addEventListener('pointerdown',e=>{on=true;mv=false;sx=e.clientX;sy=e.clientY;ox=b.offsetLeft;oy=b.offsetTop;try{b.setPointerCapture(e.pointerId)}catch(x){}});
+  b.addEventListener('pointermove',e=>{if(!on)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!mv&&Math.hypot(dx,dy)<8)return;mv=true;e.preventDefault();b.style.right='auto';b.style.bottom='auto';b.style.left=(ox+dx)+'px';b.style.top=(oy+dy)+'px';b.style.cursor='grabbing'});
+  b.addEventListener('pointerup',()=>{if(!on)return;on=false;b.style.cursor='grab';if(mv){sxPos[i]={l:b.offsetLeft,t:b.offsetTop};b._noClick=Date.now()}});
+  b.addEventListener('click',e=>{if(b._noClick&&Date.now()-b._noClick<400){e.preventDefault();e.stopImmediatePropagation()}},true)}
 function sxMore(){const B=$('#sbox'),S=$('#sheet');if(!B||!S.classList.contains('on'))return;B.querySelectorAll('.sxM').forEach(x=>x.remove());
-  const H=S.clientHeight||innerHeight,T=B.scrollHeight;if(T<=H*1.05)return;
-  const mk=(st)=>{const b=document.createElement('button');b.className='btn gray sm noprint sxM';b.textContent='닫기 ✕';b.dataset.tip='이 창을 닫습니다 (맨 위 [닫기 ✕]와 같음).';b.style.cssText=st;b.onclick=()=>{const x=$('#sX');if(x)x.click();else closeS()};B.appendChild(b)};
-  if(T>H*2)for(let y=H;y<T-H*0.6;y+=H)mk('position:absolute;right:10px;top:'+Math.round(y)+'px;z-index:3');
-  mk('position:absolute;right:10px;bottom:10px;z-index:3');B.style.paddingBottom='56px'}
+  if(sxKey!==window._sOpenAt){sxKey=window._sOpenAt;sxPos={}}
+  const H=S.clientHeight||innerHeight,T=B.scrollHeight;if(T<=H*1.05)return;B.style.paddingBottom='56px';
+  const want=[];if(T>H*2)for(let y=H;y<T-H*0.6;y+=H)want.push(y);want.push(-1);
+  const R=sxTextRects(B),BW=B.clientWidth;const vis=Math.min(BW,S.clientWidth||BW)+(S.scrollLeft||0);
+  want.forEach((y0,i)=>{const b=document.createElement('button');b.className='btn gray sm noprint sxM';b.textContent='닫기 ✕';b.dataset.tip='이 창을 닫습니다 (맨 위 [닫기 ✕]와 같음).\n끌면 다른 자리로 옮길 수 있습니다.';
+    b.style.cssText='position:absolute;top:0;left:0;z-index:3;cursor:grab;touch-action:none;box-shadow:0 1px 4px rgba(0,0,0,.25)';b.onclick=()=>{const x=$('#sX');if(x)x.click();else closeS()};B.appendChild(b);sxDrag(b,i);
+    if(sxPos[i]){b.style.left=sxPos[i].l+'px';b.style.top=sxPos[i].t+'px';return}
+    const w=b.offsetWidth||70,h=b.offsetHeight||32,TT=B.scrollHeight;let ys=y0<0?TT-h-10:y0;const xr=Math.max(0,vis-w-10);
+    /* 글씨·칸이 없는 자리를 찾음: 아래로 조금씩, 그다음 위로, 오른쪽 끝부터 왼쪽으로 */
+    let best=null;const xs=[xr];for(let x=xr-40;x>=0;x-=40)xs.push(x);
+    outer:for(let d=0;d<=Math.min(H*0.5,600);d+=6){for(const yy of (y0<0?[ys-d]:[ys+d,ys-d])){if(yy<0||yy+h>TT)continue;for(const x of xs){if(sxFree(R,x,yy,w,h)){best=[x,yy];break outer}}}}
+    if(!best&&y0<0){const pb=parseFloat(B.style.paddingBottom)||0;B.style.paddingBottom=(pb+h+16)+'px';best=[xr,B.scrollHeight-h-10]}if(!best)best=[xr,ys];b.style.left=best[0]+'px';b.style.top=best[1]+'px'})}
 let sxTm=null;const sxSoon=()=>{clearTimeout(sxTm);sxTm=setTimeout(sxMore,250)};
 new MutationObserver(m=>{if(m.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>!(n.classList&&n.classList.contains('sxM')))))sxSoon()}).observe(document.getElementById('sbox'),{childList:true,subtree:true});
 addEventListener('resize',sxSoon);
