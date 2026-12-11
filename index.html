@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.263</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.264</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -226,7 +226,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=253"></script>
 <script>
 'use strict';
-const VER='0.263',ICON_V='1';
+const VER='0.264',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -252,15 +252,19 @@ $('#toastX').onclick=()=>{$('#toast').style.display='none'};
 const PWS={ok:(()=>{try{return CSS.supports('-webkit-text-security','disc')}catch(e){return false}})()&&!window.ALApp};
 PWS.K={'ㄱ':'r','ㄲ':'R','ㄴ':'s','ㄷ':'e','ㄸ':'E','ㄹ':'f','ㅁ':'a','ㅂ':'q','ㅃ':'Q','ㅅ':'t','ㅆ':'T','ㅇ':'d','ㅈ':'w','ㅉ':'W','ㅊ':'c','ㅋ':'z','ㅌ':'x','ㅍ':'v','ㅎ':'g','ㅏ':'k','ㅐ':'o','ㅑ':'i','ㅒ':'O','ㅓ':'j','ㅔ':'p','ㅕ':'u','ㅖ':'P','ㅗ':'h','ㅛ':'y','ㅜ':'n','ㅠ':'b','ㅡ':'m','ㅣ':'l','ㅘ':'hk','ㅙ':'ho','ㅚ':'hl','ㅝ':'nj','ㅞ':'np','ㅟ':'nl','ㅢ':'ml','ㄳ':'rt','ㄵ':'sw','ㄶ':'sg','ㄺ':'fr','ㄻ':'fa','ㄼ':'fq','ㄽ':'ft','ㄾ':'fx','ㄿ':'fv','ㅀ':'fg','ㅄ':'qt'};
 PWS.C='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',PWS.V='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',PWS.T=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
-PWS.lat=v=>String(v).replace(/[가-힣ㄱ-ㅣ]/g,ch=>{const c=ch.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){const i=c-0xAC00;return (PWS.K[PWS.C[Math.floor(i/588)]]||'')+(PWS.K[PWS.V[Math.floor(i%588/28)]]||'')+(PWS.K[PWS.T[i%28]]||'')}return PWS.K[ch]||ch});
+/* 0.264 전각(Shift+Space로 켜지는 넓은 글자 ｅｑｍ９３５)은 보통 글자로 바꿈 → 띄엄띄엄 보이거나 같은 비밀번호인데 틀리다고 나오던 것 고침 */
+PWS.half=v=>String(v).replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\u3000/g,' ');
+PWS.full=v=>String(v).replace(/[\x21-\x7E]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0));
+PWS.RX=/[가-힣ㄱ-ㅣ\uFF01-\uFF5E\u3000]/;
+PWS.lat=v=>PWS.half(v).replace(/[가-힣ㄱ-ㅣ]/g,ch=>{const c=ch.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){const i=c-0xAC00;return (PWS.K[PWS.C[Math.floor(i/588)]]||'')+(PWS.K[PWS.V[Math.floor(i%588/28)]]||'')+(PWS.K[PWS.T[i%28]]||'')}return PWS.K[ch]||ch});
 PWS.fix=el=>{if(!el||el.tagName!=='INPUT')return;el.setAttribute('autocomplete',el.getAttribute('inputmode')==='numeric'?'off':'off');el.setAttribute('data-lpignore','true');el.setAttribute('data-1p-ignore','true');el.setAttribute('data-form-type','other');el.spellcheck=false;el.setAttribute('autocapitalize','off');el.setAttribute('autocorrect','off');
   if(!el.dataset.pwsN){el.dataset.pwsN=1;el.name='x'+Math.random().toString(36).slice(2,9);
-    el.addEventListener('input',()=>{if(/[가-힣ㄱ-ㅣ]/.test(el.value)&&!el.isComposing){const p=el.selectionStart,o=el.value,n=PWS.lat(o);el.value=n;try{el.setSelectionRange(p+n.length-o.length,p+n.length-o.length)}catch(e){}}});
+    el.addEventListener('input',()=>{if(PWS.RX.test(el.value)&&!el.isComposing){const p=el.selectionStart,o=el.value,n=PWS.lat(o);el.value=n;try{el.setSelectionRange(p+n.length-o.length,p+n.length-o.length)}catch(e){}}});
     /* 브라우저가 몰래 채운 값은 지움 (사람이 친 것만 남김) */el.addEventListener('keydown',()=>{el.dataset.typed=1});[0,300,900,1800,4000].forEach(t=>setTimeout(()=>{if(!el.dataset.typed&&el.value){el.value='';PWS.say()}},t));
     /* 0.207 비밀번호 칸은 복사·잘라내기·붙여넣기·끌어 넣기·오른쪽 메뉴를 막음 (화면의 점이나 저장된 값을 옮겨 쓰지 못하게) */
     ['copy','cut','paste','drop','dragstart','contextmenu'].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();if(ev!=='dragstart')toast('보안을 위해 비밀번호 칸은 복사·붙여넣기를 할 수 없습니다. 직접 쳐 주세요',5000)}));
     el.addEventListener('animationstart',e=>{if(/onAutoFill/.test(e.animationName)&&!el.dataset.typed){setTimeout(()=>{el.value='';PWS.say()},0)}});
-    el.addEventListener('compositionend',()=>setTimeout(()=>{if(/[가-힣ㄱ-ㅣ]/.test(el.value))el.value=PWS.lat(el.value)},0));
+    el.addEventListener('compositionend',()=>setTimeout(()=>{if(PWS.RX.test(el.value))el.value=PWS.lat(el.value)},0));
     if(!PWS.ok&&!window.ALApp)PWS.mask(el)}
   if(PWS.ok&&el.type==='password'){el.type='text';el.classList.add('pws')}};
 PWS.say=()=>{if(PWS._said&&Date.now()-PWS._said<8000)return;PWS._said=Date.now();toast('브라우저가 비밀번호를 저절로 채워서 지웠습니다. 비밀번호는 직접 쳐 주세요',7000)};
@@ -331,9 +335,9 @@ PAY.need=function(){return new Promise(async done=>{if(PAY.on){done(true);return
   const tryGo=async()=>{const x=p1.value,y=p2.value;if(!x||!y){msg.textContent='두 칸 모두 넣어 주세요';return}
     if(!a){if(x.length<4){msg.textContent='4자 이상으로 정해 주세요';return}if(x!==y){msg.textContent='두 칸이 서로 다릅니다';return}
       const ad=typeof ADM!=='undefined'&&ADM.cfg();if(ad){let h='';try{h=await ADM.hash(x,ad.s)}catch(e){}if(h===ad.h){msg.textContent='관리자 비밀번호와 다르게 정해 주세요';return}}
-      const sa=ADM.b64(crypto.getRandomValues(new Uint8Array(16)));db.set.pay={s:sa,h:await ADM.hash(x,sa),n:+w.querySelector('#pyN').value,m:+w.querySelector('#pyM').value,at:new Date().toISOString()};save('급여 비밀번호 정함');toast('✔ 급여 비밀번호를 정했습니다. 급여가 나오는 곳은 이제 이 비밀번호를 넣어야 보입니다',9000);end(true);return}
-    if(PAY.lockLeft()>0)return;if(AL.rate('pay')>0){tick();return}go.disabled=true;let h='';try{h=await ADM.hash(x,a.s)}catch(e){}go.disabled=false;
-    if(x===y&&h===a.h){end(true);return}const f=PAY.failG();f.n=(f.n||0)+1;p1.value=p2.value='';
+      const sa=ADM.b64(crypto.getRandomValues(new Uint8Array(16)));db.set.pay={s:sa,h:await ADM.hash(PWS.lat(x),sa),n:+w.querySelector('#pyN').value,m:+w.querySelector('#pyM').value,at:new Date().toISOString()};save('급여 비밀번호 정함');toast('✔ 급여 비밀번호를 정했습니다. 급여가 나오는 곳은 이제 이 비밀번호를 넣어야 보입니다',9000);end(true);return}
+    if(PAY.lockLeft()>0)return;if(AL.rate('pay')>0){tick();return}go.disabled=true;const okp=PWS.lat(x)===PWS.lat(y)&&await ADM.match(x,a);go.disabled=false;
+    if(okp){end(true);return}const f=PAY.failG();f.n=(f.n||0)+1;p1.value=p2.value='';
     if(f.n>=a.n){f.n=0;f.until=Date.now()+a.m*60000;PAY.failS(f);tick()}else{PAY.failS(f);msg.textContent=(x!==y?'두 칸이 서로 다릅니다':'급여 비밀번호가 맞지 않습니다')+' ('+f.n+'/'+a.n+'번 틀림, '+a.n+'번 틀리면 '+a.m+'분 동안 막힘)';p1.focus()}};
   go.onclick=tryGo;p2.onkeydown=e=>{if(e.key==='Enter')tryGo()};p1.onkeydown=e=>{if(e.key==='Enter')p2.focus()}})};
 /* 0.185·0.186 앱·창을 1분 넘게 내려 두면 급여 잠금 + 관리자 잠금 다시 걸림 */
@@ -2426,6 +2430,8 @@ ADM.botLeft=()=>{try{return Math.max(0,((JSON.parse(localStorage.getItem('al_rat
 ADM.lockLeft=()=>{const f=ADM.failG();return Math.max(0,(f.until||0)-Date.now(),ADM.botLeft())};
 ADM.opts=(a,b,v,u)=>{let h='';for(let i=a;i<=b;i++)h+='<option value="'+i+'"'+(i===v?' selected':'')+'>'+i+u+'</option>';return h};
 /* 비밀번호 두 번 넣기 창 (잠금·연결 주소 공용). cfg={s,h,n,m}, done(true) */
+/* 0.264 예전에 전각 글자로 정한 비밀번호도 열리게: 보통 글자·전각 글자 두 가지로 맞춰 봄 */
+ADM.match=async(x,c)=>{const L=[PWS.lat(x),x,PWS.full(PWS.lat(x))];for(const v of L){let h='';try{h=await ADM.hash(v,c.s)}catch(e){}if(h===c.h)return true}return false};
 ADM.ask=function(cfg,title,note,done,full){const w=document.createElement('div');w.id=full?'admLock':'admAsk';
   w.style.cssText='position:fixed;inset:0;z-index:99999;background:'+(full?'#1f3b57':'rgba(0,0,0,.55)')+';display:flex;align-items:center;justify-content:center;visibility:visible';
   w.innerHTML='<div style="background:#fff;border-radius:14px;padding:20px;max-width:430px;width:92%;font-size:16px;line-height:1.6;box-shadow:0 8px 30px rgba(0,0,0,.35)"><h3 style="margin:0 0 8px">🔐 '+title+'</h3><div class="note" style="font-size:15px">'+note+'</div>'+
@@ -2445,9 +2451,9 @@ ADM.ask=function(cfg,title,note,done,full){const w=document.createElement('div')
   const af=w.querySelector('#amAddF');if(af)af.onclick=()=>ADM.addFinger(msg);
   const bb=w.querySelector('#amBio');if(bb){const bio=async()=>{if(ADM.lockLeft()>0)return;bb.disabled=true;const r=await ADM.bioAsk(false);bb.disabled=false;if(r.ok){ADM.failS({});clearInterval(tm);w.remove();done(true);return}if(r.m&&r.m!=='cancel')msg.textContent='지문으로 열지 못했습니다: '+r.m+' (비밀번호로 열어 주세요)'};bb.onclick=bio;setTimeout(bio,300)}
   else setTimeout(()=>!p1.disabled&&p1.focus(),50);
-  const tryGo=async()=>{if(ADM.lockLeft()>0)return;if(AL.rate('adm')>0){tick();return}const a=p1.value,b=p2.value;if(!a||!b){msg.textContent='두 칸 모두 넣어 주세요';return}
-    go.disabled=true;go.textContent='확인 중…';let h='';try{h=await ADM.hash(a,cfg.s)}catch(e){}go.textContent='🔓 들어가기';go.disabled=false;
-    if(a===b&&h===cfg.h){ADM.failS({});clearInterval(tm);w.remove();done(true);return}
+  const tryGo=async()=>{if(ADM.lockLeft()>0)return;if(AL.rate('adm')>0){tick();return}const a=PWS.lat(p1.value),b=PWS.lat(p2.value);if(!a||!b){msg.textContent='두 칸 모두 넣어 주세요';return}
+    go.disabled=true;go.textContent='확인 중…';const okp=a===b&&await ADM.match(a,cfg);go.textContent='🔓 들어가기';go.disabled=false;
+    if(okp){ADM.failS({});clearInterval(tm);w.remove();done(true);return}
     const f=ADM.failG();f.n=(f.n||0)+1;p1.value=p2.value='';
     if(f.n>=cfg.n){f.n=0;f.until=Date.now()+cfg.m*60000;ADM.failS(f);tick()}else{ADM.failS(f);msg.textContent=(a!==b?'두 칸의 비밀번호가 서로 다릅니다':'비밀번호가 맞지 않습니다')+' ('+f.n+'/'+cfg.n+'번 틀림, '+cfg.n+'번 틀리면 '+cfg.m+'분 동안 막힘)';p1.focus()}};
   go.onclick=tryGo;p2.onkeydown=e=>{if(e.key==='Enter')tryGo()};p1.onkeydown=e=>{if(e.key==='Enter')p2.focus()}};
@@ -2496,7 +2502,7 @@ function openAdm(){const a=ADM.cfg();const n=a?a.n:5,m=a?a.m:10;
    (a?'<div class="sec" style="margin-top:10px"><b style="font-size:16px">🧹 브라우저에 저장된 비밀번호 못 쓰게 하기</b><div class="note">예전에 크롬·엣지가 저장해 둔 이 프로그램 비밀번호를 엉터리 글자로 바꿔 둡니다. 누르면 브라우저가 "비밀번호를 업데이트할까요?"라고 물으니 [업데이트]를 눌러 주세요. 그러면 저장된 것으로는 열리지 않습니다.</div><div class="foot" style="margin:4px 0 0"><button type="button" class="btn" id="adJunk">🧹 저장된 비밀번호를 엉터리로 바꾸기</button></div></div>'+'<div class="sec" style="margin-top:10px"><b style="font-size:16px">📱 열 때마다 묻기</b><div class="note">Ver 0.186부터 이 기기 기억하기는 없습니다. PC·모바일 폰 모두 열 때마다 관리자 비밀번호(또는 지문)를 넣어야 열립니다.</div></div>'+'<div class="sec" style="margin-top:10px"><b style="font-size:16px">👆 이 기기에서 지문으로 열기</b><div class="note">켜 두면 이 기기에서는 비밀번호 두 번 대신 지문(또는 얼굴·Windows Hello)으로 관리자 화면이 열립니다. 지문은 기기 안에만 있고 이 프로그램으로 오지 않습니다. 관리자 비밀번호를 바꾸면 다시 켜야 합니다.</div><div style="font-size:16px;margin:4px 0">지금: <b>'+(ADM.bioOn()?'켜짐':'꺼짐')+'</b></div><div class="foot" style="margin:4px 0 0"><button type="button" class="btn gray" id="adAddF" data-tip="이 기기에 지문을 새로 등록하거나 손가락을 더합니다. 다 하면 [👆 지문으로 열기 켜기]를 누르세요.">➕ 지문 추가</button>'+(ADM.bioOn()?'<button class="btn gray" id="adBioOff">지문으로 열기 끄기</button>':'<button class="btn" id="adBioOn" style="background:#2b5fa8">👆 지문으로 열기 켜기</button>')+'</div></div>':'')+'<div class="foot" style="flex-wrap:wrap"><button class="btn" id="adGo" style="font-size:17px">💾 저장</button>'+(a?'<button class="btn gray" id="adOff">비밀번호 끄기</button>':'')+'</div></div>',
    ()=>{$('#adSee').onchange=e=>{['#adOld','#adP1','#adP2'].forEach(k=>{const x=$(k);if(x)x.type=e.target.checked?'text':'password'})};
     const need=async()=>{if(!a)return true;if(AL.rate('adm')>0){toast('너무 빠르게 여러 번 시도해 기계 접근으로 보고 60분 동안 막았습니다',9000);return false}const o=$('#adOld').value;if(!o){toast('지금 비밀번호를 넣어 주세요',6000);return false}if(ADM.lockLeft()>0){toast('비밀번호를 여러 번 틀려 잠시 막혀 있습니다',8000);return false}
-      if(await ADM.hash(o,a.s)!==a.h){const f=ADM.failG();f.n=(f.n||0)+1;if(f.n>=a.n){f.n=0;f.until=Date.now()+a.m*60000}ADM.failS(f);toast('지금 비밀번호가 맞지 않습니다',7000);return false}return true};
+      if(!(await ADM.match(o,a))){const f=ADM.failG();f.n=(f.n||0)+1;if(f.n>=a.n){f.n=0;f.until=Date.now()+a.m*60000}ADM.failS(f);toast('지금 비밀번호가 맞지 않습니다',7000);return false}return true};
     if($('#adTrOff'))$('#adTrOff').onclick=()=>{ADM.trustS(null,0);toast('이 기기를 잊었습니다. 다음에 열 때 다시 묻습니다',7000);openAdm()};
     if($('#adAddF'))$('#adAddF').onclick=()=>{ADM.addFinger(null);try{sessionStorage.removeItem('al_bioWant')}catch(e){}};
     if($('#adBioOn'))$('#adBioOn').onclick=async()=>{if(await ADM.bioEnroll())openAdm()};if($('#adBioOff'))$('#adBioOff').onclick=()=>{ADM.bioS(null);toast('이 기기에서 지문으로 열기를 껐습니다',7000);openAdm()};
@@ -2504,7 +2510,7 @@ function openAdm(){const a=ADM.cfg();const n=a?a.n:5,m=a?a.m:10;
       if(!a&&(p1.length<4)){toast('새 비밀번호를 4자 이상 넣어 주세요',6000);return}
       if(p1&&p1.length<4){toast('새 비밀번호는 4자 이상입니다',6000);return}if(p1!==p2){toast('새 비밀번호 두 칸이 서로 다릅니다',6000);return}
       if(!await need())return;let c=Object.assign({},a||{});
-      if(p1){const s=ADM.b64(crypto.getRandomValues(new Uint8Array(16)));c.s=s;c.h=await ADM.hash(p1,s)}
+      if(p1){const s=ADM.b64(crypto.getRandomValues(new Uint8Array(16)));c.s=s;c.h=await ADM.hash(PWS.lat(p1),s)}
       c.n=N;c.m=M;c.at=new Date().toISOString();db.set.adm=c;try{sessionStorage.setItem('al_unlk',c.h)}catch(e){}ADM.trustS(c.h,-1);ADM.failS({});
       save('관리자 비밀번호 '+(a?(p1?'바꿈':'잠금 횟수·시간 바꿈'):'정함')+' ('+N+'번 틀리면 '+M+'분 막힘)');closeS();toast('✔ 관리자 비밀번호를 저장했습니다. 다음에 열 때부터 두 번 넣어야 들어옵니다',9000)};
     if($('#adJunk'))$('#adJunk').onclick=()=>pwJunk(false);
