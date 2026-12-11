@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.261</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.262</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -226,7 +226,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=253"></script>
 <script>
 'use strict';
-const VER='0.261',ICON_V='1';
+const VER='0.262',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1194,7 +1194,8 @@ function openEmp(id,isNew,preset){if(!id&&!db.companies.length){toast("직원을
    '<label data-tip="여러 날을 한 번에 쓸 때 마지막 날을 넣으면, 토·일을 뺀 날 수를 일수 칸에 저절로 넣습니다. 공휴일은 일수 칸에서 직접 빼 주세요.">끝 날짜 (여러 날, 선택)<span class="dt"><input id="uE" inputmode="numeric" placeholder="하루면 비움"><button type="button" data-pick="uE">📅</button></span></label>'+
    '<label>구분<span style="display:flex;gap:4px;flex-wrap:wrap"><select id="uK">'+AL.PICK.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('')+'</select><button type="button" class="btn sm gray" id="uKAdd" data-tip="[＋ 구분 추가] 목록에 없는 연차유급휴가 구분을 더합니다.&#10;이름, 며칠로 치는지, 연차유급휴가에서 빼는지를 적으면 직원 창과 직원용 연차유급휴가신청서 목록에 함께 나옵니다.">＋ 구분 추가</button></span></label>'+
    '<label>일수<input id="uN" type="number" step="0.25" min="0" value="1" inputmode="decimal"></label>'+
-   '<label class="m">메모<input id="uM" placeholder="예: 개인 사정"></label>'+
+   '<label class="m">메모<input id="uM" placeholder="예: 달력에서 직접 넣음, 개인 사정"></label>'+
+   '<label data-tip="[넣을 자리] 이 사용을 연차유급휴가 신청 순서의 어디에 끼워 넣을지 고릅니다.&#10;예: [3번째 (2023.09.16) 다음으로 넣기]를 고르면 새 줄이 4번째가 되고, 원래 4번째부터 아래는 5번째, 6번째 …로 번째와 누적이 저절로 다시 매겨집니다. 달력의 신청 순서도 같이 바뀝니다.&#10;[연차유급휴가에서] 칸(몇 회차에서 뺐는지)은 넣지 않아도 저절로 계산됩니다.&#10;넣은 것은 고친 기록에 초까지 남고 [◀ 뒤로 되돌리기]·[앞으로 되돌리기 ▶]로 오갈 수 있습니다.">넣을 자리<select id="uPos"><option value="-1">맨 뒤에 넣기</option></select></label>'+
    '<button class="btn" id="uAdd" data-tip="이 사용을 더하고, 남은 연차유급휴가에서 저절로 뺍니다.&#10;반차 0.5 (반반차·시간차는 회사 내규상 사용하지 않음). 경조사·대체휴무는 연차유급휴가에서 빼지 않고 따로 셉니다.">더하기</button></div>'+
    '<div class="tw" id="uses"></div></div>'+(draft?'':'<div class="sec" id="rqSec"></div>')+
    (draft?'':'<div class="sec noprint" id="subSec"><h4 data-tip="휴일(주말·공휴일)에 대신 일한 날입니다. 하루 일하면 대체 휴가가 하루 생깁니다.&#10;대체 휴가를 사용한 날은 사용 내역에 [대체휴무]로 넣습니다.&#10;연차유급휴가신청서 3. 연차유급휴가일자의 [대체근무 연차유급휴가] 칸에 분기별로 저절로 들어갑니다.">대체근무 (휴일에 일한 날)</h4><div id="subL"></div><div class="foot" style="margin:6px 0 0"><input type="date" id="subD" style="padding:8px;border:1px solid var(--line);border-radius:8px"><button class="btn sm" id="subAdd">대체근무일 더하기</button></div></div>')+
@@ -1264,9 +1265,13 @@ function openEmp(id,isNew,preset){if(!id&&!db.companies.length){toast("직원을
     $('#uK').onchange=()=>{$('#uN').value=AL.kindOf($('#uK').value.split('|')[0]).days};
     $('#uAdd').onclick=()=>{const d=normDate($('#uD').value),n=+$('#uN').value;if(!d){toast('날짜를 2025.03.05 처럼 넣어 주세요');return}if(!(n>0)){toast('일수를 넣어 주세요 (반차 0.5)');return}
       const ed=normDate($('#uE').value);const kv=$('#uK').value.split('|');const u={id:uid(),d,kind:kv[0],days:n,memo:$('#uM').value.trim()};if(kv[1])u.am=kv[1];if(ed&&ed>d)u.to=ed;
-      if(draft){e.uses.push(u);draw();return}
-      change((e.name||'직원')+' 사용 더함: '+AL.dot(AL.pd(d))+' '+AL.kLabel(u.kind)+' '+n+'일',()=>{e.uses=e.uses||[];e.uses.push(u)});$('#uM').value='';$('#uE').value='';draw();
-      const r=calcE(e);toast(AL.kLabel(u.kind)+' '+n+'일 더했습니다. 남은 연차유급휴가 '+n2(r.remain)+'일'+(AL.kindOf(u.kind).cut?'':' (이 종류는 연차유급휴가에서 빼지 않음)'))};
+      const pos=+(($('#uPos')||{}).value||-1),ins=a=>{if(pos>=0&&pos<=a.length)a.splice(pos,0,u);else a.push(u)};
+      if(draft){ins(e.uses);draw();return}
+      const at=pos>=0?' → '+(pos+1)+'째 줄 자리로 끼워 넣음':'';
+      change((e.name||'직원')+' 사용 더함: '+AL.dot(AL.pd(d))+' '+AL.kLabel(u.kind)+' '+n+'일'+at,()=>{e.uses=e.uses||[];ins(e.uses)});$('#uM').value='';$('#uE').value='';USE.hl=u.id;if($('#uPos'))$('#uPos').value='-1';draw();
+      setTimeout(()=>{const tr=$('#uses')&&$('#uses').querySelector('tr.mvFl');if(tr)tr.scrollIntoView({block:'center'})},60);
+      let no=0;(e.uses||[]).some(x=>{if(AL.kindOf(x.kind).cut)no++;return x.id===u.id});
+      const r=calcE(e);toast(AL.kLabel(u.kind)+' '+n+'일 더했습니다'+(AL.kindOf(u.kind).cut?' · 연차유급휴가 신청 순서 '+no+'번째'+(pos>=0?' (아래 번째는 저절로 다시 매김)':''):'')+' · 고친 시각 '+tsK(new Date().toISOString())+'. 남은 연차유급휴가 '+n2(r.remain)+'일'+(AL.kindOf(u.kind).cut?'':' (이 종류는 연차유급휴가에서 빼지 않음)'),9000)};
     $('#bLowAdd').onclick=()=>{const r=calcE(Object.assign({},e,get()));const max=Math.max(1,(r.grants||[]).filter(g=>g.type==='년'&&g.ok).length);
       ask('출근율 80% 미만인 해','몇 년째인가요? (1 = 입사 뒤 첫 1년, 2 = 둘째 해 …, 지금까지 '+max+'해)','',v=>{const k=parseInt(v,10);if(!(k>=1&&k<=60)){toast('1부터 60까지 숫자로 넣어 주세요');openEmp(draft?null:e.id);return}
         ask(k+'년째 개근한 달 수','그 해에 개근한 달이 몇 달인가요? (0~12)','',w=>{const m=Math.max(0,Math.min(12,parseInt(w,10)||0));
@@ -1280,6 +1285,7 @@ function openEmp(id,isNew,preset){if(!id&&!db.companies.length){toast("직원을
       $('#lowY').querySelectorAll('[data-lx]').forEach(b=>b.onclick=()=>{const k=b.dataset.lx;if(draft){delete e.lowYears[k];draw();return}change(e.name+' '+k+'년째 80% 미만 표시 뺌',()=>{delete e.lowYears[k]});draw()})}
     function drawUses(t){if(!draft){const b=$('#useBigB');if(b&&!b.onclick)b.onclick=()=>useBig(!USE.big,e.id)}useBigApply();const r=calcE(t);const L=(t.uses||[]).slice();/* 0.181 적힌(넣은) 순서 그대로 */
       const ord={};let on=0,cum=0;(t.uses||[]).slice().forEach(u=>{if(AL.kindOf(u.kind).cut){on++;cum+=+u.days||0;ord[u.id]=[on,Math.round(cum*100)/100]}});
+      /* 0.262 대표님 지시: 사용 내역을 원하는 자리(N번째 다음)에 끼워 넣기 */{const ps=$('#uPos');if(ps){const keep=ps.value;ps.innerHTML='<option value="-1">맨 뒤에 넣기 ('+(L.length+1)+'째 줄)</option>'+(L.length?'<option value="0">맨 앞에 넣기 (1번째 자리로)</option>':'')+L.map((v,j)=>'<option value="'+(j+1)+'">'+esc(useLab(v,j,ord))+' 다음으로 넣기</option>').join('');if([...ps.options].some(o=>o.value===keep))ps.value=keep}}
       const by={};(r.cutUses||[]).forEach(u=>by[u.id||u.i]=u);
       /* 0.248 관리자 지시: 옛 신청서 사진으로 넣은 사용 내역만 한꺼번에 지우기 (달력·신청서로 넣은 것은 그대로) */
       const PH=L.filter(phUse);
