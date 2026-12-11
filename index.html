@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.266</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.267</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -219,14 +219,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.odt,.rtf,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,.jpg,.jpeg,.jfif,.png,.heic,.heif,.tif,.tiff,.webp,.bmp,.gif,.avif,.psd,.psb,.ai,.eps,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" style="position:fixed;left:-200px;top:0;opacity:0">
-<script src="calc.js?v=253"></script>
+<script src="calc.js?v=267"></script>
 <script src="scpick.js?v=253"></script>
 <script src="sync_cfg.js?v=253"></script>
 <script src="sync.js?v=253"></script>
 <script src="lawcheck.js?v=253"></script>
 <script>
 'use strict';
-const VER='0.266',ICON_V='1';
+const VER='0.267',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -259,12 +259,14 @@ PWS.RX=/[가-힣ㄱ-ㅣ\uFF01-\uFF5E\u3000]/;
 PWS.lat=v=>PWS.half(v).replace(/[가-힣ㄱ-ㅣ]/g,ch=>{const c=ch.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){const i=c-0xAC00;return (PWS.K[PWS.C[Math.floor(i/588)]]||'')+(PWS.K[PWS.V[Math.floor(i%588/28)]]||'')+(PWS.K[PWS.T[i%28]]||'')}return PWS.K[ch]||ch});
 PWS.fix=el=>{if(!el||el.tagName!=='INPUT')return;el.setAttribute('autocomplete',el.getAttribute('inputmode')==='numeric'?'off':'off');el.setAttribute('data-lpignore','true');el.setAttribute('data-1p-ignore','true');el.setAttribute('data-form-type','other');el.spellcheck=false;el.setAttribute('autocapitalize','off');el.setAttribute('autocorrect','off');
   if(!el.dataset.pwsN){el.dataset.pwsN=1;el.name='x'+Math.random().toString(36).slice(2,9);
-    el.addEventListener('input',()=>{if(PWS.RX.test(el.value)&&!el.isComposing){const p=el.selectionStart,o=el.value,n=PWS.lat(o);el.value=n;try{el.setSelectionRange(p+n.length-o.length,p+n.length-o.length)}catch(e){}}});
+    /* 0.267 한글 입력기가 글자를 조합하는 동안(조합 중)에는 값을 건드리지 않음. 조합 중에 바꾸면 입력기가 같은 글자를 한 번 더 넣어 두 번씩 들어갔음 */
+    el.addEventListener('compositionstart',()=>{el._comp=true;el.dataset.typed=1});el.addEventListener('beforeinput',e=>{if(e.inputType&&e.inputType!=='insertReplacementText')el.dataset.typed=1});
+    el.addEventListener('input',ev=>{if(ev.isComposing||el._comp)return;if(PWS.RX.test(el.value)){const p=el.selectionStart,o=el.value,n=PWS.lat(o);el.value=n;try{el.setSelectionRange(p+n.length-o.length,p+n.length-o.length)}catch(e){}}});
     /* 브라우저가 몰래 채운 값은 지움 (사람이 친 것만 남김) */el.addEventListener('keydown',()=>{el.dataset.typed=1});[0,300,900,1800,4000].forEach(t=>setTimeout(()=>{if(!el.dataset.typed&&el.value){el.value='';PWS.say()}},t));
     /* 0.207 비밀번호 칸은 복사·잘라내기·붙여넣기·끌어 넣기·오른쪽 메뉴를 막음 (화면의 점이나 저장된 값을 옮겨 쓰지 못하게) */
     ['copy','cut','paste','drop','dragstart','contextmenu'].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();if(ev!=='dragstart')toast('보안을 위해 비밀번호 칸은 복사·붙여넣기를 할 수 없습니다. 직접 쳐 주세요',5000)}));
     el.addEventListener('animationstart',e=>{if(/onAutoFill/.test(e.animationName)&&!el.dataset.typed){setTimeout(()=>{el.value='';PWS.say()},0)}});
-    el.addEventListener('compositionend',()=>setTimeout(()=>{if(PWS.RX.test(el.value))el.value=PWS.lat(el.value)},0));
+    el.addEventListener('compositionend',()=>{el._comp=false;setTimeout(()=>{if(el._comp||!PWS.RX.test(el.value))return;const p=el.selectionStart,o=el.value,n=PWS.lat(o);el.value=n;try{el.setSelectionRange(p+n.length-o.length,p+n.length-o.length)}catch(e){}},0)});
     if(!PWS.ok&&!window.ALApp)PWS.mask(el)}
   if(PWS.ok&&el.type==='password'){el.type='text';el.classList.add('pws')}};
 PWS.say=()=>{if(PWS._said&&Date.now()-PWS._said<8000)return;PWS._said=Date.now();toast('브라우저가 비밀번호를 저절로 채워서 지웠습니다. 비밀번호는 직접 쳐 주세요',7000)};

@@ -247,7 +247,9 @@ if(typeof document!=='undefined'&&!document.getElementById('rrnBadCss')){const s
 function telFix(v){const s=String(v==null?'':v);if(!s.trim())return '';return s.split(/\s*[\/,]\s*/).map(x=>{if(/[^\d\s\-.()+]/.test(x)||/^\+/.test(x.trim()))return x.trim();const d=x.replace(/\D/g,'');return d.length>=8&&d.length<=11?fmtTel(d):x.trim()}).filter(Boolean).join(' / ')}
 function dashAll(root,sel){(root||document).querySelectorAll(sel.tel).forEach(t=>{if(document.activeElement===t)return;const v=telFix(t.value);if(v!==t.value)t.value=v})}
 function autoDash(root,sel){root.addEventListener('focusout',ev=>{const t=ev.target;if(!t||!t.matches)return;if(t.matches(sel.rrn))setTimeout(()=>rrnBlink(t),0);if(t.matches(sel.tel)){const v=telFix(t.value);if(v!==t.value){t.value=v;t.dispatchEvent(new Event('change',{bubbles:true}))}}},true);
-  root.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.matches||!t.matches(sel.rrn+','+sel.tel))return;if(/[^\d\s\-*]/.test(t.value))return;if(/\*/.test(t.value))return;
+  /* 0.267 모바일 폰 자판·한글 입력기가 글자를 조합하는 중에는 건드리지 않음 (조합 중에 바꾸면 숫자가 두 번씩 들어감). 조합이 끝나면 하이픈 넣기 */
+  root.addEventListener('compositionend',ev=>{const t=ev.target;if(!t||!t.matches||!t.matches(sel.rrn+','+sel.tel))return;setTimeout(()=>t.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText'})),0)},true);
+  root.addEventListener('input',ev=>{const t=ev.target;if(ev.isComposing)return;if(!t||!t.matches||!t.matches(sel.rrn+','+sel.tel))return;if(/[^\d\s\-*]/.test(t.value))return;if(/\*/.test(t.value))return;
   if(t.matches(sel.rrn))rrnBlink(t);const del=(ev.inputType||'').startsWith('delete');const pos=t.selectionStart==null?t.value.length:t.selectionStart;const nd=t.value.slice(0,pos).replace(/\D/g,'').length;
   if(del&&pos>=t.value.length)return;const v=t.matches(sel.rrn)?fmtRrn(t.value):fmtTel(t.value);if(v===t.value)return;t.value=v;let i=0,c=0;while(i<v.length&&c<nd){if(/\d/.test(v[i]))c++;i++}try{t.setSelectionRange(i,i)}catch(e){}},true);
   /* 미리 채워진 값(관리자 기록·저장값)도 하이픈 넣기: 처음 + 새 칸이 생길 때 */
