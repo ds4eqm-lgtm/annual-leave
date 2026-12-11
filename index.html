@@ -102,9 +102,9 @@ td.best{background:#fff3c4;font-weight:800}th.bh{text-align:center}th.mainb{back
 .mchips{display:flex;gap:6px;flex-wrap:wrap}
 .mchips label{display:flex;align-items:center;gap:4px;background:#f4f7f6;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:14px;cursor:pointer}
 .mchips label.no{background:#fde3df;border-color:#f0b4aa}
-.addu{display:grid;grid-template-columns:1.2fr 1.2fr 1.5fr .7fr 1.5fr auto;gap:6px;align-items:end;margin-bottom:8px}
+.addu{display:grid;grid-template-columns:1.1fr 1.1fr 1.5fr .6fr 1.4fr 1.7fr auto;gap:6px;align-items:end;margin-bottom:8px}
 .addu input,.addu select{padding:9px 8px;border:1px solid var(--line);border-radius:8px;width:100%}
-.tw{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}#uses th{position:sticky;top:0;z-index:3;background:#eef3f1;box-shadow:0 2px 0 #c9d6d1}#sbox.useBig #useSec .tw{overflow:visible}#sbox.useBig #uses th{top:-16px}@media (max-width:700px){#sbox.useBig #uses table{min-width:0}}#uses .mvB{display:flex;gap:3px;margin-top:3px;flex-wrap:nowrap}#uses .mvB .btn{padding:2px 8px;min-width:30px}#uses .mvB select{max-width:150px;font-size:12px;padding:2px}#uses tr[draggable]{cursor:grab}#uses tr.mvDg{opacity:.45}#uses tr.mvOv td{border-top:3px solid #e67e22}#uses tr.mvFl td{background:#ffd9a8!important;box-shadow:inset 0 2px 0 #e67e22,inset 0 -2px 0 #e67e22}#sbox.useBig #useSec .addu{display:none}#sbox.useBig #useSec .tw{max-height:none}#sbox.useBig #uses table{font-size:18px}#sbox.useBig #uses td,#sbox.useBig #uses th{padding:9px 10px}#sbox.useBig #useSec h4{font-size:22px}@media (max-width:700px){#sbox.useBig #uses table{font-size:15px}}.tw table{min-width:760px}.tw td{white-space:nowrap}
+.tw{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}#uses th{position:sticky;top:0;z-index:3;background:#eef3f1;box-shadow:0 2px 0 #c9d6d1}#sbox.useBig #useSec .tw{overflow:visible}#sbox.useBig #uses th{top:-16px}@media (max-width:700px){#sbox.useBig #uses table{min-width:0}}#uses .mvB{display:flex;gap:3px;margin-top:3px;flex-wrap:nowrap}#uses .mvB .btn{padding:2px 8px;min-width:30px}#uses .mvB select{max-width:150px;font-size:12px;padding:2px}#uses tr[draggable]{cursor:grab}#uses tr.mvDg{opacity:.45}#uses tr.mvOv td{border-top:3px solid #e67e22}#uses tr.mvFl td{background:#ffd9a8!important;box-shadow:inset 0 2px 0 #e67e22,inset 0 -2px 0 #e67e22}/* 0.263 크게 보기에서도 넣는 줄을 표 위에 보임 */#sbox.useBig #useSec .addu{font-size:16px}#sbox.useBig #useSec .tw{max-height:none}#sbox.useBig #uses table{font-size:18px}#sbox.useBig #uses td,#sbox.useBig #uses th{padding:9px 10px}#sbox.useBig #useSec h4{font-size:22px}@media (max-width:700px){#sbox.useBig #uses table{font-size:15px}}.tw table{min-width:760px}.tw td{white-space:nowrap}
 .note{font-size:14px;color:var(--mu);line-height:1.6;margin-top:6px}
 .warn{background:#fff3cd;border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.6;margin:8px 0}
 tr.gone td{color:#999}tr.soon td{color:var(--blue)}
@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.262</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.263</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -226,7 +226,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=253"></script>
 <script>
 'use strict';
-const VER='0.262',ICON_V='1';
+const VER='0.263',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
