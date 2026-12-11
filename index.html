@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.269</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.270</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -226,7 +226,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=253"></script>
 <script>
 'use strict';
-const VER='0.269',ICON_V='1';
+const VER='0.270',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1291,12 +1291,15 @@ function openEmp(id,isNew,preset){if(!id&&!db.companies.length){toast("직원을
           change(e.name+' 회사 옮김: '+fn+' → '+tn+' ('+AL.dot(AL.pd(d))+')',()=>{e.moves=e.moves||[];e.moves.push({d,from:e.cid,to,fn,tn});e.cid=to});toast(e.name+' 님을 '+tn+'(으)로 옮겼습니다. 근속과 연차유급휴가는 그대로 이어집니다',8000);openEmp(e.id)}}}
     $('#uKAdd').onclick=()=>{const box=document.createElement('div');box.className='sec';box.style.border='2px solid #2b5fa8';
       box.innerHTML='<b>＋ 구분 추가</b><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:6px"><label>이름<input id="kxN" placeholder="예: 창립기념일 휴무" style="font-size:16px"></label><label>며칠로 셈<input id="kxD" type="number" step="0.25" min="0" value="1" style="width:80px;font-size:16px"></label><label style="font-size:15px"><input type="checkbox" id="kxC" checked> 연차유급휴가에서 뺌</label><button class="btn" id="kxGo">더하기</button></div>';
-      if($('#kxBox'))$('#kxBox').remove();box.id='kxBox';$('#uK').closest('.addu').after(box);$('#kxN').focus();
+      if($('#kxBox'))$('#kxBox').remove();box.id='kxBox';$('#uK').closest('.addu').after(box);$('#kxN').focus();{const kd=$('#kxD');if(kd)kd.addEventListener('focus',()=>setTimeout(()=>{try{kd.select()}catch(x){}},0))}
       $('#kxGo').onclick=()=>{const n=$('#kxN').value.trim(),d=+$('#kxD').value;if(!n){toast('구분 이름을 적어 주세요');return}if(!(d>=0)){toast('며칠로 칠지 숫자로 적어 주세요');return}
         if(AL.PICK.some(x=>x[0]===n)||AL.KINDS.some(x=>x.k===n)){toast('이미 있는 구분입니다');return}const row=[n,d,$('#kxC').checked?1:0];
         change('연차유급휴가 구분 더함: '+n+' '+d+'일',()=>{(db.set.kinds=db.set.kinds||[]).push(row)});AL.addKinds([row]);
         $('#uK').insertAdjacentHTML('beforeend','<option value="'+esc(n)+'">'+esc(AL.PICK[AL.PICK.length-1][1])+'</option>');$('#uK').value=n;$('#uN').value=d;box.remove();toast('구분 "'+n+'"을(를) 더했습니다. 직원용 신청서에는 다음에 보내는 주소부터 나옵니다',9000)}};
     $('#uK').onchange=()=>{$('#uN').value=AL.kindOf($('#uK').value.split('|')[0]).days};
+    /* 0.270 일수 칸: 끝 날짜를 넣고 일수 칸을 누르면 그 순간 일수가 다시 채워져 그 뒤에 덧붙던 것(1 → 112) 고침. 일수 칸에 들어가면 안의 숫자를 모두 골라 두어 새로 치면 바뀜 */
+    {const sa=el=>{if(!el)return;const go=()=>{try{el.select()}catch(x){}};el.addEventListener('focus',()=>{go();setTimeout(go,0);setTimeout(go,60)});el.addEventListener('mouseup',ev=>{if(el._sa){ev.preventDefault();el._sa=false}});el.addEventListener('mousedown',()=>{if(document.activeElement!==el)el._sa=true})};sa($('#uN'));
+     const un=$('#uN');const D=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');Object.defineProperty(un,'value',{configurable:true,get(){return D.get.call(un)},set(v){D.set.call(un,v);if(document.activeElement===un)try{un.select()}catch(x){}}})}
     $('#uAdd').onclick=()=>{const d=normDate($('#uD').value),n=+$('#uN').value;if(!d){toast('날짜를 2025.03.05 처럼 넣어 주세요');return}if(!(n>0)){toast('일수를 넣어 주세요 (반차 0.5)');return}
       const ed=normDate($('#uE').value);const kv=$('#uK').value.split('|');const u={id:uid(),d,kind:kv[0],days:n,memo:$('#uM').value.trim()};if(kv[1])u.am=kv[1];if(ed&&ed>d)u.to=ed;
       const pos=+(($('#uPos')||{}).value||-1),ins=a=>{if(pos>=0&&pos<=a.length)a.splice(pos,0,u);else a.push(u)};
