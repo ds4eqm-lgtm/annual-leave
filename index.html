@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.253</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.254</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -226,7 +226,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=253"></script>
 <script>
 'use strict';
-const VER='0.253',ICON_V='1';
+const VER='0.254',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -391,12 +391,12 @@ function snap(msg){undo.push({m:msg,t:new Date().toISOString(),s:curSnap()});if(
 function histUi(list){const used=new Set();return x=>{if(/^(↶|↷|◀|▶)/.test(x.m))return -1;for(let i=undo.length-1;i>=0;i--){if(used.has(i))continue;const u=undo[i];if(u.m===x.m&&(!u.t||Math.abs(new Date(u.t)-new Date(x.t))<120000)){used.add(i);return i}}return -1}}
 async function undoTo(i){const u=undo[i];if(!u)return;const k=undo.length-1-i;
   if(!await dkConfirm('↶ 이 고침 전으로 되돌리기','아래 고침이 되돌아갑니다 (위에서부터 차례로):\n'+undo.slice(i).reverse().map(x=>'· '+tsK(x.t)+'  '+esc(PAY.mask(x.m))).join('\n')+'\n\n되돌린 것도 기록에 남고 ['+FW_L+']로 다시 앞으로 돌릴 수 있습니다.',BK_L))return false;
-  redo.push({m:u.m+(k?' 외 '+k+'가지':''),t:new Date().toISOString(),ct:u.t,s:curSnap()});redoSave();
+  {const ue=new Set(),us=undo.slice(i);us.forEach(x=>(x.e||[]).forEach(y=>ue.add(y)));redo.push({m:u.m+(k?' 외 '+k+'가지':''),t:new Date().toISOString(),ct:u.t,s:curSnap(),e:[...ue],o:(us.some(x=>x.o||!x.e)?1:0)})}redoSave();
   snapApply(u.s);undo.splice(i);undoSave();save('◀ 뒤로 되돌림'+(k?' ('+(k+1)+'가지 한꺼번에)':'')+': '+u.m+' (그 기록을 고친 시각 '+tsK(u.t)+')');render();toast('◀ 뒤로 되돌렸습니다: '+PAY.mask(u.m)+(k?' 외 '+k+'가지':'')+' · 그 기록을 고친 시각 '+tsK(u.t),12000);return true}
 function redoLast(){const r=redo.pop();if(!r){toast('앞으로 되돌릴 것이 없습니다');return}
-  undo.push({m:r.m,t:r.ct||new Date().toISOString(),rt:new Date().toISOString(),s:curSnap()});undoSave();snapApply(r.s);redoSave();save('▶ 앞으로 되돌림: '+r.m+' (처음 고친 시각 '+tsK(r.ct)+', 뒤로 되돌렸던 시각 '+tsK(r.t)+')');render();toast('▶ 앞으로 되돌렸습니다: '+PAY.mask(r.m)+' · 처음 고친 시각 '+(tsK(r.ct)||'모름')+' · 뒤로 되돌렸던 시각 '+tsK(r.t),12000)}
+  undo.push({m:r.m,t:r.ct||new Date().toISOString(),rt:new Date().toISOString(),s:curSnap(),e:r.e,o:r.o});undoSave();snapApply(r.s);redoSave();save('▶ 앞으로 되돌림: '+r.m+' (처음 고친 시각 '+tsK(r.ct)+', 뒤로 되돌렸던 시각 '+tsK(r.t)+')');render();toast('▶ 앞으로 되돌렸습니다: '+PAY.mask(r.m)+' · 처음 고친 시각 '+(tsK(r.ct)||'모름')+' · 뒤로 되돌렸던 시각 '+tsK(r.t),12000)}
 /* 0.246 지침 52: 누르기 전에 어디로 가는지 미리 보기 (연월일 시분초) */
-function undoPeek(){const u=undo[undo.length-1],r=redo[redo.length-1];return {b:u?PAY.mask(u.m)+' (고친 시각 '+(tsK(u.t)||'모름')+')':'',f:r?PAY.mask(r.m)+' (처음 고친 시각 '+(tsK(r.ct)||'모름')+', 뒤로 되돌린 시각 '+tsK(r.t)+')':''}}
+function undoPeek(){const u=undo[undo.length-1],r=redo[redo.length-1];return {b:u?PAY.mask(u.m)+whoTag(u)+' (고친 시각 '+(tsK(u.t)||'모름')+')':'',f:r?PAY.mask(r.m)+whoTag(r)+' (처음 고친 시각 '+(tsK(r.ct)||'모름')+', 뒤로 되돌린 시각 '+tsK(r.t)+')':''}}
 function peekHtml(){const p=undoPeek();return '<div class="note" style="margin:2px 0 6px;font-size:13px;line-height:1.5"><div>'+BK_L+'를 누르면: '+(p.b?'<b>'+esc(p.b)+'</b> → 이것이 되돌아갑니다':'되돌릴 것 없음')+'</div><div>'+FW_L+'를 누르면: '+(p.f?'<b>'+esc(p.f)+'</b> → 이것이 다시 살아납니다':'앞으로 돌릴 것 없음')+'</div></div>'}
 function undoBtns(){const p=undoPeek(),b=$('#bUndo'),f=$('#bRedo');if(b)b.title=p.b?'누르면 되돌아감: '+p.b:'';if(f){f.disabled=!redo.length;f.textContent=FW_L+(redo.length?' ('+redo.length+')':'');f.title=p.f?'누르면 다시 살아남: '+p.f:''}}
 /* 0.205 메인 화면 고친 기록 칸 (설정·관리자 PC 전송 단추 위): 최근 8줄 + 줄마다 [◀ 뒤로 되돌리기] + 전체 보기 */
@@ -409,9 +409,39 @@ let histN=8;function histDraw(){const el=document.getElementById('histBox');if(!
   el.querySelectorAll('[data-hbu]').forEach(b=>b.onclick=()=>undoTo(+b.dataset.hbu))}
 /* 0.248 옛 신청서 사진으로 넣은 사용 내역 (사진 원본 u.ph 또는 메모 '옛 신청서 …', 신청서 rq·달력 기록은 아님) */
 function phUse(u){return !!u&&!/^rq/.test(String(u.id))&&(!!u.ph||/^옛 신청서/.test(String(u.memo||'')))}
-function change(msg,fn){snap(msg);fn();save(msg);lastJob=msg;render()}
+function change(msg,fn){const c0=JSON.stringify(db.companies),r0=JSON.stringify(db.reqs||[]);snap(msg);fn();const u=undo[undo.length-1];if(u&&u.m===msg&&u.s){u.e=chgEids(u.s);if(c0!==JSON.stringify(db.companies)||r0!==JSON.stringify(db.reqs||[]))u.o=1;undoSave()}save(msg);lastJob=msg;render()}
+/* 0.254 직원 창 되돌리기는 그 직원 것만: 고칠 때 바뀐 직원 고유 번호(u.e)를 적어 두고, 직원 창에서는 그 직원 것만 골라 되돌림 */
+function snapEmpMap(sj){const m={};try{(JSON.parse(sj).emps||[]).forEach(x=>m[String(x.id)]=JSON.stringify(x))}catch(x){}return m}
+function chgEids(sj){const a=snapEmpMap(sj),b={};db.emps.forEach(x=>b[String(x.id)]=JSON.stringify(x));return [...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>a[k]!==b[k])}
+function recIn(sj,id){try{const x=(JSON.parse(sj).emps||[]).find(x=>String(x.id)===id);return x?JSON.stringify(x):null}catch(x){return null}}
+function setRecArr(arr,id,rec){const i=arr.findIndex(x=>String(x.id)===id);if(rec==null){if(i>=0)arr.splice(i,1)}else if(i>=0)arr[i]=JSON.parse(rec);else arr.push(JSON.parse(rec))}
+function setRecSnap(sj,id,rec){try{const o=JSON.parse(sj);o.emps=o.emps||[];setRecArr(o.emps,id,rec);return JSON.stringify(o)}catch(x){return sj}}
+function eNames(L){return (L||[]).map(id=>{const x=emp(id)||db.emps.find(y=>String(y.id)===String(id));return x?x.name:''}).filter(Boolean)}
+function whoTag(u){const n=eNames(u&&u.e);return n.length?' ['+n.slice(0,3).join('·')+(n.length>3?' 외 '+(n.length-3)+'명':'')+']':''}
+function empOnly(u,id){return !!u&&Array.isArray(u.e)&&u.e.length===1&&u.e[0]===id&&!u.o}
+function empUndoIdx(e){const id=String(e.id);for(let i=undo.length-1;i>=0;i--){const u=undo[i];if(Array.isArray(u.e)){if(u.e.includes(id))return i}else if(i===undo.length-1&&String(u.m||'').includes(e.name))return i}return -1}
+function empRedoIdx(e){const id=String(e.id);for(let i=redo.length-1;i>=0;i--){const r=redo[i];if(Array.isArray(r.e)&&r.e.includes(id))return i}return -1}
+function empReopen(){if($('#sheet').classList.contains('on')&&curEmp){const x=emp(curEmp);if(x)openEmp(x.id);else closeS()}}
+function empUndo(e){const i=empUndoIdx(e);if(i<0){toast((e.name||'이 직원')+' 님 것으로 뒤로 되돌릴 고침이 없습니다');return}
+  const u=undo[i],id=String(e.id),oth=Array.isArray(u.e)&&u.e.some(x=>x!==id);
+  if(i===undo.length-1&&!oth){$('#bUndo').click();return}
+  if(!empOnly(u,id)){toast('이 고침은 다른 직원이나 신청서도 함께 바뀐 것이라 이 직원 창에서 따로 되돌리지 않습니다: '+PAY.mask(u.m)+' · 맨 아래 [📜 고친 기록]에서 되돌려 주세요',12000);return}
+  const old=recIn(u.s,id),cur=emp(e.id)?JSON.stringify(emp(e.id)):null;
+  redo.push({m:u.m,t:new Date().toISOString(),ct:u.t,s:setRecSnap(curSnap(),id,cur),e:[id]});
+  setRecArr(db.emps,id,old);for(let j=i+1;j<undo.length;j++)undo[j].s=setRecSnap(undo[j].s,id,old);undo.splice(i,1);undoSave();redoSave();
+  save('◀ 뒤로 되돌림 ('+(e.name||'')+' 님 것만): '+u.m+' (그 기록을 고친 시각 '+tsK(u.t)+')');render();empReopen();
+  toast('◀ 뒤로 되돌렸습니다 ('+(e.name||'')+' 님 것만): '+PAY.mask(u.m)+' · 그 기록을 고친 시각 '+(tsK(u.t)||'모름'),12000)}
+function empRedo(e){const i=empRedoIdx(e);if(i<0){toast((e.name||'이 직원')+' 님 것으로 앞으로 되돌릴 것이 없습니다');return}
+  const r=redo[i],id=String(e.id),oth=Array.isArray(r.e)&&r.e.some(x=>x!==id);
+  if(i===redo.length-1&&!oth){redoLast();empReopen();return}
+  if(!empOnly(r,id)){toast('이것은 다른 직원이나 신청서도 함께 바뀐 것이라 이 직원 창에서 따로 앞으로 되돌리지 않습니다: '+PAY.mask(r.m)+' · 맨 아래 단추로 해 주세요',12000);return}
+  const rec=recIn(r.s,id);undo.push({m:r.m,t:r.ct||new Date().toISOString(),rt:new Date().toISOString(),s:curSnap(),e:[id]});
+  setRecArr(db.emps,id,rec);for(let j=i+1;j<redo.length;j++)redo[j].s=setRecSnap(redo[j].s,id,rec);redo.splice(i,1);undoSave();redoSave();
+  save('▶ 앞으로 되돌림 ('+(e.name||'')+' 님 것만): '+r.m+' (처음 고친 시각 '+tsK(r.ct)+', 뒤로 되돌렸던 시각 '+tsK(r.t)+')');render();empReopen();
+  toast('▶ 앞으로 되돌렸습니다 ('+(e.name||'')+' 님 것만): '+PAY.mask(r.m)+' · 처음 고친 시각 '+(tsK(r.ct)||'모름')+' · 뒤로 되돌렸던 시각 '+tsK(r.t),12000)}
+function empPeek(e){const i=empUndoIdx(e),k=empRedoIdx(e),u=undo[i],r=redo[k];return {b:u?PAY.mask(u.m)+' (고친 시각 '+(tsK(u.t)||'모름')+')':'',f:r?PAY.mask(r.m)+' (처음 고친 시각 '+(tsK(r.ct)||'모름')+', 뒤로 되돌린 시각 '+tsK(r.t)+')':''}}
 $('#bUndo').onclick=()=>{const u=undo.pop();if(!u){toast('뒤로 되돌릴 고침이 없습니다');return}
-  redo.push({m:u.m,t:new Date().toISOString(),ct:u.t,s:curSnap()});redoSave();snapApply(u.s);undoSave();save('◀ 뒤로 되돌림 (직전 취소): '+u.m+' (그 기록을 고친 시각 '+tsK(u.t)+')');render();if($('#sheet').classList.contains('on')&&curEmp){const e=emp(curEmp);if(e)openEmp(e.id);else closeS()}
+  redo.push({m:u.m,t:new Date().toISOString(),ct:u.t,s:curSnap(),e:u.e,o:u.o});redoSave();snapApply(u.s);undoSave();save('◀ 뒤로 되돌림 (직전 취소): '+u.m+' (그 기록을 고친 시각 '+tsK(u.t)+')');render();if($('#sheet').classList.contains('on')&&curEmp){const e=emp(curEmp);if(e)openEmp(e.id);else closeS()}
   toast('◀ 뒤로 되돌렸습니다: '+u.m+' · 그 기록을 고친 시각 '+(tsK(u.t)||'모름'),12000)};
 $('#bRedo').onclick=()=>{redoLast();if($('#sheet').classList.contains('on')&&curEmp){const e=emp(curEmp);if(e)openEmp(e.id)}};
 
@@ -1135,7 +1165,7 @@ function openEmp(id,isNew,preset){if(!id&&!db.companies.length){toast("직원을
   const e=id?emp(id):Object.assign({id:'e'+uid(),cid:curC!=='all'?curC:(db.companies[0]||{}).id,name:'',pos:'',dept:'',rrn:'',tel:'',hire:'',leave:'',uses:[],noMonths:[],lowYears:{},memo:''},preset||{});
   if(!e)return;curEmp=id||null;const draft=!id;
   const copts=db.companies.map(c=>'<option value="'+c.id+'"'+(c.id===e.cid?' selected':'')+'>'+esc(c.name+(c.full&&c.full!==c.name?' ('+c.full+')':''))+'</option>').join('');
-  openS('<div class="noprint" id="eTop" style="position:absolute;right:92px;top:10px;display:flex;gap:6px"><button class="btn sm" id="eTopS" data-tip="고친 것을 저장하고 창을 닫습니다. (이미 있는 직원은 칸을 고칠 때마다 바로 저장되고, 이 단추는 저장을 확인하고 닫습니다.)">💾 저장</button>'+(draft?'':'<button class="btn gray sm" id="eTopU" data-tip="[◀ 뒤로 되돌리기] 이 직원 창에서 마지막으로 고친 것을 되돌립니다. 여러 번 누르면 차례로 되돌립니다. 알림에 그 기록을 고친 시각이 초까지 나옵니다.">◀ 뒤로 되돌리기</button><button class="btn sm" id="eTopR" style="background:#2e7d32" data-tip="[앞으로 되돌리기 ▶] 뒤로 되돌린 것을 다시 살립니다. 알림과 기록에 처음 고친 시각과 뒤로 되돌린 시각이 초까지 나옵니다.">앞으로 되돌리기 ▶</button><button class="btn gray sm" id="eTopH" data-tip="이 직원을 언제 무엇을 고쳤는지 기록(히스토리)을 봅니다.">📜 고친 기록</button>')+'</div><h3>'+(draft?'새 직원 넣기':esc(e.name||'(이름 없음)')+' 연차유급휴가')+'</h3>'+
+  openS('<div class="noprint" id="eTop" style="position:absolute;right:92px;top:10px;display:flex;gap:6px"><button class="btn sm" id="eTopS" data-tip="고친 것을 저장하고 창을 닫습니다. (이미 있는 직원은 칸을 고칠 때마다 바로 저장되고, 이 단추는 저장을 확인하고 닫습니다.)">💾 저장</button>'+(draft?'':'<button class="btn gray sm" id="eTopU" data-tip="[◀ 뒤로 되돌리기] 이 직원 것만 되돌립니다. 그 뒤에 다른 직원을 고쳤어도 다른 직원 것은 그대로 두고, 이 직원을 마지막으로 고친 것을 찾아 되돌립니다. 여러 번 누르면 차례로 되돌립니다. 알림에 그 기록을 고친 시각이 초까지 나옵니다.">◀ 뒤로 되돌리기</button><button class="btn sm" id="eTopR" style="background:#2e7d32" data-tip="[앞으로 되돌리기 ▶] 이 직원 것으로 뒤로 되돌린 것만 다시 살립니다. 알림과 기록에 처음 고친 시각과 뒤로 되돌린 시각이 초까지 나옵니다.">앞으로 되돌리기 ▶</button><button class="btn gray sm" id="eTopH" data-tip="이 직원을 언제 무엇을 고쳤는지 기록(히스토리)을 봅니다.">📜 고친 기록</button>')+'</div><h3>'+(draft?'새 직원 넣기':esc(e.name||'(이름 없음)')+' 연차유급휴가')+'</h3>'+
   (draft?'<div class="drop" id="eDrop" data-tip="이 직원의 폴더나 근로계약서·이력서·명부 파일을 여기에 끌어다 놓거나 [📁 폴더에서 가져오기]로 폴더를 고르세요. 파일 하나만 넣을 때는 그 파일을 여기에 끌어다 놓으면 됩니다. 모바일 폰에서는 이 단추가 파일 고르기로 열립니다.&#10;파일을 열어 이름·주민번호·전화번호·주소·입사일 등을 찾아 아래 빈 칸에 채웁니다 (이미 적은 칸은 그대로 둡니다).&#10;회사는 위 소속 회사 칸에서 고른 회사로 넣습니다.&#10;파일에 여러 사람이 있으면 사람 고르기 화면이 나옵니다.">📂 이 직원 폴더나 근로계약서를 여기에 끌어다 놓으세요<div class="r"><button class="btn org sm" type="button" id="eFold">📁 폴더에서 가져오기</button></div></div>':'')+
   (draft?'':hireAskHtml(e)+hireRdHtml(e))+
   '<div class="grid">'+
@@ -1215,8 +1245,8 @@ function openEmp(id,isNew,preset){if(!id&&!db.companies.length){toast("직원을
     else{$('#bDel').onclick=()=>delEmp(e);
       ctNoteWire(e);dkWire(e);hireAskWire(e);PAY.wire(()=>{const y=$('#sheet').scrollTop;openEmp(e.id);setTimeout(()=>{$('#sheet').scrollTop=y},0)});if(ctNeedRe(e))ctRecheck(e).then(ch=>{const h=HCH.has(e.id);HCH.delete(e.id);if((ch||h)&&curEmp===e.id)openEmp(e.id);if(HNEW.has(e.id))hireAskPop([e])});
       $('#eTopS').onclick=()=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();setTimeout(()=>{closeS();toast(e.name+' 저장했습니다. 고친 기록은 [📜 바뀐 이력]에 남고 [◀ 뒤로 되돌리기]로 되돌릴 수 있습니다',7000)},60)};
-      $('#eTopU').onclick=()=>{const u=undo[undo.length-1];if(!u||!String(u.m||'').includes(e.name)){toast('이 직원 창에서 되돌릴 것이 없습니다');return}$('#bUndo').click();const x=emp(e.id);if(x)openEmp(x.id);else closeS()};
-      $('#eTopH').onclick=()=>openHist(e.name,e.id);{const r=$('#eTopR'),p=undoPeek(),u=$('#eTopU');if(u&&p.b)u.title='누르면 되돌아감: '+p.b;if(r){r.disabled=!redo.length;if(p.f)r.title='누르면 다시 살아남: '+p.f;r.onclick=()=>{redoLast();const x=emp(e.id);if(x)openEmp(x.id)}}}
+      $('#eTopU').onclick=()=>empUndo(e);
+      $('#eTopH').onclick=()=>openHist(e.name,e.id);{const r=$('#eTopR'),p=empPeek(e),u=$('#eTopU');if(u){u.disabled=empUndoIdx(e)<0;u.title=p.b?'누르면 '+e.name+' 님 것만 되돌아감: '+p.b:e.name+' 님 것으로 되돌릴 것이 없습니다'}if(r){r.disabled=empRedoIdx(e)<0;r.title=p.f?'누르면 '+e.name+' 님 것만 다시 살아남: '+p.f:'';r.onclick=()=>empRedo(e)}}
       eBottom();
       $('#bPrint').onclick=()=>printEmp(e);
       $('#bMove').onclick=()=>{const mb=$('#mvBox');if(mb.innerHTML){mb.innerHTML='';return}
@@ -2290,13 +2320,13 @@ function calStay(a,go){go();if(a==null)return;const fix=()=>{const s=$('#calSec'
 function calUndo(e,redraw){const o=CAL.ops.pop();if(!o){toast('달력에서 뒤로 되돌릴 것이 없습니다');return}o.ut=new Date().toISOString();const W=' · 그때 한 시각 '+(tsK(o.at)||'모름');
   if(o.t==='clr'){CAL.sel=new Map(o.sel);CAL.rops.push(o);calShow(o.sel.map(x=>x[0]));calDraw(emp(e.id)||e,redraw);toast('◀ 뒤로 되돌렸습니다: 비웠던 고른 날 '+o.sel.length+'개를 되살렸습니다'+W,12000);return}
   if(o.t==='sel'){const a=CAL.sel.has(o.ds)?CAL.sel.get(o.ds):null;const dsc=calDesc(Object.assign({},o,{a}));if(o.b==null)CAL.sel.delete(o.ds);else CAL.sel.set(o.ds,o.b);CAL.rops.push(Object.assign({},o,{a}));calShow([o.ds]);calDraw(emp(e.id)||e,redraw);toast('◀ 뒤로 되돌렸습니다: '+dsc+' 한 것을 취소'+W,12000);return}
-  const u=undo[undo.length-1];if(!u||u.m!==o.m){delete o.ut;CAL.ops=[];toast('달력 밖에서 다른 것을 고친 뒤라 여기서는 되돌리지 않습니다. 맨 아래 [📜 고친 기록]에서 되돌려 주세요',9000);calDraw(emp(e.id)||e,redraw);return}
-  CAL.rops.push(o);if(o.sel)CAL.sel=new Map(o.sel);calShow(o.ds);calStay(CAL.anc,()=>$('#bUndo').click());toast('◀ 뒤로 되돌렸습니다: '+PAY.mask(o.m)+' · 그 기록을 넣은 시각 '+(tsK(u.t||o.at)||'모름'),12000)}
+  const u=undo[empUndoIdx(e)];if(!u||u.m!==o.m||(empUndoIdx(e)!==undo.length-1&&!empOnly(u,String(e.id)))){delete o.ut;CAL.ops=[];toast('달력 밖에서 다른 것을 고친 뒤라 여기서는 되돌리지 않습니다. 맨 아래 [📜 고친 기록]에서 되돌려 주세요',9000);calDraw(emp(e.id)||e,redraw);return}
+  CAL.rops.push(o);if(o.sel)CAL.sel=new Map(o.sel);calShow(o.ds);calStay(CAL.anc,()=>empUndo(e));toast('◀ 뒤로 되돌렸습니다: '+PAY.mask(o.m)+' · 그 기록을 넣은 시각 '+(tsK(u.t||o.at)||'모름'),12000)}
 function calRedo(e,redraw){const o=CAL.rops.pop();if(!o){toast('달력에서 앞으로 되돌릴 것이 없습니다');return}const W=' · 처음 한 시각 '+(tsK(o.at)||'모름')+' · 뒤로 되돌렸던 시각 '+(tsK(o.ut)||'모름');
   if(o.t==='clr'){CAL.sel.clear();CAL.ops.push(o);calAnchor();calDraw(emp(e.id)||e,redraw);toast('앞으로 되돌렸습니다 ▶ 고른 날 '+o.sel.length+'개 비움'+W,12000);return}
   if(o.t==='sel'){const dsc=calDesc(o);if(o.a==null)CAL.sel.delete(o.ds);else CAL.sel.set(o.ds,o.a);CAL.ops.push(o);calShow([o.ds]);calDraw(emp(e.id)||e,redraw);toast('앞으로 되돌렸습니다 ▶ '+dsc+W,12000);return}
-  const r=redo[redo.length-1];if(!r||r.m!==o.m){CAL.rops=[];toast('다른 것을 고친 뒤라 앞으로 되돌릴 수 없습니다',8000);calDraw(emp(e.id)||e,redraw);return}
-  CAL.ops.push(o);if(o.sel)CAL.sel=new Map();calShow(o.ds);calStay(CAL.anc,()=>{redoLast();const x=emp(e.id);if(x)openEmp(x.id)})}
+  const r=redo[empRedoIdx(e)];if(!r||r.m!==o.m){CAL.rops=[];toast('다른 것을 고친 뒤라 앞으로 되돌릴 수 없습니다',8000);calDraw(emp(e.id)||e,redraw);return}
+  CAL.ops.push(o);if(o.sel)CAL.sel=new Map();calShow(o.ds);calStay(CAL.anc,()=>empRedo(e))}
 function calFree(us,kv){/* 같은 날 반차가 하나만 있고 반대쪽 반차를 넣으면 겹침 아님 */if(!us||!us.length)return true;const p=kv.split('|');if(!p[1])return false;const s=us.reduce((a,u)=>a+(+u.days||0),0);return s<=0.5&&us.every(u=>u.am&&u.am!==p[1])}
 function calDraw(e,redraw){const el=$('#calSec');if(!el)return;if(CAL.eid!==e.id){calSelSave();CAL.big=false;CAL.eid=e.id;CAL.sel=calSelLoad(e.id);CAL.focus='';CAL.anc=null;CAL.ops=[];CAL.rops=[];CAL.flash=[]}
   /* 0.232 퇴사일이 없으면 오늘이 아니라, 받은 연차유급휴가를 쓸 수 있는 마지막 날(가장 늦은 소멸일, 적어도 내년 12월 31일)까지 열어 미리 정한 휴가도 넣음 */
