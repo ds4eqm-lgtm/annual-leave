@@ -69,7 +69,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .foot{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px}
 .foot .btn{flex:1 1 180px}
 @keyframes onAutoFillStart{from{}to{}}input.pws:-webkit-autofill{animation-name:onAutoFillStart}input.pws{-webkit-text-security:disc;font-family:monospace,sans-serif}.pwshow input.pws{-webkit-text-security:none}
-body.admLocked>*:not(#admLock):not(#admAsk){visibility:hidden!important}
+body.admLocked>*:not(#admLock):not(#admAsk):not(#upd){visibility:hidden!important}body.admLocked #upd{visibility:visible!important;position:fixed!important;top:0;left:0;right:0;z-index:100000;background:#fff;padding:8px 12px;font-size:16px}
 body.admOut>*:not(#admBye){display:none!important}
 #share{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-top:12px;font-size:14px}
 #share summary{cursor:pointer;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.264</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.265</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -226,7 +226,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=253"></script>
 <script>
 'use strict';
-const VER='0.264',ICON_V='1';
+const VER='0.265',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1919,8 +1919,9 @@ SCP.init({name:FY?'연차유급휴가계산기 (회계연도)':'연차유급휴�
 /* ---------- 묻지 않고 저절로 업데이트 (지침 17·31) ---------- */
 function verCmp(a,b){const x=String(a).split('.').map(n=>parseInt(n,10)||0),y=String(b).split('.').map(n=>parseInt(n,10)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0}
 let updRun=false,updAt=0;
-function updShow(t,p){$('#upd').style.display='block';$('#updT').textContent=t;$('#updB').style.width=Math.max(0,Math.min(100,p))+'%';job('업데이트',p,t)}
-function updBusy(){const a=document.activeElement;return (a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='search')||$('#sheet').classList.contains('on')}
+function updShow(t,p){{const u=$('#upd');if(document.getElementById('admLock')&&u.parentElement!==document.body)document.body.appendChild(u)}$('#upd').style.display='block';$('#updT').textContent=t;$('#updB').style.width=Math.max(0,Math.min(100,p))+'%';job('업데이트',p,t)}
+/* 0.265 잠금 화면(관리자 확인)에서는 적고 있는 기록이 없으므로 바로 새 판으로 바꿈 → 들어가기 전에도 업데이트됨 */
+function updBusy(){if(document.getElementById('admLock'))return false;const a=document.activeElement;return (a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='search')||$('#sheet').classList.contains('on')}
 function verBase(){return LIVE?location.origin+location.pathname.replace(/[^\/]*$/,''):OFFICIAL}
 function getVer(){return fetch(verBase()+'version.json?ts='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)}
 function checkUpd(force){if(updRun||!LIVE)return;if(!force&&Date.now()-updAt<10*60000)return;updAt=Date.now();
