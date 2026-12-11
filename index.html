@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.274</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.275</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -226,7 +226,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=253"></script>
 <script>
 'use strict';
-const VER='0.274',ICON_V='1';
+const VER='0.275',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -2366,7 +2366,7 @@ function useRows(){const W=$('#uses');return W?[...W.querySelectorAll('tr[data-u
    - 일수: 예) 21일 줄을 3으로 바꾸면 21일~23일 3일로 늘리고(주말·공휴일 건너뜀), 그 안에 든 같은 종류 하루짜리 줄(22일·23일)은 이 줄에 합쳐 지움
    - 연차유급휴가에서: 뺌 / 따로 셈(빼지 않음) / 더함(연차유급휴가에 더함)
    - 메모: 글을 바꿈 */
-const UIC_TIP={d:'[사용 날짜 고치기] 날짜를 누르면 이 칸에서 바로 고칩니다. 2024.06.04, 240604, 6.4 처럼 넣고 Enter (Esc는 취소).&#10;신청 순서(몇 번째)는 그대로이고 [◀ 뒤로 되돌리기]로 되돌릴 수 있습니다.',
+const UIC_TIP={d:'[사용 날짜 고치기] 누르면 이 칸에서 시작 날짜와 끝 날짜를 바로 고칩니다 (하루면 끝 날짜는 비움). 엔터로 저장, Esc는 취소.&#10;2026.07.15 ~ 2026.07.16, 260715-260716, 끝 날짜에 16 이나 0716 처럼 넣어도 됩니다.&#10;늘어난 날에 들어 있던 같은 종류 하루짜리 줄은 이 줄에 합쳐 저절로 지우고, 일수는 일하는 날 수로 바뀝니다 (일수 칸에서 따로 고칠 수도 있음).&#10;신청 순서(몇 번째)는 그대로이고 [◀ 뒤로 되돌리기]로 되돌릴 수 있습니다.',
   k:'[종류 고치기] 누르면 이 칸에서 바로 연차유급휴가·반차·무급 휴가 등으로 바꿉니다.',
   n:'[일수 고치기] 숫자를 누르면 이 칸에서 바로 고칩니다.&#10;예) 21일 줄을 3으로 바꾸면 21일~23일 3일로 늘고(주말·공휴일은 건너뜀), 그 안에 든 22일·23일 하루짜리 줄은 이 줄에 합쳐 저절로 지웁니다.&#10;줄이면 그만큼 날짜도 줄어듭니다. [◀ 뒤로 되돌리기]로 되돌릴 수 있습니다.',
   c:'[연차유급휴가에서 고치기] 누르면 뺌(연차유급휴가에서 뺌) / 따로 셈(빼지 않음) / 더함(연차유급휴가에 더함) 가운데 고릅니다.&#10;더함은 그 날짜에 이 일수만큼 연차유급휴가를 늘리고, 그때 쓰고 있는 연차유급휴가와 같은 날 사라집니다.',
@@ -2393,6 +2393,13 @@ function useCell(e,td,draw){const c=td.dataset.ic,id=td.dataset.iu,u=(e.uses||[]
     sel.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Escape'){ev.preventDefault();back()}});
     sel.addEventListener('change',()=>{if(done)return;done=true;const v=sel.value;if(v===cur){draw();return}(c==='k'?useSetKind:useSetCut)(e,u,v,draw)});
     sel.addEventListener('blur',()=>setTimeout(back,150));sel.focus();try{sel.showPicker&&sel.showPicker()}catch(x){}return}
+  /* 0.275 대표님 지시: 사용 날짜 칸은 시작 ~ 끝 두 칸 (15일, 16일 따로 있던 것을 15~16 한 줄로 고치고 16일 줄은 저절로 지움) */
+  if(c==='d'){const s0=AL.dot(AL.pd(u.d)),e0=u.to&&u.to>u.d?AL.dot(AL.pd(u.to)):'';
+    td.innerHTML='<span style="white-space:nowrap"><input class="uIn" data-w="s" value="'+esc(s0)+'" inputmode="numeric" style="width:112px"> ~ <input class="uIn" data-w="e" value="'+esc(e0)+'" placeholder="하루면 비움" inputmode="numeric" style="width:112px"></span><div class="note" style="margin:2px 0 0;white-space:normal">시작 ~ 끝 날짜 · 하루면 끝은 비움 · 엔터 저장 · Esc 취소</div>';
+    const S=td.querySelector('[data-w="s"]'),E=td.querySelector('[data-w="e"]');stop(S);stop(E);
+    const save=()=>{if(done)return;const a=String(S.value).trim(),z=String(E.value).trim();if(!a||(a===s0&&z===e0)){back();return}done=true;useSetRange(e,u,a,z,draw)};
+    [S,E].forEach(x=>{x.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();save()}else if(ev.key==='Escape'){ev.preventDefault();back()}});x.addEventListener('blur',()=>setTimeout(()=>{if(!td.contains(document.activeElement))save()},0))});
+    S.focus();try{S.select()}catch(x){}return}
   const v0=c==='d'?AL.dot(AL.pd(u.d)):c==='n'?n2(u.days):String(u.memo||'');
   td.innerHTML='<input class="uIn" value="'+esc(v0)+'"'+(c==='m'?' style="width:100%;min-width:160px"':' inputmode="'+(c==='d'?'numeric':'decimal')+'" style="width:'+(c==='d'?'122px':'58px')+'"')+'>'+(c==='d'&&u.to&&u.to>u.d?'<div class="note" style="margin:0">끝 날짜도 같은 일수만큼 함께 옮김</div>':'');
   const inp=td.querySelector('input');stop(inp);
@@ -2402,13 +2409,26 @@ function useCell(e,td,draw){const c=td.dataset.ic,id=td.dataset.iu,u=(e.uses||[]
 function useDone(e,id,draw,msg){USE.hl=id;draw();setTimeout(()=>{const t=$('#uses')&&$('#uses').querySelector('tr[data-uid="'+CSS.escape(id)+'"]');if(t)t.scrollIntoView({block:'nearest'})},60);toast(msg+' · 고친 시각 '+tsK(new Date().toISOString())+' · [◀ 뒤로 되돌리기]로 되돌릴 수 있습니다',11000)}
 function useHits(e,u,ds,skip){return (e.uses||[]).filter(x=>x!==u&&!(skip||[]).includes(x)&&useCutOf(x)&&useCutOf(u)&&!(x.am&&u.am&&x.am!==u.am)&&useDates(x).some(z=>ds.includes(z)))}
 function useHitAsk(e,hits,o,title,go,draw){dkConfirm(title,hits.map(x=>'· '+esc(useNm(e,x,o)+' '+AL.kLabel(x.kind)+(x.am?' '+x.am:'')+' '+n2(x.days)+'일')).join('\n')+'\n\n이 줄들은 그대로 두고 바꿀까요?','그래도 바꾸기').then(ok=>{if(ok)go();else draw()})}
-function useSetDate(e,u,raw,draw){const d=normDate(raw),dl=x=>AL.dot(AL.pd(x));
-  if(!d){toast('날짜를 2024.06.04 처럼 넣어 주세요. 고치지 않았습니다',7000);draw();return}if(d===u.d){draw();return}
-  const o=useOrdMap(e),cov=useCover(d,Math.max(1,useDates(u).length)),to=cov.length>1?cov[cov.length-1]:'';
-  const old=dl(u.d)+(u.to&&u.to>u.d?' ~ '+dl(u.to):''),nw=dl(d)+(to?' ~ '+dl(to):'');
-  const go=()=>{change((e.name||'직원')+' 사용 날짜 고침 (칸에서 바로): '+useNm(e,u,o)+' → '+nw,()=>{const v=(e.uses||[]).find(x=>x.id===u.id);if(!v)return;v.d=d;if(to)v.to=to;else delete v.to});
-    useDone(e,u.id,draw,'날짜를 고쳤습니다: '+old+' → '+nw+' · 신청 순서는 그대로')};
-  const hits=useHits(e,u,cov);if(hits.length){useHitAsk(e,hits,o,'⚠ '+nw+' 에 이미 사용 내역이 있습니다',go,draw);return}go()}
+/* 0.275 날짜 범위 알아듣기: '260715-260716', '2026.07.15~07.16', '7.15부터 16까지' */
+function useEndDate(d,raw){let z=dHalf(String(raw||'')).trim().replace(/까지$/,'').replace(/일$/,'').replace(/\s+/g,'');if(!z||!d)return '';const y=d.slice(0,4),mo=d.slice(5,7);
+  if(/^\d{1,2}$/.test(z))return normDate(y+'.'+mo+'.'+z)||'';if(/^\d{3,4}$/.test(z))return normDate(y+'.'+z)||'';if(/^\d{1,2}[.\/]\d{1,2}$/.test(z))return normDate(y+'.'+z.replace('/','.'))||'';return normDate(z)||''}
+function useParseRange(raw){const s=dHalf(String(raw||'')).trim();if(!s)return null;let m=s.split(/\s*(?:~|∼|〜|부터|에서)\s*/).filter(Boolean);
+  if(m.length!==2){const k=s.match(/^(\d{6,8}|\d{2,4}[.\/]\d{1,2}[.\/]\d{1,2})\s*-\s*(\d{1,8}(?:[.\/]\d{1,2}){0,2})$/);if(!k)return null;m=[k[1],k[2]]}
+  const d=normDate(m[0]);if(!d)return null;const to=useEndDate(d,m[1]);return to?[d,to]:null}
+function useSetRange(e,u,a,z,draw){const dl=x=>AL.dot(AL.pd(x));let d='',to='';const rg=!z&&useParseRange(a);
+  if(rg){d=rg[0];to=rg[1]}else{d=normDate(a);if(z)to=d?useEndDate(d,z):''}
+  if(!d){toast('시작 날짜를 2026.07.15 처럼 넣어 주세요. 고치지 않았습니다',7000);draw();return}
+  if(z&&!to){toast('끝 날짜를 2026.07.16 이나 16 처럼 넣거나 비워 주세요. 고치지 않았습니다',7000);draw();return}
+  if(to&&to<d){toast('끝 날짜가 시작 날짜보다 앞입니다. 고치지 않았습니다',7000);draw();return}if(to===d)to='';
+  const wasR=!!(u.to&&u.to>u.d);if(d===u.d&&to===(wasR?u.to:'')){draw();return}
+  const o=useOrdMap(e),now=useDates(u),cov=useDates({d,to}),add=cov.filter(x=>!now.includes(x));
+  const n=to?cov.length:(wasR?(u.am?0.5:1):+u.days);
+  const abs=(e.uses||[]).filter(x=>x!==u&&useOne(x)&&x.kind===u.kind&&useCutOf(x)===useCutOf(u)&&add.includes(x.d));
+  const old=dl(u.d)+(wasR?' ~ '+dl(u.to):'')+' '+n2(u.days)+'일',nw=dl(d)+(to?' ~ '+dl(to):'')+' '+n2(n)+'일',an=abs.map(x=>useNm(e,x,o));
+  const go=()=>{const ids=new Set(abs.map(x=>x.id));
+    change((e.name||'직원')+' 사용 날짜 고침 (칸에서 바로): '+(o[u.id]?o[u.id][0]+'번째 ':'')+old+' → '+nw+(an.length?' · 이 줄에 합쳐 지움: '+an.join(', '):''),()=>{const v=(e.uses||[]).find(x=>x.id===u.id);if(!v)return;v.d=d;if(to){v.to=to;delete v.am}else delete v.to;v.days=n;if(ids.size)e.uses=e.uses.filter(x=>!ids.has(x.id))});
+    useDone(e,u.id,draw,'날짜를 고쳤습니다: '+old+' → '+nw+(an.length?' · '+an.join(', ')+' 줄은 이 줄에 합쳐 지웠습니다':'')+' · 신청 순서는 그대로')};
+  const hits=useHits(e,u,add,abs);if(hits.length){useHitAsk(e,hits,o,'⚠ 바꾼 날짜에 다른 사용 내역이 있습니다 (합치지 않는 줄)',go,draw);return}go()}
 function useSetDays(e,u,raw,draw){const n=+String(dHalf(raw)).replace(/[^0-9.]/g,''),dl=x=>AL.dot(AL.pd(x));
   if(!(n>0)||n>100||Math.abs(n*2-Math.round(n*2))>1e-9){toast('일수는 1, 2, 3 처럼 넣어 주세요 (반차는 0.5). 고치지 않았습니다',7000);draw();return}
   const span=Math.max(1,Math.ceil(n)),now=useDates(u);if(n===+u.days&&now.length===span){draw();return}
