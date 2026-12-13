@@ -49,7 +49,7 @@ function adopt(data){SY.applying=true;try{const keepUser=db.set&&db.set.user;for
   try{render()}catch(e){}try{if(typeof reqCount==='function')reqCount()}catch(e){}}
 function seen(who){who=Object.assign({},who||{});const now=Date.now();for(const k in who)if(now-(who[k].t||0)>30*86400000)delete who[k];who[devId]={n:(db.set&&db.set.user)||'이 기기',t:now,k:/Android|iPhone|iPad/i.test(navigator.userAgent)?'모바일 폰':'PC'};return who}
 let timer=null,poll=null,running=null;
-SY.go=function(force){if(!SY.on())return Promise.resolve();if(running){SY.again=true;return running}
+SY.go=function(force){if(!SY.on())return Promise.resolve();/* 0.289 [💾 저장] 누르기 전(저장 안 한 고침이 있는 동안)에는 받거나 합치지 않음 → 저장하면 그때 올리고 합침 */if(typeof TX!=='undefined'&&TX.on&&TX.n){SY.again=false;setTimeout(()=>SY.go(force),5000);return Promise.resolve()}if(running){SY.again=true;return running}
   running=(async()=>{SY.busy=true;try{if(!key)await derive(st.pw);
     for(let tries=0;tries<4;tries++){
       const R=await pull();
