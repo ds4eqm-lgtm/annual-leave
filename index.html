@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.287</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.288</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -226,7 +226,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=253"></script>
 <script>
 'use strict';
-const VER='0.287',ICON_V='1';
+const VER='0.288',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1265,8 +1265,8 @@ function openEmp(id,isNew,preset){if(!id&&!db.companies.length){toast("직원을
       if(i.dataset.date)i.addEventListener('input',()=>{const n=normDate(i.value);if(n){const t=Object.assign({},e,get());drawRes(t);drawGrants(t)}})});
     {const lb=$('#stlC')&&$('#stlC').closest('label');if(lb&&id){const bb=document.createElement('button');bb.type='button';bb.className='btn sm gray';bb.textContent='📦 올해 이전 마무리';bb.dataset.tip='이 직원의 올해 이전 연차유급휴가를 정산을 마칩니다 (까닭 고르기, 되돌리기 가능).';bb.onclick=ev=>{ev.preventDefault();openPrev(db.emps.find(x=>x.id===e.id))};lb.after(bb)}}
     $('#stlC').onchange=()=>{const on=$('#stlC').checked,inp=box.querySelector('[data-f="settled"]');$('#stlD').style.display=on?'':'none';$('#stlT').textContent=on?'정산 끝':'정산 남아 있음';$('#stlT').className='tag '+(on?'ok':'q');
-      let v='';if(on){const l=normDate((box.querySelector('[data-f="leave"]')||{}).value||'');v=normDate(inp.value)||(l&&l<today()?AL.fd(new Date(AL.pd(l).getTime()+86400000)):today())}
-      inp.value=v?AL.dot(AL.pd(v)):'';commit('settled',v);if(on)toast(AL.dot(AL.pd(v))+' 에 연차유급휴가 정산을 끝낸 것으로 했습니다. 날짜가 다르면 고쳐 주세요',8000)};
+      let v='';if(on){const l=normDate((box.querySelector('[data-f="leave"]')||{}).value||'');v=normDate(inp.value)||(l&&l<today()?AL.fd(new Date(AL.pd(l).getTime()+86400000)):today().slice(0,4)+'-01-01')}/* 0.288 다니는 직원은 올해 1월 1일 (오늘로 하면 올해 생긴 연차유급휴가까지 빠져 올해 생김 0이 됨) */
+      inp.value=v?AL.dot(AL.pd(v)):'';commit('settled',v);if(on)toast(AL.dot(AL.pd(v))+' 에 연차유급휴가 정산을 끝낸 것으로 했습니다 (그 전 해까지 정산, 올해 생긴 연차유급휴가는 그대로 셈). 날짜가 다르면 고쳐 주세요',9000)};
     $('#rrnEye').onclick=()=>{const i=$('#rrnI');i.value=fmtRrn(i.dataset.real)||'(없음)';setTimeout(()=>{if(document.activeElement!==i)i.value=maskRrn(i.dataset.real)},10000)};
     box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>pickDate(/^u[DE]$/.test(b.dataset.pick)?$('#'+b.dataset.pick):box.querySelector('[data-f="'+b.dataset.pick+'"]')));
     /* 0.279 관리자 지시: 끝 날짜 ↔ 일수 두 방향 (끝 날짜를 넣으면 일수, 일수를 넣으면 끝 날짜) */
@@ -2837,6 +2837,11 @@ function dupOpen(ids){const L=ids.map(emp).filter(Boolean);if(L.length<2){render
       toast(keep.name+' 기록을 하나로 합쳤습니다 (근로계약서 원본 '+((keep.docs||[]).length)+'개, 옮긴 사용 내역 '+n+'줄). ◀ 뒤로 되돌리기로 되돌릴 수 있습니다',10000);closeS();openEmp(keep.id)};
     $('#dupNo').onclick=()=>{change(L[0].name+' 동명이인으로 둠',()=>{L.forEach(e=>{e.notDup=[...new Set((e.notDup||[]).concat(L.filter(o=>o!==e).map(o=>o.id)))]})});toast('다른 사람으로 두었습니다. 이 알림은 다시 뜨지 않습니다',8000);closeS()}})}
 if(window.SY)SY.boot();
+/* 0.288 오수연 과장 "올해 생김 0" 까닭: 다니는 직원에게 [정산 끝냄]을 체크하면 정산한 날이 오늘(올해 중간)로 들어가, 그 날 전에 생긴 올해 연차유급휴가(입사일·회계연도 모두)가 계산에서 빠졌음 → 한 번 올해 1월 1일로 바로잡음 (고친 기록·되돌리기 남음) */
+setTimeout(()=>{try{if(db.set.st288)return;const j1=today().slice(0,4)+'-01-01';const F=db.emps.filter(e=>e.settled&&!(e.leave&&e.leave<=today())&&e.settled>j1);
+  if(!F.length){db.set.st288=1;save('',true);return}const was=F.map(e=>e.name+' '+AL.dot(AL.pd(e.settled)));
+  change('정산 끝낸 날 바로잡음 (올해 중간 → '+AL.dot(AL.pd(j1))+', 올해 생긴 연차유급휴가 다시 셈): '+was.join(', '),()=>{db.set.st288=1;F.forEach(e=>{e.settled=j1})});render();
+  toast('정산 끝낸 날이 올해 중간으로 들어가 올해 생긴 연차유급휴가가 0으로 보이던 직원 '+F.length+'명을 바로잡았습니다: '+was.join(', ')+' → '+AL.dot(AL.pd(j1))+'. [◀ 뒤로 되돌리기]로 되돌릴 수 있습니다',16000)}catch(x){}},2600);
 /* 0.244 켤 때 해마다 끝낸 것에 맞춰 정산 마친 날 맞춤 (직원 화면에도 바로 반영) */setTimeout(()=>{try{ybFixAll(db.emps.filter(e=>e.closeY&&Object.keys(e.closeY).length));render()}catch(x){}},1500);
 window.ALAPP={db:()=>db,render,openEmp,calcE,openReqs,reqTake};
 </script>
