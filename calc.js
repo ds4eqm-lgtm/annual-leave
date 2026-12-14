@@ -159,6 +159,17 @@ function calDays(f,t){if(!f)return 0;t=t&&t>=f?t:f;return Math.round((pd(t)-pd(f
 const CONS_RE=/택배|기념일|창립|대체\s*(공)?휴일|회사\s*(휴무|지정|전체|쉬는)|연휴|여름\s*휴가\s*기간|근로자의\s*날|노동절/;
 function needCons(q,I){const k=String(q.k||'');if(/회사 지정/.test(k))return true;if(/대체휴무|대체 휴무/.test(k)||!kindOf(k).cut)return false;
   if(CONS_RE.test(String(q.r||'')))return true;const off=((I||{}).R||{}).off||[];return !!(q.f&&off.some(d=>d===q.f||(q.t&&d>=q.f&&d<=q.t)))}
+/* 0.300 사용촉진(61조) 알림을 신청서 출력에 붙임: 출력하는 날이 1차 기간(p1부터 10일) 또는 2차 기간(1차 뒤 10일 지나 p2까지) 안일 때만.
+   회사 방침(관리자): 촉진을 해도 쓰지 못하고 남은 날은 연말에 정산해 수당으로 지급. 촉진은 다툼에 대비한 서면 기록 */
+function promoBox(q,I,E,left){const P=(I&&I.pm)||[];if(!P.length)return '';const t0=new Date(),now=pd(t0.getFullYear()+'-'+String(t0.getMonth()+1).padStart(2,'0')+'-'+String(t0.getDate()).padStart(2,'0'));const D=x=>{const d=pd(x);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')};
+  let ph=0,g=null;for(const x of P){const p1=pd(x.p1),p2=pd(x.p2),e1=addD(p1,(x.w||10)-1),s2=addD(e1,11);if(now>=p1&&now<=e1){ph=1;g=x;break}if(now>=s2&&now<=p2){ph=2;g=x}}
+  if(!ph)return '';const L=Math.max(0,Math.round(left*100)/100);
+  return '<div style="margin-top:6px;border:1.5px solid #000;padding:5px 8px;font-size:11px;line-height:1.5;page-break-inside:avoid"><b>연차유급휴가 사용촉진 '+ph+'차 알림</b> <span style="font-size:10px">(근로기준법 제61조, '+E(q.c||'회사')+')</span><br>'+
+   (ph===1?'회사는 '+E(q.n||'근로자')+' 님에게 아래와 같이 남은 연차유급휴가를 알립니다. 이 알림을 받은 날부터 10일 안에 사용할 날을 정해 회사에 알려 주십시오.':'회사는 '+E(q.n||'근로자')+' 님이 1차 알림 뒤 사용할 날을 정하지 않아, 남은 연차유급휴가의 사용 날을 아래와 같이 정해 알립니다.')+
+   '<br>· 남은 연차유급휴가: <b>'+L+'일</b> (이번 신청을 뺀 날) · 사용 기한: <b>'+D(g.exp)+'</b>까지'+
+   '<br>· '+(ph===1?'사용할 날 (근로자가 적음)':'회사가 정한 사용 날')+': ________________________________________'+
+   '<br><span style="font-size:10px">※ 회사 방침: 사용촉진을 했더라도 사용 기한까지 사용하지 못하고 남은 날은 연말에 정산하여 수당으로 지급합니다. 이 알림은 연차유급휴가를 사용하도록 권하는 것입니다.</span>'+
+   '<div style="text-align:right;margin-top:3px">위 알림을 받았습니다. 받은 날: &nbsp;&nbsp;&nbsp;&nbsp;년 &nbsp;&nbsp;월 &nbsp;&nbsp;일 &nbsp;&nbsp; 근로자: '+E(q.n||'')+' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(서명)</div></div>'}
 function consBox(q,I,blank,E){const c=q.c||'회사';const why=q.r?' ('+E(q.r)+')':'';
   return '<div style="margin-top:6px;border:1.5px solid #000;padding:5px 8px;font-size:11px;line-height:1.45;page-break-inside:avoid"><b>회사 지정일 연차유급휴가 사용 개별 동의서</b> <span style="font-size:10px">('+E(c)+')</span><br>본인은 '+E(c)+'가 지정한 위 날'+why+'에 본인의 자유로운 의사로 연차유급휴가를 사용하는 데 동의합니다. 동의하지 않아도 어떠한 불이익도 없으며, 동의하지 않으면 그날은 근무하거나 회사와 따로 정한다는 안내를 받았습니다.<div style="text-align:right;margin-top:3px">'+(blank?'&nbsp;&nbsp;&nbsp;&nbsp;년 &nbsp;&nbsp;&nbsp;월 &nbsp;&nbsp;&nbsp;일':new Date().getFullYear()+'년 '+(new Date().getMonth()+1)+'월 '+new Date().getDate()+'일')+' &nbsp;&nbsp; 동의자: '+E(q.n)+' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(서명)</div></div>'}
 /* Ver 0.73 회사별 개별 동의서 (여러 명이 한 장에 서명): G=[{c, d, k, r, L:[{n,dp,p}]}] 회사마다 한 장씩 */
@@ -238,7 +249,7 @@ function formHtml(q,I){I=I||{};const E=x=>String(x==null?'':x).replace(/[&<>"]/g
   '<tr><th rowspan="2" title="근속연차유급휴가: 3년 이상 근속하면 2년마다 1일씩 늘어나며, 기본 연차유급휴가 15일을 합쳐 최대 25일 한도로 줍니다 (근로기준법 제60조 4항).">근속<br>연차유급휴가</th><th>잔여<br><span style="font-size:10px;white-space:nowrap">연차유급휴가</span></th><td colspan="16" style="text-align:left;padding-left:12px">'+(X.left!=null&&X.got?E(X.left)+'일 / '+E(X.got)+'일':'일 / &nbsp;&nbsp;일')+'</td></tr><tr><th style="height:44px">연차유급<br>휴가일</th>'+row(X.dates,16,X.got)+'</tr>'+
   '<tr><th rowspan="3">대체<br>근무<br>연차유급휴가</th><th>연차유급<br>휴가발생</th><td colspan="4">1분기</td><td colspan="4">2분기</td><td colspan="4">3분기</td><td colspan="4">4분기</td></tr><tr><th style="height:34px">대체근무일</th>'+qrow('w')+'</tr><tr><th style="height:34px">연차유급<br>휴가일</th>'+qrow('d')+'</tr></table><div class="note" style="margin-top:4px">근속연차유급휴가: 3년 이상 근속하면 2년마다 1일씩 늘어나며, 기본 연차유급휴가 15일을 합쳐 최대 25일 한도로 줍니다 (근로기준법 제60조 4항).</div>'+
   '<div class="end">위와 같이 연차유급휴가를 신청하오니 허가하여 주시기 바랍니다.</div><div class="dt">'+(blank?'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;년 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;월 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;일':(()=>{const a=q.at?pd(String(q.at).slice(0,10)):new Date();return a.getFullYear()+'년 &nbsp;&nbsp; '+(a.getMonth()+1)+'월 &nbsp;&nbsp; '+a.getDate()+'일'})())+'</div>'+
-  '<div class="sg">신 청 인: '+E(q.n)+' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(서명)</div><div class="to">'+E(q.c||'')+' 귀중</div>'+(needCons(q,I)?consBox(q,I,blank,E):'')+'<div style="margin-top:2px;font-size:10px;color:#555;text-align:center">※ 이 신청서는 컴퓨터로 작성·출력하였으며, 서명은 신청인과 결재자가 직접 손으로 합니다.</div></div></body></html>'}
+  '<div class="sg">신 청 인: '+E(q.n)+' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(서명)</div><div class="to">'+E(q.c||'')+' 귀중</div>'+(needCons(q,I)?consBox(q,I,blank,E):'')+promoBox(q,I,E,(typeof B!=='undefined'?(+B.left||0):0)+(typeof X!=='undefined'?(+X.left||0):0))+'<div style="margin-top:2px;font-size:10px;color:#555;text-align:center">※ 이 신청서는 컴퓨터로 작성·출력하였으며, 서명은 신청인과 결재자가 직접 손으로 합니다.</div></div></body></html>'}
 /* 0.98 관리자가 더한 구분 [[이름,일수,뺌(1/0)]] */
 function addKinds(L){(L||[]).forEach(x=>{const k=String(x[0]||'').trim();if(!k||KINDS.some(y=>y.k===k))return;const d=+x[1]||1,c=!!+x[2];KINDS.push({k,days:d,cut:c,own:1});PICK.push([k,k+' ('+d+'일'+(c?'':', 연차유급휴가에서 빼지 않음')+')'])})}
 /* 0.103 숫자를 붙여 쓰면 - 로 나눔 (주민등록번호 6-7, 전화 010-0000-0000 / 02-000-0000 / 031-000-0000) */
@@ -279,6 +290,6 @@ if(typeof document!=='undefined'&&!document.__fwOn){document.__fwOn=1;const RX=/
   document.addEventListener('compositionstart',ev=>{if(want(ev.target))ev.target._fwc=true},true);
   document.addEventListener('compositionend',ev=>{const t=ev.target;if(!want(t))return;t._fwc=false;setTimeout(()=>{if(!t._fwc){fix(t);t.dispatchEvent(new Event('input',{bubbles:true}))}},0)},true);
   document.addEventListener('input',ev=>{const t=ev.target;if(!want(t)||ev.isComposing||t._fwc)return;fix(t)},true)}
-const api={rate,fwHalf,ctDate,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
+const api={rate,fwHalf,ctDate,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,promoBox,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;
 })(this);
