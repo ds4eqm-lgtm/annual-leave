@@ -1,9 +1,10 @@
 /*
- * 연차유급휴가계산기 → 구글 캘린더 자동 맞추기 (스크립트 1판)
+ * 연차유급휴가계산기 → 구글 캘린더 자동 맞추기 (스크립트 2판)
  *
  * 계산기에서 사용 내역 날짜를 저장하면 이 스크립트가 대표님 구글 캘린더에 일정을 넣고,
  * 계산기에서 날짜를 옮기거나 지우면 캘린더 일정도 옮기거나 지운다.
  * 이 스크립트가 넣은 일정(표시 alKey)만 건드리고, 다른 일정은 손대지 않는다.
+ * 2판: 손으로 먼저 넣어 둔 같은 날·같은 사람 연차 일정은 새로 만들지 않고 이어받는다 (원래 제목·설명은 설명 끝에 남김).
  *
  * 처음 한 번 만드는 법 (PC에서 ds4eqm@gmail.com 으로 로그인)
  *  1. script.google.com → 새 프로젝트 → 원래 있던 글자 다 지우고 이 글 통째로 붙여넣기 → 저장
@@ -18,7 +19,7 @@ const TAG = 'alKey';        // 이 스크립트가 넣은 일정 표시
 const MAX_MS = 270000;      // 한 번에 4분 30초까지만 일하고 나머지는 다음 요청에서 (구글 제한 6분)
 
 function doGet() {
-  return out_({ok: true, app: 'annual-leave-calendar', ver: 1});
+  return out_({ok: true, app: 'annual-leave-calendar', ver: 2});
 }
 
 function doPost(e) {
@@ -30,7 +31,7 @@ function doPost(e) {
   if (!lock.tryLock(30000)) return out_({ok: false, err: '다른 기기가 맞추는 중이에요. 잠시 뒤 저절로 다시 해요', code: 'busy'});
   try {
     const c = cal_(b.cal);
-    if (b.op === 'ping') return out_({ok: true, cal: c.getName(), n: Object.keys(map_()).length, ver: 1});
+    if (b.op === 'ping') return out_({ok: true, cal: c.getName(), n: Object.keys(map_()).length, ver: 2});
     if (b.op === 'sync') return out_(sync_(c, b));
     return out_({ok: false, err: '모르는 요청이에요'});
   } catch (x) {
@@ -80,22 +81,28 @@ function sync_(c, b) {
     if (m && m.h === h && !b.force) { r.same++; continue; }
     try {
       const s = day_(w.start, 0), e2 = day_(w.end || w.start, 1);
-      let ev = m ? c.getEventById(m.i) : null;
+      let ev = m ? c.getEventById(m.i) : null, o = m && m.o ? m.o : '';
       if (!ev) {
         ev = adopt_(c, w, s, k);
-        if (ev) r.adopt++;
+        if (ev) {
+          r.adopt++;
+          if (!ev.getTag(TAG)) {
+            const ot = ev.getTitle() || '', od = ev.getDescription() || '';
+            o = (norm_(ot) !== norm_(w.title) ? '손으로 넣었던 제목: ' + ot : '') + (od && od !== String(w.desc || '') ? (ot && norm_(ot) !== norm_(w.title) ? '\n' : '') + '손으로 넣었던 설명: ' + od : '');
+          }
+        }
       }
       if (!ev) {
         ev = (w.end && w.end > w.start) ? c.createAllDayEvent(w.title, s, e2) : c.createAllDayEvent(w.title, s);
-        apply_(ev, w, s, e2, true);
+        apply_(ev, w, s, e2, true, o);
         r.add++;
-      } else if (apply_(ev, w, s, e2, false)) {
+      } else if (apply_(ev, w, s, e2, false, o)) {
         r.upd++;
       } else {
         r.same++;
       }
       ev.setTag(TAG, k);
-      P.setProperty('m:' + k, JSON.stringify({i: ev.getId(), h: h, s: w.start}));
+      P.setProperty('m:' + k, JSON.stringify(o ? {i: ev.getId(), h: h, s: w.start, o: o} : {i: ev.getId(), h: h, s: w.start}));
     } catch (x) { r.err.push(w.title + ': ' + x.message); }
   }
   r.n = keys.length;
@@ -103,25 +110,27 @@ function sync_(c, b) {
   return r;
 }
 
-// 손으로 먼저 넣어 둔 같은 제목·같은 날 종일 일정이 있으면 새로 만들지 않고 이어받음
+// 손으로 먼저 넣어 둔 같은 날 종일 일정이 있으면 새로 만들지 않고 이어받음.
+// 1순위: 같은 제목. 2순위(2판): 제목에 같은 사람 이름(w.who)과 연차·반차·휴가가 들어 있는 일정 (예: ㄱ연차유급휴가 정서현대리 → 정서현대리님)
 function adopt_(c, w, s, k) {
-  const t = norm_(w.title), sd = ymd_(s);
-  const evs = c.getEventsForDay(s);
+  const t = norm_(w.title), sd = ymd_(s), who = norm_(w.who || '');
+  const evs = c.getEventsForDay(s), near = [];
   for (let i = 0; i < evs.length; i++) {
     const ev = evs[i];
     try {
       if (!ev.isAllDayEvent() || ev.isRecurringEvent()) continue;
-      const tg = ev.getTag(TAG);
-      if (tg && tg !== k) continue;
-      if (!tg && norm_(ev.getTitle()) !== t) continue;
       if (ymd_(ev.getAllDayStartDate()) !== sd) continue;
-      return ev;
+      const tg = ev.getTag(TAG);
+      if (tg) { if (tg === k) return ev; continue; }
+      const et = norm_(ev.getTitle());
+      if (et === t) return ev;
+      if (who.length >= 2 && et.indexOf(who) >= 0 && /연차|반차|휴가/.test(et)) near.push(ev);
     } catch (x) { /* 넘어감 */ }
   }
-  return null;
+  return near.length === 1 ? near[0] : null;
 }
 
-function apply_(ev, w, s, e2, fresh) {
+function apply_(ev, w, s, e2, fresh, o) {
   let ch = false;
   if (ev.getTitle() !== w.title) { ev.setTitle(w.title); ch = true; }
   if (!fresh) {
@@ -132,7 +141,7 @@ function apply_(ev, w, s, e2, fresh) {
       ch = true;
     }
   }
-  const d = String(w.desc || '');
+  const d = String(w.desc || '') + (o ? '\n' + o : '');
   if ((ev.getDescription() || '') !== d) { ev.setDescription(d); ch = true; }
   const col = w.color ? String(w.color) : '';
   if (col && (ev.getColor() || '') !== col) { ev.setColor(col); ch = true; }
