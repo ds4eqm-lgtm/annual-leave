@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.303</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.304</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -226,7 +226,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=303"></script>
 <script>
 'use strict';
-const VER='0.303',ICON_V='1';
+const VER='0.304',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -2731,7 +2731,17 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)promoSyncS
 function smsGo(tel,txt){if(window.ALApp&&ALApp.sendSms&&ALApp.smsPerm())return ALApp.sendSms(tel,txt)?'sent':'fail';
   cp(txt,'통보 글을 복사했습니다');if(MOB){location.href='sms:'+tel+(IOS?'&':'?')+'body='+encodeURIComponent(txt);return 'open'}location.href='ms-phone:';setTimeout(()=>toast('PC에서는 문자를 바로 보낼 수 없어 글을 복사했습니다. 휴대폰과 연결 앱 문자 칸에 붙여넣어(Ctrl+V) '+tel+' 번으로 보내 주세요',10000),500);return 'open'}
 function promoPrint(e,p,k,txt){const w=window.ALApp?{document:{write(h){ALApp.print(h.replace(/<script>[\s\S]*?<\/script>/g,''),'연차유급휴가 사용촉진 '+e.name)},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다',8000);return}
-  w.document.write('<!doctype html><meta charset="utf-8"><title>연차유급휴가 사용촉진 통보서 '+esc(e.name)+'</title><style>body{font-family:"Malgun Gothic",sans-serif;margin:40px;color:#111;line-height:1.7}h1{text-align:center;letter-spacing:4px}pre{white-space:pre-wrap;font-family:inherit;font-size:15px;border:1px solid #888;padding:16px}</style><h1>연차유급휴가 사용 '+(k===1?'촉구서 (1차)':'시기 지정 통보서 (2차)')+'</h1><pre>'+esc(txt.replace(/\n받으셨으면[\s\S]*$/,''))+'</pre><p style="font-size:14px;border:1px dashed #888;padding:8px">'+esc(PR_POL.replace(' 촉진 통보와 직원 서명은 나중에 다툼이 생길 때를 대비한 기록입니다.',''))+'</p><p>통보일: '+AL.dot(AL.pd(today()))+'</p><p style="margin-top:30px">'+esc(cFull(comp(e.cid)))+' 대표 ______________ (인)</p><p style="margin-top:30px">위 통보를 받았습니다. 받은 날: ______년 ___월 ___일  받은 사람: '+esc(e.name)+' ______________ (서명)</p><script>setTimeout(()=>print(),300)<\/script>');w.document.close()}
+  /* Ver 0.304 (관리자 지시) 촉구서에 회사 대표 이름 + 서명 줄을 한 줄 표로 가지런히 (A4 한 장) */
+  const c=comp(e.cid)||{},full=cFull(c)||c.name||'',ceo=stlCeo(c),body=txt.replace(/\n받으셨으면[\s\S]*$/,'').replace(/^\[[^\]]*\][^\n]*\n/,'').replace(/이 문자를/g,'이 통보서를').replace(/이 문자/g,'이 통보서'),dt=AL.dot(AL.pd(today()));
+  const ttl=k===1?'연차유급휴가 사용 촉구서':'연차유급휴가 사용 시기 지정 통보서',sub=k===1?'(근로기준법 제61조 제1항 제1호 · 1차)':'(근로기준법 제61조 제1항 제2호 · 2차)';
+  w.document.write('<!doctype html><meta charset="utf-8"><title>'+esc(ttl)+' '+esc(e.name)+'</title><style>@page{size:A4;margin:22mm 22mm 18mm}body{font-family:"Malgun Gothic","맑은 고딕",sans-serif;margin:0;color:#111;line-height:1.75;font-size:14.5px}h1{text-align:center;letter-spacing:6px;font-size:26px;margin:0 0 2px}.sub{text-align:center;color:#444;font-size:13px;margin-bottom:20px}table{border-collapse:collapse;width:100%}.info td{border:1px solid #333;padding:7px 10px}.info td.h{background:#f2f2f2;font-weight:700;width:21%;text-align:center;white-space:nowrap;letter-spacing:1px}.bd{border:1px solid #333;padding:16px 18px;margin:16px 0 10px;white-space:pre-wrap}.pol{font-size:13px;color:#333;border:1px dashed #888;padding:8px 12px;margin:0 0 22px}.dt{text-align:center;font-size:16px;letter-spacing:2px;margin:18px 0 22px}.sg td{padding:10px 6px;font-size:15.5px;white-space:nowrap;vertical-align:bottom}.sg{width:auto;margin-left:auto}.sg .l{font-weight:700;letter-spacing:2px;padding-right:18px}.sg .n{padding-right:14px}.sg .ln{border-bottom:1px solid #333;width:150px}.sg .m{color:#444;padding-left:6px}.rc .sg{margin-left:auto}.rc{margin-top:26px;border-top:2px solid #333;padding-top:14px}.rc .t{font-weight:700;margin-bottom:6px}</style>'+
+   '<h1>'+esc(ttl)+'</h1><div class="sub">'+esc(sub)+'</div>'+
+   '<table class="info"><tr><td class="h">회 사</td><td>'+esc(full)+'</td><td class="h">받는 사람</td><td>'+esc(e.name||'')+(e.pos?' '+esc(e.pos):'')+'</td></tr><tr><td class="h">남은 연차유급휴가</td><td>'+n2(p.left)+'일 ('+esc(p.label)+')</td><td class="h">사용 기한</td><td>'+AL.dot(p.exp)+'까지</td></tr></table>'+
+   '<div class="bd">'+esc(body.trim())+'</div><div class="pol">'+esc(PR_POL.replace(' 촉진 통보와 직원 서명은 나중에 다툼이 생길 때를 대비한 기록입니다.',''))+'</div>'+
+   '<div class="dt">'+dt+'</div>'+
+   '<table class="sg"><tr><td class="l">통보한 회사</td><td class="n">'+esc(full)+' '+esc(ceo.t)+' '+esc(ceo.n)+'</td><td class="ln"></td><td class="m">(인)</td></tr></table>'+
+   '<div class="rc"><div class="t">받은 확인</div>위 통보를 받았습니다.<table class="sg" style="margin-top:6px"><tr><td class="l">받은 날</td><td class="n" colspan="3">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;년 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;월 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;일</td></tr><tr><td class="l">받은 사람</td><td class="n">'+esc(e.name||'')+(e.pos?' '+esc(e.pos):'')+'</td><td class="ln"></td><td class="m">(서명)</td></tr></table></div>'+
+   '<script>setTimeout(()=>print(),300)<\/script>');w.document.close()}
 function promoSendBox(e,lb,k){const r=calcE(e);const p=(r.promo||[]).find(x=>x.label===lb);const box=$('#prBox');if(!p||!box){toast('이 회차의 남은 연차유급휴가가 없어 보낼 통보가 없습니다');return}
   const tel=empTel(e);let el=$('#prSend');if(!el){el=document.createElement('div');el.id='prSend';box.appendChild(el)}
   el.innerHTML='<div class="sec noprint" style="border:2px solid #1e6e5a"><h4>📨 '+esc(e.name)+' 님께 사용촉진 '+k+'차 통보 보내기</h4><div class="note">받는 번호: <b>'+(tel?esc(tel):'인적사항에 전화번호가 없습니다')+'</b> · 글은 고쳐서 보낼 수 있습니다. 회사별 기본 글은 [📨 사용촉진 문자]에서 고칩니다.</div><textarea id="psT" style="width:100%;min-height:210px;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px">'+esc(promoText(e,p,k))+'</textarea>'+
