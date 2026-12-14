@@ -176,7 +176,7 @@ function ymd_(d) {
 }
 
 function norm_(s) {
-  return String(s || '').replace(/\s+/g, '');
+  return String(s || '').replace(/\(짝\s*겹침\)/g, '').replace(/\s+/g, '');
 }
 
 function out_(o) {
