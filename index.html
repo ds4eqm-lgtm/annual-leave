@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.292</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.293</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -226,7 +226,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=253"></script>
 <script>
 'use strict';
-const VER='0.292',ICON_V='1';
+const VER='0.293',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -316,6 +316,11 @@ PAY.failG=()=>{try{return JSON.parse(localStorage.getItem('al_payfail')||'{}')||
 PAY.failS=f=>{try{localStorage.setItem('al_payfail',JSON.stringify(f))}catch(e){}};
 PAY.lockLeft=()=>{const f=PAY.failG();let bot=0;try{bot=((JSON.parse(localStorage.getItem('al_rate_pay')||'{}')||{}).bot||0)-Date.now()}catch(e){}return Math.max(0,(f.until||0)-Date.now(),bot)};
 PAY.lock=()=>{if(PAY.on){PAY.on=false;try{jobIdle()}catch(e){}}};
+/* 0.293 급여 비밀번호는 정하거나 다시 정하면 바로 저장: 창이 [💾 저장]을 기다리는 중이어도 기기에 곧장 남기고, 저장하지 않고 닫아도 되돌아가지 않게 함 */
+PAY.setNow=(cfg,msg)=>{db.set.pay=cfg;const h={t:new Date().toISOString(),who:db.set.user||'이 기기',m:msg};
+  if(typeof TX!=='undefined'&&TX.base){try{const b=JSON.parse(TX.base);b.set=b.set||{};b.set.pay=cfg;b.hist=(b.hist||[]).concat(h);TX.base=JSON.stringify(b)}catch(e){}}
+  if(typeof txHold==='function'&&txHold()){db.hist.push(h);try{const d=JSON.parse(lsG('al_db')||'null');if(d){d.set=d.set||{};d.set.pay=cfg;d.hist=(d.hist||[]).concat(h);lsS('al_db',JSON.stringify(d))}}catch(e){}try{histDraw()}catch(e){}}
+  else save(msg)};
 PAY.box=(what,id)=>'<div class="note noprint" style="margin:6px 0;background:#f2f2f2;border:1.5px dashed #888;border-radius:8px;padding:8px 10px;font-size:15px" data-tip="급여가 나오는 곳이라 급여 비밀번호를 넣어야 보입니다. 직원과 같이 쓰는 PC에서도 급여가 보이지 않게 하려는 것입니다.&#10;창을 다 닫거나 1분 넘게 다른 화면에 있으면 다시 잠깁니다.">🔒 '+what+'은(는) 급여 비밀번호로 잠겨 있습니다. <button type="button" class="btn sm" data-payopen="'+(id||'')+'" style="margin-left:6px">🔓 급여 보기</button></div>';
 PAY.wire=after=>document.querySelectorAll('[data-payopen]').forEach(b=>b.onclick=async()=>{if(await PAY.need())after(b.dataset.payopen)});
 PAY.need=function(){return new Promise(async done=>{if(PAY.on){done(true);return}const a=PAY.cfg();
@@ -328,16 +333,29 @@ PAY.need=function(){return new Promise(async done=>{if(PAY.on){done(true);return
    '<label style="display:block;margin-top:6px">한 번 더<input id="pyP2" type="password" autocomplete="off" style="font-size:18px;width:100%;box-sizing:border-box"></label>'+
    (a?'':'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:15px"><label data-tip="급여 비밀번호를 이 횟수만큼 틀리면 아래 시간 동안 막습니다.">틀린 횟수 <select id="pyN">'+[1,2,3,4,5,6,7,8,9,10].map(i=>'<option'+(i===3?' selected':'')+' value="'+i+'">'+i+'번</option>').join('')+'</select></label><label data-tip="막히는 시간입니다.">잠금 시간 <select id="pyM">'+[1,2,3,4,5,6,7,8,9,10].map(i=>'<option'+(i===10?' selected':'')+' value="'+i+'">'+i+'분</option>').join('')+'</select></label></div>')+
    '<label style="font-size:14px"><input type="checkbox" id="pySee"> 비밀번호 보기</label><div id="pyMsg" style="min-height:24px;color:#c0392b;font-weight:700;margin-top:6px"></div>'+
-   '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="pyGo" style="font-size:17px;flex:1">'+(a?'🔓 급여 보기':'💾 정하고 보기')+'</button><button class="btn gray" id="pyNo">취소</button></div></div>';
+   '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="pyGo" style="font-size:17px;flex:1">'+(a?'🔓 급여 보기':'💾 정하고 보기')+'</button><button class="btn gray" id="pyNo">취소</button></div>'+
+   (a?'<button type="button" class="btn gray" id="pyRs" style="width:100%;margin-top:10px;font-size:15px" data-tip="급여 비밀번호를 잊었거나 바꾸려면 관리자 지문(또는 Windows Hello)을 켠 기기에서 지문을 대고 새로 정합니다 (대표님 지시: 지문으로만).&#10;지문을 켜지 않은 기기에서는 다시 정할 수 없습니다.">🔑 급여 비밀번호를 잊었어요 (지문으로 다시 정하기)</button>'+
+    (a.rs&&a.rs.at?'<div class="note" style="font-size:13px;margin-top:4px">마지막으로 다시 정한 때: '+esc(AL.dot(AL.pd(String(a.rs.at).slice(0,10))))+' '+esc(hms(a.rs.at))+' · '+esc(a.rs.who||'')+' (지문 확인)</div>':''):'')+'</div>';
   document.body.appendChild(w);const p1=w.querySelector('#pyP1'),p2=w.querySelector('#pyP2'),msg=w.querySelector('#pyMsg'),go=w.querySelector('#pyGo');
   const end=ok=>{clearInterval(tm);w.remove();if(ok){PAY.on=true;PAY.failS({})}done(ok)};
   w.querySelector('#pyNo').onclick=()=>end(false);w.querySelector('#pySee').onchange=e=>{p1.type=p2.type=e.target.checked?'text':'password'};
-  let tm=null;const tick=()=>{if(!a)return;const L=PAY.lockLeft();if(L>0){const s=Math.ceil(L/1000);msg.textContent='⛔ 급여 비밀번호를 여러 번 틀렸거나 너무 빠르게 시도해 '+Math.floor(s/60)+'분 '+(s%60)+'초 동안 넣을 수 없습니다';p1.disabled=p2.disabled=go.disabled=true}else if(go.disabled){msg.textContent='';p1.disabled=p2.disabled=go.disabled=false}};tick();tm=setInterval(tick,1000);
+  let rs=false;let tm=null;const tick=()=>{if(!a||rs)return;const L=PAY.lockLeft();if(L>0){const s=Math.ceil(L/1000);msg.textContent='⛔ 급여 비밀번호를 여러 번 틀렸거나 너무 빠르게 시도해 '+Math.floor(s/60)+'분 '+(s%60)+'초 동안 넣을 수 없습니다';p1.disabled=p2.disabled=go.disabled=true}else if(go.disabled){msg.textContent='';p1.disabled=p2.disabled=go.disabled=false}};tick();tm=setInterval(tick,1000);
   const bb=w.querySelector('#pyBio');if(bb){const b=async()=>{if(PAY.lockLeft()>0)return;bb.disabled=true;const r=await ADM.bioAsk(false);bb.disabled=false;if(r.ok){end(true);return}if(r.m&&r.m!=='cancel')msg.textContent='지문으로 열지 못했습니다: '+r.m};bb.onclick=b;setTimeout(b,300)}else setTimeout(()=>p1.focus(),50);
+  /* 0.293 급여 비밀번호 다시 정하기 (대표님 지시: 지문으로만). 관리자 지문을 켠 기기에서 지문을 대면 새 비밀번호를 정함. 지문은 원래도 급여를 열 수 있어 더 열리는 것은 없음 */
+  const rb=w.querySelector('#pyRs');if(rb)rb.onclick=async()=>{
+    if(!(typeof ADM!=='undefined'&&ADM.bioOn())){msg.style.color='#c0392b';msg.innerHTML='이 기기는 관리자 지문을 켜지 않아 다시 정할 수 없습니다.<br>대표님 폰 앱(또는 지문·Windows Hello를 켠 PC)에서 이 단추를 눌러 주세요. 지문이 아직 꺼져 있으면 [🔐 관리자 비밀번호]에서 지문으로 열기를 먼저 켜세요.';return}
+    rb.disabled=true;const r=await ADM.bioAsk(false);rb.disabled=false;
+    if(!r.ok){msg.style.color='#c0392b';msg.textContent=r.m&&r.m!=='cancel'?'지문을 확인하지 못했습니다: '+r.m:'지문 확인을 취소했습니다';return}
+    rs=true;PAY.failS({});w.querySelector('h3').textContent='💰 새 급여 비밀번호 정하기';
+    w.querySelector('.note').innerHTML='지문으로 확인했습니다. <b>새 급여 비밀번호</b>를 두 번 넣어 주세요 (4자 이상, <b>관리자 비밀번호와 다르게</b>). 다른 관리자 기기도 동기화되면 새 비밀번호를 씁니다.<br><b class="neg">종이에 적어 안전한 곳에 두십시오.</b>';
+    const bb2=w.querySelector('#pyBio');if(bb2){const n2b=bb2.nextElementSibling;if(n2b&&n2b.classList.contains('note'))n2b.remove();bb2.remove()}
+    p1.value=p2.value='';p1.disabled=p2.disabled=go.disabled=false;go.textContent='💾 새로 정하고 보기';rb.remove();msg.textContent='';setTimeout(()=>p1.focus(),30)};
   const tryGo=async()=>{const x=p1.value,y=p2.value;if(!x||!y){msg.textContent='두 칸 모두 넣어 주세요';return}
-    if(!a){if(x.length<4){msg.textContent='4자 이상으로 정해 주세요';return}if(x!==y){msg.textContent='두 칸이 서로 다릅니다';return}
+    if(!a||rs){if(x.length<4){msg.textContent='4자 이상으로 정해 주세요';return}if(x!==y){msg.textContent='두 칸이 서로 다릅니다';return}
       const ad=typeof ADM!=='undefined'&&ADM.cfg();if(ad){let h='';try{h=await ADM.hash(x,ad.s)}catch(e){}if(h===ad.h){msg.textContent='관리자 비밀번호와 다르게 정해 주세요';return}}
-      const sa=ADM.b64(crypto.getRandomValues(new Uint8Array(16)));db.set.pay={s:sa,h:await ADM.hash(PWS.lat(x),sa),n:+w.querySelector('#pyN').value,m:+w.querySelector('#pyM').value,at:new Date().toISOString()};save('급여 비밀번호 정함');toast('✔ 급여 비밀번호를 정했습니다. 급여가 나오는 곳은 이제 이 비밀번호를 넣어야 보입니다',9000);end(true);return}
+      const sa=ADM.b64(crypto.getRandomValues(new Uint8Array(16))),now=new Date().toISOString(),hh=await ADM.hash(PWS.lat(x),sa);
+      if(rs){PAY.setNow({s:sa,h:hh,n:+a.n||3,m:+a.m||10,at:now,rs:{at:now,who:db.set.user||'이 기기'}},'급여 비밀번호 다시 정함 (지문 확인 · '+(db.set.user||'이 기기')+')');toast('✔ 급여 비밀번호를 새로 정했습니다. 다른 관리자 기기도 동기화되면 새 비밀번호를 씁니다',10000);end(true);return}
+      PAY.setNow({s:sa,h:hh,n:+w.querySelector('#pyN').value,m:+w.querySelector('#pyM').value,at:now},'급여 비밀번호 정함');toast('✔ 급여 비밀번호를 정했습니다. 급여가 나오는 곳은 이제 이 비밀번호를 넣어야 보입니다',9000);end(true);return}
     if(PAY.lockLeft()>0)return;if(AL.rate('pay')>0){tick();return}go.disabled=true;const okp=PWS.lat(x)===PWS.lat(y)&&await ADM.match(x,a);go.disabled=false;
     if(okp){end(true);return}const f=PAY.failG();f.n=(f.n||0)+1;p1.value=p2.value='';
     if(f.n>=a.n){f.n=0;f.until=Date.now()+a.m*60000;PAY.failS(f);tick()}else{PAY.failS(f);msg.textContent=(x!==y?'두 칸이 서로 다릅니다':'급여 비밀번호가 맞지 않습니다')+' ('+f.n+'/'+a.n+'번 틀림, '+a.n+'번 틀리면 '+a.m+'분 동안 막힘)';p1.focus()}};
