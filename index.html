@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.302</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.303</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -223,10 +223,10 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js?v=253"></script>
 <script src="sync_cfg.js?v=253"></script>
 <script src="sync.js?v=289"></script>
-<script src="lawcheck.js?v=253"></script>
+<script src="lawcheck.js?v=303"></script>
 <script>
 'use strict';
-const VER='0.302',ICON_V='1';
+const VER='0.303',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -691,15 +691,26 @@ function stlPage(e){const c=comp(e.cid)||{};const full=cFull(c)||c.name||'';cons
    '<p>'+esc(full)+'(이하 "회사")와 위 근로자(이하 "근로자")는 연차유급휴가 정산에 대하여 다음과 같이 정하고, 근로자는 이에 동의합니다.</p>'+
    STL_ART.map(([h,L])=>'<h4>'+h+'</h4>'+L.map(x=>'<div class="'+(/^[①②③④]/.test(x)?'it':'tx')+'">'+esc(x)+'</div>').join('')).join('')+
    '<p class="ck">□ 위 내용을 설명 듣고 이해했으며, 스스로의 뜻에 따라 동의합니다.</p><div class="sg">작성일 :          년          월          일</div><div class="sg">근로자 :  '+esc(e.name||'')+'                    (서명 또는 인)</div><div class="sg">회  사 :  '+esc(full)+'</div><div class="sg">'+esc(ceo.t)+' :  '+esc(ceo.n)+'                    (인)</div></div>'}
-function stlPrint(E){if(!E.length){toast('출력할 직원이 없습니다');return}
+/* Ver 0.303 (관리자 지시) 정산 동의서 법 규정 검토를 실시간으로: 동의서 창을 열 때, 대표 이름·체크를 바꿀 때, 출력·내려받기 직전마다 다시 검사 */
+function stlText(){return STL_ART.map(([h,L])=>h+'\n'+L.join('\n')).join('\n')+'\n'+'□ 위 내용을 설명 듣고 이해했으며, 스스로의 뜻에 따라 동의합니다. 이 동의서는 2부를 만들어'}
+window.stlLawNow=function(E){const now=today();E=E||db.emps.filter(e=>!(e.leave&&e.leave<now));const cs=[...new Set(E.map(e=>e.cid))].map(comp).filter(Boolean);
+  const ctx={noCeo:cs.filter(c=>!stlCeo(c).n).map(c=>cFull(c)||c.name),small:cs.filter(c=>db.emps.filter(e=>e.cid===c.id&&!(e.leave&&e.leave<now)).length<5).map(c=>cFull(c)||c.name),noBirth:E.filter(e=>!stlBirth(e)).length};
+  const I=window.LC&&LC.stl?LC.stl(stlText(),ctx):[];const n=k=>I.filter(x=>x.r===k).length;return {I,ok:n('ok'),bad:n('bad'),warn:n('warn'),info:n('info'),at:Date.now()}};
+function stlLawBox(E){const L=stlLawNow(E);STL_LAST=L;const col=L.bad?'#c62828':L.warn?'#b26a00':'#2e7d32';
+  return '<div id="stLaw" class="sec" style="border:2px solid '+col+'"><b style="color:'+col+';font-size:16px">⚖ 법 규정 검토 (실시간) '+(L.bad?'❌ 빠진 것 '+L.bad+' · ':'')+(L.warn?'⚠️ 고칠 점 '+L.warn+' · ':'')+'✅ 맞음 '+L.ok+(L.info?' · ℹ️ '+L.info:'')+'</b> <span class="note">검토한 시각 '+tsK(L.at)+'</span> <button class="btn gray sm" id="stLawD" data-tip="항목마다 어떤 법을 보았는지, 동의서의 어느 문장으로 맞는지 펼쳐 봅니다. 동의서를 열 때, 대표 이름·체크를 바꿀 때, 출력하거나 내려받기 바로 전에 다시 검사합니다.">자세히 ▾</button><div id="stLawL" style="display:none">'+LC.stlCards(L.I)+'<div class="note">근로기준법·민사집행법·개인정보 보호법 기준 확인일 '+LC.checked+'. 참고용 검토이며 법률 자문이 아닙니다.</div></div></div>'}
+let STL_LAST=null;
+function stlGate(E,what){const L=stlLawNow(E);STL_LAST=L;const msg='⚖ 법 규정 검토 '+tsK(L.at)+': ✅ '+L.ok+(L.warn?' · ⚠️ '+L.warn:'')+(L.bad?' · ❌ '+L.bad:'');
+  if(L.bad&&!confirm(msg+'\n\n동의서에서 법에 필요한 문장 '+L.bad+'개가 빠졌습니다. 그래도 '+what+'할까요?'))return false;toast(msg+' · '+what+' 전에 다시 검사했습니다',7000);return true}
+function stlPrint(E){if(!E.length){toast('출력할 직원이 없습니다');return}if(!stlGate(E,'출력'))return;
   const h='<!doctype html><html><head><meta charset="utf-8"><title>연차유급휴가 정산 동의서</title><style>@page{size:A4;margin:12mm 18mm 10mm}body{font-family:"Malgun Gothic","맑은 고딕",sans-serif;color:#000;font-size:12.3px;line-height:1.42;margin:0}.pg{page-break-after:always}.pg:last-child{page-break-after:auto}h1{text-align:center;font-size:24px;margin:0 0 2px;letter-spacing:2px}.sub{text-align:center;margin:0 0 10px}h4{margin:6px 0 1px;font-size:13px}.it{padding-left:16px;text-indent:-16px;font-size:12px}.tx{font-size:12px}p{margin:4px 0}.ck{font-weight:700;margin:10px 0 12px}.sg{text-align:right;font-size:14px;margin:0 0 12px;white-space:pre}</style></head><body>'+E.map(stlPage).join('')+'</body></html>';
   const w=window.ALApp?{document:{write(x){ALApp.print(x,'연차유급휴가 정산 동의서')},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
   w.document.write(window.ALApp?h:h.replace('</body>','<script>setTimeout(()=>print(),300)<\/script></body>'));w.document.close();toast(E.length+'명 정산 동의서를 출력합니다 (한 사람 한 장)',6000)}
 function openStl(){const now=today();const C=db.companies;const live=e=>!(e.leave&&e.leave<now);
-  openS('<h3>🖨 연차유급휴가 정산 동의서 출력</h3><div class="sec"><div class="note" style="font-size:15px;line-height:1.7">직원마다 A4 한 장씩 출력합니다. 회사·성명·부서·직위·입사일·생년월일은 직원 기록에서 채워집니다. 직원은 <b>□ 체크, 작성 연월일, 서명</b>만 손으로 씁니다. 2부를 출력해 회사와 직원이 1부씩 보관하고, 회사는 3년 넘게 보관하십시오.</div>'+
+  openS('<h3>🖨 연차유급휴가 정산 동의서 출력</h3><div class="sec"><div class="note" style="font-size:15px;line-height:1.7">직원마다 A4 한 장씩 출력합니다. 회사·성명·부서·직위·입사일·생년월일은 직원 기록에서 채워집니다. 직원은 <b>□ 체크, 작성 연월일, 서명</b>만 손으로 씁니다. 2부를 출력해 회사와 직원이 1부씩 보관하고, 회사는 3년 넘게 보관하십시오.</div>'+stlLawBox()+
    C.map(c=>{const L=db.emps.filter(e=>e.cid===c.id&&live(e));const ce=stlCeo(c);return '<div class="sec"><label style="font-size:16px;font-weight:700"><input type="checkbox" data-sc="'+c.id+'" checked> '+esc(cFull(c)||c.name)+' · '+L.length+'명</label> <span class="note">대표: <input data-sct="'+c.id+'" value="'+esc(ce.t)+'" style="width:80px"> <input data-scn="'+c.id+'" value="'+esc(ce.n)+'" style="width:90px" placeholder="이름"></span><div style="margin:4px 0 0 22px">'+L.map(e=>'<label style="display:inline-block;margin:2px 10px 2px 0"><input type="checkbox" data-se="'+e.id+'" data-sec="'+c.id+'" checked> '+esc(e.name)+(stlBirth(e)?'':' <span class="tag q" data-tip="주민등록번호가 없어 생년월일 칸이 비어 나옵니다.">생년월일 없음</span>')+'</label>').join('')+'</div></div>'}).join('')+
    '<div class="foot"><button class="btn" id="stGo">🖨 체크한 직원 동의서 출력</button><button class="btn org" id="stDl" data-tip="체크한 직원마다 Word 파일(.docx) 하나씩 내려받습니다. 파일 이름에 직원 이름과 회사가 들어가 있어, 각 직원 계약서 폴더에 옮겨 두기 좋습니다. 한글 프로그램에서도 열립니다.">💾 체크한 직원 파일로 내려받기 (.docx)</button><button class="btn gray" id="stNo">닫기</button></div></div>',
-   ()=>{const B=$('#sbox');B.querySelectorAll('[data-sc]').forEach(x=>x.onchange=()=>B.querySelectorAll('[data-sec="'+x.dataset.sc+'"]').forEach(y=>y.checked=x.checked));
+   ()=>{const B=$('#sbox');const pick=()=>[...B.querySelectorAll('[data-se]')].filter(x=>x.checked).map(x=>emp(x.dataset.se)).filter(Boolean);const lw=()=>{const o=$('#stLaw');if(!o)return;const op=$('#stLawL')&&$('#stLawL').style.display!=='none';o.outerHTML=stlLawBox(pick());$('#stLawD').onclick=()=>{const l=$('#stLawL');l.style.display=l.style.display==='none'?'':'none'};if(op)$('#stLawL').style.display=''};lw();B.addEventListener('change',()=>setTimeout(lw,50));
+    B.querySelectorAll('[data-sc]').forEach(x=>x.onchange=()=>B.querySelectorAll('[data-sec="'+x.dataset.sc+'"]').forEach(y=>y.checked=x.checked));
     B.querySelectorAll('[data-sct],[data-scn]').forEach(x=>x.onchange=()=>{const id=x.dataset.sct||x.dataset.scn;const c=comp(id);if(!c)return;const t=B.querySelector('[data-sct="'+id+'"]').value.trim(),n=B.querySelector('[data-scn="'+id+'"]').value.trim();change(cFull(c)+' 대표 이름: '+t+' '+n,()=>{c.ceoT=t;c.ceo=n})});
     $('#stNo').onclick=closeAsk;$('#stGo').onclick=()=>{const E=[...B.querySelectorAll('[data-se]')].filter(x=>x.checked).map(x=>emp(x.dataset.se)).filter(Boolean);stlPrint(E)};$('#stDl').onclick=()=>{const E=[...B.querySelectorAll('[data-se]')].filter(x=>x.checked).map(x=>emp(x.dataset.se)).filter(Boolean);stlSave(E)}})}
 /* Ver 0.302 (관리자 지시) 정산 동의서를 Word 파일(.docx)로 내려받기 → 직원 계약서 폴더에 넣어 두기 (한글 프로그램에서도 열림) */
@@ -723,7 +734,7 @@ function stlDocx(e){const c=comp(e.cid)||{};const full=cFull(c)||c.name||'';cons
   return zipStore([['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
     ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],['word/document.xml',doc]])}
 function stlName(e){return '연차유급휴가_정산_동의서_'+String(e.name||'직원').replace(/[\\/:*?"<>|\s]/g,'')+'_'+String(cName(e.cid)||'').replace(/[\\/:*?"<>|\s]/g,'')+'.docx'}
-async function stlSave(E){if(!E.length){toast('내려받을 직원이 없습니다');return}let n=0;
+async function stlSave(E){if(!E.length){toast('내려받을 직원이 없습니다');return}if(!stlGate(E,'내려받기'))return;let n=0;
   for(const e of E){const bl=stlDocx(e),nm=stlName(e);
     if(window.ALApp&&ALApp.save){const u=new Uint8Array(await bl.arrayBuffer());let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));ALApp.save(nm,bl.type,btoa(t))}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);if(E.length>1)await new Promise(r=>setTimeout(r,450))}
