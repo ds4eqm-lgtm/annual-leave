@@ -142,7 +142,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 .wkrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:4px}
 .wkrow label{font-size:12px;margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wkrow select,.wkrow input{width:100%;min-width:0;padding:4px 2px;font-size:14px;height:32px;box-sizing:border-box}
-.wkx summary{cursor:pointer;font-size:13px;color:#1e6e5a;margin-top:4px}
+.wkx summary{cursor:pointer;font-size:13px;color:#1e6e5a;margin-top:4px} #wgBox table{border-collapse:collapse;font-size:14px;width:100%} #wgBox th,#wgBox td{padding:3px 5px;border-bottom:1px solid #e3e8ef;white-space:nowrap;text-align:left;vertical-align:middle} #wgBox td.num,#wgBox th.num{text-align:right} #wgBox input{min-width:0;flex:0 0 auto;padding:5px 6px;font-size:14px;border:1px solid var(--line);border-radius:6px;box-sizing:border-box;background:#fff} #wgBox{min-width:0;max-width:100%;box-sizing:border-box} #wgBox .tw{max-height:none;background:#fff;overflow-x:auto;-webkit-overflow-scrolling:touch} #wgBox .tw table{min-width:0} #wgBox .wgAdd{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;margin:6px 0} #wgBox .wgAdd label{display:flex;flex-direction:column;font-size:13px;gap:2px;margin:0;color:var(--mu)} #wgBox .dt{display:inline-flex;gap:2px;vertical-align:middle} #wgBox .dt button{flex:0 0 34px;min-height:30px} #wgBox .wgQ{margin:6px 0;font-size:14px;line-height:2}
 @media (max-width:560px){.wkrow{gap:2px}.wkrow label{font-size:11px}.wkrow select,.wkrow input{font-size:13px;padding:2px 0;height:30px;text-align:center;text-align-last:center}.wkrow select{-webkit-appearance:none;appearance:none;background-image:none}}
 
 .xlv td,.xlv th{border:none;background:transparent;line-height:1.2}
@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.291</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.292</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -226,7 +226,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=253"></script>
 <script>
 'use strict';
-const VER='0.291',ICON_V='1';
+const VER='0.292',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -442,7 +442,10 @@ let histN=8;function histDraw(){const el=document.getElementById('histBox');if(!
   el.querySelectorAll('[data-hbu]').forEach(b=>b.onclick=()=>undoTo(+b.dataset.hbu))}
 /* 0.248 옛 신청서 사진으로 넣은 사용 내역 (사진 원본 u.ph 또는 메모 '옛 신청서 …', 신청서 rq·달력 기록은 아님) */
 function phUse(u){return !!u&&!/^rq/.test(String(u.id))&&(!!u.ph||/^옛 신청서/.test(String(u.memo||'')))}
-function change(msg,fn){const c0=JSON.stringify(db.companies),r0=JSON.stringify(db.reqs||[]);snap(msg);fn();const u=undo[undo.length-1];if(u&&u.m===msg&&u.s){u.e=chgEids(u.s);if(c0!==JSON.stringify(db.companies)||r0!==JSON.stringify(db.reqs||[]))u.o=1;undoSave()}save(msg);lastJob=msg;render()}
+function change(msg,fn){const c0=JSON.stringify(db.companies),r0=JSON.stringify(db.reqs||[]);snap(msg);fn();const u=undo[undo.length-1];if(u&&u.m===msg&&u.s){u.e=chgEids(u.s);if(c0!==JSON.stringify(db.companies)||r0!==JSON.stringify(db.reqs||[]))u.o=1;undoSave()}save(msg);lastJob=msg;render();try{empBtnSync()}catch(x){}}
+/* 0.292 직원 창을 연 채 고치면 위·아래 [◀ 뒤로 되돌리기]·[앞으로 되돌리기 ▶] 단추를 바로 켜고 끔 (전에는 창을 열 때 한 번만 정해 고친 뒤에도 꺼져 있었음) */
+function empBtnSync(){if(!curEmp||!$('#eTopU'))return;const e=emp(curEmp);if(!e)return;const p=empPeek(e),cu=empUndoIdx(e)>=0,cr=empRedoIdx(e)>=0;
+  [['eTopU',cu,p.b?'누르면 '+e.name+' 님 것만 되돌아감: '+p.b:e.name+' 님 것으로 되돌릴 것이 없습니다'],['eTopR',cr,p.f?'누르면 '+e.name+' 님 것만 다시 살아남: '+p.f:'']].forEach(([id,on,ti])=>[id,id+'B'].forEach(k=>{const x=document.getElementById(k);if(x){x.disabled=!on;x.title=ti}}))}
 /* 0.254 직원 창 되돌리기는 그 직원 것만: 고칠 때 바뀐 직원 고유 번호(u.e)를 적어 두고, 직원 창에서는 그 직원 것만 골라 되돌림 */
 function snapEmpMap(sj){const m={};try{(JSON.parse(sj).emps||[]).forEach(x=>m[String(x.id)]=JSON.stringify(x))}catch(x){}return m}
 function chgEids(sj){const a=snapEmpMap(sj),b={};db.emps.forEach(x=>b[String(x.id)]=JSON.stringify(x));return [...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>a[k]!==b[k])}
@@ -1234,7 +1237,7 @@ function openEmp(id,isNew,preset){if(!id&&!db.companies.length){toast("직원을
   '<div class="grid">'+
    '<label class="w2" data-tip="이 직원이 속한 회사입니다. 회사는 목록 위 [＋ 회사]로 더합니다.">소속 회사<select data-f="cid">'+copts+'</select>'+(draft?'':'<button type="button" class="btn sm org noprint" id="bMove" style="margin-top:4px" data-tip="이 직원을 다른 회사로 옮깁니다 (예: 오늘까세 → 새로고침).&#10;입사일과 근속은 그대로 이어지고, 쌓인 연차유급휴가와 사용 내역도 그대로 따라갑니다.&#10;옮긴 날짜와 회사가 [회사 이동 이력]에 남습니다.">🏢 회사 옮기기</button><div id="mvBox"></div>')+(e.moves&&e.moves.length?'<div class="note">회사 이동 이력: '+e.moves.map(m=>AL.dot(AL.pd(m.d))+' '+esc(m.fn)+' → '+esc(m.tn)).join(', ')+'</div>':'')+'</label>'+
    field('name','이름',e.name,'data-tip="직원 이름"')+optField('pos',e.pos)+deptField(e.dept)+
-   '<div class="w2" style="grid-column:1/-1;border:1px dashed var(--line);border-radius:8px;padding:6px 8px" data-tip="근로계약서의 근무 시간입니다. 계약서를 불러오면 저절로 채웁니다.&#10;이 시간으로 오전 반차·오후 반차·반반차의 시각을 정합니다.&#10;점심이 없으면 점심 칸을 비워 두세요.&#10;반차 나누는 시각을 따로 정하려면 [반차 나누는 시각]에 적으세요 (예: 13:30)."><b>근무 시간 (반차 기준)</b><div class="wkrow">'+tmField('ws','출근',e.ws)+tmField('we','퇴근',e.we)+wdField(e.wd)+tmField('ls','점심 시작',e.ls)+tmField('le','점심 끝',e.le)+field('hs','반차 나눔',e.hs,'placeholder="저절로" inputmode="numeric" data-tip="반차 나누는 시각. 비워 두면 저절로 정합니다 (예: 13:30)."')+'</div><details class="wkx"><summary>반차 시각 풀이 보기</summary><div class="note" id="halfT" style="white-space:pre-line;margin:4px 0 0">'+esc(halfText(e))+'</div></details></div>'+
+   '<div class="w2" style="grid-column:1/-1;border:1px dashed var(--line);border-radius:8px;padding:6px 8px" data-tip="근로계약서의 근무 시간입니다. 계약서를 불러오면 저절로 채웁니다.&#10;이 시간으로 오전 반차·오후 반차·반반차의 시각을 정합니다.&#10;점심이 없으면 점심 칸을 비워 두세요.&#10;반차 나누는 시각을 따로 정하려면 [반차 나누는 시각]에 적으세요 (예: 13:30)."><b>근무 시간 (반차 기준)</b><div class="wkrow">'+tmField('ws','출근',e.ws)+tmField('we','퇴근',e.we)+wdField(e.wd)+tmField('ls','점심 시작',e.ls)+tmField('le','점심 끝',e.le)+field('hs','반차 나눔',e.hs,'placeholder="저절로" inputmode="numeric" data-tip="반차 나누는 시각. 비워 두면 저절로 정합니다 (예: 13:30)."')+'</div><details class="wkx"><summary>반차 시각 풀이 보기</summary><div class="note" id="halfT" style="white-space:pre-line;margin:4px 0 0">'+esc(halfText(e))+'</div></details></div>'+(draft?'':wgHtml(e))+
    '<label data-tip="주민등록번호. 고용노동부에 노무 처리를 할 때 참고 자료가 됩니다.&#10;이 기기에만 저장되고 목록·엑셀·인쇄에는 뒤 6자리를 가립니다.&#10;👁 를 누르면 10초 동안 전부 보입니다.">주민번호<span class="rr"><input data-f="rrn" id="rrnI" value="'+esc(maskRrn(e.rrn))+'" data-real="'+esc(e.rrn||'')+'" placeholder="예: 900101-1234567 (눌러서 입력)" inputmode="numeric" autocomplete="off"><button type="button" id="rrnEye">👁</button></span></label>'+
    field('tel','전화번호 (회사·업무)',e.tel,'inputmode="tel" placeholder="예: 010-0000-0000 (눌러서 입력)"')+
    field('tel2','개인 연락처',e.tel2||'','inputmode="tel" placeholder="개인 휴대폰 등"')+
@@ -1275,7 +1278,7 @@ function openEmp(id,isNew,preset){if(!id&&!db.companies.length){toast("직원을
       el.querySelectorAll('[data-sx]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const d=a.dataset.sx;change(e.name+' 대체근무일 뺌: '+AL.dot(AL.pd(d)),()=>{e.subWork=(e.subWork||[]).filter(x=>x!==d)});drawSub()})};
     if($('#subAdd'))$('#subAdd').onclick=()=>{const d=$('#subD').value;if(!d){toast('대체근무한 날을 골라 주세요');return}if((e.subWork||[]).includes(d)){toast('이미 있는 날입니다');return}change(e.name+' 대체근무일 더함: '+AL.dot(AL.pd(d)),()=>{e.subWork=(e.subWork||[]).concat([d])});drawSub()};
     setTimeout(drawSub,0);
-    const draw=()=>{const t=Object.assign({},e,get());drawRes(t);drawMonths(t);drawLow(t);drawUses(t);drawGrants(t);if(!draft)calDraw(e,draw);if($('#halfT'))$('#halfT').textContent=halfText(t)};
+    const draw=()=>{const t=Object.assign({},e,get());drawRes(t);drawMonths(t);drawLow(t);drawUses(t);drawGrants(t);if(!draft)calDraw(e,draw);if($('#halfT'))$('#halfT').textContent=halfText(t);if(!draft)try{wgDraw(e,t)}catch(x){console.error(x)}};
     function commit(k,v){if(draft){e[k]=v;draw();return}const old=e[k];if(String(old||'')===String(v||''))return;
       /* Ver 0.88 계약서 시각을 모르는 직원은 처음 적혀 있던 시각을 따로 기억 (실제 시각으로 고쳐도 비교할 수 있게) */
       if(/^(ws|we|ls|le)$/.test(k)&&!ctTm(e)&&(e.ws||e.we))e.tm0={ws:e.ws||'',we:e.we||'',ls:e.ls||'',le:e.le||''};
@@ -1306,7 +1309,7 @@ function openEmp(id,isNew,preset){if(!id&&!db.companies.length){toast("직원을
         Object.assign(e,o);change('직원 넣음: '+e.name+' ('+((comp(e.cid)||{}).name||'')+')',()=>db.emps.push(e));toast(e.name+' 저장했습니다. 사용 내역을 넣으면 남은 연차유급휴가에서 뺍니다');openEmp(e.id)};
       $('#bCancel').onclick=closeAsk}
     else{$('#bDel').onclick=()=>delEmp(e);
-      ctNoteWire(e);dkWire(e);hireAskWire(e);PAY.wire(()=>{const y=$('#sheet').scrollTop;openEmp(e.id);setTimeout(()=>{$('#sheet').scrollTop=y},0)});if(ctNeedRe(e))ctRecheck(e).then(ch=>{const h=HCH.has(e.id);HCH.delete(e.id);if((ch||h)&&curEmp===e.id)openEmp(e.id);if(HNEW.has(e.id))hireAskPop([e])});
+      ctNoteWire(e);dkWire(e);hireAskWire(e);wgWire(e,draw);PAY.wire(()=>{const y=$('#sheet').scrollTop;openEmp(e.id);setTimeout(()=>{$('#sheet').scrollTop=y},0)});if(ctNeedRe(e))ctRecheck(e).then(ch=>{const h=HCH.has(e.id);HCH.delete(e.id);if((ch||h)&&curEmp===e.id)openEmp(e.id);if(HNEW.has(e.id))hireAskPop([e])});
       {const b=$('#eTopS');b.dataset.txs='1';b.onclick=()=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();setTimeout(()=>{const n=txCommit();toast(n?'✔ '+e.name+' 저장했습니다 (고침 '+n+'가지) · '+hms(new Date())+'. 고친 기록은 [📜 고친 기록]에 남고 [◀ 뒤로 되돌리기]로 되돌릴 수 있습니다':'저장할 것이 없습니다. '+e.name+' 님 것은 모두 저장되어 있습니다',8000);try{txDraw()}catch(x){}},60)}}
       $('#eTopU').onclick=()=>empUndo(e);
       $('#eTopH').onclick=()=>openHist(e.name,e.id);{const r=$('#eTopR'),p=empPeek(e),u=$('#eTopU');if(u){u.disabled=empUndoIdx(e)<0;u.title=p.b?'누르면 '+e.name+' 님 것만 되돌아감: '+p.b:e.name+' 님 것으로 되돌릴 것이 없습니다'}if(r){r.disabled=empRedoIdx(e)<0;r.title=p.f?'누르면 '+e.name+' 님 것만 다시 살아남: '+p.f:'';r.onclick=()=>empRedo(e)}}
@@ -1392,15 +1395,113 @@ function openEmp(id,isNew,preset){if(!id&&!db.companies.length){toast("직원을
           return '<tr class="'+cls+'"><td>'+esc(g.label)+'</td><td>'+AL.dot(g.from)+' ~ '+AL.dot(g.to)+'</td><td>'+AL.dot(g.at)+'</td><td class="num">'+(g.ok?g.days:'-')+'</td><td class="num">'+(g.got?n2(g.usedHere):'')+'</td><td class="num">'+(g.got?n2(g.left):'')+'</td><td>'+(g.ok?'~ '+AL.dot(g.exp):'')+'</td><td>'+(g.ok&&g.p1?AL.dot(g.p1)+' · '+AL.dot(g.p2):'')+'</td><td>'+esc(!g.ok?'퇴사로 생기지 않음':g.settled?'정산 끝남 (계산에서 뺌)':g.soon?'앞으로 생김':g.why)+'</td></tr>'}).join('')+'</table>'}
     draw()});
 }
+/* 0.292 급여 기록·통상시급 (관리자 지시): 급여가 바뀐 날마다 월 통상임금(또는 시급)을 적어 두면 그 기간의 통상시급을 셈.
+   남은 연차유급휴가 수당 = 통상시급 × 하루 소정근로시간(8시간까지) × 남은 일수. 연차유급휴가 사용촉진을 했어도 회사 방침으로 주는 금액까지 보여 줌.
+   시급 기준일 = 그 연차유급휴가를 사용할 수 있는 마지막 날, 퇴사하면 퇴사일 (고용노동부 근로개선정책과-4218: 휴가청구권이 있는 마지막 달의 통상임금).
+   하루 시간 = 출근~퇴근에서 점심을 뺀 시간, 8시간이 넘으면 8시간 (넘는 시간은 연장근로라 소정근로시간이 아님 → 08:00~18:00, 09:00~18:00 모두 8시간).
+   월 소정근로시간 = (주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12 (주 40시간이면 209시간).
+   근로계약서에서 읽은 급여(지금 계약서·예전 계약서)도 계약일부터 함께 보여 줌. 같은 날짜면 직접 넣은 급여 기록이 먼저. 급여 비밀번호로 잠김. */
+const WG={};
+WG.num=v=>{const n=parseFloat(String(v==null?'':v).replace(/[^\d.]/g,''));return isFinite(n)&&n>0?n:0};
+WG.won=v=>Math.round(+v||0).toLocaleString('ko-KR')+'원';
+WG.c=v=>v?(+v).toLocaleString('ko-KR',{maximumFractionDigits:2}):'';
+WG.hrs=e=>{const m=dayMin(e),wd=+e.wd||5;if(m==null||m<=0)return {day:8,raw:null,wd,wk:40,ju:8,mo:209,auto:false};
+  const raw=Math.round(m/60*100)/100,day=Math.min(8,raw),wk=Math.min(40,Math.round(day*wd*100)/100),ju=wk>=15?Math.round(wk/40*8*100)/100:0;
+  return {day,raw,wd,wk,ju,mo:Math.round((wk+ju)*365/7/12),auto:true}};
+WG.rows=e=>{const R=[],seen=new Set(),H=WG.hrs(e);
+  const ct=(c,cur)=>{if(!c||!c.pay)return;const P=c.pay,hrs=+P.hrs||209;let h=+P.hourly||0,est=false;if(!h&&(+P.base||0)){h=Math.round(((+P.base||0)+(+P.pos||0))/hrs);est=true}
+    const d=normDate(c.cdate||'')||'';if(!h||!d)return;const k=d+'|'+h;if(seen.has(k))return;seen.add(k);
+    R.push({src:'ct',d,h,est,mo:(+P.base||0)+(+P.pos||0),hrs,file:c.file||'',cur:!!cur})};
+  (e.ctOld||[]).forEach(c=>ct(c,false));ct(e.ct,true);
+  (e.wageH||[]).forEach(w=>{const hrs=+w.hrs||H.mo,h=+w.hr>0?Math.round(+w.hr):+w.mo>0?Math.round(+w.mo/hrs):0;R.push({src:'me',id:w.id,d:w.d||'',h,mo:+w.mo||0,hr:+w.hr||0,hrs,memo:w.memo||''})});
+  return R.sort((a,b)=>String(a.d).localeCompare(String(b.d))||(a.src==='ct'?0:1)-(b.src==='ct'?0:1))};
+WG.at=(e,D)=>{const dd=D instanceof Date?AL.fd(D):normDate(D);if(!dd)return null;const H=WG.hrs(e);let hit=null;WG.rows(e).forEach(r=>{if(r.h>0&&r.d&&r.d<=dd)hit=r});
+  return hit?{h:hit.h,day:Math.round(hit.h*H.day),hrs:H.day,r:hit}:null};
+/* 해마다(사용 기한이 같은 연차유급휴가끼리 한 줄) 남은 날 × 그때 하루 통상임금 */
+WG.years=(e,t)=>{const r=calcE(t);if(r.err)return {err:r.err,rows:[]};const td=AL.pd(today()),L=r.leave||null,G={};
+  r.grants.filter(g=>g.ok&&g.got&&!g.settled&&g.days>0&&(g.left||0)>0.004).forEach(g=>{const k=AL.fd(g.exp);(G[k]=G[k]||[]).push(g)});
+  const rows=Object.keys(G).sort().map(k=>{const A=G[k],exp=A[0].exp,left=Math.round(A.reduce((s,g)=>s+g.left,0)*100)/100;
+    const mon=A.filter(g=>g.type==='월'),oth=A.filter(g=>g.type!=='월');
+    const label=oth.map(g=>g.label).join(', ')+(mon.length?(oth.length?' + ':'')+'첫해 월 단위 '+mon.length+'개':'');
+    const D=L&&L<exp?L:exp,st=L?(exp<L?'gone':'quit'):(exp<td?'gone':'live'),w=WG.at(t,D);
+    const pr=A.some(g=>{const p=(t.promoDone||{})[g.label]||{};return p.p1&&p.p2});
+    return {label,exp,left,D,st,w,pr,amt:w?Math.round(w.day*left):null}});
+  return {r,rows}};
+WG.fHtml=t=>{const H=WG.hrs(t),tm=v=>esc(String(v||''));
+  const hr=H.auto?'하루 일하는 시간 '+n2(H.raw)+'시간 (출근 '+tm(t.ws)+' 퇴근 '+tm(t.we)+(t.ls&&t.le?', 점심 '+tm(t.ls)+'~'+tm(t.le)+' 뺌':'')+')'+(H.raw>8?' → 소정근로 <b>8시간</b>으로 셈 (넘는 '+n2(H.raw-8)+'시간은 연장근로라 수당에 넣지 않음)':' → 소정근로 <b>'+n2(H.day)+'시간</b>'):'근무 시간을 넣지 않아 하루 소정근로 <b>8시간</b>으로 셈';
+  return '<div><b>남은 연차유급휴가 수당</b> = 통상시급 × '+n2(H.day)+'시간 × 남은 일수</div><div><b>통상시급</b> = 월 통상임금(기본급과 매달 고정으로 주는 수당, 연장근로수당은 뺌) ÷ 월 소정근로시간</div>'+
+   '<div>'+hr+' · 주 '+n2(H.wk)+'시간 + 주휴 '+n2(H.ju)+'시간 → 월 소정근로시간 <b>'+H.mo+'시간</b></div>'};
+WG.mw=(d,h)=>{const y=+String(d||'').slice(0,4),m=AL.MW&&AL.MW[y];return m&&h&&h<m?' <span class="tag q" data-tip="'+y+'년 최저임금 '+m.toLocaleString('ko-KR')+'원보다 낮습니다. 통상시급과 최저임금은 넣는 수당이 조금 달라 꼭 위법은 아니지만 확인해 보세요.">최저임금 '+m.toLocaleString('ko-KR')+'원 확인</span>':''};
+WG.lHtml=e=>{const R=WG.rows(e),H=WG.hrs(e);
+  if(!R.length)return '<div class="note" style="margin:4px 0">아직 급여 기록이 없습니다. 아래에 입사일(또는 급여가 바뀐 날)과 그때 월 통상임금을 넣어 주세요. 근로계약서를 넣으면 계약일부터 저절로 들어갑니다.</div>';
+  return '<table><tr><th>이 날부터</th><th class="num">통상시급</th><th class="num">하루 ('+n2(H.day)+'시간)</th><th class="num">월 통상임금</th><th class="num">또는 시급</th><th class="num">월 소정시간</th><th>메모</th><th></th></tr>'+
+   R.map(r=>r.src==='ct'?'<tr style="background:#eef7f3"><td>'+AL.dot(AL.pd(r.d))+'</td><td class="num"><b>'+WG.won(r.h)+'</b>'+(r.est?' <span class="tag q" data-tip="계약서에 통상시급이 없어 (기본급 + 직책수당) ÷ '+r.hrs+'시간으로 셈">추정</span>':'')+WG.mw(r.d,r.h)+'</td><td class="num">'+WG.won(r.h*H.day)+'</td><td class="num">'+(r.mo?WG.c(r.mo):'')+'</td><td class="num"></td><td class="num">'+r.hrs+'</td><td><span class="tag" data-tip="근로계약서에서 읽은 급여입니다 (계약일부터).&#10;다르게 적용하려면 같은 날짜로 아래에 급여 기록을 넣으면 그 줄이 먼저입니다.'+(r.file?'&#10;'+esc(r.file):'')+'">근로계약서'+(r.cur?' (지금)':'')+'</span></td><td></td></tr>':
+    '<tr data-wg="'+esc(r.id)+'"><td><span class="dt"><input data-wk="d" value="'+(r.d?AL.dot(AL.pd(r.d)):'')+'" inputmode="numeric" style="width:108px" data-tip="이 급여를 받기 시작한 날 (급여가 바뀐 날)"><button type="button" data-wpk="1" title="달력에서 고르기">📅</button></span></td><td class="num"><b>'+(r.h?WG.won(r.h):'-')+'</b>'+WG.mw(r.d,r.h)+'</td><td class="num">'+(r.h?WG.won(r.h*H.day):'')+'</td>'+
+    '<td class="num"><input data-wk="mo" value="'+WG.c(r.mo)+'" inputmode="numeric" style="width:110px;text-align:right" data-tip="월 통상임금: 기본급과 매달 고정으로 주는 수당 (연장근로수당은 뺌)"></td><td class="num"><input data-wk="hr" value="'+(r.hr?WG.c(r.hr):'')+'" inputmode="decimal" style="width:84px;text-align:right" data-tip="시급제면 시급을 넣으세요. 넣으면 월 통상임금보다 먼저 씁니다."></td>'+
+    '<td class="num"><input data-wk="hrs" value="'+r.hrs+'" inputmode="numeric" style="width:58px;text-align:right" data-tip="월 소정근로시간 (주 40시간이면 209시간)"></td>'+
+    '<td><input data-wk="memo" value="'+esc(r.memo)+'" style="width:140px"></td><td><button type="button" class="btn gray sm" data-wx="1" title="이 줄 지우기">✕</button></td></tr>').join('')+'</table>'};
+WG.yHtml=(e,t)=>{const Y=WG.years(e,t);if(Y.err)return '<div class="note">'+esc(Y.err)+'</div>';const H=WG.hrs(t);
+  const ST={gone:['기한 지남','#c0392b','사용할 수 있는 기한이 지나 사라진 날입니다. 그 뒤 첫 급여날에 수당으로 줍니다.'],quit:['퇴사 정산','#8e44ad','퇴사로 쓰지 못한 날입니다. 퇴사 뒤 14일 안에 수당으로 줍니다 (사용촉진을 했어도 줌).'],live:['아직 쓸 수 있음','#2b5fa8','기한까지 쓰지 않으면 기한 다음 날 수당이 생깁니다. 금액은 지금 넣은 급여로 미리 셈한 것입니다.']};
+  const head='<h4 style="margin:10px 0 4px">해마다 남은 연차유급휴가 수당</h4>';
+  if(!Y.rows.length)return head+'<div class="note" style="margin:0">남은 연차유급휴가가 없어 줄 수당이 없습니다'+(t.settled?' (정산 끝낸 '+AL.dot(AL.pd(t.settled))+' 전에 생긴 것은 빼고 셈)':'')+'.</div>';
+  let due=0,may=0,unk=0;
+  const tr=Y.rows.map(x=>{const s=ST[x.st];if(x.amt==null)unk++;else if(x.st==='live')may+=x.amt;else due+=x.amt;
+    return '<tr><td>'+esc(x.label)+'</td><td>~ '+AL.dot(x.exp)+'</td><td><span class="tag" style="background:'+s[1]+';color:#fff;margin:0" data-tip="'+s[2]+'">'+s[0]+'</span>'+(x.pr&&x.st!=='quit'?' <span class="tag" data-tip="사용촉진 1차·2차를 모두 알렸습니다. 법으로는 기한이 지나 사라진 날의 수당을 주지 않아도 되지만, 회사 방침으로 주면 이 금액입니다.">촉진함</span>':'')+'</td>'+
+     '<td class="num">'+n2(x.left)+'일</td><td>'+AL.dot(x.D)+'</td><td class="num">'+(x.w?WG.won(x.w.h):'<span class="neg">알 수 없음</span>')+'</td><td class="num">'+(x.w?WG.won(x.w.day):'')+'</td><td class="num"><b>'+(x.amt!=null?WG.won(x.amt):'-')+'</b></td></tr>'}).join('');
+  return head+'<div class="tw"><table><tr><th>연차유급휴가</th><th>사용 기한</th><th>지금</th><th class="num">남은 날</th><th data-tip="그 연차유급휴가를 쓸 수 있는 마지막 날 (퇴사하면 퇴사일). 이날 받던 급여로 셉니다.">시급 기준일</th><th class="num">통상시급</th><th class="num">하루 ('+n2(H.day)+'시간)</th><th class="num">수당</th></tr>'+tr+'</table></div>'+
+   '<div class="note" style="margin:4px 0 0">'+(due?'줄 수당 (기한 지남·퇴사 정산) 모두 <b>'+WG.won(due)+'</b>':'')+(may?(due?' · ':'')+'지금 남은 날을 기한까지 쓰지 않으면 '+WG.won(may):'')+
+   (unk?'<br><span class="neg">시급 기준일에 받던 급여 기록이 없는 줄이 '+unk+'개 있습니다. 위 급여 기록에 그 날 전부터 받던 급여를 넣어 주세요.</span>':'')+
+   (Y.r.leave?'<br>퇴사 정산은 두 기준(입사일·회계연도) 가운데 직원에게 유리한 쪽으로 합니다. 아래 계산 결과의 퇴사 정산 금액을 보세요.':'')+
+   '<br>수당은 사용 기한 다음 날 생겨 그 뒤 첫 급여날에 줍니다 (12월 31일에 끝나면 1월 급여날). 퇴사자는 퇴사 뒤 14일 안.</div>'};
+function wgHtml(e){const t='<b data-tip="급여가 바뀐 날마다 월 통상임금(또는 시급)을 넣으면 그 기간 통상시급을 셉니다.&#10;남은 연차유급휴가 수당 = 통상시급 × 8시간 × 남은 일수 (사용촉진을 했어도 회사 방침으로 줄 때 금액).&#10;시급은 그 연차유급휴가를 쓸 수 있는 마지막 날(퇴사하면 퇴사일)에 받던 급여로 셉니다 (고용노동부: 휴가청구권이 있는 마지막 달의 통상임금).&#10;근로계약서를 넣으면 계약서의 급여도 계약일부터 함께 나옵니다.">💰 급여 기록 · 통상시급 (연차유급휴가 수당)</b>';
+  return '<div class="w2 noprint" id="wgBox" style="grid-column:1/-1;border:1.5px solid #2b5fa8;border-radius:8px;padding:6px 8px;background:#f5f9ff">'+t+
+   (!PAY.on?PAY.box('급여 기록·통상시급','emp:'+e.id):
+   '<div class="note" id="wgF" style="margin:4px 0"></div><div class="tw" id="wgL"></div>'+
+   '<div class="wgAdd"><label>급여 바뀐 날 (이 날부터)<span class="dt"><input id="wgD" inputmode="numeric" placeholder="2026.03.01"><button type="button" id="wgDP" title="달력에서 고르기">📅</button></span></label>'+
+   '<label data-tip="기본급과 매달 고정으로 주는 수당을 더한 금액 (연장근로수당은 뺌)">월 통상임금 (원)<input id="wgM" inputmode="numeric" placeholder="예: 3,000,000" style="width:130px"></label>'+
+   '<label data-tip="시급제 직원이면 시급을 넣으세요. 넣으면 월 통상임금보다 먼저 씁니다.">또는 시급 (원)<input id="wgH" inputmode="decimal" placeholder="시급제면" style="width:100px"></label>'+
+   '<label data-tip="월 소정근로시간. 근무 시간 칸으로 저절로 셉니다 (주 40시간이면 209시간).">월 소정근로시간<input id="wgS" inputmode="numeric" value="'+WG.hrs(e).mo+'" style="width:70px"></label>'+
+   '<label>메모<input id="wgMemo" placeholder="예: 2026년 급여 인상" style="width:150px"></label>'+
+   '<button type="button" class="btn" id="wgAdd" data-tip="이 날부터 받은 급여를 넣습니다. 넣은 것은 고친 기록에 남고 ◀ 뒤로 되돌리기로 되돌릴 수 있습니다.">＋ 급여 넣기</button></div>'+
+   '<div class="wgQ"><b>날짜로 통상시급 찾기</b> <span class="dt"><input id="wgQ" inputmode="numeric" placeholder="2026.12.31" style="width:118px"><button type="button" id="wgQP" title="달력에서 고르기">📅</button></span> <span id="wgQR"></span></div>'+
+   '<div id="wgY"></div>')+'</div>'}
+function wgQShow(t){const i=$('#wgQ'),o=$('#wgQR');if(!i||!o)return;const d=normDate(i.value);if(!d){o.innerHTML='<span class="note">날짜를 2026.12.31 처럼 넣어 주세요</span>';return}const w=WG.at(t,d);
+  o.innerHTML=w?AL.dot(AL.pd(d))+' 통상시급 <b>'+WG.won(w.h)+'</b> ('+AL.dot(AL.pd(w.r.d))+'부터 '+(w.r.src==='me'?'급여 기록':'근로계약서')+') · 하루 <b>'+WG.won(w.day)+'</b> ('+n2(w.hrs)+'시간)':'<span class="neg">'+AL.dot(AL.pd(d))+'에 받던 급여 기록이 없습니다</span>'}
+function wgDraw(e,t){if(!PAY.on||!$('#wgY'))return;$('#wgF').innerHTML=WG.fHtml(t);$('#wgY').innerHTML=WG.yHtml(e,t);wgQShow(t)}
+function wgSet(e,id,k,v){const w=(e.wageH||[]).find(x=>x.id===id);if(!w)return false;if(String(w[k]==null?'':w[k])===String(v==null?'':v))return false;
+  const lab={d:'바뀐 날',mo:'월 통상임금',hr:'시급',hrs:'월 소정근로시간',memo:'메모'}[k]||k;
+  change(e.name+' 급여 기록 고침: '+(w.d?AL.dot(AL.pd(w.d)):'날짜 없음')+' 줄 '+lab,()=>{w[k]=v});return true}
+function wgWire(e,draw){if(!PAY.on||!$('#wgL'))return;
+  const after=()=>{relist();try{draw()}catch(x){console.error(x)}};
+  const relist=()=>{const el=$('#wgL');if(!el)return;el.innerHTML=WG.lHtml(e);
+    el.querySelectorAll('tr[data-wg]').forEach(tr=>{const id=tr.dataset.wg;
+      tr.querySelectorAll('[data-wk]').forEach(i=>i.addEventListener('change',()=>{const k=i.dataset.wk;let v=i.value.trim();
+        if(k==='d'){const n=normDate(v);if(!n){toast('날짜를 2026.03.01 처럼 넣어 주세요');relist();return}if((e.wageH||[]).some(x=>x.id!==id&&x.d===n)){toast('그 날짜 줄이 이미 있습니다. 그 줄에서 고쳐 주세요');relist();return}v=n}
+        else if(k!=='memo'){v=WG.num(v);if(k==='hrs'&&!v)v=WG.hrs(e).mo}
+        if(wgSet(e,id,k,v))after();else if(k!=='memo')relist()}));
+      const pk=tr.querySelector('[data-wpk]');if(pk)pk.onclick=()=>pickDate(tr.querySelector('[data-wk="d"]'));
+      const x=tr.querySelector('[data-wx]');if(x)x.onclick=()=>{const w=(e.wageH||[]).find(z=>z.id===id);if(!w)return;
+        change(e.name+' 급여 기록 지움: '+(w.d?AL.dot(AL.pd(w.d)):'날짜 없음')+' 줄',()=>{e.wageH=(e.wageH||[]).filter(z=>z.id!==id)});after();toast('지웠습니다. ◀ 뒤로 되돌리기로 살릴 수 있습니다')}})};
+  relist();
+  const dI=$('#wgD');if(dI&&!dI.value)dI.value=AL.dot(AL.pd(WG.rows(e).length?today():(normDate(e.hire)||today())));
+  $('#wgDP').onclick=()=>pickDate($('#wgD'));$('#wgQP').onclick=()=>pickDate($('#wgQ'));
+  ['#wgM','#wgH'].forEach(sel=>{const i=$(sel);if(i)i.addEventListener('blur',()=>{const n=WG.num(i.value);i.value=n?WG.c(n):''})});
+  $('#wgAdd').onclick=()=>{const d=normDate($('#wgD').value);if(!d){toast('급여 바뀐 날을 2026.03.01 처럼 넣어 주세요');$('#wgD').focus();return}
+    const mo=WG.num($('#wgM').value),hr=WG.num($('#wgH').value),hrs=WG.num($('#wgS').value)||WG.hrs(e).mo,memo=$('#wgMemo').value.trim();
+    if(!mo&&!hr){toast('월 통상임금이나 시급을 넣어 주세요');$('#wgM').focus();return}
+    if((e.wageH||[]).some(x=>x.d===d)){toast('그 날짜 줄이 이미 있습니다. 표에서 바로 고쳐 주세요');return}
+    change(e.name+' 급여 기록 더함: '+AL.dot(AL.pd(d))+'부터',()=>{e.wageH=(e.wageH||[]).concat({id:'w'+uid(),d,mo,hr,hrs,memo})});
+    $('#wgM').value='';$('#wgH').value='';$('#wgMemo').value='';after();toast(AL.dot(AL.pd(d))+'부터 받은 급여를 넣었습니다. 표에 통상시급이 나옵니다',7000)};
+  const q=$('#wgQ');if(q){if(!q.value)q.value=AL.dot(AL.pd(today()));const go=()=>wgQShow(Object.assign({},e));q.addEventListener('input',go);q.addEventListener('change',go)}}
 /* 0.182 퇴사 정산 금액 (내규 3-⑥): 남은 연차유급휴가 수당 = 통상시급 × 8시간 × 남은 일수. 다 사용하고 퇴사하면 그 달 하루치 = 통상 월급 ÷ 그 달의 날수 */
 function settleMoney(t,B,r){if(!r||!r.leave||!B||B.pay==null)return null;const L=AL.pd(r.leave)||r.leave;if(!(L instanceof Date))return null;
-  const d=ctDaily(t.ct),mo=ctAmt(t.ct),dim=new Date(L.getFullYear(),L.getMonth()+1,0).getDate();
+  /* 0.292 퇴사일에 받던 급여 (급여 기록·통상시급, 없으면 가장 새 근로계약서) */const w0=WG.at(t,L),d=w0?{h:w0.h,day:w0.day,est:!!w0.r.est}:ctDaily(t.ct),mo=ctAmt(t.ct),dim=new Date(L.getFullYear(),L.getMonth()+1,0).getDate();
   const h=AL.pd(t.hire);const from=h&&h.getFullYear()===L.getFullYear()&&h.getMonth()===L.getMonth()?h.getDate():1;const wd=L.getDate()-from+1;
   const day2=mo?Math.round(mo/dim):0;
-  return {pay:B.pay,day:d?d.day:0,h:d?d.h:0,est:d?d.est:false,amt:d?Math.round(d.day*B.pay):0,mo,dim,day2,wd,month:(L.getMonth()+1),y:L.getFullYear(),last:day2*wd}}
+  return {pay:B.pay,day:d?d.day:0,h:d?d.h:0,est:d?d.est:false,amt:d?Math.round(d.day*B.pay):0,hrs:w0?w0.hrs:8,from:w0?w0.r.d:'',src:w0?w0.r.src:'',mo,dim,day2,wd,month:(L.getMonth()+1),y:L.getFullYear(),last:day2*wd}}
 function settleHtml(t,B,r){const m=settleMoney(t,B,r);if(!m)return '';if(!PAY.on)return PAY.box('퇴사 정산 금액','emp:'+(t.id||''));const w=v=>Number(v).toLocaleString('ko-KR')+'원';
-  return '<div class="note" style="margin:6px 0 0;background:#fff8e6;border-radius:8px;padding:6px 8px;line-height:1.7" data-tip="내규 3-⑥ (Ver 0.182).&#10;① 퇴사 때 남은 연차유급휴가 수당 = 통상시급 × 8시간 × 남은 일수.&#10;② 남은 연차유급휴가를 모두 사용하고 퇴사하면, 퇴사하는 달 급여의 하루치 = 통상 월급(받는 급여) ÷ 그 달의 날수 (30일인 달은 30, 31일인 달은 31, 2월은 28·29). 연차유급휴가를 사용한 날도 유급이라 일수에 넣습니다.&#10;금액은 가장 새 근로계약서로 셉니다.">'+
-   '<b>① 남은 연차유급휴가 수당으로 받으면</b>: '+(m.day?'통상시급 '+w(m.h)+(m.est?' (추정)':'')+' × 8시간 = 하루 '+w(m.day)+' × '+n2(m.pay)+'일 = <b>'+w(m.amt)+'</b>':'근로계약서를 넣으면 통상시급 × 8시간 × '+n2(m.pay)+'일로 금액을 셉니다')+
+  return '<div class="note" style="margin:6px 0 0;background:#fff8e6;border-radius:8px;padding:6px 8px;line-height:1.7" data-tip="내규 3-⑥ (Ver 0.182).&#10;① 퇴사 때 남은 연차유급휴가 수당 = 통상시급 × 8시간 × 남은 일수.&#10;② 남은 연차유급휴가를 모두 사용하고 퇴사하면, 퇴사하는 달 급여의 하루치 = 통상 월급(받는 급여) ÷ 그 달의 날수 (30일인 달은 30, 31일인 달은 31, 2월은 28·29). 연차유급휴가를 사용한 날도 유급이라 일수에 넣습니다.&#10;① 금액은 퇴사일에 받던 급여로 셉니다 (직원 창 위쪽 [💰 급여 기록 · 통상시급], 없으면 가장 새 근로계약서).">'+
+   '<b>① 남은 연차유급휴가 수당으로 받으면</b>: '+(m.day?'통상시급 '+w(m.h)+(m.est?' (추정)':'')+(m.from?' ('+AL.dot(AL.pd(m.from))+'부터 '+(m.src==='me'?'급여 기록':'근로계약서')+')':'')+' × '+n2(m.hrs||8)+'시간 = 하루 '+w(m.day)+' × '+n2(m.pay)+'일 = <b>'+w(m.amt)+'</b>':'위쪽 [💰 급여 기록 · 통상시급]에 급여를 넣거나 근로계약서를 넣으면 통상시급 × 8시간 × '+n2(m.pay)+'일로 금액을 셉니다')+
    '<br><b>② 남은 연차유급휴가를 모두 사용하고 퇴사하면</b>: '+(m.mo?m.y+'년 '+m.month+'월은 '+m.dim+'일인 달이라 하루치 = 통상 월급 '+w(m.mo)+' ÷ '+m.dim+'일 = <b>'+w(m.day2)+'</b> · 그 달 급여 '+w(m.day2)+' × '+m.wd+'일 = '+w(m.last):'근로계약서를 넣으면 통상 월급 ÷ 퇴사하는 달의 날수('+m.dim+'일)로 하루치를 셉니다')+'</div>'}
 function drawRes(t){const r=calcE(t),el=$('#res');if(!el)return;if(r.err){el.innerHTML='<div class="warn">'+esc(r.err)+'</div>';return}
   const out=!!r.leave;
@@ -1428,7 +1529,7 @@ function drawRes(t){const r=calcE(t),el=$('#res');if(!el)return;if(r.err){el.inn
    '<div>경조사·대체휴무 등 따로 쓴 날: <b>'+n2(r.other)+'일</b>'+(r.other?' ('+Object.entries(r.otherBy).map(([k,v])=>esc(k.replace(/^경조사-/,''))+' '+n2(v)).join(', ')+')':'')+'</div>'+
    (out?'<div>퇴사 때 남은 연차유급휴가 ('+esc(BN[B.main])+'): <b>'+n2(r.pay)+'일</b> · 정산은 유리한 쪽 <b>'+n2(B.pay!=null?B.pay:r.pay)+'일</b></div>':'')+
    '<div>연차유급휴가 정산: <b>'+(t.settled?'끝냄 ('+AL.dot(AL.pd(t.settled))+')':'남아 있음')+'</b></div>'+
-  '</div></div>'+cmp;PAY.wire(()=>drawRes(t))}
+  '</div></div>'+cmp;PAY.wire(()=>{/* 0.292 급여 보기를 누르면 직원 창 전체를 다시 그려 잠긴 곳(급여 기록·계약서·퇴사 정산)이 함께 열림 */if(curEmp&&$('#wgBox')){const y=$('#sheet').scrollTop;openEmp(curEmp);setTimeout(()=>{$('#sheet').scrollTop=y},0)}else drawRes(t)})}
 /* 0.269 달력이 화면 왼쪽 밖에 떠서 끄트머리만 보이던 것: 숨은 날짜 칸을 화면 밖(-200px)에 두었기 때문. 이제 누른 날짜 칸 바로 밑에 두고 달력을 엶 (화면 안쪽으로 맞춤) */
 function pickDate(inp){if(!inp)return;const p=$('#dPick');const v=normDate(inp.value);p.value=v||today();
   {const r=inp.getBoundingClientRect(),W=innerWidth,H=innerHeight;const x=Math.max(4,Math.min(r.left,W-300)),y=Math.max(4,Math.min(r.bottom,H-40));p.style.cssText='position:fixed;left:'+x+'px;top:'+y+'px;width:'+Math.max(40,Math.min(r.width,W-x-4))+'px;height:2px;opacity:0;pointer-events:none;z-index:99998;border:0;padding:0;margin:0'}
