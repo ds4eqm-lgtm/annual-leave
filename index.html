@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.294</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.295</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -226,7 +226,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=253"></script>
 <script>
 'use strict';
-const VER='0.294',ICON_V='1';
+const VER='0.295',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -428,7 +428,7 @@ function save(msg,noUndo){
   if(txHold()){TX.n++;if(msg)TX.m.push({m:msg,t:new Date().toISOString()});try{svDraw()}catch(x){}try{histDraw()}catch(x){}try{txDraw()}catch(x){}return}
   if(TX.on&&!TX.c){TX.base=null}
   if(!lsS('al_db',JSON.stringify(db))){toast('저장 공간이 가득 차 저장하지 못했습니다. [💾 내 PC에 백업 저장]으로 먼저 저장해 두세요',9000);window._svFail=1}else{window._svAt=new Date().toISOString();window._svFail=0}try{svDraw()}catch(x){}
-  memShow();if(typeof promoSyncSoon==='function')promoSyncSoon();try{histDraw()}catch(x){}}
+  memShow();if(typeof promoSyncSoon==='function')promoSyncSoon();try{histDraw()}catch(x){}try{gcSoon()}catch(x){}}
 /* 0.289/0.290 [💾 저장]을 눌러야 저장 (관리자 지시): 창(openS)이 열려 있는 동안 고친 것은 이 기기 메모리에만 있고, [💾 저장]을 누르면 그때 기기에 저장·동기화.
    [닫기]로 닫으면 "저장하지 않고 닫으려고 합니다" 물음: 저장하고 닫기 / 저장하지 않고 그냥 닫기(창을 열 때로 되돌림) / 돌아가기.
    창을 열자마자 프로그램이 스스로 맞추는 것(계약서 다시 읽기 등)은 사람이 누르기 전이면 그대로 저장. 프로그램 안 단추가 일을 끝내고 창을 닫을 때는 저장하고 닫음. */
@@ -1533,6 +1533,122 @@ function wgWire(e,draw){if(!PAY.on||!$('#wgL'))return;if($('#wgPw'))$('#wgPw').o
     change(e.name+' 급여 기록 더함: '+AL.dot(AL.pd(d))+'부터',()=>{e.wageH=(e.wageH||[]).concat({id:'w'+uid(),d,mo,hr,hrs,memo})});
     $('#wgM').value='';$('#wgH').value='';$('#wgMemo').value='';after();toast(AL.dot(AL.pd(d))+'부터 받은 급여를 넣었습니다. 표에 통상시급이 나옵니다',7000)};
   const q=$('#wgQ');if(q){if(!q.value)q.value=AL.dot(AL.pd(today()));const go=()=>wgQShow(Object.assign({},e));q.addEventListener('input',go);q.addEventListener('change',go)}}
+const GC_SCRIPT="/*\n * 연차유급휴가계산기 → 구글 캘린더 자동 맞추기 (스크립트 1판)\n *\n * 계산기에서 사용 내역 날짜를 저장하면 이 스크립트가 대표님 구글 캘린더에 일정을 넣고,\n * 계산기에서 날짜를 옮기거나 지우면 캘린더 일정도 옮기거나 지운다.\n * 이 스크립트가 넣은 일정(표시 alKey)만 건드리고, 다른 일정은 손대지 않는다.\n *\n * 처음 한 번 만드는 법 (PC에서 ds4eqm@gmail.com 으로 로그인)\n *  1. script.google.com → 새 프로젝트 → 원래 있던 글자 다 지우고 이 글 통째로 붙여넣기 → 저장\n *  2. 오른쪽 위 배포 → 새 배포 → 유형 선택(톱니바퀴) → 웹 앱\n *     다음 사용자 인증 정보로 실행: 나 / 액세스 권한이 있는 사용자: 모든 사용자 → 배포\n *  3. 액세스 승인 → 계정 고르기 → \"Google에서 확인하지 않은 앱\" 나오면 고급 → (프로젝트 이름)(으)로 이동 → 허용\n *  4. 나온 웹 앱 URL 복사 → 계산기 ⚙ 설정 → 📅 구글 캘린더 → 웹 앱 주소에 붙여넣기 → 연결 확인\n * 스크립트를 고친 뒤에는 배포 → 배포 관리 → 연필 → 버전: 새 버전 → 배포 (주소는 그대로)\n */\nconst KEY = '__KEY__';      // 계산기와 같은 비밀 글자 (계산기에서 [스크립트 복사]를 누르면 저절로 채워짐)\nconst TAG = 'alKey';        // 이 스크립트가 넣은 일정 표시\nconst MAX_MS = 270000;      // 한 번에 4분 30초까지만 일하고 나머지는 다음 요청에서 (구글 제한 6분)\n\nfunction doGet() {\n  return out_({ok: true, app: 'annual-leave-calendar', ver: 1});\n}\n\nfunction doPost(e) {\n  let b;\n  try { b = JSON.parse(e.postData.contents); } catch (x) { return out_({ok: false, err: '보낸 내용을 못 읽었어요'}); }\n  if (KEY === '__KEY__') return out_({ok: false, err: '스크립트에 비밀 글자가 없어요. 계산기에서 [스크립트 복사]로 다시 붙여넣어 주세요', code: 'nokey'});\n  if (!b || b.key !== KEY) return out_({ok: false, err: '비밀 글자가 달라요. 계산기에서 스크립트를 다시 복사해 붙여넣고 새 버전으로 배포해 주세요', code: 'key'});\n  const lock = LockService.getScriptLock();\n  if (!lock.tryLock(30000)) return out_({ok: false, err: '다른 기기가 맞추는 중이에요. 잠시 뒤 저절로 다시 해요', code: 'busy'});\n  try {\n    const c = cal_(b.cal);\n    if (b.op === 'ping') return out_({ok: true, cal: c.getName(), n: Object.keys(map_()).length, ver: 1});\n    if (b.op === 'sync') return out_(sync_(c, b));\n    return out_({ok: false, err: '모르는 요청이에요'});\n  } catch (x) {\n    return out_({ok: false, err: String((x && x.message) || x)});\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction sync_(c, b) {\n  const t0 = Date.now();\n  const P = PropertiesService.getScriptProperties();\n  const map = map_(P);\n  const want = {};\n  (b.events || []).forEach(function (w) {\n    if (w && w.k && w.title && /^\\d{4}-\\d\\d-\\d\\d$/.test(w.start || '')) want[String(w.k)] = w;\n  });\n  const from = String(b.from || '0000-00-00');\n  const r = {ok: true, add: 0, upd: 0, del: 0, adopt: 0, same: 0, held: 0, err: [], more: false};\n\n  // 1) 계산기에서 없어진 일정 지우기. 기준 날짜보다 앞선 것은 일정은 두고 기억만 지움\n  const gone = Object.keys(map).filter(function (k) { return !want[k]; });\n  gone.filter(function (k) { return (map[k].s || '') < from; }).forEach(function (k) { P.deleteProperty('m:' + k); });\n  const del = gone.filter(function (k) { return (map[k].s || '') >= from; });\n  const total = Object.keys(map).length;\n  if (!b.allowMass && del.length > 5 && del.length > total * 0.3) {\n    r.held = del.length;  // 한꺼번에 너무 많이 지우려 하면 멈추고 계산기에서 확인받음\n  } else {\n    for (let i = 0; i < del.length; i++) {\n      const k = del[i];\n      if (Date.now() - t0 > MAX_MS) { r.more = true; break; }\n      try {\n        const ev = c.getEventById(map[k].i);\n        if (ev) ev.deleteEvent();\n        P.deleteProperty('m:' + k);\n        r.del++;\n      } catch (x) { r.err.push('지우기 ' + k + ': ' + x.message); }\n    }\n  }\n\n  // 2) 새로 넣거나 바뀐 것 고치기 (바뀌지 않은 것은 건드리지 않음)\n  const keys = Object.keys(want);\n  for (let i = 0; i < keys.length; i++) {\n    const k = keys[i];\n    if (Date.now() - t0 > MAX_MS) { r.more = true; break; }\n    const w = want[k], h = hash_(w), m = map[k];\n    if (m && m.h === h && !b.force) { r.same++; continue; }\n    try {\n      const s = day_(w.start, 0), e2 = day_(w.end || w.start, 1);\n      let ev = m ? c.getEventById(m.i) : null;\n      if (!ev) {\n        ev = adopt_(c, w, s, k);\n        if (ev) r.adopt++;\n      }\n      if (!ev) {\n        ev = (w.end && w.end > w.start) ? c.createAllDayEvent(w.title, s, e2) : c.createAllDayEvent(w.title, s);\n        apply_(ev, w, s, e2, true);\n        r.add++;\n      } else if (apply_(ev, w, s, e2, false)) {\n        r.upd++;\n      } else {\n        r.same++;\n      }\n      ev.setTag(TAG, k);\n      P.setProperty('m:' + k, JSON.stringify({i: ev.getId(), h: h, s: w.start}));\n    } catch (x) { r.err.push(w.title + ': ' + x.message); }\n  }\n  r.n = keys.length;\n  r.cal = c.getName();\n  return r;\n}\n\n// 손으로 먼저 넣어 둔 같은 제목·같은 날 종일 일정이 있으면 새로 만들지 않고 이어받음\nfunction adopt_(c, w, s, k) {\n  const t = norm_(w.title), sd = ymd_(s);\n  const evs = c.getEventsForDay(s);\n  for (let i = 0; i < evs.length; i++) {\n    const ev = evs[i];\n    try {\n      if (!ev.isAllDayEvent() || ev.isRecurringEvent()) continue;\n      const tg = ev.getTag(TAG);\n      if (tg && tg !== k) continue;\n      if (!tg && norm_(ev.getTitle()) !== t) continue;\n      if (ymd_(ev.getAllDayStartDate()) !== sd) continue;\n      return ev;\n    } catch (x) { /* 넘어감 */ }\n  }\n  return null;\n}\n\nfunction apply_(ev, w, s, e2, fresh) {\n  let ch = false;\n  if (ev.getTitle() !== w.title) { ev.setTitle(w.title); ch = true; }\n  if (!fresh) {\n    let same = false;\n    try { same = ev.isAllDayEvent() && ymd_(ev.getAllDayStartDate()) === ymd_(s) && ymd_(ev.getAllDayEndDate()) === ymd_(e2); } catch (x) { same = false; }\n    if (!same) {\n      if (w.end && w.end > w.start) ev.setAllDayDates(s, e2); else ev.setAllDayDate(s);\n      ch = true;\n    }\n  }\n  const d = String(w.desc || '');\n  if ((ev.getDescription() || '') !== d) { ev.setDescription(d); ch = true; }\n  const col = w.color ? String(w.color) : '';\n  if (col && (ev.getColor() || '') !== col) { ev.setColor(col); ch = true; }\n  const rem = (w.rem === undefined || w.rem === null) ? -1 : Number(w.rem);\n  if (fresh || ev.getTag('alRem') !== String(rem)) {\n    ev.removeAllReminders();\n    if (rem >= 0) ev.addPopupReminder(rem);  // 종일 일정: 2340분 = 2일 전 오전 9시\n    ev.setTag('alRem', String(rem));\n    if (!fresh) ch = true;\n  }\n  return ch;\n}\n\nfunction cal_(id) {\n  const c = id ? CalendarApp.getCalendarById(id) : CalendarApp.getDefaultCalendar();\n  if (!c) throw new Error('캘린더를 못 찾았어요: ' + id);\n  return c;\n}\n\nfunction map_(P) {\n  P = P || PropertiesService.getScriptProperties();\n  const all = P.getProperties(), m = {};\n  Object.keys(all).forEach(function (n) {\n    if (n.indexOf('m:') === 0) { try { m[n.slice(2)] = JSON.parse(all[n]); } catch (x) { /* 넘어감 */ } }\n  });\n  return m;\n}\n\nfunction hash_(w) {\n  const s = JSON.stringify([w.title, w.start, w.end || w.start, w.desc || '', w.color || '', w.rem]);\n  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, s, Utilities.Charset.UTF_8)).slice(0, 16);\n}\n\nfunction day_(ymd, plus) {\n  const p = String(ymd).split('-');\n  return new Date(+p[0], +p[1] - 1, +p[2] + (plus || 0));\n}\n\nfunction ymd_(d) {\n  return Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd');\n}\n\nfunction norm_(s) {\n  return String(s || '').replace(/\\s+/g, '');\n}\n\nfunction out_(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n";
+/* 0.295 구글 캘린더 자동 넣기 (대표님 지시 2026-12-14: "연차유급휴가신청서에 날짜가 저장되면 구글 캘린더에 자동으로 저장, 옮겨지거나 제거되면 옮기거나 제거, 2026년 12월부터").
+   사용 내역을 저장할 때마다 2026-12-01(설정에서 바꿈)부터의 사용을 일정 목록으로 만들어 대표님 구글 계정의 Apps Script 웹 앱(gcal/Code.gs)에 보냄.
+   스크립트는 목록대로 일정을 넣고·옮기고·지움 (스크립트가 넣은 일정만 건드림). 같은 사람·같은 종류가 이어진 날은 일정 하나(예: 12.29~12.30), 회사 전체로 넣은 날은 일정 하나.
+   제목은 대표님이 손으로 넣던 모양 "ㄱ연차유급휴가 고건대리님", 알림 기본 2일 전 오전 9시. 손으로 먼저 넣어 둔 같은 제목·같은 날 일정은 이어받아 겹치지 않음.
+   한꺼번에 많이(6건 넘게, 넣어 둔 것의 30% 넘게) 지우려 하면 스크립트가 멈추고 여기서 확인받음 (새 기기·덜 받은 기록으로 지워지는 것 막기).
+   설정(db.set.gcal)은 다른 관리자 기기에도 같이 가고, 마지막으로 맞춘 상태(al_gcal)는 기기마다 따로. 회계연도 기준 판(fy)에서는 쓰지 않음. */
+const GC={t:null,tries:0,busy:false,again:false};
+const GC_FROM='2026-12-01';
+const GC_COL=[['','캘린더 기본 색'],['1','라벤더'],['2','세이지'],['3','포도'],['4','플라밍고'],['5','바나나'],['6','귤'],['7','공작'],['8','흑연'],['9','블루베리'],['10','바질'],['11','토마토']];
+const GC_REM=[[-1,'알림 없음'],[900,'1일 전 오전 9시'],[2340,'2일 전 오전 9시'],[3780,'3일 전 오전 9시'],[9540,'1주 전 오전 9시']];
+const GC_NOTE='연차유급휴가계산기에서 저절로 넣은 일정입니다. 계산기에서 날짜를 옮기거나 지우면 이 일정도 같이 바뀝니다.';
+const GC_URL_RE=/^https:\/\/script\.google\.com\/(?:a\/macros\/[^\/]+|macros)\/s\/[\w-]+\/exec$/;
+function gcDef(){const g=Object.assign({on:false,url:'',key:'',from:GC_FROM,pre:'ㄱ',rem:2340,cal:'',colors:{}},db.set.gcal||{});g.colors=Object.assign({},g.colors||{});return g}
+function gcCfg(){const g=db.set&&db.set.gcal;return (!FY&&g&&g.on&&g.url&&g.key)?gcDef():null}
+function gcSt(){try{return JSON.parse(lsG('al_gcal')||'{}')||{}}catch(e){return {}}}
+function gcStSave(s){try{localStorage.setItem(lsK('al_gcal'),JSON.stringify(s))}catch(e){}}
+function gcKeyNew(){const a=new Uint8Array(18);crypto.getRandomValues(a);return Array.from(a,x=>'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%56]).join('')}
+function gcLab(u){return AL.kLabel(u.kind||'연차')+(u.am?'('+u.am+')':'')}
+function gcHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)+'.'+s.length}
+function gcEvents(g){
+  const from=g.from||GC_FROM,pre=g.pre==null?'ㄱ':String(g.pre),rem=g.rem==null?2340:+g.rem,cols=g.colors||{},out=[],grp={};
+  const span=u=>{const end=u.to&&u.to>u.d?u.to:u.d,ds=[];let x=u.d<from?from:u.d,n=0;while(x<=end&&n++<400){ds.push(x);x=AL.addDay(x,1)}return ds};
+  (db.emps||[]).forEach(e=>{if(!e||!e.name)return;const days={};
+    (e.uses||[]).forEach(u=>{if(!u||!/^\d{4}-\d\d-\d\d$/.test(u.d||''))return;const end=u.to&&u.to>u.d?u.to:u.d;if(end<from)return;
+      if(u.grp&&/^all/.test(u.grp)){const G=grp[u.grp]=grp[u.grp]||{lab:gcLab(u),ds:new Set(),who:new Set(),cids:new Set()};span(u).forEach(d=>G.ds.add(d));G.who.add(e.name+(e.pos||''));G.cids.add(e.cid);return}
+      const lab=gcLab(u);span(u).forEach(d=>{(days[d]=days[d]||new Set()).add(lab)})});
+    let run=null;const flush=()=>{if(!run)return;out.push({k:String(e.id)+'_'+run.s,title:pre+run.labs.join('·')+' '+e.name+(e.pos||'')+'님',start:run.s,end:run.e,color:String(cols[e.cid]||''),rem,desc:GC_NOTE});run=null};
+    Object.keys(days).sort().forEach(d=>{const labs=[...days[d]].sort(),key=labs.join('·');if(run&&run.key===key&&AL.addDay(run.e,1)===d)run.e=d;else{flush();run={s:d,e:d,key,labs}}});flush()});
+  Object.keys(grp).sort().forEach(id=>{const G=grp[id],ds=[...G.ds].sort();if(!ds.length)return;const who=[...G.who];
+    const push=(a,b)=>out.push({k:'g'+id+'_'+a,title:pre+G.lab+' (전체 '+who.length+'명)',start:a,end:b,color:G.cids.size===1?String(cols[[...G.cids][0]]||''):'',rem,desc:GC_NOTE+'\n'+who.join(', ')});
+    let a=ds[0],p=ds[0];ds.slice(1).forEach(d=>{if(AL.addDay(p,1)===d)p=d;else{push(a,p);a=p=d}});push(a,p)});
+  out.sort((x,y)=>x.start<y.start?-1:x.start>y.start?1:(x.k<y.k?-1:1));return out}
+function gcSoon(ms){if(!gcCfg())return;clearTimeout(GC.t);GC.t=setTimeout(gcTick,ms==null?4000:ms)}
+function gcTick(){if(!gcCfg())return;
+  /* [💾 저장] 안 한 고침이 있거나, 다른 기기와 동기화 중·올릴 것이 남았으면 끝난 뒤에 (덜 받은 기록으로 캘린더를 맞추지 않게) */
+  if((TX.on&&TX.n)||(window.SY&&SY.on()&&(SY.busy||SY.dirty))){if(GC.tries++<60)gcSoon(5000);return}
+  GC.tries=0;gcRun('auto')}
+async function gcPost(g,body){
+  let r;try{r=await fetch(g.url,{method:'POST',body:JSON.stringify(Object.assign({key:g.key},body)),redirect:'follow',cache:'no-store'})}
+  catch(e){return {ok:false,err:'연결이 안 됩니다. 인터넷, 웹 앱 주소, 배포할 때 액세스를 "모든 사용자"로 했는지 확인해 주세요'}}
+  const t=await r.text();try{return JSON.parse(t)}catch(e){return {ok:false,err:r.status===404?'웹 앱 주소가 맞지 않습니다':'웹 앱 응답이 이상합니다 ('+r.status+'). 배포할 때 액세스를 "모든 사용자"로 했는지 확인해 주세요'}}}
+function gcResTxt(t){t=t||{};const a=[];if(t.add)a.push('새로 넣음 '+t.add);if(t.upd)a.push('옮기거나 고침 '+t.upd);if(t.del)a.push('지움 '+t.del);if(t.adopt)a.push('손으로 넣은 일정 이어받음 '+t.adopt);return a.join(' · ')||'바뀐 것 없음'}
+/* mode: auto(저장할 때 저절로) · now(지금 맞추기) · force(전체 다시 맞추기: 캘린더에서 지워진 일정도 다시 넣음) · mass(한꺼번에 많이 지우기 허락) */
+async function gcRun(mode){const g=gcCfg();if(!g)return null;if(GC.busy){GC.again=true;return null}
+  const ev=gcEvents(g),sig=gcHash(JSON.stringify([g.url,g.key,g.from,g.cal,ev])),st=gcSt();
+  if(mode==='auto'){if(st.ok&&st.sig===sig)return null;if(st.err&&st.try===sig&&Date.now()-Date.parse(st.at||0)<10*60e3)return null}
+  if(!(db.emps||[]).length)return null;
+  GC.busy=true;gcDraw();
+  const tot={add:0,upd:0,del:0,adopt:0,held:0,n:ev.length,cal:''};let err='',busy=false;
+  for(let i=0;i<6;i++){const r=await gcPost(g,{op:'sync',events:ev,from:g.from||GC_FROM,cal:g.cal||'',force:mode==='force',allowMass:mode==='mass'});
+    if(r&&r.code==='busy'){busy=true;break}
+    if(!r||!r.ok){err=(r&&r.err)||'연결 실패';break}
+    ['add','upd','del','adopt'].forEach(k=>tot[k]+=r[k]||0);tot.held=r.held||0;tot.cal=r.cal||'';if(r.err&&r.err.length)err=r.err.slice(0,3).join(' / ');
+    if(!r.more)break}
+  GC.busy=false;
+  if(busy){gcDraw();gcSoon(30000);return null}
+  const ok=!err&&!tot.held;gcStSave({at:new Date().toISOString(),res:tot,err,try:sig,ok,sig:ok?sig:'',mode});
+  if(err)toast('📅 구글 캘린더에 못 넣었습니다: '+err,9000);
+  else if(tot.held)toast('📅 구글 캘린더 일정 '+tot.held+'건을 한꺼번에 지우려 해서 멈췄습니다. ⚙ 설정 → 📅 구글 캘린더에서 확인해 주세요',12000);
+  else if(mode!=='auto'||tot.add||tot.upd||tot.del||tot.adopt)toast('📅 구글 캘린더 맞춤: '+gcResTxt(tot),7000);
+  gcDraw();if(GC.again){GC.again=false;gcSoon(1500)}return tot}
+function gcDraw(){const el=document.getElementById('gcStat');if(!el)return;const g=gcDef(),st=gcSt();let h='';
+  if(FY)h='회계연도 기준 판에서는 구글 캘린더 자동 넣기를 쓰지 않습니다. 기본 계산기에서 켜 주세요.';
+  else if(!db.set.gcal||!db.set.gcal.on)h='<b>꺼져 있음</b>';
+  else if(GC.busy)h='⏳ 구글 캘린더와 맞추는 중…';
+  else if(!st.at)h='아직 맞춘 적 없음';
+  else{h=(st.ok?'✔ ':'⚠ ')+'마지막으로 맞춘 때 '+esc(tsK(st.at))+' · '+esc(gcResTxt(st.res))+(st.res&&st.res.cal?' · 캘린더 "'+esc(st.res.cal)+'"':'');
+    if(st.err)h+='<br><span style="color:var(--red)">'+esc(st.err)+'</span>';
+    if(st.res&&st.res.held&&!st.ok)h+='<br><span style="color:var(--red)">캘린더 일정 '+st.res.held+'건을 한꺼번에 지우려 해서 멈췄습니다. 계산기 기록이 맞으면 눌러 주세요 →</span> <button class="btn red sm" id="gcMass">그래도 지우기</button>'}
+  if(!FY&&db.set.gcal&&db.set.gcal.on)h+='<br><span style="color:var(--mu)">'+esc(AL.dot(AL.pd(g.from)))+'부터 캘린더에 넣을 일정 '+gcEvents(g).length+'건</span>';
+  el.innerHTML=h;const m=document.getElementById('gcMass');if(m)m.onclick=()=>gcRun('mass')}
+function gcScript(key){return GC_SCRIPT.replace("const KEY = '__KEY__';","const KEY = '"+key+"';")}
+function gcKeep(g,msg){change(msg,()=>{db.set.gcal=g});txCommit()}
+function openGcal(){const g=gcDef();if(!g.key){g.key=gcKeyNew();gcKeep(Object.assign(gcDef(),{key:g.key}),'구글 캘린더 비밀 글자 만듦')}
+  const remO=GC_REM.map(([v,t])=>'<option value="'+v+'"'+(+g.rem===v?' selected':'')+'>'+t+'</option>').join('');
+  const colO=cid=>GC_COL.map(([v,t])=>'<option value="'+v+'"'+(String(g.colors[cid]||'')===v?' selected':'')+'>'+t+'</option>').join('');
+  openS('<h3>📅 구글 캘린더 자동 넣기</h3>'+
+    '<div class="note">사용 내역에 날짜를 저장하면 구글 캘린더에 일정이 저절로 들어가고, 날짜를 옮기거나 지우면 캘린더에서도 옮기거나 지웁니다. 이 설정은 다른 관리자 기기에도 같이 갑니다.</div>'+
+    '<div class="note" id="gcStat" style="color:var(--ink);background:#f4f7f6;border-radius:10px;padding:8px 10px"></div>'+
+    '<div class="grid"><label class="w2" style="display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:bold"><input type="checkbox" id="gcOn"'+(g.on?' checked':'')+' style="width:22px;height:22px;flex:none"> 구글 캘린더 자동 넣기 켜기</label>'+
+    '<label class="w2" data-tip="구글 스크립트를 웹 앱으로 배포하면 나오는 주소입니다. https://script.google.com/macros/s/…/exec 모양입니다.">웹 앱 주소<input id="gcUrl" value="'+esc(g.url)+'" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></label>'+
+    '<label data-tip="이 날짜부터 쓴 연차유급휴가만 캘린더에 넣습니다. 그 전 일정은 건드리지 않습니다.">이 날짜부터<input id="gcFrom" value="'+esc(AL.dot(AL.pd(g.from)))+'" placeholder="2026.12.01"></label>'+
+    '<label data-tip="일정 제목 맨 앞에 붙는 글자입니다. 손으로 넣던 일정처럼 ㄱ을 붙여 둡니다. 비워도 됩니다.">제목 앞 글자<input id="gcPre" value="'+esc(g.pre)+'"></label>'+
+    '<label>알림<select id="gcRem">'+remO+'</select></label>'+
+    '<label data-tip="비우면 구글 계정의 기본 캘린더에 넣습니다. 다른 캘린더에 넣으려면 구글 캘린더 설정의 캘린더 ID를 넣습니다.">캘린더 ID<input id="gcCal" value="'+esc(g.cal)+'" placeholder="비우면 기본 캘린더" spellcheck="false"></label></div>'+
+    (db.companies.length?'<div class="note">회사별 일정 색</div><div class="grid">'+db.companies.map(c=>'<label>'+esc(c.name)+'<select data-gcc="'+esc(c.id)+'">'+colO(c.id)+'</select></label>').join('')+'</div>':'')+
+    '<div class="note">제목 보기: <b id="gcEx"></b></div>'+
+    '<div class="foot"><button class="btn" id="gcSave">저장</button><button class="btn blue" id="gcPing">연결 확인</button><button class="btn" id="gcNow">지금 맞추기</button><button class="btn gray" id="gcForce" data-tip="캘린더에서 손으로 지운 일정까지 다시 넣고, 모든 일정을 하나씩 다시 확인합니다. 일정이 많으면 1~2분 걸립니다.">전체 다시 맞추기</button></div>'+
+    '<h3 style="margin-top:18px">구글 스크립트 만드는 법 (PC에서 한 번만)</h3>'+
+    '<ol class="note" style="color:var(--ink);line-height:1.8;padding-left:22px;margin-top:4px">'+
+    '<li>아래 [📋 스크립트 복사]를 누릅니다 (이 계산기 비밀 글자가 들어 있는 스크립트가 복사됨)</li>'+
+    '<li>캘린더를 쓰는 구글 계정으로 로그인한 채 [새 스크립트 열기]를 누릅니다 (script.new)</li>'+
+    '<li>원래 있던 글자를 모두 지우고 붙여넣은 뒤 저장 (Ctrl+S)</li>'+
+    '<li>오른쪽 위 [배포] → [새 배포] → 유형 선택 톱니바퀴 → [웹 앱]</li>'+
+    '<li>다음 사용자 인증 정보로 실행: <b>나</b> · 액세스 권한이 있는 사용자: <b>모든 사용자</b> → [배포]</li>'+
+    '<li>[액세스 승인] → 계정 고르기 → "Google에서 확인하지 않은 앱"이 나오면 [고급] → [(프로젝트 이름)(으)로 이동] → [허용]</li>'+
+    '<li>나온 웹 앱 URL을 복사해 위 웹 앱 주소 칸에 붙여넣고 [켜기] 체크 → [저장] → [연결 확인]</li></ol>'+
+    '<div class="foot"><button class="btn" id="gcCopy">📋 스크립트 복사</button><button class="btn gray" id="gcDown">💾 스크립트 파일로 받기</button><button class="btn gray" id="gcOpen">새 스크립트 열기</button></div>'+
+    '<div class="note">비밀 글자는 이 계산기와 스크립트만 압니다. 새로 만들면 스크립트를 다시 복사해 붙여넣고 [배포] → [배포 관리] → 연필 → 새 버전으로 배포해야 합니다. <button class="btn gray sm" id="gcNewKey">비밀 글자 새로 만들기</button></div>',()=>{
+    const rd=()=>{const f=AL.pd(($('#gcFrom').value||'').trim());const cols={};$('#sbox').querySelectorAll('[data-gcc]').forEach(s=>{if(s.value)cols[s.dataset.gcc]=s.value});
+      return Object.assign(gcDef(),{on:$('#gcOn').checked,url:$('#gcUrl').value.trim(),from:f?AL.fd(f):GC_FROM,pre:$('#gcPre').value.replace(/\s+$/,''),rem:+$('#gcRem').value,cal:$('#gcCal').value.trim(),colors:cols})};
+    const ex=()=>{const n=rd(),e=(db.emps||[]).find(x=>x.name&&x.pos)||(db.emps||[])[0];$('#gcEx').textContent=n.pre+'연차유급휴가 '+(e?e.name+(e.pos||''):'고건대리')+'님'};
+    ['gcPre','gcFrom'].forEach(id=>$('#'+id).addEventListener('input',ex));ex();gcDraw();
+    $('#gcSave').onclick=()=>{const n=rd();if(n.on&&!GC_URL_RE.test(n.url)){toast('웹 앱 주소는 https://script.google.com/macros/s/…/exec 모양이어야 합니다. 구글 스크립트 [배포]에서 나온 웹 앱 URL을 그대로 붙여넣어 주세요',9000);return}
+      gcKeep(n,'구글 캘린더 설정 바꿈'+(n.on?' (켜짐, '+AL.dot(AL.pd(n.from))+'부터)':' (꺼짐)'));gcStSave({});gcDraw();toast(n.on?'저장했습니다. 곧 구글 캘린더와 맞춥니다':'저장했습니다 (꺼짐)',7000);if(n.on)gcSoon(800)};
+    $('#gcPing').onclick=async()=>{const n=rd();if(!GC_URL_RE.test(n.url)){toast('웹 앱 주소를 먼저 넣어 주세요 (https://script.google.com/macros/s/…/exec)',8000);return}
+      const b=$('#gcPing');b.disabled=true;b.textContent='확인하는 중…';const r=await gcPost(n,{op:'ping',cal:n.cal});b.disabled=false;b.textContent='연결 확인';
+      toast(r.ok?'✔ 연결됐습니다. 캘린더 "'+r.cal+'" · 이 스크립트가 넣어 둔 일정 '+r.n+'건':'연결 안 됨: '+r.err,10000)};
+    $('#gcNow').onclick=()=>{if(!gcCfg()){toast('먼저 [켜기]를 체크하고 [저장]해 주세요');return}gcRun('now')};
+    $('#gcForce').onclick=()=>{if(!gcCfg()){toast('먼저 [켜기]를 체크하고 [저장]해 주세요');return}gcRun('force')};
+    $('#gcCopy').onclick=()=>cp(gcScript(gcDef().key),'스크립트를 복사했습니다. 새 스크립트에 붙여넣어 주세요');
+    $('#gcDown').onclick=()=>dl('연차유급휴가_구글캘린더_스크립트.gs',gcScript(gcDef().key),'text/plain;charset=utf-8');
+    $('#gcOpen').onclick=()=>{const u='https://script.new';if(window.ALApp&&ALApp.openUrl)ALApp.openUrl(u);else window.open(u,'_blank')};
+    $('#gcNewKey').onclick=()=>{if(!confirm('비밀 글자를 새로 만들까요?\n스크립트를 다시 복사해 붙여넣고 새 버전으로 배포하기 전까지는 캘린더에 넣지 못합니다.'))return;
+      gcKeep(Object.assign(gcDef(),{key:gcKeyNew()}),'구글 캘린더 비밀 글자 새로 만듦');gcStSave({});gcDraw();toast('새로 만들었습니다. [📋 스크립트 복사]로 다시 붙여넣고 새 버전으로 배포해 주세요',9000)}})}
 /* 0.182 퇴사 정산 금액 (내규 3-⑥): 남은 연차유급휴가 수당 = 통상시급 × 8시간 × 남은 일수. 다 사용하고 퇴사하면 그 달 하루치 = 통상 월급 ÷ 그 달의 날수 */
 function settleMoney(t,B,r){if(!r||!r.leave||!B||B.pay==null)return null;const L=AL.pd(r.leave)||r.leave;if(!(L instanceof Date))return null;
   /* 0.292 퇴사일에 받던 급여 (급여 기록·통상시급, 없으면 가장 새 근로계약서) */const w0=WG.at(t,L),d=w0?{h:w0.h,day:w0.day,est:!!w0.r.est}:ctDaily(t.ct),mo=ctAmt(t.ct),dim=new Date(L.getFullYear(),L.getMonth()+1,0).getDate();
@@ -2038,8 +2154,10 @@ function openHist(q,back){let f=q||'';const draw=()=>{const ui=histUi();const al
   openS('<h3>📜 '+(q?esc(q)+' 고친 기록':'바뀐 이력')+'</h3><div class="note" style="margin-top:0">누가·언제(초까지)·무엇을 고쳤는지 모두 남습니다. [↶ 이 고침 전으로 되돌리기]는 그 고침과 그 뒤 고침을 한꺼번에 되돌리고(누르기 전에 되돌아갈 목록을 초까지 보여 줌), 되돌린 것도 남습니다. [◀ 뒤로 되돌리기]·[앞으로 되돌리기 ▶]도 누른 시각이 초까지 남습니다.</div><div class="tools"><input id="hq" placeholder="이름 등으로 찾기" value="'+esc(f)+'"><button class="btn gray" id="hU">'+BK_L+'</button><button class="btn" id="hR" style="background:#2e7d32">'+FW_L+'</button>'+(back?'<button class="btn" id="hB">← 직원 창으로</button>':'')+'</div><div id="hPk"></div><div class="tw" id="hl"></div>',()=>{if(back)$('#hB').onclick=()=>openEmp(back);$('#hq').oninput=()=>{f=$('#hq').value.trim();draw()};$('#hU').onclick=()=>{$('#bUndo').click();draw()};$('#hR').onclick=()=>{redoLast();draw()};draw()})};
 $('#bSet').onclick=()=>openS('<h3>⚙ 설정</h3><div class="grid"><label class="w2" data-tip="이력과 지금 접속에 보이는 이 기기 사용자 이름입니다.">이 기기 사용자 이름<input id="sU" value="'+esc(db.set.user)+'" placeholder="예: 총무 김대리"></label>'+
   '<label data-tip="1년간 80% 이상 출근했을 때 받는 기본 연차유급휴가 (법 15일)">기본 연차유급휴가 (일)<input id="sB" type="number" value="'+esc(db.set.base)+'"></label><label data-tip="가산휴가를 포함한 총 연차유급휴가일수 한도 (법 25일)">한도 (일)<input id="sC" type="number" value="'+esc(db.set.cap)+'"></label></div>'+
+  '<div class="note" style="color:var(--ink)">📅 구글 캘린더 자동 넣기: <b>'+(FY?'회계연도 기준 판에서는 쓰지 않음':(db.set.gcal&&db.set.gcal.on?'켜짐':'꺼짐'))+'</b> <button class="btn sm" id="sGcal">📅 구글 캘린더 설정</button></div>'+
   '<div class="note">회사 이름은 위 회사 칸을 5초 누르고 있으면 고칠 수 있습니다. 회사 지우기:</div><div class="mchips">'+db.companies.map(c=>'<button class="btn gray sm" data-cx="'+c.id+'">'+esc(c.name)+' 지우기</button>').join('')+'</div>'+
   '<div class="foot"><button class="btn" id="sOk">저장</button><button class="btn red" id="sWipe">이 기기의 모든 기록 지우기</button></div>',()=>{
+  $('#sGcal').onclick=()=>{closeS();setTimeout(openGcal,30)};
   $('#sOk').onclick=()=>{db.set.user=$('#sU').value.trim();db.set.base=Math.max(1,+$('#sB').value||15);db.set.cap=Math.max(db.set.base,+$('#sC').value||25);save('설정 바꿈');closeS();toast('저장했습니다')};
   $('#sbox').querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{const c=comp(b.dataset.cx);const n=db.emps.filter(e=>e.cid===c.id).length;
     if(n){toast(c.name+'에 직원이 '+n+'명 있어 지우지 않았습니다. 직원을 다른 회사로 옮기거나 먼저 지워 주세요',8000);return}
@@ -3006,6 +3124,7 @@ function dupOpen(ids){const L=ids.map(emp).filter(Boolean);if(L.length<2){render
       toast(keep.name+' 기록을 하나로 합쳤습니다 (근로계약서 원본 '+((keep.docs||[]).length)+'개, 옮긴 사용 내역 '+n+'줄). ◀ 뒤로 되돌리기로 되돌릴 수 있습니다',10000);closeS();openEmp(keep.id)};
     $('#dupNo').onclick=()=>{change(L[0].name+' 동명이인으로 둠',()=>{L.forEach(e=>{e.notDup=[...new Set((e.notDup||[]).concat(L.filter(o=>o!==e).map(o=>o.id)))]})});toast('다른 사람으로 두었습니다. 이 알림은 다시 뜨지 않습니다',8000);closeS()}})}
 if(window.SY)SY.boot();
+setTimeout(()=>{try{gcSoon(0)}catch(x){}},12000);
 /* 0.288 오수연 과장 "올해 생김 0" 까닭: 다니는 직원에게 [정산 끝냄]을 체크하면 정산한 날이 오늘(올해 중간)로 들어가, 그 날 전에 생긴 올해 연차유급휴가(입사일·회계연도 모두)가 계산에서 빠졌음 → 한 번 올해 1월 1일로 바로잡음 (고친 기록·되돌리기 남음) */
 setTimeout(()=>{try{if(db.set.st288)return;const j1=today().slice(0,4)+'-01-01';const F=db.emps.filter(e=>e.settled&&!(e.leave&&e.leave<=today())&&e.settled>j1);
   if(!F.length){db.set.st288=1;save('',true);return}const was=F.map(e=>e.name+' '+AL.dot(AL.pd(e.settled)));

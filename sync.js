@@ -66,7 +66,7 @@ SY.go=function(force){if(!SY.on())return Promise.resolve();/* 0.289 [💾 저장
       catch(e){if(e.code===400||e.code===409||e.code===412){continue}throw e}}
     throw new Error('다른 기기와 동시에 고치고 있어 잠시 뒤 다시 동기화합니다')}
   catch(e){show(e.pw?'비밀번호 틀림':'동기화 못 함',0,(e.message||String(e))+(e.pw?'':' (인터넷이 되면 저절로 다시 동기화합니다)'));if(e.pw)key=null}
-  finally{SY.busy=false;running=null;if(SY.again){SY.again=false;setTimeout(()=>SY.go(),500)}}})();return running};
+  finally{SY.busy=false;running=null;if(SY.again){SY.again=false;setTimeout(()=>SY.go(),500)}/* 0.295 동기화가 끝나면 구글 캘린더도 맞춤 (바뀐 게 없으면 아무것도 안 함) */try{if(typeof window.gcSoon==='function')window.gcSoon()}catch(e){}}})();return running};
 SY.changed=function(){if(SY.applying||!SY.on())return;SY.dirty=st.dirty=true;stSave();clearTimeout(timer);show('고침 기다림',0,'고친 것을 3초 뒤 올립니다');timer=setTimeout(()=>SY.go(),3000)};
 SY.exists=async function(pw){if(!CFG())throw new Error('저장소가 아직 정해지지 않았습니다');await derive(pw);const m=await req('GET',docId);key=null;return !!m};
 SY.start=async function(pw){if(!CFG())throw new Error('저장소가 아직 정해지지 않았습니다');if(!pw||pw.length<6)throw new Error('비밀번호는 6자 이상으로 해 주세요');
