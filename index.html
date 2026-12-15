@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.317</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.318</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -226,7 +226,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=303"></script>
 <script>
 'use strict';
-const VER='0.317',ICON_V='1';
+const VER='0.318',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -703,7 +703,7 @@ function stlGate(E,what){const L=stlLawNow(E);STL_LAST=L;const msg='⚖ 법 규�
   if(L.bad&&!confirm(msg+'\n\n동의서에서 법에 필요한 문장 '+L.bad+'개가 빠졌습니다. 그래도 '+what+'할까요?'))return false;toast(msg+' · '+what+' 전에 다시 검사했습니다',7000);return true}
 function stlPrint(E){if(!E.length){toast('출력할 직원이 없습니다');return}if(!stlGate(E,'출력'))return;
   const h='<!doctype html><html><head><meta charset="utf-8"><title>연차유급휴가 정산 동의서</title><style>@page{size:A4;margin:12mm 18mm 10mm}body{font-family:"Malgun Gothic","맑은 고딕",sans-serif;color:#000;font-size:12.3px;line-height:1.42;margin:0}.pg{page-break-after:always}.pg:last-child{page-break-after:auto}h1{text-align:center;font-size:24px;margin:0 0 2px;letter-spacing:2px}.sub{text-align:center;margin:0 0 10px}h4{margin:6px 0 1px;font-size:13px}.it{padding-left:16px;text-indent:-16px;font-size:12px}.tx{font-size:12px}p{margin:4px 0}.ck{font-weight:700;margin:10px 0 12px}.sg{text-align:right;font-size:14px;margin:0 0 12px;white-space:pre}</style></head><body>'+E.map(stlPage).join('')+'</body></html>';
-  const w=window.ALApp?{document:{write(x){ALApp.print(x,'연차유급휴가 정산 동의서')},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
+  const w=window.ALApp?{document:{write(x){appPrint(x,'연차유급휴가 정산 동의서')},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
   w.document.write(window.ALApp?h:h.replace('</body>','<script>setTimeout(()=>print(),300)<\/script></body>'));w.document.close();toast(E.length+'명 정산 동의서를 출력합니다 (한 사람 한 장)',6000)}
 function openStl(){const now=today();const C=db.companies;const live=e=>!(e.leave&&e.leave<now);
   openS('<h3>🖨 연차유급휴가 정산 동의서 출력</h3><div class="sec"><div class="note" style="font-size:15px;line-height:1.7">직원마다 A4 한 장씩 출력합니다. 회사·성명·부서·직위·입사일·생년월일은 직원 기록에서 채워집니다. 직원은 <b>□ 체크, 작성 연월일, 서명</b>만 손으로 씁니다. 2부를 출력해 회사와 직원이 1부씩 보관하고, 회사는 3년 넘게 보관하십시오.</div>'+stlLawBox()+
@@ -740,7 +740,7 @@ async function stlSave(E){if(!E.length){toast('내려받을 직원이 없습니�
     else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);if(E.length>1)await new Promise(r=>setTimeout(r,450))}
     n++;job('정산 동의서 내려받기',Math.round(n/E.length*100),e.name+' ('+n+'/'+E.length+')')}
   toast(n+'명 정산 동의서를 Word 파일(.docx)로 내려받았습니다. 다운로드 폴더에서 각 직원 계약서 폴더로 옮겨 두세요. 한글 프로그램에서도 열립니다.'+(E.length>1&&!window.ALApp?' (여러 파일을 한꺼번에 받을지 브라우저가 물으면 [허용]을 누르세요)':''),12000)}
-function consPrint(G){const h=AL.consentSheet(G);const w=window.ALApp?{document:{write(x){ALApp.print(x,'개별 동의서')},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
+function consPrint(G){const h=AL.consentSheet(G);const w=window.ALApp?{document:{write(x){appPrint(x,'개별 동의서')},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
   w.document.write(window.ALApp?h:h.replace('</body>','<script>setTimeout(()=>print(),300)<\/script></body>'));w.document.close()}
 function consPick(d,k,am,r,ids){const G=consGroups(d,k,am,r,ids);
   openS('<h3>🖨 개별 동의서 출력 (회사별)</h3><div class="sec"><div class="note" style="font-size:15px;line-height:1.7">'+AL.dot(AL.pd(d))+' '+esc(AL.kLabel(k))+' ('+esc(r)+')은 회사가 정한 날이므로, 근로자대표 서면 합의가 없으면 <b>직원 한 사람 한 사람의 동의 서명</b>을 받아 두셔야 합니다. 회사마다 한 장씩, 직원 이름이 미리 적힌 동의서를 출력합니다. 직원이 직접 서명한 뒤 3년 이상 보관하십시오.</div>'+
@@ -1113,7 +1113,7 @@ function ctMemo(L){const E=esc;const won=n=>Math.round(n||0).toLocaleString('ko-
     '<table class="sg" style="margin-top:12px"><tr><th style="width:100px">처리한 날</th><td></td><th style="width:100px">처리한 사람</th><td></td><th style="width:60px">확인</th><td style="width:80px"></td></tr></table>'+
     (e.ctDue?'<div style="margin-top:6px;font-size:14px"><b>재계약 예정일: '+E(AL.dot(AL.pd(e.ctDue)))+'</b></div>':'')+'<div class="ft">'+E(c.at)+(e.ct?' 근로계약서 검사 ('+E(c.file||'')+')':' 직접 적은 고칠 점')+' · 연차유급휴가계산기 Ver '+VER+' · 노무사 확인을 권합니다</div></div>'};
   return '<!doctype html><html><head><meta charset="utf-8"><title>재계약 때 고칠 것</title><style>@page{size:A4;margin:14mm 15mm}body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#111;font-size:12.5px;line-height:1.5;margin:0}.sh{page-break-after:always;max-width:780px;margin:0 auto}.sh:last-child{page-break-after:auto}.bar{background:#c0392b;color:#fff;font-size:26px;font-weight:700;text-align:center;padding:12px;letter-spacing:2px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sub{text-align:center;font-size:15px;margin:6px 0 12px}table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #333;padding:4px 7px}th{background:#f1f1f1;font-weight:400}td.n{text-align:right}tr.hl td{background:#fff3cd;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}h2{font-size:15px;margin:10px 0 3px;border-left:6px solid #c0392b;padding-left:8px}ol{margin:4px 0;padding-left:22px}li{margin:3px 0}.sg td{height:32px}.ft{font-size:10px;color:#555;text-align:center;margin-top:6px}</style></head><body>'+L.map(one).join('')+'</body></html>'}
-function ctPrint(L){if(!PAY.on){PAY.need().then(ok=>{if(ok)ctPrint(L)});return}const h=ctMemo(L);const w=window.ALApp?{document:{write(x){ALApp.print(x,'재계약 때 고칠 것')},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
+function ctPrint(L){if(!PAY.on){PAY.need().then(ok=>{if(ok)ctPrint(L)});return}const h=ctMemo(L);const w=window.ALApp?{document:{write(x){appPrint(x,'재계약 때 고칠 것')},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
   w.document.write(window.ALApp?h:h.replace('</body>','<script>setTimeout(()=>print(),300)<\/script></body>'));w.document.close();const d=today();L.forEach(e=>e.ctPr=d);save();ctBtn()}
 /* 0.194 재계약 때 고칠 직원 목록을 따로 창(팝업)으로: 윈도우 창이라 여러 모니터 어디로든 끌어 옮길 수 있음. 단추를 누르면 이 프로그램 창의 같은 단추를 대신 눌러 줌 */
 function ctPopOpen(){let w=window._ctW;if(!w||w.closed){const sw=screen.availWidth||1600;w=window.open('','al_ct_pop','popup=yes,width='+Math.min(1000,sw)+',height='+Math.min(900,screen.availHeight||900)+',left='+Math.max(0,(screen.availLeft||0)+sw-1000)+',top=40');if(!w){toast('따로 창이 막혔습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',9000);return}window._ctW=w}
@@ -2238,7 +2238,7 @@ document.addEventListener('drop',async ev=>{if(!ev.dataTransfer||![...(ev.dataTr
   docImport(fs,t?t.cid:defCompany(),t?t.draft:null)});
 /* ---------- 인쇄: 연차유급휴가 관리대장 ---------- */
 function printEmp(e){const r=calcE(e);if(r.err){toast(r.err);return}
-  const w=window.ALApp?{document:{write(h){ALApp.print(h.replace(/<script>[\s\S]*?<\/script>/g,''),'연차유급휴가 관리대장 '+e.name)},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
+  const w=window.ALApp?{document:{write(h){appPrint(h.replace(/<script>[\s\S]*?<\/script>/g,''),'연차유급휴가 관리대장 '+e.name)},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
   const c=cBody(e.cid);
   const rows=r.grants.filter(g=>g.ok).map(g=>'<tr><td>'+esc(g.label)+'</td><td>'+AL.dot(g.from)+' ~ '+AL.dot(g.to)+'</td><td>'+AL.dot(g.at)+'</td><td>'+g.days+'</td><td>'+(g.got?n2(g.usedHere):'')+'</td><td>'+(g.got?n2(g.left):'')+'</td><td>~ '+AL.dot(g.exp)+'</td></tr>').join('');
   let on2=0,cm2=0;const us=(e.uses||[]).slice().map(u=>{const ct=useCutOf(u);if(ct){on2++;cm2+=+u.days||0}return '<tr><td>'+(ct?on2+'번째 (누적 '+n2(cm2)+'일)':'-')+'</td><td>'+AL.dot(AL.pd(u.d))+(u.to?' ~ '+AL.dot(AL.pd(u.to)):'')+'</td><td>'+esc(AL.kLabel(u.kind))+'</td><td>'+n2(u.days)+'</td><td>'+(u.add?'연차유급휴가에 더함':ct?n2(u.days)+' 뺌':'따로 셈')+'</td><td>'+esc(u.memo||'')+'</td></tr>'}).join('');
@@ -2451,6 +2451,11 @@ function reqUses(r){const memo='연차유급휴가신청서'+(r.am?' '+r.am:'')+
   if(!L){const u={id:'rq'+r.id,d:r.f,kind:r.k,days:r.d,memo};if(r.am)u.am=r.am;if(r.t&&r.t>r.f)u.to=r.t;return [u]}
   const unit=Math.round((+r.d||0)/L.length*100)/100||1,B=unit<1?L.map(d=>[d]):AL.dsBlocks(L,rules());
   return B.map((b,i)=>{const u={id:'rq'+r.id+(i?'_'+i:''),d:b[0],kind:r.k,days:Math.round(b.length*unit*100)/100,memo};if(r.am)u.am=r.am;if(b.length>1)u.to=b[b.length-1];return u})}
+/* 0.318 대표님 지시: 폰 앱에서 인쇄하면 주변 와이파이·네트워크 프린터 고르는 법을 먼저 안내 (다음부터 안 보기 가능) */
+function prBox(title,body,okLbl,ok,keyNo){return new Promise(res=>{const w=document.createElement('div');w.id='prG';w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center';
+  w.innerHTML='<div style="background:#fff;border-radius:14px;padding:18px;max-width:440px;width:92%;font-size:16px;line-height:1.6;color:#222"><h3 style="margin:0 0 8px">'+esc(title)+'</h3><div style="white-space:pre-line">'+esc(body)+'</div>'+(keyNo?'<label style="display:flex;gap:6px;align-items:center;margin-top:10px;font-size:15px"><input type="checkbox" id="prGno"> 다음부터 이 안내 안 보기</label>':'')+'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn gray" id="prGx">닫기</button><button type="button" class="btn" id="prGgo">'+esc(okLbl)+'</button></div></div>';
+  document.body.appendChild(w);const end=v=>{if(keyNo&&v&&w.querySelector('#prGno').checked)try{lsS(keyNo,'1')}catch(z){}w.remove();res(v)};w.querySelector('#prGx').onclick=()=>end(false);w.querySelector('#prGgo').onclick=()=>{end(true);ok()}})}
+function appPrint(h,t){const go=()=>{try{window.ALApp.print(h,t)}catch(e){toast('인쇄 창을 열지 못했습니다',6000)}};if(lsG('al_prg')==='1'){go();return}prBox('🖨 주변 프린터로 인쇄','1. 다음 인쇄 화면 맨 위 [프린터 선택]을 누릅니다\n2. [모든 프린터]를 눌러 주변 와이파이·네트워크 프린터를 고릅니다\n3. [인쇄]를 누릅니다\n\n프린터가 안 보이면\n· 폰과 프린터가 같은 와이파이에 있는지 봐 주세요\n· 폰 [설정]에서 "인쇄"를 찾아 기본 인쇄 서비스나 프린터 회사 앱(삼성·HP·캐논·엡손 등)을 켜 주세요','인쇄 화면 열기',go,'al_prg')}
 function reqCount(){const n=db.reqs.filter(r=>r.st==='wait').length;const el=$('#reqN');if(el)el.textContent=n?' '+n:''}
 function reqFind(q){if(q.kc){const x=db.emps.find(e=>e.share&&(e.share.code===q.kc||(e.share.old||[]).some(o=>o.code===q.kc)));if(x)return x}if(q.rrn){const R=String(q.rrn).replace(/\D/g,'');const x=db.emps.filter(e=>String(e.rrn||'').replace(/\D/g,'')===R&&e.name===q.n);if(x.length===1)return x[0]}const L=db.emps.filter(e=>e.name===q.n);const c=db.companies.find(c=>c.name===q.c||c.full===q.c);const L2=c?L.filter(e=>e.cid===c.id):[];return L2.length===1?L2[0]:L.length===1?L[0]:null}
 function reqTake(q,quiet){if(!q||!q.n||!q.f)return null;let r=db.reqs.find(x=>x.id===q.id);
@@ -2664,7 +2669,7 @@ function openReqs(){const st={wait:'답을 기다리는 중',ok:'승인함',no:'
       if(a==='n'){(async()=>{const ok=await dkConfirm('새 주소 만들기',esc(x.name)+' 님 전용 신청서 주소와 QR을 새로 만듭니다. 플로우 로그인과는 상관없습니다.\n옛 주소와 옛 QR은 더는 열리지 않습니다. 이미 들어온 신청서와 사용 기록은 그대로입니다 (기다리던 신청서도 승인할 수 있음).\n누른 뒤 새 주소를 직원에게 다시 보내 주세요.','새 주소 만들기');if(!ok)return;change(x.name+' 신청서 주소 새로 만듦 (옛 주소·QR 막힘)',()=>{/* 0.317 대표님 지시: 바꾸기 전에 들어온 신청서는 그대로 승인되게 옛 열쇠와 바꾼 시각을 남김 */x.share.old=(x.share.old||[]).concat({code:x.share.code,until:new Date().toISOString()}).slice(-10);x.share.code=shareCode();x.share.t=cardTok()});cardSoon(300);openReqs();toast(x.name+' 님 새 주소를 만들었습니다. 옛 주소와 QR은 막혔습니다. [카톡] 등으로 새 주소를 다시 보내 주세요',9000)})()}})});
     try{flowDraw()}catch(z){console.warn(z)}
     const blankH=id=>AL.formHtml({c:cFull(comp(id))},{});
-    $('#sbox').querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{const h=blankH(b.dataset.fp);const w=window.ALApp?{document:{write(x){ALApp.print(x,'연차유급휴가신청서 양식')},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다',8000);return}w.document.write(window.ALApp?h:h.replace('</body>','<script>setTimeout(()=>print(),300)<\/script></body>'));w.document.close()});
+    $('#sbox').querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{const h=blankH(b.dataset.fp);const w=window.ALApp?{document:{write(x){appPrint(x,'연차유급휴가신청서 양식')},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다',8000);return}w.document.write(window.ALApp?h:h.replace('</body>','<script>setTimeout(()=>print(),300)<\/script></body>'));w.document.close()});
     $('#sbox').querySelectorAll('[data-fpdf]').forEach(b=>b.onclick=async()=>{const c=comp(b.dataset.fpdf),k=hwpKey(c);if(!k){b.parentNode.querySelector('[data-fp]').click();return}job('연차유급휴가신청서 PDF 받기',30,'받는 중');try{const r=await fetch('forms/hwp-form-'+k+'.pdf?v='+VER);if(!r.ok)throw 0;const buf=await r.arrayBuffer();dl(window.ALApp?'연차유급휴가신청서_'+cFull(c).replace(/\s/g,'')+'.pdf':'hwp-form-'+k+'.pdf',buf,'application/pdf');job('연차유급휴가신청서 PDF 받기',100,'끝');toast(cFull(c)+' 연차유급휴가신청서 PDF를 내려받았습니다',7000)}catch(x){job('연차유급휴가신청서 PDF 받기',100,'못 받음');toast('PDF를 받지 못했습니다. 인터넷 연결을 확인해 주세요',8000)}});
     $('#sbox').querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{const c=comp(b.dataset.fd),h=blankH(c.id),nmK='연차유급휴가신청서_'+cFull(c).replace(/\s/g,'')+'.html',nm=window.ALApp?nmK:'leave-form-'+({'새로고침':'saerogochim','오늘까세':'oneulgase','현대상사':'hyundai'}[c.name]||c.id)+'.html';
       if(window.ALApp&&ALApp.save){const x=new TextEncoder().encode(h);let t='';x.forEach(v=>t+=String.fromCharCode(v));toast(ALApp.save(nm,'text/html',btoa(t))||'다운로드/연차계산기 폴더에 저장했습니다',8000);return}
@@ -2781,7 +2786,7 @@ async function signDraw(){const el=$('#signBox');if(!el)return;const u=await sig
   $('#signUp').onclick=()=>$('#signF').click();$('#signF').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(f){try{await signSet(f)}catch(x){toast('서명 그림을 읽지 못했습니다',7000)}signDraw()}};const dbn=$('#signDel');if(dbn)dbn.onclick=async()=>{await signDel();signDraw()}}
 function reqForm(r,e){const c=e?comp(e.cid):null;const q=Object.assign({},r,{c:c?cFull(c):r.c,dp:r.dp||(e&&e.dept)||'',p:r.p||(e&&e.pos)||'',hd:r.hd||(e&&e.hire)||'',rrn:(/\*/.test(r.rrn||'')||!r.rrn)&&e&&e.rrn?e.rrn:(r.rrn||'')});
   const I=e?formInfo(e):{};I.ok=r.st==='ok';const go=sg=>{I.sign=sg;const h=AL.formHtml(q,I);
-  const w=window.ALApp?{document:{write(x){ALApp.print(x,'연차유급휴가신청서 '+r.n)},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다',8000);return}
+  const w=window.ALApp?{document:{write(x){appPrint(x,'연차유급휴가신청서 '+r.n)},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다',8000);return}
   w.document.write(window.ALApp?h:h.replace('</body>','<script>setTimeout(()=>print(),300)<\/script></body>'));w.document.close()};
   if(!I.ok){go(null);return}const w0=window.ALApp?null:window.open('','_blank');stampFor(e).then(sg=>{if(w0){I.sign=sg;const h=AL.formHtml(q,I);w0.document.write(h.replace('</body>','<script>setTimeout(()=>print(),300)<\/script></body>'));w0.document.close()}else go(sg)})}
 /* ---------- Ver 0.23 연차유급휴가 규칙 (같은 부서 같은 날 한 명, 연휴 뒤 첫 영업일 금지) ---------- */
@@ -2900,7 +2905,7 @@ setTimeout(()=>{promoSync();if(window.ALApp&&ALApp.promoRunNow&&db.set.promoAuto
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)promoSyncSoon()});
 function smsGo(tel,txt){if(window.ALApp&&ALApp.sendSms&&ALApp.smsPerm())return ALApp.sendSms(tel,txt)?'sent':'fail';
   cp(txt,'통보 글을 복사했습니다');if(MOB){location.href='sms:'+tel+(IOS?'&':'?')+'body='+encodeURIComponent(txt);return 'open'}location.href='ms-phone:';setTimeout(()=>toast('PC에서는 문자를 바로 보낼 수 없어 글을 복사했습니다. 휴대폰과 연결 앱 문자 칸에 붙여넣어(Ctrl+V) '+tel+' 번으로 보내 주세요',10000),500);return 'open'}
-function promoPrint(e,p,k,txt){const w=window.ALApp?{document:{write(h){ALApp.print(h.replace(/<script>[\s\S]*?<\/script>/g,''),'연차유급휴가 사용촉진 '+e.name)},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다',8000);return}
+function promoPrint(e,p,k,txt){const w=window.ALApp?{document:{write(h){appPrint(h.replace(/<script>[\s\S]*?<\/script>/g,''),'연차유급휴가 사용촉진 '+e.name)},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다',8000);return}
   /* Ver 0.304 (관리자 지시) 촉구서에 회사 대표 이름 + 서명 줄을 한 줄 표로 가지런히 (A4 한 장) */
   const c=comp(e.cid)||{},full=cFull(c)||c.name||'',ceo=stlCeo(c),body=txt.replace(/\n받으셨으면[\s\S]*$/,'').replace(/^\[[^\]]*\][^\n]*\n/,'').replace(/이 문자를/g,'이 통보서를').replace(/이 문자/g,'이 통보서'),dt=AL.dot(AL.pd(today()));
   const ttl=k===1?'연차유급휴가 사용 촉구서':'연차유급휴가 사용 시기 지정 통보서',sub=k===1?'(근로기준법 제61조 제1항 제1호 · 1차)':'(근로기준법 제61조 제1항 제2호 · 2차)';

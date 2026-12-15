@@ -110,7 +110,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.317</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.318</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -189,7 +189,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 <script src="scpick.js?v=253"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.317',ICON_V='1';
+const VER='0.318',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
@@ -231,7 +231,7 @@ const today=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth
 const me=JSON.parse(lsG('ap_me')||'{}');$('#fC').value=KEY?KEY.c:(me.c||'');$('#fN').value=KEY?KEY.n:(me.n||'');if(KEY){$('#fC').readOnly=true;$('#fN').readOnly=true}else{$('#lockBox').style.display='block';$('#formBox').style.display='none'}$('#fP').value=(KEY&&KEY.ps)||me.p||'';$('#fT').value=AL.telFix(me.t||(KEY&&KEY.tl)||'');$('#fRrn').value=me.rrn||'';$('#fDp').value=(KEY&&KEY.nd)||me.dp||'';$('#fHd').value=(KEY&&KEY.hd)||me.hd||'';$('#fTo').textContent=($('#fC').value||'')+' 귀중';
 window.__dirty=0;document.addEventListener('input',()=>{window.__dirty=1},true);
 if(CARD.need){$('#lockBox').style.display='none';const L=document.createElement('div');L.className='card';L.id='cardLd';L.textContent='불러오는 중…';$('.wrap').prepend(L);
-  cardGet(TOK).then(j=>{const o=j?JSON.parse(j):null;if(!o||!o.k||!o.n)throw new Error('none');lsS('ap_key',enc(o));lsS('ap_tok',TOK);lsS('ap_cardj',j);location.replace(HREF0)}).catch(e=>{L.remove();$('#lockBox').style.display='block';$('#lockBox h2').textContent=navigator.onLine===false?'🔒 인터넷 연결을 확인해 주세요':'🔒 주소를 열지 못했습니다. 관리자에게 새 주소를 받아 주세요'})}
+  cardGet(TOK).then(j=>{const o=j?JSON.parse(j):null;if(!o||!o.k||!o.n)throw new Error('none');lsS('ap_key',enc(o));lsS('ap_tok',TOK);lsS('ap_cardj',j);/* 0.318 주소 뒤에 #d=(고른 날)가 있으면 replace는 다시 읽지 않으므로 reload */if(location.hash)location.reload();else location.replace(HREF0)}).catch(e=>{L.remove();$('#lockBox').style.display='block';$('#lockBox h2').textContent=navigator.onLine===false?'🔒 인터넷 연결을 확인해 주세요':'🔒 주소를 열지 못했습니다. 관리자에게 새 주소를 받아 주세요'})}
 else if(KEY&&lsG('ap_tok')){cardGet(lsG('ap_tok')).then(j=>{if(!j||j===lsG('ap_cardj'))return;const o=JSON.parse(j);if(!o||o.k!==KEY.k)return;lsS('ap_key',enc(o));lsS('ap_cardj',j);if(!window.__dirty)location.reload()}).catch(()=>{})}
 /* 0.106 관리자 기록에서 온 칸(성명·부서명·직책·입사일자·연차유급휴가 중 연락처)은 고칠 수 없음. 연락처는 [＋ 연락처 추가]로 더 적음 */
 if(KEY){[['fDp','nd'],['fP','ps'],['fHd','hd'],['fT','tl']].forEach(([id,k])=>{if(KEY[k]){const el=$('#'+id);el.value=id==='fT'?AL.telFix(KEY[k]):KEY[k];el.readOnly=true;el.classList.add('lockd');el.closest('label').dataset.tip='관리자 기록에서 저절로 채워진 칸이라 고칠 수 없습니다. 틀렸으면 관리자에게 말씀해 주세요.'}});
@@ -358,7 +358,8 @@ function selUnit(){const k=kindBase($('#fK').value);return k==='반차'?0.5:k===
 function selDays(){return Math.round(CS.sel.length*selUnit()*100)/100}
 function selDs(){const L=CS.sel;if(L.length<2)return '';const W=AL.workList(L[0],L[L.length-1],ruleR());if(selUnit()>=1&&W.length===L.length&&W.every((d,i)=>d===L[i]))return '';return L.map(d=>d.slice(2).replace(/-/g,'')).join(',')}
 function dayClash(u,v){if(!u)return '';const am=(v.split('|')[1]||'');if(u==='f'||u==='x')return '은(는) 이미 연차유급휴가를 쓴 날입니다.';if(u==='a'&&am!=='오후')return '은(는) 이미 오전 반차를 쓴 날입니다. 오후 반차만 고를 수 있습니다.';if(u==='p'&&am!=='오전')return '은(는) 이미 오후 반차를 쓴 날입니다. 오전 반차만 고를 수 있습니다.';if(u==='h'&&!am)return '은(는) 이미 반차를 쓴 날입니다. 반차만 고를 수 있습니다.';return ''}
-function draftLoad(){let o=null;try{o=JSON.parse(lsG('ap_draft')||'null')}catch(e){}if(!o||!KEY||o.k!==KEY.k||!Array.isArray(o.sel))return;const s=$('#fK');if(o.kind&&[...s.options].some(x=>x.value===o.kind))s.value=o.kind;const U=udMap();CS.sel=o.sel.filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!offFor(d)&&!dayClash(U[d],s.value)).sort();if(!CS.sel.length)return;selSync();CS.saved=true;CS.key=selKey();CS.m=CS.sel[0].slice(0,7)}
+function draftLoad(){let o=null;try{o=JSON.parse(lsG('ap_draft')||'null')}catch(e){}
+  try{const m=/[#&]d=([0-9.]+)(?:&kd=([^&]*))?/.exec(location.hash||'');if(m&&KEY){o={k:KEY.k,sel:m[1].split('.').map(d6).filter(Boolean),kind:m[2]?decodeURIComponent(m[2]):''};history.replaceState(null,'',location.href.split('#')[0])}}catch(e){}if(!o||!KEY||o.k!==KEY.k||!Array.isArray(o.sel))return;const s=$('#fK');if(o.kind&&[...s.options].some(x=>x.value===o.kind))s.value=o.kind;const U=udMap();CS.sel=o.sel.filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!offFor(d)&&!dayClash(U[d],s.value)).sort();if(!CS.sel.length)return;selSync();CS.saved=true;CS.key=selKey();CS.m=CS.sel[0].slice(0,7);try{lsS('ap_draft',JSON.stringify({k:KEY.k,sel:CS.sel,kind:$('#fK').value,at:new Date().toISOString()}))}catch(e){}try{gate()}catch(e){}}
 const KSH={'연차':'종일','반차|오전':'오전 반차','반차|오후':'오후 반차','무급 휴가':'무급','회사 지정 연차':'회사 지정'};
 function udMap(){const M={};String(RS.ud||'').split(',').forEach(x=>{const m=/^(\d{6})([apxh]?)$/.exec(x);if(m)M[d6(m[1])]=m[2]||'f'});return M}
 function pendMap(){const M={};try{JSON.parse(lsG('ap_list')||'[]').forEach(r=>{if(r.st!=='wait'||!r.f)return;(AL.dsList(r)||(AL.workList(r.f,r.t||r.f,ruleR()).length?AL.workList(r.f,r.t||r.f,ruleR()):[r.f])).forEach(d=>M[d]=1)})}catch(e){}return M}
@@ -410,11 +411,21 @@ function sendText(txt,app,title){cp(txt,app==='copy'?'복사했습니다. 보낼
   else{window.open('https://flow.team/main.act','_blank');setTimeout(()=>toast('신청서를 복사했습니다. 플로우 대화방에 붙여넣어(Ctrl+V) 보내 주세요',8000),400)}}
 function go(app){if(!KEY){toast('관리자에게 받은 본인 전용 주소로 열어 주세요',8000);return}const q=req();if(!check(q))return;job('신청서 보내기',60,app);keep(q);sendText(reqText(q),app,'연차유급휴가신청서');lastJob='신청서 보냄 ('+dot(q.f)+')';setTimeout(jobIdle,1500)}
 $('#bKakao').onclick=()=>go('kakao');$('#bSms').onclick=()=>go('sms');$('#bFlow').onclick=()=>go('flow');$('#bOther').onclick=()=>go('other');$('#bCopy').onclick=()=>go('copy');
-/* Ver 0.57 출력해서 직접 서명: 앱이면 앱 인쇄, 아니면 화면 안 숨은 틀(iframe)로 인쇄 (카톡 안 화면처럼 새 창이 막혀도 됨) */
-$('#bPrint').onclick=()=>{const q=req();if(!check(q))return;const h=AL.formHtml(q,ytInfo());job('연차유급휴가신청서 출력',50,'인쇄 창 여는 중');
+/* 0.318 대표님 지시: 앱·폰에서는 주변 프린터(와이파이·네트워크 프린터)를 골라 인쇄하게 안내, PC는 바로 프린터를 골라 인쇄. 카톡 같은 앱 안 화면은 인쇄가 안 되므로 인터넷 앱으로 열게 함 (고른 날은 주소 뒤에 붙여 따라감) */
+function prEnv(){if(window.ALApp&&ALApp.print)return 'app';if(/KAKAOTALK/i.test(UA))return 'kakao';if(AND&&/; wv\)/.test(UA))return 'wv';if(IOS&&!/Safari\//.test(UA)&&!/CriOS|FxiOS|EdgiOS/.test(UA))return 'iwv';if(AND)return 'and';if(IOS)return 'ios';return 'pc'}
+function prBox(title,body,okLbl,ok,keyNo){return new Promise(res=>{const w=document.createElement('div');w.id='prG';w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center';
+  w.innerHTML='<div style="background:#fff;border-radius:14px;padding:18px;max-width:440px;width:92%;font-size:16px;line-height:1.6;color:#222"><h3 style="margin:0 0 8px">'+esc(title)+'</h3><div style="white-space:pre-line">'+esc(body)+'</div>'+(keyNo?'<label style="display:flex;gap:6px;align-items:center;margin-top:10px;font-size:15px"><input type="checkbox" id="prGno"> 다음부터 이 안내 안 보기</label>':'')+'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn gray" id="prGx">닫기</button><button type="button" class="btn" id="prGgo">'+esc(okLbl)+'</button></div></div>';
+  document.body.appendChild(w);const end=v=>{if(keyNo&&v&&w.querySelector('#prGno').checked)try{lsS(keyNo,'1')}catch(z){}w.remove();res(v)};w.querySelector('#prGx').onclick=()=>end(false);w.querySelector('#prGgo').onclick=()=>{end(true);ok()}})}
+function prExtUrl(){const sel=CS.sel.map(d=>d.slice(2).replace(/-/g,'')).join('.');return location.href.split('#')[0]+(sel?'#d='+sel+'&kd='+encodeURIComponent($('#fK').value):'')}
+function prExternal(){const u=prExtUrl();cp(u,'주소를 복사했습니다');if(/KAKAOTALK/i.test(UA)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}if(AND){location.href='intent://'+u.replace(/^https:\/\//,'')+'#Intent;scheme=https;action=android.intent.action.VIEW;end';setTimeout(()=>toast('안 열리면 복사한 주소를 크롬이나 삼성 인터넷 주소창에 붙여넣어 주세요',10000),1500);return}toast('복사한 주소를 사파리 주소창에 붙여넣어 주세요',10000)}
+function prGuide(env,go){if(env==='pc'){go();return}const inapp=env==='kakao'||env==='wv'||env==='iwv';
+  if(inapp){prBox('🖨 인쇄는 인터넷 앱에서','지금 화면(카카오톡 같은 앱 안 화면)에서는 인쇄가 안 됩니다.\n[인터넷 앱으로 열기]를 눌러 '+(IOS?'사파리':'크롬이나 삼성 인터넷')+'에서 연 뒤, 비밀번호를 넣고 [출력해서 직접 서명하기]를 다시 눌러 주세요. 고른 날은 그대로 따라갑니다.','인터넷 앱으로 열기',prExternal);return}
+  if(lsG('ap_prg')==='1'){go();return}prBox('🖨 주변 프린터로 인쇄',env==='ios'?'1. 다음 화면에서 [프린터]를 누릅니다\n2. 주변 에어프린트(와이파이) 프린터를 고릅니다\n3. [프린트]를 누릅니다\n\n프린터가 안 보이면 아이폰과 프린터가 같은 와이파이에 있는지 봐 주세요':'1. 다음 인쇄 화면 맨 위 [프린터 선택]을 누릅니다\n2. [모든 프린터]를 눌러 주변 와이파이·네트워크 프린터를 고릅니다\n3. [인쇄]를 누릅니다\n\n프린터가 안 보이면\n· 폰과 프린터가 같은 와이파이에 있는지 봐 주세요\n· 폰 [설정]에서 "인쇄"를 찾아 기본 인쇄 서비스나 프린터 회사 앱(삼성·HP·캐논·엡손 등)을 켜 주세요','인쇄 화면 열기',go,'ap_prg')}
+$('#bPrint').onclick=()=>{const q=req();if(!check(q))return;const h=AL.formHtml(q,ytInfo());prGuide(prEnv(),()=>prDo(q,h))};
+function prDo(q,h){job('연차유급휴가신청서 출력',50,'인쇄 창 여는 중');
   if(window.ALApp&&ALApp.print){ALApp.print(h,'연차유급휴가신청서 '+q.n);job('연차유급휴가신청서 출력',100,'인쇄 창 열림');return}
   let f=document.getElementById('prFrame');if(f)f.remove();f=document.createElement('iframe');f.id='prFrame';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
-  const d=f.contentWindow.document;d.open();d.write(h);d.close();setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();job('연차유급휴가신청서 출력',100,'인쇄 창 열림');toast('출력한 종이에 신청인 본인이 직접 서명해 제출해 주세요',9000)}catch(e){const w=window.open('','_blank');if(!w){toast('인쇄 창을 열지 못했습니다. 크롬이나 사파리에서 열어 주세요',9000);return}w.document.write(h.replace('</body>','<script>setTimeout(()=>print(),300)<\/script></body>'));w.document.close()}},400)};
+  const d=f.contentWindow.document;d.open();d.write(h);d.close();setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();job('연차유급휴가신청서 출력',100,'인쇄 창 열림');toast('출력한 종이에 신청인 본인이 직접 서명해 제출해 주세요',9000)}catch(e){const w=window.open('','_blank');if(!w){toast('인쇄 창을 열지 못했습니다. 크롬이나 사파리에서 열어 주세요',9000);return}w.document.write(h.replace('</body>','<script>setTimeout(()=>print(),300)<\/script></body>'));w.document.close()}},400)}
 /* 내 신청 기록 + 관리자 답장 (?ans=) */
 function drawMine(){const L=JSON.parse(lsG('ap_list')||'[]');const st={wait:['wait','답을 기다리는 중'],ok:['ok','승인'],no:['no','반려']};
   $('#mine').innerHTML=L.length?L.map(x=>'<div class="mine">'+dot(x.f)+(x.t!==x.f?' ~ '+dot(x.t):'')+' · '+esc(AL.kLabel(x.k))+' '+x.d+'일<span class="tag '+st[x.st][0]+'">'+st[x.st][1]+'</span>'+(x.left!=null?'<br>승인 뒤 남은 연차유급휴가: <b>'+x.left+'일</b>':'')+(x.why?'<br>관리자 말: '+esc(x.why):'')+'</div>').join(''):'<div class="note">아직 보낸 신청서가 없습니다.</div>'}
