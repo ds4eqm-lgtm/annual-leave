@@ -113,7 +113,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.322</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.323</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -193,7 +193,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.322',ICON_V='1';
+const VER='0.323',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
@@ -388,7 +388,7 @@ let gateMsg='';function gate(){let bad=-1;for(let i=0;i<SEQ.length;i++){const id
   SEQ.forEach((id,i)=>{const el=$('#'+id);if(el.readOnly)return;el.disabled=bad>=0&&i>bad;el.style.outline=(i===bad)?'2px solid #c0392b':''});
   if(bad>=0&&$('#fE').disabled===false&&SEQ[bad]!=='fE'){}
   ['bPrint','bKakao','bSms','bFlow','bOther','bCopy'].forEach(b=>{const x=$('#'+b);if(x)x.disabled=bad>=0});
-  const g=$('#gateMsg');if(g){g.style.display=bad>=0?'block':'none';g.textContent=bad>=0?'★ '+gateMsg:''}return bad<0}
+  /* 0.323 대표님 지시: "달력에서 고른 날을 저장해 주세요" 노란 칸은 띄우지 않음 */const g=$('#gateMsg');const show=bad>=0&&bad<SEQ.length;if(g){g.style.display=show?'block':'none';g.textContent=show?'★ '+gateMsg:''}return bad<0}
 function totShow(){const f=$('#fF').value,t=$('#fE').value;if(!f){$('#fTot').textContent='';return}const n=AL.calDays(f,t);const d=+$('#fD').value||0;$('#fTot').textContent='(총 '+n+'일간'+(d&&d!==n?', 연차유급휴가 '+d+'일':'')+')'}
 /* 0.283 관리자 지시: 이미 쉰 날은 직원이 고치지 못하고, 틀렸으면 관리자에게 알림 */
 function ytFix(){let d=$('#ytFixBox');if(d){d.remove();return}const nm=$('#fN').value||KEY.n||'';
@@ -431,13 +431,18 @@ function calDraw(){const W=$('#calW');if(!W)return;const on=KEY&&PW.ok;W.style.d
   for(let i=1;i<=nd;i++){const d=CS.m+'-'+String(i).padStart(2,'0'),off=offFor(d),u=U[d],c=['d'];if(off)c.push('off');if(u){c.push(u==='a'||u==='h'?'ua':u==='p'?'up':u==='x'?'ux':'u');if(u!=='x'&&AL.pd(d).getDay()===1)c.push('mo')}
     if(CS.sel.includes(d))c.push(half?(pm?'sp':'sa'):'s');if(P[d])c.push('pd');if(d===td)c.push('t');
     h+='<button type="button" class="'+c.join(' ')+'" data-cd="'+d+'"'+(off?' disabled':'')+'>'+i+'</button>'}
-  h+='</div><div class="cLg"><span><i style="background:#2f6fb3"></i>쓴 날</span><span><i style="background:#e67e22"></i>고른 날</span><span><i style="background:linear-gradient(#2f6fb3 50%,#fff 50%);border:1px solid #2f6fb3;box-sizing:border-box"></i>오전 반차</span><span><i style="background:linear-gradient(#fff 50%,#e67e22 50%);border:1px solid #e67e22;box-sizing:border-box"></i>오후 반차</span>'+(Object.keys(U).some(d=>U[d]!=='x'&&AL.pd(d).getDay()===1)?'<span><i style="background:#ffe45c;border:1px solid #d9ad00;box-sizing:border-box"></i>쓴 월요일(1년 '+ruleR().once+'번)</span>':'')+(Object.keys(P).length?'<span><i style="border:2px dashed #e67e22;box-sizing:border-box"></i>보낸 신청</span>':'')+'</div>'+(CS.sel.length?'<div class="cSel" id="cSel">'+esc(selTxt())+'</div><div class="cSv">'+(CS.saved&&CS.key===selKey()?'<span class="ok" id="cSaved">✔ 저장했습니다. 아래 단추로 보내 주세요</span>':'<button type="button" class="btn" id="cSave">💾 저장하기</button>')+'<button type="button" class="btn gray sm" id="cClr">고른 날 지우기</button></div>':'');
+  h+='</div><div class="cLg"><span><i style="background:#2f6fb3"></i>쓴 날</span><span><i style="background:#e67e22"></i>고른 날</span><span><i style="background:linear-gradient(#2f6fb3 50%,#fff 50%);border:1px solid #2f6fb3;box-sizing:border-box"></i>오전 반차</span><span><i style="background:linear-gradient(#fff 50%,#e67e22 50%);border:1px solid #e67e22;box-sizing:border-box"></i>오후 반차</span>'+(Object.keys(U).some(d=>U[d]!=='x'&&AL.pd(d).getDay()===1)?'<span><i style="background:#ffe45c;border:1px solid #d9ad00;box-sizing:border-box"></i>쓴 월요일(1년 '+ruleR().once+'번)</span>':'')+(Object.keys(P).length?'<span><i style="border:2px dashed #e67e22;box-sizing:border-box"></i>보낸 신청</span>':'')+'</div>'+(CS.sel.length?'<div class="cSel" id="cSel">'+esc(selTxt())+'</div><div class="cSv">'+(CS.saved&&CS.key===selKey()?'<span class="ok" id="cSaved">✔ 저장했습니다. 아래 단추로 보내 주세요</span>':'<button type="button" class="btn" id="cSave" data-tip="달력에서 고른 날과 종류를 이 기기에 저장합니다. 누르면 무엇을 저장했는지와 다음에 할 일(출력해서 서명, 또는 관리자에게 보내기)이 나옵니다.">💾 저장하기</button>')+'<button type="button" class="btn gray sm" id="cClr">고른 날 지우기</button></div>':'');
   W.innerHTML=h;W.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>kindTap(b.dataset.ck));W.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>dayTap(b.dataset.cd));
   $('#cPrev').onclick=()=>{CS.m=ymAdd(CS.m,-1);calDraw()};$('#cNext').onclick=()=>{CS.m=ymAdd(CS.m,1);calDraw()};
   if($('#cSave'))$('#cSave').onclick=selSave;if($('#cClr'))$('#cClr').onclick=()=>{CS.sel=[];try{lsD('ap_draft')}catch(e){}selSync()}}
+/* 0.323 대표님 지시: [💾 저장하기]를 누르면 무엇을 저장했고 다음에 무엇을 하는지 설명 */
+function saveExplain(){const W='일월화수목금토';const D=CS.sel.map(d=>{const x=new Date(d+'T00:00:00');return d.replace(/-/g,'.')+' ('+W[x.getDay()]+')'});const k=$('#fK');const kn=k&&k.selectedIndex>=0?k.options[k.selectedIndex].text:'';
+  let a=$('#alarm');if(a)a.remove();a=document.createElement('div');a.id='alarm';
+  a.innerHTML='<div class="b" role="dialog" style="border-color:#1e6e5a"><b style="color:#1e6e5a">✔ 고른 날을 저장했습니다</b><div style="text-align:left;line-height:1.7;white-space:normal">· 종류: '+esc(kn)+'<br>· 날짜 '+D.length+'일 (모두 '+selDays()+'일):<br>&nbsp;&nbsp;'+D.map(esc).join('<br>&nbsp;&nbsp;')+'<br><br>저장한 날은 이 기기에 남아 있어, 창을 닫았다 열어도 그대로입니다. 아직 회사에 간 것은 아닙니다.<b style="color:#1e6e5a;font-size:16px;margin:10px 0 2px">다음 할 일</b><br>① 아래 [🖨 출력해서 직접 서명하기]를 눌러 출력하고 서명해 관리자에게 냅니다.<br>② 또는 [카카오톡]·[문자]·[플로우]·[다른 앱]으로 관리자에게 보냅니다.<br><br>날짜를 바꾸려면 달력에서 다시 누르고 [💾 저장하기]를 한 번 더 누르면 됩니다.</div><button type="button" style="background:#1e6e5a">확인</button></div>';
+  document.body.appendChild(a);const x=a.querySelector('button');x.onclick=()=>{a.remove();try{$('#bPrint').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}};a.onclick=e=>{if(e.target===a)a.remove()};try{x.focus()}catch(e){}}
 function selSave(){if(!CS.sel.length)return;const I=blockedList(CS.sel);if(I.length){alarm('관리자 허가가 필요한 날입니다',I.join('\n'));return}
   CS.saved=true;CS.key=selKey();try{lsS('ap_draft',JSON.stringify({k:KEY&&KEY.k,sel:CS.sel,kind:$('#fK').value,at:new Date().toISOString()}))}catch(e){}
-  toast('고른 날을 저장했습니다. 아래 단추로 보내 주세요',6000);draw();try{$('#bPrint').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
+  saveExplain();draw()}
 function selSync(){CS.saved=false;const L=CS.sel;$('#fF').value=L[0]||'';$('#fE').value=L[L.length-1]||'';try{lastF=$('#fF').value;lastE=$('#fE').value}catch(e){}dTouched=false;window.__dirty=1;autoDays()}
 function dayTap(d){if(offFor(d))return;const v=$('#fK').value,n=CS.sel.indexOf(d);if(n>=0){CS.sel.splice(n,1);selSync();return}
   const c=dayClash(udMap()[d],v);if(c){alarm('이미 쉬는 날입니다',dot(d)+c);return}
@@ -487,6 +492,12 @@ function prGuide(env,go){if(env==='pc'){go();return}const inapp=env==='kakao'||e
   if(inapp){prBox('🖨 인쇄는 인터넷 앱에서','지금 화면(카카오톡 같은 앱 안 화면)에서는 인쇄가 안 됩니다.\n[인터넷 앱으로 열기]를 눌러 '+(IOS?'사파리':'크롬이나 삼성 인터넷')+'에서 연 뒤, 비밀번호를 넣고 [출력해서 직접 서명하기]를 다시 눌러 주세요. 고른 날은 그대로 따라갑니다.','인터넷 앱으로 열기',prExternal);return}
   if(lsG('ap_prg')==='1'){go();return}prBox('🖨 주변 프린터로 인쇄',env==='ios'?'1. 다음 화면에서 [프린터]를 누릅니다\n2. 주변 에어프린트(와이파이) 프린터를 고릅니다\n3. [프린트]를 누릅니다\n\n프린터가 안 보이면 아이폰과 프린터가 같은 와이파이에 있는지 봐 주세요':'1. 다음 인쇄 화면 맨 위 [프린터 선택]을 누릅니다\n2. [모든 프린터]를 눌러 주변 와이파이·네트워크 프린터를 고릅니다\n3. [인쇄]를 누릅니다\n\n프린터가 안 보이면\n· 폰과 프린터가 같은 와이파이에 있는지 봐 주세요\n· 폰 [설정]에서 "인쇄"를 찾아 기본 인쇄 서비스나 프린터 회사 앱(삼성·HP·캐논·엡손 등)을 켜 주세요','인쇄 화면 열기',go,'ap_prg')}
 $('#bPrint').onclick=()=>{const q=req();if(!check(q))return;const h=AL.formHtml(q,ytInfo());prGuide(prEnv(),()=>prDo(q,h))};
+function prInPage(h){const doc=new DOMParser().parseFromString(h,'text/html');const css=[...doc.querySelectorAll('style')].map(x=>x.textContent).join('\n');const PG=/@page\s*[^{]*\{[^}]*\}/g;const pg=(css.match(PG)||[]).join('');
+  doc.querySelectorAll('style,script').forEach(x=>x.remove());let host=document.getElementById('prArea');if(host)host.remove();host=document.createElement('div');host.id='prArea';document.body.appendChild(host);
+  const sr=host.attachShadow({mode:'open'});sr.innerHTML='<style>:host{display:block;background:#fff;color:#000}'+css.replace(PG,'').replace(/(^|[\s,}])(html|body)(?=[\s,{.:#\[])/g,'$1:host')+'</style><div class="prRoot">'+doc.body.innerHTML+'</div>';
+  let st=document.getElementById('prCss');if(!st){st=document.createElement('style');st.id='prCss';document.head.appendChild(st)}
+  st.textContent='#prArea{display:none}@media print{body>*:not(#prArea){display:none!important}#prArea{display:block!important}html,body{background:#fff!important;margin:0!important;padding:0!important;min-height:0!important}}'+pg;
+  window.print()}
 function prDo(q,h){job('연차유급휴가신청서 출력',50,'인쇄 창 여는 중');
   if(window.ALApp&&ALApp.print){ALApp.print(h,'연차유급휴가신청서 '+q.n);job('연차유급휴가신청서 출력',100,'인쇄 창 열림');return}
   let f=document.getElementById('prFrame');if(f)f.remove();f=document.createElement('iframe');f.id='prFrame';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
