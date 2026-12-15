@@ -148,6 +148,10 @@ function holName(s,R){return HOL[s]||((R&&R.off||[]).includes(s)?'회사 쉬는 
 /* 연휴(쉬는 날이 run일 이상 이어짐) 바로 뒤 첫 영업일이면 그 연휴 [시작,끝] 을 돌려줌 */
 function afterBreak(s,R){R=R||{};const run=R.run||3;if(isOff(s,R))return null;let n=0,d=addDay(s,-1),hol=false;while(isOff(d,R)&&n<30){if(HOL[d]||(R.off||[]).includes(d))hol=true;n++;d=addDay(d,-1)}
   if(n>=run&&(hol||R.wk))return {from:addDay(s,-n),to:addDay(s,-1),n};if(R.wk&&n>=2)return {from:addDay(s,-n),to:addDay(s,-1),n};return null}
+/* 0.315 대표님 지시: 달력에서 하나씩 눌러 고른 날(떨어진 날 포함). q.ds = 'YYMMDD,YYMMDD' 또는 배열 */
+function dsList(q){const v=q&&q.ds;if(!v)return null;const a=(Array.isArray(v)?v:String(v).split(',')).map(x=>String(x).trim()).map(x=>/^\d{6}$/.test(x)?'20'+x.slice(0,2)+'-'+x.slice(2,4)+'-'+x.slice(4):/^\d{4}-\d{2}-\d{2}$/.test(x)?x:'').filter(Boolean);return a.length?[...new Set(a)].sort():null}
+function dsTxt(L){let py='';return (L||[]).map(d=>{const y=d.slice(0,4),t=(y!==py?y+'.':'')+d.slice(5,7)+'.'+d.slice(8,10);py=y;return t}).join(', ')}
+function dsBlocks(L,R){const B=[];(L||[]).forEach(d=>{const b=B[B.length-1];if(b&&workList(addDay(b[b.length-1],1),d,R).length===1)b.push(d);else B.push([d])});return B}
 /* 연차유급휴가 기간 안의 영업일 목록 */
 function workList(f,t,R){const out=[];if(!f)return out;t=t&&t>=f?t:f;let d=f,g=0;while(d<=t&&g++<400){if(!isOff(d,R))out.push(d);d=addDay(d,1)}return out}
 /* 같은 부서(한 명만 쉬는 부서)인가: 띄어쓰기·'부'·'팀' 빼고 비교 */
@@ -217,13 +221,14 @@ function ctCheck(T0,now){const T=String(T0||'').replace(/\r/g,'');now=now||new D
   return {at:fd(now),pay,wk,brk,items:I,bad:I.filter(x=>x.lv!=='info').length}}
 function formHtml(q,I){I=I||{};const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const D=s=>{if(!s)return '';const d=pd(s);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')};
-  const blank=!q.f;const f=blank?new Date():pd(q.f),t=blank?f:pd(q.t||q.f);const n=blank?0:calDays(q.f,q.t);
+  const blank=!q.f;const f=blank?new Date():pd(q.f),t=blank?f:pd(q.t||q.f);const n=blank?0:calDays(q.f,q.t);const DS=blank?null:dsList(q);
   const per=blank?'&nbsp;&nbsp;&nbsp;&nbsp;년 &nbsp;&nbsp;&nbsp;월 &nbsp;&nbsp;&nbsp;일부터 &nbsp;&nbsp;&nbsp;월 &nbsp;&nbsp;&nbsp;일까지 (총 &nbsp;&nbsp;&nbsp;일간)':f.getFullYear()+'년 '+(f.getMonth()+1)+'월 '+f.getDate()+'일부터 '+(t.getFullYear()!==f.getFullYear()?t.getFullYear()+'년 ':'')+(t.getMonth()+1)+'월 '+t.getDate()+'일까지 (총 '+n+'일간'+(q.d&&q.d!==n?', 연차유급휴가 '+q.d+'일':'')+')';
+  const per2=DS?(()=>{let py=0,pm=0;return DS.map(d=>{const x=pd(d),yy=x.getFullYear(),mm=x.getMonth()+1;const s=(yy!==py?yy+'년 ':'')+(yy!==py||mm!==pm?mm+'월 ':'')+x.getDate()+'일';py=yy;pm=mm;return s}).join(', ')+' (연차유급휴가 '+q.d+'일)'})():per;
   const cell=(x,cls)=>'<td class="c '+(cls||'')+'">'+(x?'<span class="cd">'+E(x.l)+'</span>':'')+'</td>';
   const row=(L,N,G)=>{let h='';for(let i=0;i<N;i++){const x=L[i];h+=cell(x,x?(x.y?'y':'w'):(i<(G||0)?'w':'b'))}return h};
   const B=JSON.parse(JSON.stringify(I.base||{dates:[]})),X=JSON.parse(JSON.stringify(I.ext||{dates:[]}));B.dates=B.dates||[];X.dates=X.dates||[];
   if(q.f&&!I.ok&&kindOf(q.k).cut&&I.base){const RR=I.R||{wk:true};const has=new Set(B.dates.concat(X.dates).map(x=>x.l.split(' ')[0]));let dd=+q.d||0;
-    workList(q.f,q.t||q.f,RR).forEach(d=>{const x=pd(d),l=(x.getMonth()+1)+'/'+x.getDate();if(has.has(l))return;const c={l:l+(dd>0&&dd<1?(dd==0.5?' 반':' 반반'):''),y:x.getDay()===1?1:0};if(B.dates.length<(B.got||0))B.dates.push(c);else X.dates.push(c)});
+    (DS||workList(q.f,q.t||q.f,RR)).forEach(d=>{const x=pd(d),l=(x.getMonth()+1)+'/'+x.getDate();if(has.has(l))return;const c={l:l+(dd>0&&dd<1?(dd==0.5?' 반':' 반반'):''),y:x.getDay()===1?1:0};if(B.dates.length<(B.got||0))B.dates.push(c);else X.dates.push(c)});
     let nb=+B.left||0,nx=+X.left||0;if(nb>=dd)nb-=dd;else{nx=Math.max(0,nx-(dd-nb));nb=0}B.left=Math.round(nb*100)/100;X.left=Math.round(nx*100)/100}
   const S=JSON.parse(JSON.stringify(I.sub||{w:[[],[],[],[]],d:[[],[],[],[]]}));if(q.f&&!I.ok&&/대체/.test(q.k||'')){const x=pd(q.f);const L=S.d[Math.floor(x.getMonth()/3)];const l=(x.getMonth()+1)+'/'+x.getDate();if(!L.includes(l))L.push(l)}
   const qrow=k=>[0,1,2,3].map(i=>{const L=S[k][i]||[];let h='';for(let j=0;j<4;j++)h+='<td class="c w">'+(L[j]?'<span class="cd">'+E(L[j])+'</span>':'')+'</td>';return h}).join('');
@@ -242,7 +247,7 @@ function formHtml(q,I){I=I||{};const E=x=>String(x==null?'':x).replace(/[&<>"]/g
   '<h3>1. 대상자 인적사항</h3><table class="t"><tr><th>성&nbsp;&nbsp;&nbsp;명</th><td>'+E(q.n)+'</td><th>주민등록번호</th><td>'+E(q.rrn||'')+'</td></tr>'+
   '<tr><th>부 서 명</th><td>'+E(q.dp||'')+'</td><th>직&nbsp;&nbsp;&nbsp;&nbsp;책</th><td>'+E(q.p||'')+'</td></tr>'+
   '<tr><th>입사일자</th><td>'+E(D(q.hd))+'</td><th>연차유급휴가 중 연락처</th><td>'+E(String(q.tel||''))+'</td></tr></table>'+
-  '<h3>2. 내&nbsp;&nbsp;&nbsp;&nbsp;용</h3><table class="t"><tr><th style="height:44px">연차유급휴가 신청기간</th><td class="ct">'+(blank?per:E(per))+'</td></tr><tr><th style="height:44px">연차유급휴가 구분</th><td class="ct">'+E(kind)+'</td></tr><tr><th style="height:44px">사&nbsp;&nbsp;유</th><td class="ct">'+E(q.r||'')+'</td></tr></table>'+
+  '<h3>2. 내&nbsp;&nbsp;&nbsp;&nbsp;용</h3><table class="t"><tr><th style="height:44px">연차유급휴가 신청기간</th><td class="ct">'+(blank?per:E(per2))+'</td></tr><tr><th style="height:44px">연차유급휴가 구분</th><td class="ct">'+E(kind)+'</td></tr><tr><th style="height:44px">사&nbsp;&nbsp;유</th><td class="ct">'+E(q.r||'')+'</td></tr></table>'+
   '<h3>3. 연차유급휴가일자</h3><div class="note">신청시 연차유급휴가사용일 누적하여 기입 / 연차유급휴가발생시 백색 칸으로 변경 / 월요일 휴무 사용시 노랑색 칸으로 변경(1년 1회)</div>'+
   '<table class="y"><colgroup><col class="h1"><col class="h2">'+'<col>'.repeat(16)+'</colgroup>'+
   '<tr><th rowspan="2">기본<br>연차유급휴가</th><th>잔여<br><span style="font-size:10px;white-space:nowrap">연차유급휴가</span></th><td colspan="16" style="text-align:left;padding-left:12px">'+(B.left!=null?E(B.left)+'일 / '+E(B.got||0)+'일':'일 / &nbsp;&nbsp;일')+'</td></tr><tr><th style="height:44px">연차유급<br>휴가일</th>'+row(B.dates,16,B.got)+'</tr>'+
@@ -290,6 +295,6 @@ if(typeof document!=='undefined'&&!document.__fwOn){document.__fwOn=1;const RX=/
   document.addEventListener('compositionstart',ev=>{if(want(ev.target))ev.target._fwc=true},true);
   document.addEventListener('compositionend',ev=>{const t=ev.target;if(!want(t))return;t._fwc=false;setTimeout(()=>{if(!t._fwc){fix(t);t.dispatchEvent(new Event('input',{bubbles:true}))}},0)},true);
   document.addEventListener('input',ev=>{const t=ev.target;if(!want(t)||ev.isComposing||t._fwc)return;fix(t)},true)}
-const api={rate,fwHalf,ctDate,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,promoBox,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept};
+const api={rate,fwHalf,ctDate,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,promoBox,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept,dsList,dsTxt,dsBlocks};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;
 })(this);
