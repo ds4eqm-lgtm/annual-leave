@@ -113,7 +113,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.323</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.324</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -193,7 +193,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.323',ICON_V='1';
+const VER='0.324',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
@@ -500,6 +500,8 @@ function prInPage(h){const doc=new DOMParser().parseFromString(h,'text/html');co
   window.print()}
 function prDo(q,h){job('연차유급휴가신청서 출력',50,'인쇄 창 여는 중');
   if(window.ALApp&&ALApp.print){ALApp.print(h,'연차유급휴가신청서 '+q.n);job('연차유급휴가신청서 출력',100,'인쇄 창 열림');return}
+  /* 0.324 대표님 지시: 모바일 폰에서 인쇄 창이 안 뜸 → 숨은 틀(iframe) 대신 이 화면 안에 신청서를 넣고 바로 window.print (인쇄할 때는 신청서만 보임) */
+  try{prInPage(h);job('연차유급휴가신청서 출력',100,'인쇄 창 열림');setTimeout(()=>toast('출력한 종이에 신청인 본인이 직접 서명해 제출해 주세요',9000),800);return}catch(e){}
   let f=document.getElementById('prFrame');if(f)f.remove();f=document.createElement('iframe');f.id='prFrame';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
   const d=f.contentWindow.document;d.open();d.write(h);d.close();setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();job('연차유급휴가신청서 출력',100,'인쇄 창 열림');toast('출력한 종이에 신청인 본인이 직접 서명해 제출해 주세요',9000)}catch(e){const w=window.open('','_blank');if(!w){toast('인쇄 창을 열지 못했습니다. 크롬이나 사파리에서 열어 주세요',9000);return}w.document.write(h.replace('</body>','<script>setTimeout(()=>print(),300)<\/script></body>'));w.document.close()}},400)}
 /* 내 신청 기록 + 관리자 답장 (?ans=) */
