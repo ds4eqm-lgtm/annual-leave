@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.310</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.311</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -226,7 +226,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=303"></script>
 <script>
 'use strict';
-const VER='0.310',ICON_V='1';
+const VER='0.311',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -2559,11 +2559,11 @@ async function flowSendAsk(x,title,txt,url,after){if(!x){toast('직원을 먼저
   try{await flowSend(x,title,txt,url);if(after)after();toast(x.name+' 님 플로우로 보냈습니다',6000);return true}catch(e){toast('플로우로 보내지 못했습니다: '+e.message,12000);return false}}
 function flowDraw(){const B=$('#flBox');if(!B)return;const f=db.set.flow||{},on=!!f.key,td=today(),L=db.emps.filter(e=>!e.leave||e.leave>=td).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko')),got=L.filter(e=>e.flowId).length;
   B.innerHTML='<div style="font-weight:700;color:'+(on?'#1e6e5a':'#8b1a10')+'">'+(on?'✔ 켜짐 · '+(f.bot?'알림봇 '+esc(f.bot):'대표님 이름으로 1:1 메시지'+(f.me?' ('+esc(f.meName||'')+' '+esc(f.me)+')':''))+' · 플로우 ID 있는 직원 '+got+'/'+L.length+'명':'꺼짐 · 지금 [플로우]는 글 복사 후 플로우 열기')+'</div>'+
-   '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><input id="flKey" type="password" autocomplete="new-password" placeholder="'+(f.key?'API 키 저장됨 (바꿀 때만 넣기)':'플로우 [내 API 키] 붙여넣기')+'" style="flex:1;min-width:210px"><input id="flBot" autocomplete="off" placeholder="알림봇 ID (관리자만 · 비우면 대표님 이름으로)" value="'+esc(f.bot||'')+'" style="flex:1;min-width:210px"><button class="btn sm" id="flSave">저장하고 연결 확인</button>'+(on?'<button class="btn sm gray" id="flMem">직원 플로우 ID 불러오기</button><button class="btn sm gray" id="flOff">끄기</button>':'')+'</div><div id="flMsg" class="note" style="font-weight:700"></div>'+
+   '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><input id="flKey" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" data-lpignore="true" data-1p-ignore="true" style="-webkit-text-security:disc;flex:1;min-width:210px" placeholder="'+(f.key?'API 키 저장됨 (바꿀 때만 넣기)':'플로우 [내 API 키] 붙여넣기')+'"><input id="flBot" autocomplete="off" placeholder="알림봇 ID (관리자만 · 비우면 대표님 이름으로)" value="'+esc(f.bot||'')+'" style="flex:1;min-width:210px"><button class="btn sm" id="flSave">저장하고 연결 확인</button>'+(on?'<button class="btn sm gray" id="flMem">직원 플로우 ID 불러오기</button><button class="btn sm gray" id="flOff">끄기</button>':'')+'</div><div id="flMsg" class="note" style="font-weight:700"></div>'+
    (on?'<div class="tw" style="margin-top:6px;max-height:260px"><table><tr><th>직원</th><th>플로우 ID</th></tr>'+L.map(e=>'<tr><td>'+esc(e.name)+'</td><td><input data-fid="'+e.id+'" value="'+esc(e.flowId||'')+'" placeholder="없음" autocomplete="off" style="width:100%;min-width:180px"></td></tr>').join('')+'</table></div>':'');
   const msg=(t,bad)=>{const m=$('#flMsg');if(m){m.textContent=t;m.style.color=bad?'#c0392b':'#1e6e5a'}};
   const pull=async cfg=>{msg('플로우 구성원 목록 불러오는 중…');try{const M=await flowMembers(cfg);let n=0;change('플로우 ID 불러옴',()=>{n=flowMatch(M)});flowDraw();msg('플로우 구성원 '+M.length+'명 가운데 '+n+'명을 새로 맞췄습니다'+(L.some(e=>!e.flowId)?'. 비어 있는 칸은 직접 넣어 주세요':''))}catch(x){msg('직원 목록은 못 불러왔습니다: '+x.message+'. 비어 있는 칸은 직접 넣어 주세요',1)}};
-  $('#flSave').onclick=async()=>{const bot=$('#flBot').value.trim().toLowerCase(),key=$('#flKey').value.trim()||f.key||'';if(bot&&!/^[a-z0-9.\-]+@[a-z0-9.\-]+$/.test(bot)){msg('알림봇 ID는 이메일 모양입니다 (예: bot@company.com). 알림봇이 없으면 비워 두세요',1);return}if(!key){msg('API 키를 붙여넣어 주세요',1);return}
+  $('#flSave').onclick=async()=>{/* 0.311 API 키는 길어서 붙여넣기로 넣음 (비밀번호 칸처럼 붙여넣기를 막지 않음, 점으로만 가림) */const bot=$('#flBot').value.trim().toLowerCase(),key=$('#flKey').value.replace(/\s+/g,'')||f.key||'';if(bot&&!/^[a-z0-9.\-]+@[a-z0-9.\-]+$/.test(bot)){msg('알림봇 ID는 이메일 모양입니다 (예: bot@company.com). 알림봇이 없으면 비워 두세요',1);return}if(!key){msg('API 키를 붙여넣어 주세요',1);return}
     msg('연결 확인 중…');let warn='',me='',meName='';
     if(bot){try{const R=await flowApi('GET','/v1/bots',null,{bot,key});const t=JSON.stringify(R.data||'').toLowerCase();if(t.length>4&&t.includes('@')&&!t.includes(bot)){msg('API 키는 맞는데 그 알림봇 ID가 플로우에 없습니다. ID를 다시 확인해 주세요',1);return}}catch(x){if(x.code==='FORBIDDEN_ERROR'&&!/요금제/.test(x.message))warn=' (알림봇 조회 권한이 없어 ID 확인은 건너뜀)';else{msg('연결 실패: '+x.message,1);return}}}
     else{try{const R=await flowApi('GET','/user/employees/me',null,{key});const d=R.data||{};me=String(d.userId||'');meName=String(d.fullname||'')}catch(x){msg('연결 실패: '+x.message+(x.code==='FORBIDDEN_ERROR'&&!/요금제/.test(x.message)?' (내 API 키 권한에 users.read·chats.read·chats.all을 켜 주세요)':''),1);return}}
