@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.330</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.331</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -228,7 +228,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=320"></script>
 <script>
 'use strict';
-const VER='0.330',ICON_V='1';
+const VER='0.331',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -2866,7 +2866,9 @@ function ruleCheck(e,f,t,skipU,skipR,list){const R=rules(),I=[];const L=list||AL
     if(B[d])I.push(D+': '+esc(busyWho(e))+' '+B[d].join(', ')+' 님이 쉽니다')});return I}
 /* 직원 전용 주소·답장에 넣는 규칙 (이름 없이 날짜만) */
 function rrnH(e){const r=String(e.rrn||'').replace(/\D/g,'');if(r.length<13)return '';const t=r+'|'+((e.share||{}).code||'');let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16)+(h1>>>0).toString(16)}
-function empSum(e){try{const r=calcE(e);if(!r||r.err)return null;return {g:n2(r.curGot||0),u:n2(r.curUsed||0),l:n2(r.live),e:r.curEnd?AL.ymd(r.curEnd):'',at:today()}}catch(x){return null}}
+/* 0.331 대표님 지시: 직원 화면 생긴 날·쓴 날·남은 날을 올해와 내년 두 줄로. n = 내년 {Y, g 생길 날(예정 포함), u 내년 날짜로 이미 쓴(넣은) 날} */
+function empSum(e){try{const r=calcE(e);if(!r||r.err)return null;const Y=+today().slice(0,4)+1;const nu=(e.uses||[]).filter(u=>u&&u.d&&+String(u.d).slice(0,4)===Y&&AL.kindOf(u.kind).cut).reduce((a,u)=>a+(+u.days||0),0);
+  return {g:n2(r.curGot||0),u:n2(r.curUsed||0),l:n2(r.live),e:r.curEnd?AL.ymd(r.curEnd):'',at:today(),y:Y-1,n:{Y,g:n2(yGot(r,Y)),u:n2(nu)}}}catch(x){return null}}
 /* Ver 0.58 참고사항 (법정 휴가) */
 function legalSet(){return db.set.legal=db.set.legal||{}}
 function legalOn(k){return !k.legal||k.must||!!legalSet()[k.legal]}

@@ -71,6 +71,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 .gone{display:none!important}#formBox>h3.lfS{margin-top:0}
 .balT{width:100%;border-collapse:collapse;margin:14px 0 4px;text-align:center;background:#fff;border:2px solid #000}
 .balT th{font-weight:400;font-size:15px;padding:6px 4px;border:1px solid #000;background:#faf6f0}
+.balT.by th.yh{font-size:16px;font-weight:700;width:5.5em;background:#f3ede4}.balT.by th.yh small{display:block;font-size:11px;font-weight:400;color:#8a6d3b}.balT.by td{font-size:21px}
 .balT td{font-size:24px;font-weight:700;padding:6px 4px;border:1px solid #000}
 .balT td.l{color:var(--grn)}.balT small{display:block;font-size:13px;font-weight:700;color:#c46a12}
 #calW{margin:8px 0 4px}
@@ -144,7 +145,7 @@ body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--r
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.330</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.331</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -224,7 +225,7 @@ body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--r
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.330',ICON_V='1';
+const VER='0.331',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
@@ -461,7 +462,13 @@ function reqText(q){return '[연차유급휴가신청서]\n회사: '+q.c+'\n성�
 function monShow(){const b=$('#monBox');if(b)b.style.display='none'}
 function rrnH(r){r=String(r||'').replace(/\D/g,'');if(r.length<13)return '';const t=r+'|'+(KEY?KEY.k:'');let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16)+(h1>>>0).toString(16)}
 function balShow(){const b=$('#balBox');if(!KEY||!PW.ok||!RS.sm){b.style.display='none';return}b.style.display='block';const m=RS.sm;const d=CS.sel.length?selCut():$('#fF').value&&AL.kindOf(kindBase($('#fK').value)).cut?(+$('#fD').value||0):0;const left=Math.round(((+m.l||0)-d)*100)/100;
-  b.innerHTML='<table class="balT"><tr><th>생긴 날</th><th>쓴 날</th><th>남은 날</th></tr><tr><td>'+esc(m.g)+'</td><td>'+esc(m.u)+'</td><td class="l">'+esc(m.l)+(d?'<small>신청하면 '+left+'</small>':'')+'</td></tr></table>'}
+  b.innerHTML='<table class="balT"><tr><th>생긴 날</th><th>쓴 날</th><th>남은 날</th></tr><tr><td>'+esc(m.g)+'</td><td>'+esc(m.u)+'</td><td class="l">'+esc(m.l)+(d?'<small>신청하면 '+left+'</small>':'')+'</td></tr></table>'
+  /* 0.331 대표님 지시: 올해와 내년을 두 줄로 (예: 2026년 / 2027년). 고른 날은 그 날짜의 해 줄에서 뺌 */
+  if(m.n&&m.n.Y){const Y1=+m.y||m.n.Y-1,Y2=+m.n.Y,r2=x=>Math.round(x*100)/100,cy=y=>r2(CS.sel.reduce((a,d)=>a+(+d.slice(0,4)===y&&AL.kindOf(kindBase(kOf(d))).cut?kUnit(kOf(d)):0),0));
+    const d1=CS.sel.length?cy(Y1):d,d2=CS.sel.length?cy(Y2):0,l1=r2((+m.l||0)-d1),g2=+m.n.g||0,u2=+m.n.u||0,l2=r2(g2-u2),fut=today()<Y2+'-01-01';
+    b.innerHTML='<table class="balT by"><tr><th></th><th>생긴 날</th><th>쓴 날</th><th>남은 날</th></tr>'+
+     '<tr data-tip="'+Y1+'년: 올해 생긴 연차유급휴가와 지금까지 쓴 날, 지금 남은 날입니다. 달력에서 '+Y1+'년 날짜를 고르면 남은 날 밑에 \'신청하면 N\'으로 미리 보여 줍니다."><th class="yh">'+Y1+'년</th><td>'+esc(m.g)+'</td><td>'+esc(m.u)+'</td><td class="l">'+esc(m.l)+(d1?'<small>신청하면 '+l1+'</small>':'')+'</td></tr>'+
+     '<tr data-tip="'+Y2+'년: '+(fut?Y2+'년 1월 1일 기준으로 새로 생길(예정) 연차유급휴가입니다. ':'')+'쓴 날은 '+Y2+'년 날짜로 이미 넣은(승인된) 날입니다. 달력에서 '+Y2+'년 날짜를 고르면 이 줄에서 뺍니다.&#10;올해 남은 날은 회사 내규에 따라 연말에 정산(수당)되므로 내년 줄에 더하지 않습니다."><th class="yh">'+Y2+'년'+(fut?'<small>예정</small>':'')+'</th><td>'+esc(g2)+'</td><td>'+esc(u2)+'</td><td class="l">'+esc(l2)+(d2?'<small>신청하면 '+r2(l2-d2)+'</small>':'')+'</td></tr></table>'}}
 /* 0.308 달력: 쓴 날(파랑)·고른 날(주황)·보낸 신청(점선). 날짜를 누르면 고르고, 이어서 뒷날을 누르면 기간. 규칙에 어긋나면 그때만 알림 */
 /* 0.315 대표님 지시: 날짜를 누를 때마다 그날을 켜고 끔(떨어진 날도 됨). 밑의 [저장하기]를 눌러야 보내기·출력이 됨. 저장한 날은 이 기기에 남음 */
 /* 0.326 대표님 지시: 고른 날마다 종류를 따로 기억 (종일·오전 반차·오후 반차·무급·회사 지정을 섞어 고름). 위 종류 단추는 '이제부터 누르는 날'의 종류만 정하고 이미 고른 날은 바꾸지 않음 */
