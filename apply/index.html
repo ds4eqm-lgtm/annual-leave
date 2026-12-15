@@ -130,6 +130,10 @@ html.bigOn,html.bigOn body{overflow:hidden}
 .cLg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin-top:8px}
 .cLg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .cSel{margin-top:8px;font-size:17px;font-weight:700;color:#c46a12}
+#rupBar{position:fixed;left:0;right:0;top:0;z-index:250;background:#b3261e;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 3px 10px rgba(0,0,0,.3);font-size:15px}
+#rupBar b{font-size:16px}#rupBar span{flex:1 1 260px}#rupBar button{background:#fff;color:#b3261e;border:0;border-radius:10px;padding:10px 16px;font-size:17px;font-weight:700;cursor:pointer}
+#rupBar.shk{animation:rupS .35s 2}@keyframes rupS{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--rupH,70px)}body.rupOn header{top:var(--rupH,70px)}
 #alarm{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px}
 #alarm .b{background:#fff;border-radius:14px;max-width:420px;width:100%;padding:16px;border-top:6px solid #c0392b;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 #alarm .b b{display:block;font-size:18px;color:#c0392b;margin-bottom:8px}#alarm .b div{font-size:16px;line-height:1.5;white-space:pre-line}
@@ -140,7 +144,7 @@ html.bigOn,html.bigOn body{overflow:hidden}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.328</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.329</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -220,7 +224,7 @@ html.bigOn,html.bigOn body{overflow:hidden}
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.328',ICON_V='1';
+const VER='0.329',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
@@ -263,7 +267,31 @@ const me=JSON.parse(lsG('ap_me')||'{}');$('#fC').value=KEY?KEY.c:(me.c||'');$('#
 window.__dirty=0;document.addEventListener('input',()=>{window.__dirty=1},true);
 if(CARD.need){$('#lockBox').style.display='none';const L=document.createElement('div');L.className='card';L.id='cardLd';L.textContent='불러오는 중…';$('.wrap').prepend(L);
   cardGet(TOK).then(j=>{const o=j?JSON.parse(j):null;if(!o||!o.k||!o.n)throw new Error('none');lsS('ap_key',enc(o));lsS('ap_tok',TOK);lsS('ap_cardj',j);/* 0.318 주소 뒤에 #d=(고른 날)가 있으면 replace는 다시 읽지 않으므로 reload */if(location.hash)location.reload();else location.replace(HREF0)}).catch(e=>{L.remove();$('#lockBox').style.display='block';$('#lockBox h2').textContent=navigator.onLine===false?'🔒 인터넷 연결을 확인해 주세요':'🔒 주소를 열지 못했습니다. 관리자에게 새 주소를 받아 주세요'})}
-else if(KEY&&lsG('ap_tok')){cardGet(lsG('ap_tok')).then(j=>{if(!j||j===lsG('ap_cardj'))return;const o=JSON.parse(j);if(!o||o.k!==KEY.k)return;lsS('ap_key',enc(o));lsS('ap_cardj',j);if(!window.__dirty)location.reload()}).catch(()=>{})}
+/* 0.329 대표님 지시: 관리자가 규칙(짝·쉬는 날 등)을 저장하면 주소를 다시 받지 않아도 직원 화면이 새 기록을 받음.
+   30초마다·화면으로 돌아올 때 저장소의 내 기록(짧은 주소 = 12자 열쇠, 긴 주소 = C+직원 열쇠)과 새 판(apply/version.json)을 확인.
+   새것이 있으면 업데이트하기 전까지 입력을 막고 [⟳ 지금 업데이트]를 띄움. 적던 칸이 없으면 바로 업데이트. 고르던 날·적던 칸은 살려 두고, 새 규칙에 걸리는 날은 빼고 알림 */
+const RUP={card:null,ver:'',busy:false};
+function rupTok(){return lsG('ap_tok')||(KEY&&KEY.k?'C'+KEY.k:'')}
+function rupTyping(){const a=document.activeElement;return !!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!a.readOnly&&!a.closest('#rupBar'))}
+function rupKeep(){try{const F={};document.querySelectorAll('.wrap input[id],.wrap textarea[id],.wrap select[id]').forEach(el=>{if(el.readOnly||el.disabled||el.type==='password'||el.type==='file'||/pw|Pw|Rrn/.test(el.id))return;F[el.id]=el.type==='checkbox'?(el.checked?'1':''):el.value});sessionStorage.setItem('ap_rupF',JSON.stringify(F))}catch(e){}
+  try{if(CS.sel.length)lsS('ap_draft',JSON.stringify({k:KEY&&KEY.k,sel:CS.sel,kd:selKd(),kind:$('#fK').value,at:new Date().toISOString(),uns:CS.saved&&CS.key===selKey()?0:1}))}catch(e){}
+  try{sessionStorage.setItem('ap_rupY',String(scrollY||0))}catch(e){}}
+function rupBar(){let b=$('#rupBar');if(!RUP.card&&!RUP.ver){if(b)b.remove();document.body.classList.remove('rupOn');return}
+  const what=[RUP.card?'관리자가 연차유급휴가 규칙·쉬는 날을 바꿨습니다':'',RUP.ver?'새 판 Ver '+RUP.ver+'이 나왔습니다':''].filter(Boolean).join(' · ');
+  if(!b){b=document.createElement('div');b.id='rupBar';b.setAttribute('role','alert');document.body.appendChild(b)}document.body.classList.add('rupOn');
+  b.innerHTML='<b>🔒 '+esc(what)+'</b><span>업데이트해야 계속 입력할 수 있습니다. 고르던 날과 적던 것은 그대로 남습니다.</span><button type="button" id="rupGo">⟳ 지금 업데이트</button>';
+  $('#rupGo').onclick=()=>rupApply();const fit=()=>{const x=$('#rupBar');if(x)document.documentElement.style.setProperty('--rupH',x.offsetHeight+'px')};fit();if(!window.__rupRs){window.__rupRs=1;addEventListener('resize',fit)}}
+function rupApply(){if(RUP.busy)return;RUP.busy=true;rupKeep();let p=0;const t=RUP.ver?'새 판 Ver '+RUP.ver:'새 규칙';updShow('① '+t+' 100% 받음 ✔ → ② 넣는 중 0%',0);
+  if(RUP.card){const {j,o}=RUP.card;lsS('ap_key',enc(o));lsS('ap_cardj',j);try{sessionStorage.setItem('ap_rupR','1')}catch(e){}}
+  const go=()=>{const q=QS.get('k');/* 긴 주소는 주소 안의 옛 기록을 다시 읽으므로 주소에서 뺌 (기기에 저장한 새 기록으로 열림) */if(RUP.card&&q&&!/^[A-Za-z0-9]{12}$/.test(q))location.replace(location.pathname);else location.reload()};
+  const tm=setInterval(()=>{p+=25;updShow('① '+t+' 100% 받음 ✔ → ② 넣는 중 '+p+'%',p);if(p>=100){clearInterval(tm);go()}},120)}
+function rupFound(){rupBar();try{if(rupTyping())document.activeElement.blur()}catch(e){}if(!window.__dirty&&!CS.sel.length)rupApply()}
+let rupT=0;async function rupCheck(){if(RUP.busy||!KEY||!PW.ok&&!lsG('ap_key'))return;const now=Date.now();if(now-rupT<8000)return;rupT=now;
+  try{const t=rupTok();if(t){const j=await cardGet(t);if(j&&j!==lsG('ap_cardj')){const o=JSON.parse(j);if(o&&o.k===KEY.k){const was=!!RUP.card;RUP.card={j,o};if(!lsG('ap_cardj')&&!lsG('ap_tok')){/* 긴 주소로 처음 받는 기록: 주소 안의 기록과 같으면 그냥 기억만 */const a=Object.assign({},o),b=Object.assign({},KEY);delete a.bt;delete b.bt;if(JSON.stringify(a)===JSON.stringify(b)){lsS('ap_cardj',j);RUP.card=null}}if(RUP.card&&!was)rupFound()}}}}catch(e){}
+  try{if(LIVE){const r=await fetch(ROOT+'apply/version.json?ts='+Date.now(),{cache:'no-store'});const v=await r.json();if(v&&v.ver&&verCmp(v.ver,VER)>0&&RUP.ver!==v.ver){RUP.ver=v.ver;rupFound()}}}catch(e){}}
+setInterval(()=>{rupCheck()},30000);addEventListener('focus',()=>rupCheck());document.addEventListener('visibilitychange',()=>{if(!document.hidden)rupCheck()});
+/* 막힌 동안은 달력·단추·칸 입력을 받지 않음 (업데이트 띠만 누를 수 있음) */
+['pointerdown','click','keydown','beforeinput','focusin'].forEach(t=>document.addEventListener(t,ev=>{if(!RUP.card&&!RUP.ver)return;if(ev.target.closest&&ev.target.closest('#rupBar,#upd,#toast'))return;ev.preventDefault();ev.stopImmediatePropagation();if(t==='focusin')try{ev.target.blur()}catch(e){}if(t==='click'||t==='keydown'){const b=$('#rupBar');if(b){b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk')}toast('업데이트가 있습니다. 위의 [⟳ 지금 업데이트]를 눌러야 계속 입력할 수 있습니다',6000)}},true));
 /* 0.106 관리자 기록에서 온 칸(성명·부서명·직책·입사일자·연차유급휴가 중 연락처)은 고칠 수 없음. 연락처는 [＋ 연락처 추가]로 더 적음 */
 if(KEY){[['fDp','nd'],['fP','ps'],['fHd','hd'],['fT','tl']].forEach(([id,k])=>{if(KEY[k]){const el=$('#'+id);el.value=id==='fT'?AL.telFix(KEY[k]):KEY[k];el.readOnly=true;el.classList.add('lockd');el.closest('label').dataset.tip='관리자 기록에서 저절로 채워진 칸이라 고칠 수 없습니다. 틀렸으면 관리자에게 말씀해 주세요.'}});
 }
@@ -454,7 +482,7 @@ function draftLoad(){let o=null;try{o=JSON.parse(lsG('ap_draft')||'null')}catch(
   try{const m=/[#&]d=([0-9.]+)(?:&kd=([^&]*))?(?:&kk=([^&]*))?/.exec(location.hash||'');if(m&&KEY){const sel=m[1].split('.').map(d6).filter(Boolean),kk=m[3]?decodeURIComponent(m[3]).split('~'):[],kd={};sel.forEach((d,i)=>{if(kk[i])kd[d]=kk[i]});o={k:KEY.k,sel,kd,kind:m[2]?decodeURIComponent(m[2]):''};history.replaceState(null,'',location.href.split('#')[0])}}catch(e){}if(!o||!KEY||o.k!==KEY.k||!Array.isArray(o.sel))return;const s=$('#fK'),has=v=>[...s.options].some(x=>x.value===v);if(o.kind&&has(o.kind))s.value=o.kind;const U=udMap(),kd=o.kd&&typeof o.kd==='object'?o.kd:{};CS.kd={};
   /* 0.326 날마다 종류 (예전에 저장한 것은 모두 같은 종류) */
   o.sel.forEach(d=>{CS.kd[d]=kd[d]&&has(kd[d])?kd[d]:s.value});
-  CS.sel=[...new Set(o.sel)].filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!offK(d,CS.kd[d])&&!dayClash(U[d],CS.kd[d])).sort();Object.keys(CS.kd).forEach(d=>{if(!CS.sel.includes(d))delete CS.kd[d]});if(!CS.sel.length)return;selSync();CS.saved=true;CS.key=selKey();CS.m=CS.sel[0].slice(0,7);try{lsS('ap_draft',JSON.stringify({k:KEY.k,sel:CS.sel,kd:selKd(),kind:$('#fK').value,at:new Date().toISOString()}))}catch(e){}try{gate()}catch(e){}}
+  CS.sel=[...new Set(o.sel)].filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!offK(d,CS.kd[d])&&!dayClash(U[d],CS.kd[d])).sort();Object.keys(CS.kd).forEach(d=>{if(!CS.sel.includes(d))delete CS.kd[d]});if(!CS.sel.length)return;selSync();/* 0.329 새 규칙에 걸리는 날은 빼고 알림 */{const keep=[],out=[];CS.sel.forEach(d=>{if(blockedList(keep.concat(d).sort()).length)out.push(d);else keep.push(d)});if(out.length){CS.sel=keep.sort();out.forEach(d=>delete CS.kd[d]);setTimeout(()=>alarm('새 규칙에 걸려 뺀 날이 있습니다',out.map(d=>dot(d)+' ('+'일월화수목금토'[AL.pd(d).getDay()]+')').join(', ')+'\n\n관리자가 바꾼 새 규칙(짝이 쉬는 날, 회사 쉬는 날, 관리자 허가가 필요한 날 등)에 걸려 고른 날에서 뺐습니다. 다른 날을 골라 주세요.'),600)}if(!CS.sel.length){try{lsD('ap_draft')}catch(e){}return}}CS.saved=!o.uns;CS.key=CS.saved?selKey():'';CS.m=CS.sel[0].slice(0,7);try{lsS('ap_draft',JSON.stringify({k:KEY.k,sel:CS.sel,kd:selKd(),kind:$('#fK').value,at:new Date().toISOString()}))}catch(e){}try{gate()}catch(e){}}
 const KSH={'연차':'종일','반차|오전':'오전 반차','반차|오후':'오후 반차','무급 휴가':'무급','회사 지정 연차':'회사 지정'};
 function udMap(){const M={};String(RS.ud||'').split(',').forEach(x=>{const m=/^(\d{6})([apxh]?)$/.exec(x);if(m)M[d6(m[1])]=m[2]||'f'});return M}
 function pendMap(){const M={};try{JSON.parse(lsG('ap_list')||'[]').forEach(r=>{if(r.st!=='wait'||!r.f)return;(AL.dsList(r)||(AL.workList(r.f,r.t||r.f,ruleR()).length?AL.workList(r.f,r.t||r.f,ruleR()):[r.f])).forEach(d=>M[d]=1)})}catch(e){}return M}
@@ -612,10 +640,12 @@ if(window.ALApp){$('#bInst').onclick=ev=>{ev.stopImmediatePropagation();ALApp.sh
 function verCmp(a,b){const x=String(a).split('.').map(n=>+n||0),y=String(b).split('.').map(n=>+n||0);for(let i=0;i<2;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)?1:-1}return 0}
 function updShow(t,p){$('#upd').style.display='block';$('#updT').textContent=t;$('#updB').style.width=p+'%';job('업데이트',p,t)}
 let updRun=false;function checkUpd(force){if(updRun||!LIVE)return Promise.resolve(0);return fetch(ROOT+'apply/version.json?ts='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||verCmp(j.ver,VER)<=0)return 0;
-  const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!force){updShow('새 판 Ver '+j.ver+'이 있습니다. 적던 것을 마치면 저절로 바뀝니다',0);setTimeout(()=>checkUpd(),5000);return 1}
+  /* 0.329 적던 중이면 기다리지 않고 입력을 막고 [⟳ 지금 업데이트]를 띄움 */if(!force&&(window.__dirty||CS.sel.length)){if(RUP.ver!==j.ver){RUP.ver=j.ver;rupFound()}return 1}rupKeep();
   updRun=true;let p=0;updShow('① 새 판 Ver '+j.ver+' 받는 중 0%',0);return fetch('apply/index.html?ts='+Date.now(),{cache:'reload'}).then(()=>fetch('calc.js?ts='+Date.now(),{cache:'reload'})).catch(()=>{}).then(()=>{const t=setInterval(()=>{p+=20;updShow('① 새 판 100% 받음 ✔ → ② 설치 중 '+p+'%',p);if(p>=100){clearInterval(t);location.reload()}},150);return 1})}).catch(()=>0)}
 $('#bUpdNow').onclick=()=>{const b=$('#bUpdNow');b.textContent='⟳ 확인 중…';checkUpd(true).then(n=>{b.textContent='⟳ 업데이트';if(!n)toast('지금 쓰는 연차유급휴가신청서 Ver '+VER+'이 최신판입니다')})};
 setTimeout(()=>checkUpd(),2500);addEventListener('focus',()=>checkUpd());
+/* 0.329 업데이트 전에 적던 칸·스크롤 되살리기 */try{const F=JSON.parse(sessionStorage.getItem('ap_rupF')||'null');if(F){sessionStorage.removeItem('ap_rupF');Object.keys(F).forEach(id=>{const el=document.getElementById(id);if(!el||el.readOnly||el.disabled)return;if(el.type==='checkbox')el.checked=!!F[id];else if(F[id]!==''&&el.value!==F[id])el.value=F[id]});try{draw()}catch(e){}}const y=+sessionStorage.getItem('ap_rupY');if(y){sessionStorage.removeItem('ap_rupY');setTimeout(()=>scrollTo(0,y),400)}if(sessionStorage.getItem('ap_rupR')){sessionStorage.removeItem('ap_rupR');setTimeout(()=>toast('관리자가 바꾼 새 규칙을 받았습니다',6000),900)}}catch(e){}
+setTimeout(()=>rupCheck(),4000);
 if('serviceWorker' in navigator&&LIVE)navigator.serviceWorker.register('apply/sw.js').catch(()=>{});
 </script>
 </body>
