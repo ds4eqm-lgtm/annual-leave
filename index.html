@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.325</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.326</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -221,14 +221,14 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.odt,.rtf,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,.jpg,.jpeg,.jfif,.png,.heic,.heif,.tif,.tiff,.webp,.bmp,.gif,.avif,.psd,.psb,.ai,.eps,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" tabindex="-1" aria-hidden="true" style="position:fixed;left:4px;top:4px;width:40px;height:2px;opacity:0;pointer-events:none;border:0;padding:0">
-<script src="calc.js?v=322"></script>
+<script src="calc.js?v=326"></script>
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=253"></script>
 <script src="sync.js?v=289"></script>
 <script src="lawcheck.js?v=320"></script>
 <script>
 'use strict';
-const VER='0.325',ICON_V='1';
+const VER='0.326',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -2485,10 +2485,13 @@ function b64e(o){const b=new TextEncoder().encode(JSON.stringify(o));let x='';b.
 function b64d(t){try{t=String(t).replace(/-/g,'+').replace(/_/g,'/');const x=atob(t);return JSON.parse(new TextDecoder().decode(Uint8Array.from(x,c=>c.charCodeAt(0))))}catch(e){return null}}
 db.reqs=db.reqs||[];
 /* 0.315 직원이 달력에서 떨어진 날을 하나씩 골라 보낸 신청 (r.ds) */
-function reqDateTxt(r){const L=AL.dsList(r);return L?AL.dsTxt(L):AL.dot(AL.pd(r.f))+(r.t&&r.t!==r.f?' ~ '+AL.dot(AL.pd(r.t)):'')}
+function reqDateTxt(r){const K=AL.dkList&&AL.dkList(r);if(K)return AL.dkTxt(K);const L=AL.dsList(r);return L?AL.dsTxt(L):AL.dot(AL.pd(r.f))+(r.t&&r.t!==r.f?' ~ '+AL.dot(AL.pd(r.t)):'')}
 function rqOf(u,id){const s=String((u&&u.id)||'');return s==='rq'+id||s.indexOf('rq'+id+'_')===0}
 function skipOf(id,s){if(!s)return false;id=String(id||'');return id===s||id.indexOf(s+'_')===0}
-function reqUses(r){const memo='연차유급휴가신청서'+(r.am?' '+r.am:'')+(r.r?' · '+r.r:'');const L=AL.dsList(r);
+function reqUses(r){const memo='연차유급휴가신청서'+(r.am?' '+r.am:'')+(r.r?' · '+r.r:''),L=AL.dsList(r),K=AL.dkList&&AL.dkList(r);
+  /* 0.326 대표님 지시: 날마다 종류가 다른 신청 (종일·오전 반차·오후 반차·무급·회사 지정 섞음) → 날마다 그 종류로 넣고, 같은 종류 종일이 이어지면 한 줄로 */
+  if(K){const R=rules(),B=[];K.forEach(x=>{const b=B[B.length-1];if(b&&x.days>=1&&b.u>=1&&b.v===x.v&&AL.workList(AL.addDay(b.to,1),x.d,R).length===1){b.to=x.d;b.n++}else B.push({v:x.v,k:x.k,am:x.am,d:x.d,to:x.d,n:1,u:x.days})});
+    return B.map((b,i)=>{const u={id:'rq'+r.id+(i?'_'+i:''),d:b.d,kind:b.k,days:Math.round(b.n*b.u*100)/100,memo:'연차유급휴가신청서'+(b.am?' '+b.am:'')+(r.r?' · '+r.r:'')};if(b.am)u.am=b.am;if(b.to>b.d)u.to=b.to;return u})}
   if(!L){const u={id:'rq'+r.id,d:r.f,kind:r.k,days:r.d,memo};if(r.am)u.am=r.am;if(r.t&&r.t>r.f)u.to=r.t;return [u]}
   const unit=Math.round((+r.d||0)/L.length*100)/100||1,B=unit<1?L.map(d=>[d]):AL.dsBlocks(L,rules());
   return B.map((b,i)=>{const u={id:'rq'+r.id+(i?'_'+i:''),d:b[0],kind:r.k,days:Math.round(b.length*unit*100)/100,memo};if(r.am)u.am=r.am;if(b.length>1)u.to=b[b.length-1];return u})}
@@ -2500,7 +2503,7 @@ function appPrint(h,t){const go=()=>{try{window.ALApp.print(h,t)}catch(e){toast(
 function reqCount(){const n=db.reqs.filter(r=>r.st==='wait').length;const el=$('#reqN');if(el)el.textContent=n?' '+n:''}
 function reqFind(q){if(q.kc){const x=db.emps.find(e=>e.share&&(e.share.code===q.kc||(e.share.old||[]).some(o=>o.code===q.kc)));if(x)return x}if(q.rrn){const R=String(q.rrn).replace(/\D/g,'');const x=db.emps.filter(e=>String(e.rrn||'').replace(/\D/g,'')===R&&e.name===q.n);if(x.length===1)return x[0]}const L=db.emps.filter(e=>e.name===q.n);const c=db.companies.find(c=>c.name===q.c||c.full===q.c);const L2=c?L.filter(e=>e.cid===c.id):[];return L2.length===1?L2[0]:L.length===1?L[0]:null}
 function reqTake(q,quiet){if(!q||!q.n||!q.f)return null;let r=db.reqs.find(x=>x.id===q.id);
-  if(!r){r=Object.assign({st:'wait',got:new Date().toISOString()},q);db.reqs.unshift(r);if(db.reqs.length>500)db.reqs.length=500;save('연차유급휴가신청서 받음: '+q.n+' '+AL.dot(AL.pd(q.f))+' '+AL.kLabel(q.k)+' '+q.d+'일');if(!quiet)toast('연차유급휴가신청서를 받았습니다: '+q.n,6000)}
+  if(!r){r=Object.assign({st:'wait',got:new Date().toISOString()},q);db.reqs.unshift(r);if(db.reqs.length>500)db.reqs.length=500;save('연차유급휴가신청서 받음: '+q.n+' '+AL.dot(AL.pd(q.f))+' '+reqKindTxt(q)+' '+q.d+'일');if(!quiet)toast('연차유급휴가신청서를 받았습니다: '+q.n,6000)}
   /* 0.226 직원이 정한 비밀번호(지문만) 받아 두기: 처음이거나 관리자가 [🔑 비밀번호 새로]를 한 뒤에만 */
   try{if(q.pw&&q.pw.h){const e=reqFind(q);if(e&&e.share&&q.kc===e.share.code&&(!e.apw||(e.apwR&&q.pw.n===e.apwR))&&(!e.apw||e.apw.h!==q.pw.h)){change(e.name+' 신청서 비밀번호 받아 둠 (직원이 정함)',()=>{e.apw={h:q.pw.h,s:q.pw.s,at:today(),t:+q.pw.t||0};delete e.apwR});if(!quiet)toast(e.name+' 님이 정한 신청서 비밀번호를 받아 두었습니다. 관리자는 비밀번호 없이 모두 봅니다',7000)}}}catch(x){}
   reqCount();return r}
@@ -2527,7 +2530,8 @@ function rqSecDraw(t){const el=$('#rqSec');if(!el)return;let r=null;try{r=calcE(
   const bp=$('#rqPast');if(bp)bp.onclick=()=>{const c=$('#calSec');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})}}
 /* 0.149 예전 한글 휴가 신청서 양식 (forms/, 귀중만 회사마다 다름) */
 function hwpKey(c){const n=String(c&&(c.name+' '+(c.full||''))||'');return /오늘\s*까세/.test(n)?'kkase':/새로\s*고침/.test(n)?'serogochim':/현대\s*상사/.test(n)?'hyundai':''}
-function reqKindTxt(q){return AL.kLabel(q.k)+(q.am?' ('+q.am+')':'')}
+function reqKindTxt(q){const K=AL.dkList&&AL.dkList(q);if(K)return AL.dkKinds(K);return AL.kLabel(q.k)+(q.am?' ('+q.am+')':'')}
+function reqCutDays(q,R){const K=AL.dkList&&AL.dkList(q);if(K)return K.filter(x=>cutK(x.k)).map(x=>x.d);return cutK(q.k)?(AL.dsList(q)||AL.workList(q.f,q.t||q.f,R)):[]}
 function reqAns(r,e){const B=e?calcBoth(e):null;const x=B?B[B.main]:null;
   return {id:r.id,ok:r.st==='ok',n:r.n,k:reqKindTxt(r),f:r.f,t:r.t,d:r.d,why:r.why||'',left:x&&!x.err?n2(x.live):null,used:x&&!x.err?n2(x.used):null,got:x&&!x.err?n2(x.got):null,b:B?BN[B.main]:''}}
 function reqAnsText(r,e){const a=reqAns(r,e);return '[연차유급휴가 신청 '+(a.ok?'승인':'반려')+']\n'+r.n+' · '+reqDateTxt(r)+' '+reqKindTxt(r)+' '+r.d+'일'+(a.left!=null?'\n지금 쓸 수 있는 남은 연차유급휴가: '+a.left+'일 (사용한 연차유급휴가 '+a.used+'일)':'')+(a.why?'\n관리자 말: '+a.why:'')+'\n\n▶ 내 신청서 화면에서 보기\n'+APPLY+'?'+(r.e==='fy'?'e=fy&':'')+(e&&cardOk(e)?'k='+e.share.t+'&ans='+b64e({id:a.id,ok:a.ok,n:a.n,k:a.k,f:a.f,t:a.t,d:a.d,why:a.why||undefined,left:a.left}):'ans='+b64e(Object.assign(a,e?ruleLink(e):{})))}
@@ -2540,12 +2544,12 @@ function sendTxt(txt,app){if(app==='copy'){cp(txt,'답장을 복사했습니다.
 function openReq(id){const r=db.reqs.find(x=>x.id===id);if(!r)return;let e=r.eid?emp(r.eid):reqFind(r);
   const empOpts=db.emps.filter(x=>!x.leave||x.leave>=today()).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko')).map(x=>'<option value="'+x.id+'"'+(e&&e.id===x.id?' selected':'')+'>'+esc(x.name)+' ('+esc((comp(x.cid)||{}).name||'')+')</option>').join('');
   const draw=()=>{const B=e?calcBoth(e):null;let after='';
-    if(B&&!B.h.err&&!B.f.err){const cut=AL.kindOf(r.k).cut;const t2=Object.assign({},e,{uses:(e.uses||[]).concat(r.st==='ok'||!cut?[]:[{id:'tmp',d:r.f,to:r.t,kind:r.k,days:r.d}])});const A=calcBoth(t2);
-      after='<table class="cmp"><tr><th></th><th'+(B.main==='h'?' class="mainb"':'')+'>입사일 기준</th><th'+(B.main==='f'?' class="mainb"':'')+'>회계연도 기준</th></tr><tr><th>지금 사용할 수 있음</th><td>'+n2(B.h.live)+'</td><td>'+n2(B.f.live)+'</td></tr>'+(r.st==='wait'&&cut?'<tr><th>승인하면</th><td>'+n2(A.h.live)+'</td><td>'+n2(A.f.live)+'</td></tr>':'')+'</table>'+(r.st==='wait'&&cut&&A[A.main].live<0?'<div class="warn">승인하면 쓸 수 있는 연차유급휴가보다 '+n2(-A[A.main].live)+'일 더 쓰게 됩니다 (앞당겨 사용함).</div>':'')+(!cut?'<div class="note">'+esc(AL.kLabel(r.k))+'은(는) 연차유급휴가에서 빼지 않고 따로 셉니다.</div>':'')}
+    if(B&&!B.h.err&&!B.f.err){const K=AL.dkList&&AL.dkList(r),cut=K?K.some(x=>AL.kindOf(x.k).cut):AL.kindOf(r.k).cut;const t2=Object.assign({},e,{uses:(e.uses||[]).concat(r.st==='ok'||!cut?[]:K?reqUses(r).map(u=>Object.assign({},u,{id:'tmp_'+u.id})):[{id:'tmp',d:r.f,to:r.t,kind:r.k,days:r.d}])});const A=calcBoth(t2);
+      after='<table class="cmp"><tr><th></th><th'+(B.main==='h'?' class="mainb"':'')+'>입사일 기준</th><th'+(B.main==='f'?' class="mainb"':'')+'>회계연도 기준</th></tr><tr><th>지금 사용할 수 있음</th><td>'+n2(B.h.live)+'</td><td>'+n2(B.f.live)+'</td></tr>'+(r.st==='wait'&&cut?'<tr><th>승인하면</th><td>'+n2(A.h.live)+'</td><td>'+n2(A.f.live)+'</td></tr>':'')+'</table>'+(r.st==='wait'&&cut&&A[A.main].live<0?'<div class="warn">승인하면 쓸 수 있는 연차유급휴가보다 '+n2(-A[A.main].live)+'일 더 쓰게 됩니다 (앞당겨 사용함).</div>':'')+(!cut?'<div class="note">'+esc(AL.kLabel(r.k))+'은(는) 연차유급휴가에서 빼지 않고 따로 셉니다.</div>':K&&K.some(x=>!AL.kindOf(x.k).cut)?'<div class="note">'+esc(AL.dkSum(K))+' · 무급 등은 연차유급휴가에서 빼지 않고 따로 셉니다.</div>':'')}
     const I=e&&r.st==='wait'?ruleCheck(e,r.f,r.t,'rq'+r.id,r.id,AL.dsList(r)):[];if(I.length)after='<div class="warn" id="rqRule"><b>🚫 연차유급휴가 규칙에 걸립니다 (관리자 허가가 필요합니다)</b><br>'+I.map(x=>esc(x)).join('<br>')+'<br><label style="display:inline-flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="rqAllow"> 관리자가 허가하고 승인합니다</label></div>'+after;
     $('#rqB').innerHTML=after};
   openS('<h3>📝 연차유급휴가신청서 <span class="tag'+(r.st==='ok'?' ok':r.st==='no'?' q':'')+'">'+(r.st==='ok'?'승인함':r.st==='no'?'반려함':'답을 기다리는 중')+'</span></h3>'+
-    '<div class="facts"><div>회사·이름: <b>'+esc(r.c)+' '+esc(r.n)+'</b>'+(r.p?' ('+esc(r.p)+')':'')+'</div>'+(r.dp||r.hd||r.rrn?'<div>부서: '+esc(r.dp||'-')+' · 입사일자: '+(r.hd?AL.dot(AL.pd(r.hd)):'-')+' · 주민번호: '+esc(maskRrn(String(r.rrn||'').replace(/\D/g,'')))+'</div>':'')+'<div>종류: <b>'+esc(reqKindTxt(r))+'</b></div><div>날짜: <b>'+reqDateTxt(r)+' ('+r.d+'일)</b></div><div>사유: '+esc(r.r||'-')+'</div>'+(r.m?'<div>인계: '+esc(r.m)+'</div>':'')+(r.tel?'<div>연차유급휴가 중 연락처: '+esc(r.tel)+'</div>':'')+'<div>신청: '+AL.dot(AL.pd((r.at||'').slice(0,10)))+'</div></div>'+
+    '<div class="facts"><div>회사·이름: <b>'+esc(r.c)+' '+esc(r.n)+'</b>'+(r.p?' ('+esc(r.p)+')':'')+'</div>'+(r.dp||r.hd||r.rrn?'<div>부서: '+esc(r.dp||'-')+' · 입사일자: '+(r.hd?AL.dot(AL.pd(r.hd)):'-')+' · 주민번호: '+esc(maskRrn(String(r.rrn||'').replace(/\D/g,'')))+'</div>':'')+'<div>종류: <b>'+esc(reqKindTxt(r))+'</b></div><div>날짜: <b>'+reqDateTxt(r)+' ('+(AL.dkList&&AL.dkList(r)?AL.dkSum(AL.dkList(r)):r.d+'일')+')</b></div><div>사유: '+esc(r.r||'-')+'</div>'+(r.m?'<div>인계: '+esc(r.m)+'</div>':'')+(r.tel?'<div>연차유급휴가 중 연락처: '+esc(r.tel)+'</div>':'')+'<div>신청: '+AL.dot(AL.pd((r.at||'').slice(0,10)))+'</div></div>'+
     '<div class="grid"><label class="w2" data-tip="신청서의 이름과 똑같은 직원을 저절로 찾습니다. 못 찾았거나 다르면 여기서 골라 주세요.">어느 직원의 신청인가요<select id="rqE"><option value="">(직원을 골라 주세요)</option>'+empOpts+'</select></label>'+
     '<label class="w2" data-tip="반려할 때는 까닭을 꼭 적어야 반려됩니다 (Ver 0.71). 답장에 함께 들어가고, 직원은 다른 날을 골라 다시 신청합니다.&#10;같은 부서 겹침·월요일·공휴일 다음 날은 자동 거절이 아니라 관리자 허가입니다. 그날 쉬면 사업 운영에 막대한 지장이 있을 때만 날짜를 바꾸게 하십시오 (근로기준법 60조 5항).">직원에게 남길 말 (반려 까닭, 반려하면 꼭 적기)<input id="rqW" value="'+esc(r.why||'')+'" placeholder="예: 그날은 재고 조사라 다른 날로 부탁합니다"></label></div>'+
     '<div id="rqB"></div>'+
@@ -2556,7 +2560,7 @@ function openReq(id){const r=db.reqs.find(x=>x.id===id);if(!r)return;let e=r.eid
     $('#rqL').onclick=openReqs;$('#rqF').onclick=()=>reqForm(r,e);
     const fin=async(ok,dupOk)=>{if(ok&&e&&!dupOk){const U=useDayMap(e),D=AL.workList?null:null;const days=[];(AL.dsList(r)||(()=>{const a=[];for(let d=r.f;d<=(r.t&&r.t>r.f?r.t:r.f);d=AL.addDay(d,1))a.push(d);return a})()).forEach(d=>{if(U[d])days.push(d)});if(days.length){const yes=await dkConfirm('⚠ 같은 날이 이미 들어 있습니다',e.name+' 님 사용 내역에 '+days.map(d=>AL.dot(AL.pd(d))+' ('+U[d].map(u=>AL.kLabel(u.kind)+' '+u.days+'일 · '+(u.memo||'')).join(', ')+')').join(' / ')+'이(가) 이미 있습니다. 그래도 승인해서 또 넣을까요?','그래도 승인');if(!yes)return;return fin(ok,true)}}
       if(!e){toast('어느 직원의 신청인지 먼저 골라 주세요');$('#rqE').focus();return}if(!ok&&!$('#rqW').value.trim()){toast('반려할 때는 까닭을 꼭 적어 주세요 (근로기준법 60조 5항: 사업 운영에 막대한 지장이 있을 때만 날짜를 바꿀 수 있음). 직원은 답장을 받고 다른 날을 골라 다시 신청합니다',12000);$('#rqW').focus();return}if(ok&&$('#rqRule')&&!($('#rqAllow')||{}).checked){toast('연차유급휴가 규칙에 걸리는 날입니다. 그래도 승인하려면 [관리자가 허가하고 승인합니다]에 체크해 주세요',10000);$('#rqRule').scrollIntoView({behavior:'smooth',block:'center'});return}r.why=$('#rqW').value.trim();
-      change((ok?'연차유급휴가 신청 승인: ':'연차유급휴가 신청 반려: ')+e.name+' '+AL.dot(AL.pd(r.f))+' '+AL.kLabel(r.k)+' '+r.d+'일',()=>{r.st=ok?'ok':'no';r.eid=e.id;r.done=new Date().toISOString();
+      change((ok?'연차유급휴가 신청 승인: ':'연차유급휴가 신청 반려: ')+e.name+' '+AL.dot(AL.pd(r.f))+' '+reqKindTxt(r)+' '+r.d+'일',()=>{r.st=ok?'ok':'no';r.eid=e.id;r.done=new Date().toISOString();
         if(ok){e.uses=e.uses||[];reqUses(r).forEach(u=>e.uses.push(u))}});
       reqCount();openReq(r.id);toast(ok?'승인해서 사용 내역에 넣었습니다. 아래 [카카오톡으로 답장]으로 직원에게 알려 주세요':'반려했습니다. 아래 단추로 직원에게 알려 주세요',9000)};
     if($('#rqOk'))$('#rqOk').onclick=()=>fin(true);if($('#rqNo'))$('#rqNo').onclick=()=>fin(false);
@@ -2847,7 +2851,7 @@ function deptBusy(e,skipU,skipR){const R=rules(),out={};const g=pairOf(e.id),k='
   const mate=x=>!!x&&x.id!==e.id&&(g?g.m.includes(x.id):(AL.oneDept(x.dept,R)===k&&!pairOf(x.id)));
   db.emps.forEach(x=>{if(!mate(x)||(x.leave&&x.leave<today()))return;
     (x.uses||[]).forEach(u=>{if(skipOf(u.id,skipU)||!cutK(u.kind))return;AL.workList(String(u.d),String(u.to||u.d),R).forEach(d=>{if(d>=t0)(out[d]=out[d]||[]).push(x.name)})})});
-  (db.reqs||[]).forEach(q=>{if(q.st!=='wait'||q.id===skipR||!cutK(q.k))return;const x=q.eid?emp(q.eid):reqFind(q);if(!mate(x))return;(AL.dsList(q)||AL.workList(q.f,q.t||q.f,R)).forEach(d=>{if(d>=t0)(out[d]=out[d]||[]).push(x.name+'(신청 중)')})});
+  (db.reqs||[]).forEach(q=>{if(q.st!=='wait'||q.id===skipR)return;const D=reqCutDays(q,R);if(!D.length)return;const x=q.eid?emp(q.eid):reqFind(q);if(!mate(x))return;D.forEach(d=>{if(d>=t0)(out[d]=out[d]||[]).push(x.name+'(신청 중)')})});
   return out}
 /* Ver 0.38 휴일 뒤 첫 영업일: 한 사람이 1년에 once번까지는 쉬어도 됨 */
 /* Ver 0.38 월요일은 1년에 once번만 (노란 칸) */
@@ -2875,7 +2879,7 @@ function offNames(e){const R=rules(),out={},t0=AL.addDay(today(),-1),t1=AL.addDa
   const peer=x=>!!x&&x.id!==e.id&&!(x.leave&&x.leave<today())&&((g&&g.m.includes(x.id))||(k&&AL.deptKey(x.dept)===k));
   const add=(d,n)=>{if(d<t0||d>t1)return;const a=out[d]=out[d]||[];if(!a.includes(n))a.push(n)};
   db.emps.forEach(x=>{if(!peer(x))return;(x.uses||[]).forEach(u=>{if(!cutK(u.kind))return;AL.workList(String(u.d),String(u.to||u.d),R).forEach(d=>add(d,x.name))})});
-  (db.reqs||[]).forEach(q=>{if(q.st!=='wait'||!cutK(q.k))return;const x=q.eid?emp(q.eid):reqFind(q);if(!peer(x))return;(AL.dsList(q)||AL.workList(q.f,q.t||q.f,R)).forEach(d=>add(d,x.name+'(신청 중)'))});
+  (db.reqs||[]).forEach(q=>{if(q.st!=='wait')return;const D=reqCutDays(q,R);if(!D.length)return;const x=q.eid?emp(q.eid):reqFind(q);if(!peer(x))return;D.forEach(d=>add(d,x.name+'(신청 중)'))});
   return Object.keys(out).sort().slice(0,400).map(d=>d.slice(2).replace(/-/g,'')+':'+out[d].join('/').replace(/[,:]/g,' ')).join(',')}
 function ruleLink(e){const R=rules();const B=deptBusy(e);const b=Object.keys(B).sort().slice(0,300).map(d=>d.slice(2).replace(/-/g,'')).join(',');
   const h=halfInfo(e);const C=abUsed(e);const rd=String(e.rrn||'').replace(/\D/g,'');return {rf:rd.length===13?rd.slice(0,6)+'-'+rd[6]:'',rh:rrnH(e),sm:empSum(e),tl:AL.telFix(e.tel||e.tel2||''),nd:e.dept||'',ps:e.pos||'',hd:e.hire||'',yt:formInfo(e),ab:Object.keys(C).map(y=>y+':'+C[y]).join(','),hf:h?{a:tmS(h.S)+'~'+tmS(h.amIn),a2:h.brk?tmS(h.brk[0])+'~'+tmS(h.brk[1]):'',p:tmS(h.mid),p2:h.skip!=null&&h.skip<h.mid?tmS(h.skip):'',q1:tmS(h.q1),q3:tmS(h.q3),w:tmS(h.S)+'~'+tmS(h.E)}:null,lg:Object.keys(legalSet()).join(','),kx:db.set.kinds||[],ph:e.apw?{h:e.apw.h,s:e.apw.s,t:+e.apw.t||0}:null,pr:e.apwR||'',dp:pairOf(e.id)?(e.dept||'')+' 짝':(AL.oneDept(e.dept,R)?e.dept:''),pg:pairOf(e.id)?1:0,ud:udList(e),rr:{run:R.run,wk:R.wk?1:0,once:R.once,off:R.off.map(d=>d.slice(2).replace(/-/g,'')).join(','),work:R.work.map(d=>d.slice(2).replace(/-/g,'')).join(',')},b,bn:offNames(e),bt:today()}}
