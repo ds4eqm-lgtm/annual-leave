@@ -152,6 +152,21 @@ function afterBreak(s,R){R=R||{};const run=R.run||3;if(isOff(s,R))return null;le
 function dsList(q){const v=q&&q.ds;if(!v)return null;const a=(Array.isArray(v)?v:String(v).split(',')).map(x=>String(x).trim()).map(x=>/^\d{6}$/.test(x)?'20'+x.slice(0,2)+'-'+x.slice(2,4)+'-'+x.slice(4):/^\d{4}-\d{2}-\d{2}$/.test(x)?x:'').filter(Boolean);return a.length?[...new Set(a)].sort():null}
 function dsTxt(L){let py='';return (L||[]).map(d=>{const y=d.slice(0,4),t=(y!==py?y+'.':'')+d.slice(5,7)+'.'+d.slice(8,10);py=y;return t}).join(', ')}
 function dsBlocks(L,R){const B=[];(L||[]).forEach(d=>{const b=B[B.length-1];if(b&&workList(addDay(b[b.length-1],1),d,R).length===1)b.push(d);else B.push([d])});return B}
+/* 0.319 대표님 지시: 직원 화면에서 뺀 설명·규칙과 대표님이 이 앱을 만들며 정한 연차유급휴가 규칙을 한곳에 모은 '연차유급휴가 규정집' (직원 화면·관리자 화면 같은 글) */
+function ruleBook(o){o=o||{};const once=o.once==null?1:+o.once,run=+o.run||2;
+  const S=(t,L)=>'<h3 style="margin:14px 0 6px;font-size:17px;color:#7a4a12">'+t+'</h3><ul style="margin:0;padding-left:18px">'+L.map(x=>'<li style="margin:4px 0">'+x+'</li>').join('')+'</ul>';
+  return '<div class="rbook" style="font-size:15px;line-height:1.65;color:#222">'+
+  S('1. 연차유급휴가가 생기는 날',['입사 1년 미만은 한 달 개근할 때마다 1일씩 생깁니다 (최대 11일). 수습 기간도 들어갑니다.','1년 동안 80% 이상 출근하면 15일이 생기고, 그 뒤 2년마다 1일씩 더해 최대 25일까지 생깁니다.','회사는 회계연도(1월 1일부터 12월 31일)로 관리합니다. 퇴사할 때는 입사일 기준과 견줘 근로자에게 유리한 쪽으로 정산합니다.'])+
+  S('2. 신청하는 법',['미리 협의하고, 쉬는 날보다 5일 전까지 신청합니다.','달력에서 쉬는 날을 하나씩 누릅니다. 다시 누르면 빠지고, 떨어진 날도 함께 고를 수 있습니다.','종일, 오전 반차, 오후 반차, 무급, 회사 지정 가운데 고릅니다.','[💾 저장하기]를 누른 뒤 카카오톡·문자·플로우로 보내거나, [출력해서 직접 서명하기]로 종이에 서명해 냅니다.','관리자가 승인하거나 반려하면 답장이 오고, 승인한 날은 달력에 쓴 날로 바뀝니다.'])+
+  S('3. 달력 보는 법',['파랑은 쓴 날, 주황은 고른 날입니다.','오전 반차는 칸 위 절반이 파랑, 오후 반차는 칸 아래 절반이 주황입니다.','점선은 보낸 신청(답을 기다리는 중)입니다.','빨간 네모는 같은 부서나 짝 사람이 쉬는 날입니다. 누르면 누가 쉬는지 이름이 나옵니다.','회색 칸은 토요일·일요일·공휴일·회사 쉬는 날이라 고를 수 없습니다.'])+
+  S('4. 관리자 허가가 필요한 날',['월요일은 1년에 '+once+'번까지 본인이 정해 쉽니다. 그보다 많으면 관리자 허가가 필요합니다.',(run>=2?'연휴(공휴일이 끼어 '+run+'일 이상 이어 쉼) 뒤 첫 영업일은 관리자 허가가 필요합니다. 공휴일 하루만 쉰 다음 날은 막지 않습니다.':'공휴일 다음 첫 영업일은 관리자 허가가 필요합니다.'),'다만 그 첫 영업일이 월요일이고 그해 월요일이 남아 있으면 월요일 규칙대로 쉴 수 있습니다 (그해 월요일을 그날로 씀).','짝(서로 대신 일하는 사람)을 지은 사람끼리는 같은 날 한 명만 쉽니다. 짝이 없으면 같은 부서 사람이 쉬어도 막지 않습니다.','관리자 허가는 자동 거절이 아닙니다. 사업 운영에 막대한 지장이 있을 때만 날짜를 바꾸고, 까닭을 적어 알립니다 (근로기준법 60조 5항).'])+
+  S('5. 반차',['반차는 0.5일이며 오전 반차와 오후 반차가 있습니다.','4시간 이상 이어 일하면 근무 중 30분을 쉽니다 (근로기준법 54조).','반반차(2시간)와 시간 단위 연차유급휴가(시간차)는 쓰지 않습니다.'])+
+  S('6. 회사 지정 연차유급휴가',['택배 없는 날처럼 회사 사정으로 정한 날을 연차유급휴가로 쓸 수 있습니다 (근로자대표와 서면 합의).'])+
+  S('7. 사용촉진과 남은 연차유급휴가 수당',['회사는 근로기준법 61조에 따라 직원마다 사용촉진 1차와 2차를 합니다.','1차: 사용 기간이 끝나기 6개월 전을 기준으로 10일 안에, 남은 날을 알리고 쓸 날을 정해 달라고 서면으로 알립니다.','2차: 10일 안에 쓸 날을 정하지 않으면, 끝나기 2개월 전까지 회사가 쓸 날을 정해 서면으로 알립니다.','입사 1년 미만은 1차가 3개월 전 기준 10일 안, 2차가 1개월 전까지입니다.','다만 회사 방침으로, 사용 기한까지 쓰지 못하고 남은 연차유급휴가는 연말에 정산해 수당으로 줍니다. 수당은 통상시급 × 8시간 × 남은 일수입니다.','촉진 통보와 서명은 나중에 다툼이 생길 때를 대비한 기록입니다.'])+
+  S('8. 퇴사할 때',['쓰지 못한 연차유급휴가는 수당으로 정산합니다 (입사일 기준과 회계연도 기준 가운데 유리한 쪽).','생긴 날보다 넘게 쓴 연차유급휴가는 정산 동의서에 따라 처리합니다.'])+
+  S('9. 본인 주소와 비밀번호',['신청서는 관리자가 보낸 본인 전용 주소로만 엽니다. 다른 직원 기록은 보이지 않습니다.','비밀번호는 4자 이상이며 영문·숫자·특수기호를 쓸 수 있습니다. 영문 대문자와 소문자는 다르게 봅니다. [👁 보기]로 넣은 글자를 확인할 수 있습니다.','주소가 다른 사람에게 넘어갔으면 관리자에게 알려 새 주소를 받습니다. 옛 주소는 막힙니다.'])+
+  S('10. 출력',['폰에서는 인쇄 화면 맨 위 [프린터 선택]에서 [모든 프린터]를 눌러 주변 와이파이·네트워크 프린터를 고릅니다. 아이폰은 에어프린트 프린터를 고릅니다.','컴퓨터에서는 바로 인쇄 창이 떠서 프린터를 고르면 됩니다.','카카오톡 안에서 열었으면 [인터넷 앱으로 열기]를 눌러 크롬·삼성 인터넷·사파리에서 인쇄합니다.'])+
+  '</div>'}
 /* 연차유급휴가 기간 안의 영업일 목록 */
 function workList(f,t,R){const out=[];if(!f)return out;t=t&&t>=f?t:f;let d=f,g=0;while(d<=t&&g++<400){if(!isOff(d,R))out.push(d);d=addDay(d,1)}return out}
 /* 같은 부서(한 명만 쉬는 부서)인가: 띄어쓰기·'부'·'팀' 빼고 비교 */
@@ -295,6 +310,6 @@ if(typeof document!=='undefined'&&!document.__fwOn){document.__fwOn=1;const RX=/
   document.addEventListener('compositionstart',ev=>{if(want(ev.target))ev.target._fwc=true},true);
   document.addEventListener('compositionend',ev=>{const t=ev.target;if(!want(t))return;t._fwc=false;setTimeout(()=>{if(!t._fwc){fix(t);t.dispatchEvent(new Event('input',{bubbles:true}))}},0)},true);
   document.addEventListener('input',ev=>{const t=ev.target;if(!want(t)||ev.isComposing||t._fwc)return;fix(t)},true)}
-const api={rate,fwHalf,ctDate,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,promoBox,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept,dsList,dsTxt,dsBlocks};
+const api={rate,fwHalf,ctDate,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,promoBox,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept,dsList,dsTxt,dsBlocks,ruleBook};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;
 })(this);

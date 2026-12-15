@@ -96,6 +96,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 .cG .d.ua.sp,.cG .d.up.sa{background:linear-gradient(#2f6fb3 50%,#e67e22 50%)}
 .cSv{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.cSv .btn{margin:0}.cSv .ok{color:#1e6e5a;font-weight:700}
 .cG .d.pd{outline:2px dashed #e67e22;outline-offset:-5px}
+/* 0.319 같은 부서·짝 사람이 쉬는 날: 빨간 네모 */.cG .d.ob{box-shadow:inset 0 0 0 3px #d63a2f}.cG .d.ob.t{box-shadow:inset 0 0 0 3px #d63a2f,0 0 0 2px var(--ink)}
 .cG .d.t{box-shadow:inset 0 0 0 2px var(--ink)}
 .cLg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin-top:8px}
 .cLg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
@@ -110,7 +111,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.318</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.319</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -165,6 +166,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
       <button class="btn gray" id="bOther">다른 앱</button>
       <button class="btn gray" id="bCopy">복사</button>
     </div>
+    <button class="btn gray noprint" id="bRuleBook" style="width:100%;margin-top:10px">📘 연차유급휴가 규정집</button>
   </div>
   <div class="gone">
     <div class="card"><h2>내 신청 기록</h2><div id="mine"></div></div>
@@ -185,11 +187,11 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 </div>
 <div id="toast"><span id="toastT"></span><button id="toastX">닫기</button></div>
 <div id="tip"><div class="b" id="tipB"></div><div class="f"><button id="tipCopy">복사</button><button id="tipNo">오늘 더 이상 보지 않기</button><button id="tipX">닫기</button></div></div>
-<script src="calc.js?v=316"></script>
+<script src="calc.js?v=319"></script>
 <script src="scpick.js?v=253"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.318',ICON_V='1';
+const VER='0.319',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
@@ -240,11 +242,13 @@ $('#fF').value='';$('#fE').value='';
 function kindBase(v){return v.split('|')[0]}
 /* Ver 0.23 연차유급휴가 규칙 (관리자가 보낸 전용 주소·답장에 든 규칙) + Ver 0.37 반차 시각 */
 const d6=x=>x&&/^\d{6}$/.test(x)?'20'+x.slice(0,2)+'-'+x.slice(2,4)+'-'+x.slice(4):'';
-let RS=(()=>{let o=null;try{o=JSON.parse(lsG('ap_rule')||'null')}catch(e){}const k=KEY&&KEY.bt?KEY:null;if(k&&(!o||String(k.bt)>=String(o.bt||'')))o={bt:k.bt,rr:k.rr,b:k.b,dp:k.dp,pg:k.pg,hf:k.hf,ab:k.ab,yt:k.yt,rh:k.rh,sm:k.sm,lg:k.lg,kx:k.kx,ph:k.ph,pr:k.pr,ud:k.ud};return o||{}})();
+let RS=(()=>{let o=null;try{o=JSON.parse(lsG('ap_rule')||'null')}catch(e){}const k=KEY&&KEY.bt?KEY:null;if(k&&(!o||String(k.bt)>=String(o.bt||'')))o={bt:k.bt,rr:k.rr,b:k.b,bn:k.bn,dp:k.dp,pg:k.pg,hf:k.hf,ab:k.ab,yt:k.yt,rh:k.rh,sm:k.sm,lg:k.lg,kx:k.kx,ph:k.ph,pr:k.pr,ud:k.ud};return o||{}})();
 AL.addKinds((KEY&&KEY.kx)||RS.kx||[]);const KIND_L=AL.PICK; /* 0.97 구분 넷만 */
 $('#fK').innerHTML=KIND_L.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('');
 function ruleR(){const r=RS.rr||{};return {once:r.once==null?1:+r.once,run:r.run||2,wk:false,off:String(r.off||'').split(',').map(d6).filter(Boolean),work:String(r.work||'').split(',').map(d6).filter(Boolean)}}
 function busyD(){return String(RS.b||'').split(',').map(d6).filter(Boolean)}
+/* 0.319 같은 부서·짝 사람이 쉬는 날과 이름 (휴가는 공개) */
+function offMap(){const M={};String(RS.bn||'').split(',').forEach(x=>{const i=x.indexOf(':');if(i<0)return;const d=d6(x.slice(0,i));if(d)M[d]=x.slice(i+1).split('/').filter(Boolean)});return M}
 function workDays(a,b){if(!a)return 0;return AL.workList(a,b||a,ruleR()).length}
 function abC(){const c={};String(RS.ab||'').split(',').forEach(x=>{const m=x.split(':');if(m[1])c[m[0]]=+m[1]});return c}
 /* 0.315 달력 고른 날 상태 (규칙 검사·일수 셈보다 먼저 있어야 함) */
@@ -254,7 +258,7 @@ function blockedList(L){const R=ruleR(),B=busyD(),I=[],C=abC(),U=udMap();{const 
   (L||[]).forEach(d=>{const a=AL.afterBreak(d,R),y=d.slice(0,4),mon=AL.pd(d).getDay()===1;
     if(mon){if((C[y]||0)<R.once)C[y]=(C[y]||0)+1;else I.push(dot(d)+'은(는) 월요일입니다. 월요일은 1년에 '+R.once+'번만 쉴 수 있는데 '+y+'년에 이미 썼습니다'+(a?' (연휴 뒤 첫 영업일이기도 합니다)':''))}
     else if(a)I.push(dot(d)+'은(는) 휴일('+dot(a.from)+(a.to!==a.from?' ~ '+dot(a.to):'')+') 뒤 첫 영업일(대체공휴일 포함)이라 관리자 승인이 필요합니다');
-    if(B.includes(d))I.push(dot(d)+(RS.pg?'은(는) 같이 일하는 짝이 이미 쉬는 날입니다':'은(는) 같은 부서('+(RS.dp||'')+')에서 이미 한 분이 쉽니다'))});return I}
+    if(B.includes(d)){const N=(offMap()[d]||[]).join(', ');I.push(dot(d)+(RS.pg?'은(는) 짝'+(N?' '+N+' 님':'')+'이 이미 쉬는 날입니다':'은(는) 같은 부서('+(RS.dp||'')+')에서 '+(N?N+' 님이':'이미 한 분이')+' 쉽니다'))}});return I}
 function blocked(f,t){return blockedList(AL.workList(f,t||f,ruleR()))}
 function ruleShow(){const I=CS.sel.length?blockedList(CS.sel):$('#fF').value?blocked($('#fF').value,$('#fE').value):[];const b=$('#ruleBox');if(b)b.style.display='none';return I}
 function alarm(t,m){let a=$('#alarm');if(a)a.remove();a=document.createElement('div');a.id='alarm';a.innerHTML='<div class="b" role="alertdialog"><b>🚫 '+esc(t)+'</b><div>'+esc(m)+'</div><button type="button">확인</button></div>';document.body.appendChild(a);const x=a.querySelector('button');x.onclick=()=>a.remove();a.onclick=e=>{if(e.target===a)a.remove()};try{x.focus()}catch(e){}try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
@@ -369,15 +373,15 @@ function calLim(){const t=today().slice(0,7);let lo=ymAdd(t,-12);const hd=$('#fH
 function selTxt(){const k=$('#fK').value,L=CS.sel,ds=selDs();return (!ds&&L.length>1?dot(L[0]).slice(5)+' ~ '+dot(L[L.length-1]).slice(5):L.map(d=>dot(d).slice(5)).join(', '))+' · '+(KSH[k]||k)+' '+(+$('#fD').value||0)+'일'}
 function calDraw(){const W=$('#calW');if(!W)return;const on=KEY&&PW.ok;W.style.display=on?'block':'none';if(!on)return;
   if(!CS.init){CS.init=1;draftLoad()}const L=calLim();if(!CS.m)CS.m=(CS.sel[0]||today()).slice(0,7);if(CS.m<L.lo)CS.m=L.lo;if(CS.m>L.hi)CS.m=L.hi;
-  const U=udMap(),P=pendMap(),td=today(),k=$('#fK').value,half=/^반/.test(kindBase(k)),pm=(k.split('|')[1]||'')==='오후';
+  const U=udMap(),P=pendMap(),OB=offMap(),td=today(),k=$('#fK').value,half=/^반/.test(kindBase(k)),pm=(k.split('|')[1]||'')==='오후';
   const y=+CS.m.slice(0,4),mo=+CS.m.slice(5,7),f0=new Date(y,mo-1,1).getDay(),nd=new Date(y,mo,0).getDate();
   let h='<div class="cKB">'+KIND_L.map(([v])=>'<button type="button" data-ck="'+esc(v)+'"'+(v===k?' class="on"':'')+'>'+esc(KSH[v]||v)+'</button>').join('')+'</div>'+
    '<div class="cHd"><button type="button" id="cPrev"'+(CS.m<=L.lo?' disabled':'')+'>◀</button><b>'+y+'년 '+mo+'월</b><button type="button" id="cNext"'+(CS.m>=L.hi?' disabled':'')+'>▶</button></div><div class="cG">'+
    ['일','월','화','수','목','금','토'].map((w,i)=>'<div class="w'+(i===0?' su':i===6?' sa':'')+'">'+w+'</div>').join('')+'<div class="d x"></div>'.repeat(f0);
   for(let i=1;i<=nd;i++){const d=CS.m+'-'+String(i).padStart(2,'0'),off=offFor(d),u=U[d],c=['d'];if(off)c.push('off');if(u)c.push(u==='a'||u==='h'?'ua':u==='p'?'up':u==='x'?'ux':'u');
-    if(CS.sel.includes(d))c.push(half?(pm?'sp':'sa'):'s');if(P[d])c.push('pd');if(d===td)c.push('t');
+    if(CS.sel.includes(d))c.push(half?(pm?'sp':'sa'):'s');if(P[d])c.push('pd');if(OB[d]&&!off)c.push('ob');if(d===td)c.push('t');
     h+='<button type="button" class="'+c.join(' ')+'" data-cd="'+d+'"'+(off?' disabled':'')+'>'+i+'</button>'}
-  h+='</div><div class="cLg"><span><i style="background:#2f6fb3"></i>쓴 날</span><span><i style="background:#e67e22"></i>고른 날</span><span><i style="background:linear-gradient(#2f6fb3 50%,#fff 50%);border:1px solid #2f6fb3;box-sizing:border-box"></i>오전 반차</span><span><i style="background:linear-gradient(#fff 50%,#e67e22 50%);border:1px solid #e67e22;box-sizing:border-box"></i>오후 반차</span>'+(Object.keys(P).length?'<span><i style="border:2px dashed #e67e22;box-sizing:border-box"></i>보낸 신청</span>':'')+'</div>'+(CS.sel.length?'<div class="cSel" id="cSel">'+esc(selTxt())+'</div><div class="cSv">'+(CS.saved&&CS.key===selKey()?'<span class="ok" id="cSaved">✔ 저장했습니다. 아래 단추로 보내 주세요</span>':'<button type="button" class="btn" id="cSave">💾 저장하기</button>')+'<button type="button" class="btn gray sm" id="cClr">고른 날 지우기</button></div>':'');
+  h+='</div><div class="cLg"><span><i style="background:#2f6fb3"></i>쓴 날</span><span><i style="background:#e67e22"></i>고른 날</span><span><i style="background:linear-gradient(#2f6fb3 50%,#fff 50%);border:1px solid #2f6fb3;box-sizing:border-box"></i>오전 반차</span><span><i style="background:linear-gradient(#fff 50%,#e67e22 50%);border:1px solid #e67e22;box-sizing:border-box"></i>오후 반차</span>'+(Object.keys(P).length?'<span><i style="border:2px dashed #e67e22;box-sizing:border-box"></i>보낸 신청</span>':'')+(Object.keys(OB).length?'<span><i style="border:3px solid #d63a2f;box-sizing:border-box"></i>다른 사람 쉼</span>':'')+'</div>'+(CS.sel.length?'<div class="cSel" id="cSel">'+esc(selTxt())+'</div><div class="cSv">'+(CS.saved&&CS.key===selKey()?'<span class="ok" id="cSaved">✔ 저장했습니다. 아래 단추로 보내 주세요</span>':'<button type="button" class="btn" id="cSave">💾 저장하기</button>')+'<button type="button" class="btn gray sm" id="cClr">고른 날 지우기</button></div>':'');
   W.innerHTML=h;W.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>kindTap(b.dataset.ck));W.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>dayTap(b.dataset.cd));
   $('#cPrev').onclick=()=>{CS.m=ymAdd(CS.m,-1);calDraw()};$('#cNext').onclick=()=>{CS.m=ymAdd(CS.m,1);calDraw()};
   if($('#cSave'))$('#cSave').onclick=selSave;if($('#cClr'))$('#cClr').onclick=()=>{CS.sel=[];try{lsD('ap_draft')}catch(e){}selSync()}}
@@ -388,7 +392,10 @@ function selSync(){CS.saved=false;const L=CS.sel;$('#fF').value=L[0]||'';$('#fE'
 function dayTap(d){if(offFor(d))return;const v=$('#fK').value,n=CS.sel.indexOf(d);if(n>=0){CS.sel.splice(n,1);selSync();return}
   const c=dayClash(udMap()[d],v);if(c){alarm('이미 쉬는 날입니다',dot(d)+c);return}
   const L=CS.sel.concat(d).sort(),I=blockedList(L);if(I.length){alarm('관리자 허가가 필요한 날입니다',I.join('\n'));return}
-  CS.sel=L;selSync()}
+  CS.sel=L;selSync();{const N=offMap()[d];if(N&&N.length)nameTip(dot(d).slice(5)+'에는 '+N.join(', ')+' 님도 쉽니다')}}
+/* 0.319 대표님 지시: 이름 알림은 작게, 화면 위쪽(머리띠 바로 아래)에 띄워 저장하기 단추를 가리지 않게. 7초 뒤 사라지고 누르면 꺼짐 */
+let nmT=null;function nameTip(t){let b=$('#nmTip');if(!b){b=document.createElement('div');b.id='nmTip';b.setAttribute('role','status');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);z-index:60;max-width:80vw;background:rgba(40,30,22,.9);color:#fff;font-size:14px;line-height:1.4;padding:5px 12px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;text-align:center';b.onclick=()=>{clearTimeout(nmT);b.remove()};document.body.appendChild(b)}
+  const H=document.querySelector('header'),y=H?Math.max(0,H.getBoundingClientRect().bottom):0;b.style.top=(y+6)+'px';b.textContent=t;clearTimeout(nmT);nmT=setTimeout(()=>{const x=$('#nmTip');if(x)x.remove()},7000)}
 function kindTap(v){const s=$('#fK');if(![...s.options].some(o=>o.value===v))return;const old=s.value;s.value=v;const U=udMap(),L=CS.sel.filter(d=>!offFor(d));
   const bad=L.filter(d=>dayClash(U[d],v));if(bad.length){alarm('이미 쉬는 날이 있습니다',bad.map(d=>dot(d)+dayClash(U[d],v)).join('\n'));s.value=old;return}
   if(L.length){const I=blockedList(L);if(I.length){alarm('관리자 허가가 필요한 날입니다',I.join('\n'));s.value=old;return}}CS.sel=L;selSync()}
@@ -410,6 +417,11 @@ function sendText(txt,app,title){cp(txt,app==='copy'?'복사했습니다. 보낼
   if(app==='kakao'){tryScheme('kakaotalk://');setTimeout(()=>toast('신청서를 복사했습니다. PC 카카오톡 관리자 대화방에 붙여넣어(Ctrl+V) 보내 주세요',8000),400)}
   else{window.open('https://flow.team/main.act','_blank');setTimeout(()=>toast('신청서를 복사했습니다. 플로우 대화방에 붙여넣어(Ctrl+V) 보내 주세요',8000),400)}}
 function go(app){if(!KEY){toast('관리자에게 받은 본인 전용 주소로 열어 주세요',8000);return}const q=req();if(!check(q))return;job('신청서 보내기',60,app);keep(q);sendText(reqText(q),app,'연차유급휴가신청서');lastJob='신청서 보냄 ('+dot(q.f)+')';setTimeout(jobIdle,1500)}
+/* 0.319 대표님 지시: 직원 화면에서 뺀 설명·규칙은 [📘 연차유급휴가 규정집]에서 봄 */
+function ruleBookOpen(){let w=$('#rbW');if(w)w.remove();w=document.createElement('div');w.id='rbW';w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center';const R=ruleR();
+  w.innerHTML='<div style="background:#fff;border-radius:14px;max-width:640px;width:94%;max-height:88vh;display:flex;flex-direction:column"><div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #eee"><b style="font-size:18px">📘 연차유급휴가 규정집</b><button type="button" class="btn gray sm" id="rbX">닫기 ✕</button></div><div style="overflow:auto;padding:4px 16px 16px">'+AL.ruleBook({once:R.once,run:R.run})+'</div></div>';
+  document.body.appendChild(w);w.querySelector('#rbX').onclick=()=>w.remove();w.onclick=e=>{if(e.target===w)w.remove()}}
+$('#bRuleBook').onclick=ruleBookOpen;
 $('#bKakao').onclick=()=>go('kakao');$('#bSms').onclick=()=>go('sms');$('#bFlow').onclick=()=>go('flow');$('#bOther').onclick=()=>go('other');$('#bCopy').onclick=()=>go('copy');
 /* 0.318 대표님 지시: 앱·폰에서는 주변 프린터(와이파이·네트워크 프린터)를 골라 인쇄하게 안내, PC는 바로 프린터를 골라 인쇄. 카톡 같은 앱 안 화면은 인쇄가 안 되므로 인터넷 앱으로 열게 함 (고른 날은 주소 뒤에 붙여 따라감) */
 function prEnv(){if(window.ALApp&&ALApp.print)return 'app';if(/KAKAOTALK/i.test(UA))return 'kakao';if(AND&&/; wv\)/.test(UA))return 'wv';if(IOS&&!/Safari\//.test(UA)&&!/CriOS|FxiOS|EdgiOS/.test(UA))return 'iwv';if(AND)return 'and';if(IOS)return 'ios';return 'pc'}
@@ -430,7 +442,7 @@ function prDo(q,h){job('연차유급휴가신청서 출력',50,'인쇄 창 여�
 function drawMine(){const L=JSON.parse(lsG('ap_list')||'[]');const st={wait:['wait','답을 기다리는 중'],ok:['ok','승인'],no:['no','반려']};
   $('#mine').innerHTML=L.length?L.map(x=>'<div class="mine">'+dot(x.f)+(x.t!==x.f?' ~ '+dot(x.t):'')+' · '+esc(AL.kLabel(x.k))+' '+x.d+'일<span class="tag '+st[x.st][0]+'">'+st[x.st][1]+'</span>'+(x.left!=null?'<br>승인 뒤 남은 연차유급휴가: <b>'+x.left+'일</b>':'')+(x.why?'<br>관리자 말: '+esc(x.why):'')+'</div>').join(''):'<div class="note">아직 보낸 신청서가 없습니다.</div>'}
 (function(){const a=QS.get('ans');if(!a)return;const o=dec(a);if(!o)return;const L=JSON.parse(lsG('ap_list')||'[]');const x=L.find(y=>y.id===o.id);
-  if(o.bt&&String(o.bt)>=String(RS.bt||'')){RS={bt:o.bt,rr:o.rr,b:o.b,dp:o.dp,pg:o.pg,hf:o.hf,ab:o.ab,yt:o.yt,rh:o.rh,sm:o.sm,lg:o.lg,kx:o.kx,ph:o.ph||RS.ph,pr:o.pr!=null?o.pr:RS.pr,ud:o.ud!=null?o.ud:RS.ud};lsS('ap_rule',JSON.stringify(RS))}if(x){x.st=o.ok?'ok':'no';x.left=o.left;x.why=o.why||''}else L.unshift({id:o.id,k:o.k||'연차',f:o.f||'',t:o.t||o.f||'',d:o.d||0,at:'',st:o.ok?'ok':'no',left:o.left,why:o.why||''});lsS('ap_list',JSON.stringify(L));
+  if(o.bt&&String(o.bt)>=String(RS.bt||'')){RS={bt:o.bt,rr:o.rr,b:o.b,bn:o.bn!=null?o.bn:RS.bn,dp:o.dp,pg:o.pg,hf:o.hf,ab:o.ab,yt:o.yt,rh:o.rh,sm:o.sm,lg:o.lg,kx:o.kx,ph:o.ph||RS.ph,pr:o.pr!=null?o.pr:RS.pr,ud:o.ud!=null?o.ud:RS.ud};lsS('ap_rule',JSON.stringify(RS))}if(x){x.st=o.ok?'ok':'no';x.left=o.left;x.why=o.why||''}else L.unshift({id:o.id,k:o.k||'연차',f:o.f||'',t:o.t||o.f||'',d:o.d||0,at:'',st:o.ok?'ok':'no',left:o.left,why:o.why||''});lsS('ap_list',JSON.stringify(L));
   const b=$('#ansBox');b.style.display='block';b.innerHTML='<h2>'+(o.ok?'✔ 신청이 승인되었습니다':'✖ 신청이 반려되었습니다')+'</h2><div>'+esc(o.n||'')+' · '+dot(o.f)+(o.t&&o.t!==o.f?' ~ '+dot(o.t):'')+' '+esc(AL.kLabel(o.k||''))+' '+(o.d||'')+'일</div>'+(o.left!=null?'<div style="margin-top:8px">남은 연차유급휴가 <span class="left">'+o.left+'일</span></div>'+(o.used!=null?'<div class="note">지금까지 사용한 연차유급휴가 '+o.used+'일 · 생긴 연차유급휴가 '+o.got+'일 ('+esc(o.b||'')+')</div>':''):'')+(o.why?'<div class="note">'+(o.ok?'관리자 말: ':'반려 까닭: ')+esc(o.why)+'</div>':'')+(o.ok?'':'<div style="margin-top:8px;font-weight:700;color:#c46a12">다른 날을 골라 아래 신청서로 다시 신청해 주세요.</div>');
   try{history.replaceState(null,'',location.pathname)}catch(e){}})();
 
