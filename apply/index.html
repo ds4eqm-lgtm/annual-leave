@@ -125,6 +125,7 @@ html.bigOn,html.bigOn body{overflow:hidden}
 #cBigV .bgMh{text-align:center;font-size:20px;font-weight:700;margin:2px 0 6px}
 #cBigV .cG .d{height:clamp(46px,calc((100vh - 230px)/6.6),78px);font-size:20px}
 #cBigV .cG .d small{font-size:12px}
+#cBigV.six .bg3{gap:10px 22px}#cBigV.six .bgMh{font-size:17px;margin:0 0 3px}#cBigV.six .cG{gap:3px}#cBigV.six .cG .w{font-size:12px;padding:0}#cBigV.six .cG .d{height:clamp(28px,calc((100vh - 250px)/13.2),54px);font-size:16px;border-radius:7px}#cBigV.six .cG .d small{font-size:10px}#cBigV.six .bgB{padding-top:6px}
 #cBigV .bgE{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
 #cBigV .bgE .ok{color:#1e6e5a;font-weight:700}
 @media (max-width:900px){#cBigV .bg3{grid-template-columns:1fr}#cBigV .cG .d{height:52px}#cBigV .bgT{gap:6px;padding:6px 10px}#cBigV .bgTt{order:0;flex:1}#bgX{order:1}#cBigV .cKB{order:2;width:100%;gap:4px}#cBigV .cKB button{padding:5px 10px;font-size:14px}#cBigV .bgN{order:3;margin-left:0;width:100%;justify-content:space-between}}
@@ -145,7 +146,7 @@ body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--r
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.331</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.332</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -225,7 +226,7 @@ body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--r
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.331',ICON_V='1';
+const VER='0.332',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
@@ -509,7 +510,7 @@ function calDraw(){const W=$('#calW');if(!W)return;const on=KEY&&PW.ok;W.style.d
   if(!CS.init){CS.init=1;draftLoad()}const L=calLim();if(!CS.m)CS.m=(CS.sel[0]||today()).slice(0,7);if(CS.m<L.lo)CS.m=L.lo;if(CS.m>L.hi)CS.m=L.hi;
   const U=udMap(),P=pendMap(),OB=offMap(),td=today(),k=$('#fK').value;
   const y=+CS.m.slice(0,4),mo=+CS.m.slice(5,7);
-  let h='<div class="cKB">'+KIND_L.map(([v])=>'<button type="button" data-ck="'+esc(v)+'"'+(v===k?' class="on'+(v==='반차|오전'?' ka':v==='반차|오후'?' kp':'')+'"':'')+'>'+esc(KSH[v]||v)+'</button>').join('')+'<button type="button" id="cBig" class="big" data-tip="[📅 달력 크게 보기] 석 달을 한 화면에 크게 펼쳐 봅니다.&#10;큰 달력에서도 날을 누르면 그대로 골라지고, 종류 단추·저장하기도 똑같이 쓸 수 있습니다.&#10;◀ ▶로 한 달씩 앞뒤로 옮기고, [닫기 ✕]나 Esc 키로 닫습니다.">📅 달력 크게 보기</button></div><div class="cKH" id="cKH">지금 누르는 날: <b>'+esc(KSH[k]||k)+'</b> · 종류를 바꿔 가며 날마다 섞어 고를 수 있습니다</div>'+
+  let h='<div class="cKB">'+KIND_L.map(([v])=>'<button type="button" data-ck="'+esc(v)+'"'+(v===k?' class="on'+(v==='반차|오전'?' ka':v==='반차|오후'?' kp':'')+'"':'')+'>'+esc(KSH[v]||v)+'</button>').join('')+'<button type="button" id="cBig" class="big" data-tip="[📅 달력 크게 보기] PC에서는 6달, 모바일 폰에서는 석 달을 한 화면에 크게 펼쳐 봅니다.&#10;큰 달력에서도 날을 누르면 그대로 골라지고, 종류 단추·저장하기도 똑같이 쓸 수 있습니다.&#10;◀ ▶로 한 달씩 앞뒤로 옮기고, [닫기 ✕]나 Esc 키로 닫습니다.">📅 달력 크게 보기</button></div><div class="cKH" id="cKH">지금 누르는 날: <b>'+esc(KSH[k]||k)+'</b> · 종류를 바꿔 가며 날마다 섞어 고를 수 있습니다</div>'+
    '<div class="cHd"><button type="button" id="cPrev"'+(CS.m<=L.lo?' disabled':'')+'>◀</button><b>'+y+'년 '+mo+'월</b><button type="button" id="cNext"'+(CS.m>=L.hi?' disabled':'')+'>▶</button></div>'+mGrid(CS.m,U,P,td);
   h+='<div class="cLg"><span><i style="background:#2f6fb3"></i>쓴 날</span><span><i style="background:#e67e22"></i>고른 날</span><span><i style="background:linear-gradient(#2f6fb3 50%,#fff 50%);border:1px solid #2f6fb3;box-sizing:border-box"></i>오전 반차 (위 절반)</span><span><i style="background:linear-gradient(#fff 50%,#a9652b 50%);border:1px solid #a9652b;box-sizing:border-box"></i>오후 반차 (아래 절반)</span><span><i style="border:3px solid #e67e22;box-sizing:border-box"></i>고른 반차</span>'+(Object.keys(U).some(d=>U[d]!=='x'&&AL.pd(d).getDay()===1)?'<span><i style="background:#ffe45c;border:1px solid #d9ad00;box-sizing:border-box"></i>쓴 월요일(1년 '+ruleR().once+'번)</span>':'')+(Object.keys(P).length?'<span><i style="border:2px dashed #e67e22;box-sizing:border-box"></i>보낸 신청</span>':'')+'</div>'+(CS.sel.length?'<div class="cSel" id="cSel">'+esc(selTxt())+'</div><div class="cSv">'+(CS.saved&&CS.key===selKey()?'<span class="ok" id="cSaved">✔ 저장했습니다. 아래 단추로 보내 주세요</span>':'<button type="button" class="btn" id="cSave" data-tip="달력에서 고른 날과 종류를 이 기기에 저장합니다. 누르면 무엇을 저장했는지와 다음에 할 일(출력해서 서명, 또는 관리자에게 보내기)이 나옵니다.">💾 저장하기</button>')+'<button type="button" class="btn gray sm" id="cClr">고른 날 지우기</button></div>':'');
   W.innerHTML=h;W.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>kindTap(b.dataset.ck));W.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>dayTap(b.dataset.cd));
@@ -517,15 +518,18 @@ function calDraw(){const W=$('#calW');if(!W)return;const on=KEY&&PW.ok;W.style.d
   if($('#cSave'))$('#cSave').onclick=selSave;if($('#cClr'))$('#cClr').onclick=()=>{CS.sel=[];try{lsD('ap_draft')}catch(e){}selSync()}
   if($('#cBig'))$('#cBig').onclick=bigOpen;if($('#cBigV'))bigDraw()}
 /* 0.328 대표님 지시: [📅 달력 크게 보기] = 석 달을 한 화면에 크게. 날 누르기·종류·저장은 작은 달력과 똑같이 */
-function bigOpen(){if($('#cBigV'))return;const L=calLim();let m=CS.m||today().slice(0,7);if(ymAdd(m,2)>L.hi)m=ymAdd(L.hi,-2);if(m<L.lo)m=L.lo;CS.bm=m;
+/* 0.332 대표님 지시: PC(넓은 화면)는 6달(3×2), 모바일 폰은 석 달 */
+function bigN(){return innerWidth>900?6:3}
+function bigOpen(){if($('#cBigV'))return;const L=calLim();let m=CS.m||today().slice(0,7);if(ymAdd(m,bigN()-1)>L.hi)m=ymAdd(L.hi,-(bigN()-1));if(m<L.lo)m=L.lo;CS.bm=m;
   const v=document.createElement('div');v.id='cBigV';v.setAttribute('role','dialog');document.body.appendChild(v);document.documentElement.classList.add('bigOn');
   if(!window.__bgEsc){window.__bgEsc=1;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#cBigV')&&!$('#alarm'))bigClose()})}bigDraw();try{$('#bgX').focus()}catch(e){}}
+if(!window.__bgRs){window.__bgRs=1;addEventListener('resize',()=>{if($('#cBigV'))bigDraw()})}
 function bigClose(){const v=$('#cBigV');if(v)v.remove();document.documentElement.classList.remove('bigOn');if(CS.bm)CS.m=CS.bm;try{calDraw()}catch(e){}}
-function bigDraw(){const v=$('#cBigV');if(!v)return;const L=calLim(),U=udMap(),P=pendMap(),td=today(),k=$('#fK').value;let m=CS.bm;
+function bigDraw(){const v=$('#cBigV');if(!v)return;const L=calLim(),U=udMap(),P=pendMap(),td=today(),k=$('#fK').value,NB=bigN();if(ymAdd(CS.bm,NB-1)>L.hi)CS.bm=ymAdd(L.hi,-(NB-1));if(CS.bm<L.lo)CS.bm=L.lo;let m=CS.bm;v.classList.toggle('six',NB===6);
   const ym=x=>+x.slice(0,4)+'년 '+(+x.slice(5,7))+'월',sc=v.querySelector('.bgB')?v.querySelector('.bgB').scrollTop:0;
   let h='<div class="bgT"><b class="bgTt">📅 달력 크게 보기</b><div class="cKB">'+KIND_L.map(([x])=>'<button type="button" data-ck="'+esc(x)+'"'+(x===k?' class="on'+(x==='반차|오전'?' ka':x==='반차|오후'?' kp':'')+'"':'')+'>'+esc(KSH[x]||x)+'</button>').join('')+'</div>'+
-   '<div class="bgN"><button type="button" id="bgP"'+(m<=L.lo?' disabled':'')+' data-tip="한 달 앞으로 (지난달)">◀</button><b>'+ym(m)+' ~ '+ym(ymAdd(m,2))+'</b><button type="button" id="bgF"'+(ymAdd(m,2)>=L.hi?' disabled':'')+' data-tip="한 달 뒤로 (다음 달)">▶</button></div><button type="button" class="btn gray" id="bgX">닫기 ✕</button></div><div class="bgB"><div class="bg3">';
-  for(let n=0;n<3;n++){const x=ymAdd(m,n);h+='<div class="bgM"><div class="bgMh">'+ym(x)+'</div>'+mGrid(x,U,P,td)+'</div>'}
+   '<div class="bgN"><button type="button" id="bgP"'+(m<=L.lo?' disabled':'')+' data-tip="한 달 앞으로 (지난달)">◀</button><b>'+ym(m)+' ~ '+ym(ymAdd(m,NB-1))+'</b><button type="button" id="bgF"'+(ymAdd(m,NB-1)>=L.hi?' disabled':'')+' data-tip="한 달 뒤로 (다음 달)">▶</button></div><button type="button" class="btn gray" id="bgX">닫기 ✕</button></div><div class="bgB"><div class="bg3">';
+  for(let n=0;n<NB;n++){const x=ymAdd(m,n);h+='<div class="bgM"><div class="bgMh">'+ym(x)+'</div>'+mGrid(x,U,P,td)+'</div>'}
   const lg=$('#calW .cLg');h+='</div>'+(lg?lg.outerHTML:'')+(CS.sel.length?'<div class="cSel">'+esc(selTxt())+'</div>':'')+'<div class="bgE">'+(CS.sel.length?(CS.saved&&CS.key===selKey()?'<span class="ok">✔ 저장했습니다</span>':'<button type="button" class="btn" id="bgS">💾 저장하기</button>')+'<button type="button" class="btn gray sm" id="bgC">고른 날 지우기</button>':'')+'<button type="button" class="btn gray" id="bgX2" style="margin-left:auto">닫기 ✕</button></div></div>';
   v.innerHTML=h;v.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>kindTap(b.dataset.ck));v.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>dayTap(b.dataset.cd));
   $('#bgP').onclick=()=>{CS.bm=ymAdd(CS.bm,-1);bigDraw()};$('#bgF').onclick=()=>{CS.bm=ymAdd(CS.bm,1);bigDraw()};$('#bgX').onclick=bigClose;$('#bgX2').onclick=bigClose;
