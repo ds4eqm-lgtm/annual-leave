@@ -76,7 +76,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt=""><span id="ver">Ver 1.1</span><h1>세무기장함</h1><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header>
+<header><img src="icon-192.png" alt=""><span id="ver">Ver 1.2</span><h1>세무기장함</h1><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header>
 <main class="wrap" id="app"><div class="empty">여는 중…</div></main>
 <nav id="dock" hidden>
   <button type="button" id="dPhoto" title="사진을 찍거나 골라 지금 폴더에 올립니다"><b>📷</b>＋사진</button>
@@ -98,7 +98,10 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
    - 깃허브에는 이 화면(프로그램)만 있고 자료는 없다. 자료는 잠긴 채로만 오가며 열쇠는 각 기기 안에만 있다.
    - 폰에서 고친 것은 PC 화면이 켜져 있을 때 폴더에 그대로 반영한다 (지운 것은 폴더 안 _세무기장함_휴지통 으로 옮김, 바로 지우지 않음).
    - 함께 쓰기: 주소(한 번만 쓰임, 3일 안) + 숫자 6자리. 들어올 때 그 폰 지문을 등록하고, 열 때마다(5분 넘게 떠나 있었으면) 지문을 묻는다. 업데이트로 다시 열 때는 묻지 않는다. */
-const VER='1.1';
+const VER='1.2';
+/* 1.2 대표님 지시: 세무기장함은 연차유급휴가와 무관한 따로 프로그램 → 모바일 폰 앱판(APK)·PC판을 따로 내려받게 함.
+   앱 안(ALApp)에서는 지문을 안드로이드 지문 창(BiometricPrompt)으로, 내려받기·보내기를 앱 기능으로 */
+const APP=/ALApp\//.test(navigator.userAgent)&&!!window.ALApp;
 const FB={projectId:'serogochim-inventory',apiKey:'AIzaSyCNpACKBrRc4e0aZcy4yindQPIHSMcOp50'};
 const COLS=['semuSync','annualLeaveSync'];
 const CH=900000,TRASH='_세무기장함_휴지통',LOCKMS=5*60*1000,MAXUP=100*1048576,FREE=1073741824;
@@ -106,7 +109,7 @@ const JUNK=/^(thumbs\.db|desktop\.ini|\.ds_store)$|^~\$|\.(lnk|tmp)$/i;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MOB=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
-const INAPP=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(navigator.userAgent);
+const INAPP=!APP&&/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(navigator.userAgent);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const p2=n=>String(n).padStart(2,'0');
 function dt(t){if(!t)return '';const d=new Date(t);return d.getFullYear()+'.'+p2(d.getMonth()+1)+'.'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())}
@@ -217,9 +220,10 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeS()});
 function ask(title,body,ok,danger){return new Promise(res=>{openS('<h3>'+title+'</h3><div class="note" style="white-space:pre-line;font-size:15px">'+body+'</div><div class="acts"><button type="button" class="btn gray" id="akN">아니요</button><button type="button" class="btn '+(danger?'red':'')+'" id="akY">'+ok+'</button></div>',()=>{$('#akN').onclick=()=>{closeS();res(false)};$('#akY').onclick=()=>{closeS();res(true)};$('#sX').onclick=()=>{closeS();res(false)}})})}
 
 /* ---------- 지문 (WebAuthn, 이 폰 안에서만 확인) ---------- */
-const BIO={ok:()=>!!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext),
-  async reg(n){const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'세무기장함'},user:{id:rnd(16),name:'semu-'+n,displayName:'세무기장함 '+n},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});return b64u(new Uint8Array(c.rawId))},
-  async ask(id){const c=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:b64ud(id),transports:['internal','hybrid']}],userVerification:'required',timeout:60000}});return !!c}};
+function appBio(){return new Promise((res,rej)=>{window.alBioDone=(ok,msg)=>{window.alBioDone=null;if(ok)res(true);else{const e=new Error(msg==='cancel'?'지문 확인을 취소했습니다':msg||'지문 확인 실패');e.name=msg==='cancel'?'NotAllowedError':'AppBioError';rej(e)}};try{ALApp.bioAsk('세무기장함','지문으로 열기')}catch(x){rej(x)}})}
+const BIO={ok:()=>APP?(()=>{try{return ALApp.bioCan()===0}catch(e){return false}})():!!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext),
+  async reg(n){if(APP){await appBio();return 'app-bio'}const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'세무기장함'},user:{id:rnd(16),name:'semu-'+n,displayName:'세무기장함 '+n},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});return b64u(new Uint8Array(c.rawId))},
+  async ask(id){if(APP)return await appBio();const c=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:b64ud(id),transports:['internal','hybrid']}],userVerification:'required',timeout:60000}});return !!c}};
 function bioErr(e){const n=e&&e.name;return n==='NotAllowedError'?'지문 확인을 취소했거나 시간이 지났습니다':n==='InvalidStateError'?'이 폰에 이미 등록된 지문 열쇠가 있습니다':n==='NotSupportedError'||n==='SecurityError'?'이 화면에서는 지문을 쓸 수 없습니다. 크롬이나 삼성 인터넷, 사파리로 열어 주세요':(e&&e.message)||'지문을 확인하지 못했습니다'}
 function extUrl(){const u=location.href;if(/KAKAOTALK/i.test(navigator.userAgent))return 'kakaotalk://web/openExternal?url='+encodeURIComponent(u);if(/Android/i.test(navigator.userAgent))return 'intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return u}
 function inappNote(){return INAPP?'<div class="card" style="border-color:#f0d58c;background:#fff8e1"><b>카카오톡 같은 앱 안 화면입니다.</b><div class="note">이 안에서는 지문을 쓸 수 없을 수 있습니다. 아래 단추로 크롬·삼성 인터넷·사파리에서 열어 주세요.</div><button type="button" class="btn blue" id="bExt" style="width:100%;margin-top:8px">🌐 인터넷 앱으로 열기</button></div>':''}
@@ -260,7 +264,7 @@ async function wipe(msg){clearInterval(POLL);try{await IDB.del('key_'+C.V);await
 document.addEventListener('visibilitychange',()=>{if(!C||C.role==='pc')return;if(document.visibilityState==='hidden'){HIDAT=Date.now();return}
   if(UNLOCKED&&HIDAT&&Date.now()-HIDAT>LOCKMS){try{sessionStorage.removeItem(SS)}catch(e){}$$('.viewer').forEach(v=>v.remove());lockScreen();return}
   if(UNLOCKED){ulMark();tick()}});
-$('#bUpd').onclick=async()=>{let v='';try{v=(await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).ver}catch(e){}
+$('#bUpd').onclick=async()=>{if(APP){try{ALApp.updateNow()}catch(e){}}let v='';try{v=(await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).ver}catch(e){}
   if(UNLOCKED&&C&&C.role!=='pc')ulMark();if(v&&v!==VER){toast('새 판 '+v+'을(를) 받습니다');location.replace(location.pathname+'?v='+encodeURIComponent(v))}else{toast('지금이 새 판입니다 (Ver '+VER+')');if(UNLOCKED)tick()}};
 setInterval(async()=>{try{const v=(await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).ver;if(v&&v!==VER&&!$('#sheet').classList.contains('on')&&!$('.viewer')){if(UNLOCKED&&C&&C.role!=='pc')ulMark();location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}},10*60e3);
 
@@ -302,8 +306,10 @@ function fileSheet(id){const e=M.files[id];if(!e){toast('없는 파일입니다'
    $('#fMemo').onclick=()=>memoSheet(id);$('#fRen').onclick=()=>renSheet(id);$('#fMv').onclick=()=>mvSheet(id);$('#fDel').onclick=()=>trashFile(id)})}
 async function getBytes(id,msgEl){const e=M.files[id];const el=msgEl||$('#fMsg');if(el)el.textContent='받는 중…';const u=await blobGet(e,(i,n)=>{if(el)el.textContent='받는 중… '+Math.round(i/n*100)+'%'});if(el)el.textContent='';return u}
 function mime(p){const x=ext(p);return x==='pdf'?'application/pdf':x==='png'?'image/png':/^jpe?g$/.test(x)?'image/jpeg':x==='gif'?'image/gif':x==='webp'?'image/webp':x==='txt'?'text/plain':x==='csv'?'text/csv':'application/octet-stream'}
-async function downFile(id){const e=M.files[id];try{const u=await getBytes(id);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:mime(e.p)}));a.download=base(e.p);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}catch(x){toast(x.message)}}
-async function shareFile(id){const e=M.files[id];try{const u=await getBytes(id);const f=new File([u],base(e.p),{type:mime(e.p)});
+function u8b64(u){let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+function appSave(u,e,share){const r=ALApp.saveShare(base(e.p),mime(e.p),u8b64(u),!!share);toast(r?(share?'보내기 창을 엽니다 · ':'')+'모바일 폰 '+r+'에 저장했습니다':'저장하지 못했습니다',8000)}
+async function downFile(id){const e=M.files[id];try{const u=await getBytes(id);if(APP&&ALApp.saveShare){appSave(u,e,false);return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:mime(e.p)}));a.download=base(e.p);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}catch(x){toast(x.message)}}
+async function shareFile(id){const e=M.files[id];try{const u=await getBytes(id);if(APP&&ALApp.saveShare){appSave(u,e,true);return}const f=new File([u],base(e.p),{type:mime(e.p)});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:base(e.p)})}catch(x){if(x.name!=='AbortError')toast('보내기 창을 열지 못했습니다. [내려받기]로 받아 주세요')}}else downFile(id)}catch(x){toast(x.message)}}
 async function viewFile(id){const e=M.files[id];let u;try{u=await getBytes(id)}catch(x){toast(x.message);return}
   const v=document.createElement('div');v.className='viewer';v.innerHTML='<div class="vt"><b>'+esc(base(e.p))+'</b><button type="button" class="btn gray sm" id="vS">공유</button><button type="button" class="btn gray sm" id="vX">닫기 ✕</button></div><div class="vb" id="vB"></div>';document.body.appendChild(v);
