@@ -24,36 +24,21 @@ function u16(t){const u=new Uint8Array(t.length*2);for(let i=0;i<t.length;i++){c
 function q(x){return "'"+String(x).replace(/'/g,"''")+"'"}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
-/* 윈도우: 고른 곳에 아이콘 바로가기를 만드는 PowerShell (작은 .bat 에 담아 한 번 열면 됨, 스스로 지워짐) */
-function winPs(o,c){const pref=/Edg\//.test(UA)?'edge':/Whale\//.test(UA)?'whale':'chrome';
-  return [
-"$ErrorActionPreference='SilentlyContinue'",
-"$url="+q(o.url),"$name="+q(o.name),"$pref="+q(pref),
-"$h=Join-Path $env:LOCALAPPDATA "+q(o.key+'_icon')+"; New-Item -ItemType Directory -Force $h | Out-Null",
-"Get-ChildItem $h -Filter '*.ico' | Remove-Item -Force",
-"$ico=Join-Path $h ('icon_'+(Get-Date -Format 'yyMMddHHmmss')+'.ico')",
-"try{[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12}catch{}",
-"Invoke-WebRequest -UseBasicParsing "+q(o.ico)+" -OutFile $ico",
-"$pf=$env:ProgramFiles;$px=${env:ProgramFiles(x86)};$la=$env:LOCALAPPDATA",
-"$c=@{chrome=@(\"$pf\\Google\\Chrome\",\"$px\\Google\\Chrome\",\"$la\\Google\\Chrome\");edge=@(\"$px\\Microsoft\\Edge\",\"$pf\\Microsoft\\Edge\");whale=@(\"$pf\\Naver\\Naver Whale\",\"$px\\Naver\\Naver Whale\",\"$la\\Naver\\Naver Whale\")};$n=@{chrome='chrome.exe';edge='msedge.exe';whale='whale.exe'}",
-"$exe=$null;foreach($k in @($pref,'chrome','edge','whale')){foreach($e in $c[$k]){$f=\"$e\\Application\\\"+$n[$k];if(!$exe -and (Test-Path $f)){$exe=$f}}}",
-"$ws=New-Object -ComObject WScript.Shell",
-"function Mk($p){$s=$ws.CreateShortcut($p);if($exe){$s.TargetPath=$exe;$s.Arguments='--app='+$url;$s.WorkingDirectory=Split-Path $exe}else{$s.TargetPath=$url};if(Test-Path $ico){$s.IconLocation=$ico+',0'};$s.Description=$name;$s.Save()}",
-"function Fp($w){Join-Path ([Environment]::GetFolderPath($w)) ($name+'.lnk')}",
-"$desk=Fp 'Desktop';$start=Fp 'Programs';$boot=Fp 'Startup'",
-"Remove-Item ($desk -replace 'lnk$','url'),($desk -replace 'lnk$','html') -Force",
-"$done=@();$tip=@()",
-c.desk?"Mk $desk;$done+='바탕화면'":"",
-(c.startpin||c.bar)?"Mk $start;$done+='시작 메뉴'":"",
-c.boot?"Mk $boot;$done+='켤 때 같이 시작'":"Remove-Item $boot -Force",
-"function Pin($re){try{$v=@((New-Object -ComObject Shell.Application).Namespace((Split-Path $start)).ParseName((Split-Path $start -Leaf)).Verbs()|?{($_.Name -replace '&','') -match $re});if($v.Count){$v[0].DoIt();return 1}}catch{};0}",
-c.startpin?"if(Pin '시작 화면에 고정|Pin to Start'){$done+='시작 화면 고정'}else{$tip+='시작 화면 고정: 시작 → 모든 앱 → 이 프로그램 오른쪽 단추 → [시작 화면에 고정]'}":"",
-c.bar?"if(Pin '작업 표시줄에 고정|Pin to taskbar'){$done+='작업 표시줄 고정'}else{$tip+='작업 표시줄 고정: 윈도우가 막습니다. 바탕화면 아이콘 오른쪽 단추 → [작업 표시줄에 고정] (윈도우 11은 [추가 옵션 표시] 안)'}":"",
-"ie4uinit.exe -show",
-"$m='만들었습니다: '+($done -join ', ');if($tip.Count){$m+=\"`n`n한 번만 직접 해 주세요:`n\"+($tip -join \"`n\")}",
-"$ws.Popup($m,0,$name,64)|Out-Null"
-  ].filter(Boolean).join('\r\n')}
-function winBat(o,c){return '@echo off\r\npowershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand '+u16(winPs(o,c))+'\r\n(goto) 2>nul & del "%~f0"\r\n'}
+/* 2026-12-15 대표님 PC에서 안랩(AhnLab Safe Transaction)이 PowerShell 설치 파일(.bat → powershell -EncodedCommand)을 'Fileless 기법'으로 막음.
+   → 윈도우는 설치 파일·PowerShell을 쓰지 않음. 브라우저(크롬·엣지·웨일) 자체 앱 설치 창을 띄워 [설치]만 누르게 하고(바탕화면·시작 메뉴 아이콘, 주소창 없는 앱 창),
+     설치 창이 안 뜨면(이미 설치됨 등) 브라우저 메뉴의 [바로가기 만들기] 자리를 알려 줌. 켤 때 시작·시작 화면·작업 표시줄 고정은 윈도우가 웹에 맡기지 않아 한 번 하는 곳을 알려 줌 */
+function bName(){return /Edg\//.test(UA)?'edge':/Whale\//.test(UA)?'whale':'chrome'}
+function appsPage(){const b=bName();return b==='edge'?'edge://apps':b==='whale'?'whale://apps':'chrome://apps'}
+function menuSteps(){const b=bName();return b==='edge'?'엣지 오른쪽 위 [⋯] → [앱] → [이 사이트를 앱으로 설치] → [설치]':b==='whale'?'웨일 주소창 오른쪽 [설치] 아이콘을 누르거나, 오른쪽 위 [⋯] → [도구 더보기] → [바로가기 만들기]':'크롬 오른쪽 위 [⋮] → [전송, 저장, 공유] → [바로가기 만들기…] → [창으로 열기] 체크 → [만들기] (예전 크롬은 [도구 더보기] 안에 있음)'}
+function tipList(c){const L=[],ap=appsPage();if(c.desk)L.push('바탕화면에 아이콘이 안 보이면: 주소창에 '+ap+' → 이 앱 오른쪽 단추 → [바로가기 만들기] → [바탕화면] 체크');if(c.boot)L.push('켤 때 같이 시작: 주소창에 '+ap+' → 이 앱 오른쪽 단추 → [로그인할 때 앱 시작]');if(c.startpin)L.push('시작 화면 고정: 시작 메뉴에서 이 앱 오른쪽 단추 → [시작 화면에 고정]');if(c.bar)L.push('작업 표시줄 고정: 앱을 연 뒤 작업 표시줄 아이콘 오른쪽 단추 → [작업 표시줄에 고정]');return L}
+function done(o,msg,c){const L=tipList(c),old=document.getElementById('scpBox');if(old)old.remove();const box=document.createElement('div');box.id='scpBox';
+  box.innerHTML='<div class="w"><div class="t">📌 '+esc(o.name)+'</div><div class="n" style="font-size:16px;line-height:1.6">'+msg+'</div>'+(L.length?'<div class="n" style="margin-top:8px;line-height:1.6"><b>윈도우가 웹에 맡기지 않는 것은 한 번만 직접 해 주세요</b><br>'+L.map(x=>'· '+esc(x)).join('<br>')+'</div>':'')+
+    '<div class="n">설치 파일·PowerShell을 쓰지 않아 백신이나 은행 보안 프로그램(안랩 등)이 막지 않습니다.</div><div class="r"><button class="go" id="scpOk">확인</button></div></div>';
+  document.body.appendChild(box);document.getElementById('scpOk').onclick=()=>box.remove();box.addEventListener('click',e=>{if(e.target===box)box.remove()})}
+function winMake(o,c){let app=false;try{app=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches}catch(e){}
+  if(app){done(o,'이미 앱으로 설치되어 지금 앱 창으로 쓰고 있습니다.',c);return}
+  if(o.prompt&&o.prompt()){done(o,'브라우저 설치 창이 떴습니다. 그 창의 <b>[설치]</b>만 누르면 바탕화면과 시작 메뉴에 아이콘이 생기고, 주소창 없는 앱 창으로 열립니다.',c);return}
+  done(o,'이 화면은 이미 앱으로 설치되어 있거나 브라우저가 설치 창을 띄우지 않습니다. 한 번만 이렇게 해 주세요:<br><b>'+esc(menuSteps())+'</b>',c)}
 function save(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'application/octet-stream'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{try{URL.revokeObjectURL(a.href);a.remove()}catch(e){}},3000)}
 
 function css(){if(document.getElementById('scpCss'))return;const s=document.createElement('style');s.id='scpCss';s.textContent=
@@ -71,10 +56,10 @@ function css(){if(document.getElementById('scpCss'))return;const s=document.crea
 /* 기기마다 고를 수 있는 것 (못 하는 것은 흐리게 두고 까닭을 적는다) */
 function items(){
   if(WIN)return[
-    ['boot','컴퓨터 켤 때 같이 시작','윈도우를 켜면 저절로 열립니다',false,true],
-    ['startpin','시작 화면 고정','시작 메뉴에 넣고 시작 화면에 고정해 봅니다',true,true],
-    ['bar','작업 표시줄 고정','윈도우가 막으면 한 번 누르는 곳을 알려 드립니다',true,true],
-    ['desk','바탕화면 바로가기','바탕화면에 이 프로그램 아이콘을 만듭니다',true,true]];
+    ['boot','컴퓨터 켤 때 같이 시작','윈도우가 웹에 맡기지 않아 설치한 뒤 한 번만 직접 하는 곳을 알려 드립니다',false,true],
+    ['startpin','시작 화면 고정','설치한 뒤 시작 메뉴에서 한 번 누르는 곳을 알려 드립니다',false,true],
+    ['bar','작업 표시줄 고정','만든 뒤 한 번 누르는 곳을 알려 드립니다',false,true],
+    ['desk','바탕화면 바로가기','브라우저 설치 창에서 [설치]만 누르면 됩니다 (설치 파일 없음)',true,true]];
   if(AND)return[
     ['boot','모바일 폰 켤 때 같이 시작','웹 화면은 안드로이드가 저절로 켜지 못하게 막습니다',false,false],
     ['startpin','앱 목록에 넣기','설치하면 앱 목록에 함께 들어갑니다',true,true],
@@ -102,7 +87,7 @@ const SCP={o:null,
     box.innerHTML='<div class="w"><div class="t">📌 '+esc(o.name)+(made?'<br>바로가기를 새 아이콘으로 바꾸시겠습니까?':'<br>바탕화면 바로가기를 설치하시겠습니까?')+'</div>'+
       '<div class="n">원하는 것을 체크하고 [설치]를 눌러 주세요.</div>'+
       items().map(([k,t,s,on,can])=>'<label class="'+(can?'':'off')+'"><input type="checkbox" data-k="'+k+'"'+(can?((k in saved?saved[k]:on)?' checked':''):' disabled')+'><span>'+esc(t)+'<small>'+esc(s)+'</small></span></label>').join('')+
-      (WIN?'<div class="n">[설치]를 누르면 작은 설치 파일을 받습니다. 받은 파일을 한 번 열면 고른 곳에 아이콘이 생기고, 파일은 스스로 지워집니다.</div>':'')+
+      (WIN?'<div class="n">[설치]를 누르면 브라우저(크롬·엣지·웨일) 앱 설치 창이 뜹니다. 그 창의 [설치]만 누르면 바탕화면과 시작 메뉴에 아이콘이 생깁니다. 설치 파일이나 PowerShell을 쓰지 않아 백신·은행 보안 프로그램이 막지 않습니다.</div>':'')+
       '<div class="r"><button class="go" id="scpGo">'+(made?'새 아이콘으로 설치':'설치')+'</button><button id="scpNo">취소</button></div></div>';
     document.body.appendChild(box);
     box.addEventListener('click',e=>{if(e.target===box)box.remove()});
@@ -113,9 +98,7 @@ const SCP={o:null,
     if(!c.desk&&!c.startpin&&!c.bar&&!c.boot){t('고른 것이 없어 아무것도 만들지 않았습니다',5000);return}
     lsS(o.key+'_sc_made','1');if(o.iconV)lsS(o.key+'_icon_v',o.iconV);
     if(WIN&&o.winMake){o.winMake(c);return}
-    if(WIN){t('설치 파일을 만드는 중… 100%가 되면 받은 파일을 한 번 열어 주세요',6000);
-      save((o.file||o.key)+'_shortcut.bat',winBat(o,c));
-      setTimeout(()=>t('✔ 100% 준비됨. 받은 '+(o.file||o.key)+'_shortcut 파일을 한 번 열면 고른 곳에 아이콘이 생깁니다',12000),900);return}
+    if(WIN){winMake(o,c);return}
     if(c.desk||c.startpin){if(o.prompt&&o.prompt())return;if(o.phone){o.phone();return}}
     t('이 기기에서는 고른 것을 웹이 대신 할 수 없습니다. 안내대로 한 번만 직접 해 주세요',8000)}};
 window.SCP=SCP;

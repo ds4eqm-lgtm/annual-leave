@@ -89,6 +89,8 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 .cG .d.ua{background:linear-gradient(#2f6fb3 50%,#fff 50%);border:2px solid #2f6fb3;font-weight:700}
 .cG .d.up{background:linear-gradient(#fff 50%,#e67e22 50%);border:2px solid #2f6fb3;font-weight:700}
 .cG .d.ux{background:#8e5bb5;border-color:#8e5bb5;color:#fff}
+/* 0.321 대표님 지시: 1년 한 번 쓰는 월요일(쓴 월요일)은 노란 칸. 반차면 그 절반만 노랑. 출력 양식도 월요일은 노란 칸 */
+.cG .d.u.mo{background:#ffe45c;border-color:#d9ad00;color:#111}.cG .d.ua.mo{background:linear-gradient(#ffe45c 50%,#fff 50%);border-color:#d9ad00}.cG .d.up.mo{background:linear-gradient(#fff 50%,#ffe45c 50%);border-color:#d9ad00}
 .cG .d.s{background:#e67e22;border-color:#e67e22;color:#fff;font-weight:700}
 .cG .d.sa{background:linear-gradient(#2f6fb3 50%,#fff 50%);border:2px solid #e67e22;font-weight:700}
 .cG .d.sp{background:linear-gradient(#fff 50%,#e67e22 50%);border:2px solid #e67e22;font-weight:700}
@@ -96,7 +98,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 .cG .d.ua.sp,.cG .d.up.sa{background:linear-gradient(#2f6fb3 50%,#e67e22 50%)}
 .cSv{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.cSv .btn{margin:0}.cSv .ok{color:#1e6e5a;font-weight:700}
 .cG .d.pd{outline:2px dashed #e67e22;outline-offset:-5px}
-/* 0.319 같은 부서·짝 사람이 쉬는 날: 빨간 네모 */.cG .d.ob{box-shadow:inset 0 0 0 3px #d63a2f}.cG .d.ob.t{box-shadow:inset 0 0 0 3px #d63a2f,0 0 0 2px var(--ink)}
+/* 0.321 대표님 지시: 달력에는 내 날만 (다른 사람 빨간 네모 없앰). 짝이 이미 고른 날을 누르면 잠깐 깜빡임 */.cG .d.blk{animation:cBlk .3s ease-in-out 5}@keyframes cBlk{50%{background:#d63a2f;border-color:#d63a2f;color:#fff}}
 .cG .d.t{box-shadow:inset 0 0 0 2px var(--ink)}
 .cLg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin-top:8px}
 .cLg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
@@ -111,7 +113,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.320</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.321</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -187,11 +189,11 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 </div>
 <div id="toast"><span id="toastT"></span><button id="toastX">닫기</button></div>
 <div id="tip"><div class="b" id="tipB"></div><div class="f"><button id="tipCopy">복사</button><button id="tipNo">오늘 더 이상 보지 않기</button><button id="tipX">닫기</button></div></div>
-<script src="calc.js?v=319"></script>
-<script src="scpick.js?v=253"></script>
+<script src="calc.js?v=321"></script>
+<script src="scpick.js?v=321"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.320',ICON_V='1';
+const VER='0.321',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
@@ -254,9 +256,14 @@ function abC(){const c={};String(RS.ab||'').split(',').forEach(x=>{const m=x.spl
 /* 0.315 달력 고른 날 상태 (규칙 검사·일수 셈보다 먼저 있어야 함) */
 const CS={m:'',sel:[],saved:false,key:'',init:0};
 /* 0.315 대표님 지시: 월요일은 1년에 once번 본인이 쉼(2번째부터 관리자 허가). 연휴 뒤 첫 영업일은 관리자 허가. 단 그날이 월요일이고 그해 월요일이 남았으면 쉼(그 월요일을 씀). 보낸 신청(답 기다림)의 월요일도 셈 */
-function blockedList(L){const R=ruleR(),B=busyD(),I=[],C=abC(),U=udMap();{const S=new Set(L);Object.keys(pendMap()).forEach(d=>{if(!S.has(d)&&!U[d]&&AL.pd(d).getDay()===1){const y=d.slice(0,4);C[y]=(C[y]||0)+1}})}
+/* 0.321 대표님 지시: "2026년 12월 07일에 이미 썼습니다"처럼 그해 쓴(또는 신청한·고른) 월요일 날짜를 알려 줌 */
+function ymdK(d){const x=AL.pd(d);return x.getFullYear()+'년 '+String(x.getMonth()+1).padStart(2,'0')+'월 '+String(x.getDate()).padStart(2,'0')+'일'}
+function monTxt(T){const u=T.filter(x=>x.w==='u'),p=T.filter(x=>x.w==='p'),s=T.filter(x=>x.w==='s'),o=[];if(u.length)o.push(u.map(x=>ymdK(x.d)).join(', ')+'에 이미 썼습니다');if(p.length)o.push(p.map(x=>ymdK(x.d)).join(', ')+'로 이미 신청했습니다 (답 기다림)');if(s.length)o.push(s.map(x=>ymdK(x.d)).join(', ')+'을(를) 이미 골랐습니다');return o.join(', ')}
+function blockedList(L){const R=ruleR(),B=busyD(),I=[],C=abC(),U=udMap(),T={},tp=(y,d,w)=>{(T[y]=T[y]||[]).push({d,w})};
+  Object.keys(U).sort().forEach(d=>{if(U[d]!=='x'&&AL.pd(d).getDay()===1)tp(d.slice(0,4),d,'u')});
+  {const S=new Set(L);Object.keys(pendMap()).sort().forEach(d=>{if(!S.has(d)&&!U[d]&&AL.pd(d).getDay()===1){const y=d.slice(0,4);C[y]=(C[y]||0)+1;tp(y,d,'p')}})}
   (L||[]).forEach(d=>{const a=AL.afterBreak(d,R),y=d.slice(0,4),mon=AL.pd(d).getDay()===1;
-    if(mon){if((C[y]||0)<R.once)C[y]=(C[y]||0)+1;else I.push(dot(d)+'은(는) 월요일입니다. 월요일은 1년에 '+R.once+'번만 쉴 수 있는데 '+y+'년에 이미 썼습니다'+(a?' (연휴 뒤 첫 영업일이기도 합니다)':''))}
+    if(mon){if((C[y]||0)<R.once){C[y]=(C[y]||0)+1;tp(y,d,'s')}else I.push(dot(d)+'은(는) 월요일입니다. 월요일은 1년에 '+R.once+'번만 쉴 수 있는데 '+(T[y]&&T[y].length?monTxt(T[y]):y+'년에 이미 썼습니다')+(a?' (연휴 뒤 첫 영업일이기도 합니다)':''))}
     else if(a)I.push(dot(d)+'은(는) 휴일('+dot(a.from)+(a.to!==a.from?' ~ '+dot(a.to):'')+') 뒤 첫 영업일(대체공휴일 포함)이라 관리자 승인이 필요합니다');
     if(B.includes(d)){const N=(offMap()[d]||[]).join(', ');I.push(dot(d)+(RS.pg?'은(는) 짝'+(N?' '+N+' 님':'')+'이 이미 쉬는 날입니다':'은(는) 같은 부서('+(RS.dp||'')+')에서 '+(N?N+' 님이':'이미 한 분이')+' 쉽니다'))}});return I}
 function blocked(f,t){return blockedList(AL.workList(f,t||f,ruleR()))}
@@ -298,34 +305,77 @@ if(KEY&&/오늘\s*까세/.test(KEY.c||'')){const t=$('#apCeo');if(t)t.textConten
 const PW={ok:false,loc:null};
 async function pwHash(pw,s){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(s),iterations:120000},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function pwLoc(){try{const o=JSON.parse(lsG('ap_pw')||'null');return o&&o.k===(KEY&&KEY.k)?o:null}catch(e){return null}}
-function pwMode(){const L=pwLoc();if(RS.pr&&!(L&&L.n===RS.pr))return 'new';if(RS.ph&&RS.ph.h)return 'ask';if(L)return 'ask';return 'new'}
-function pwTarget(){return RS.ph&&RS.ph.h&&!(RS.pr)?RS.ph:pwLoc()}
+/* 0.321 대표님 지시: 한 번 정한 비밀번호를 PC·폰 모두 같이 씀 ([로그인하기]), 정한 뒤 [바꾸기], [비밀번호 찾기·다시 정하기]는 두 화면 모두.
+   비밀번호 지문(PBKDF2)만 이 주소 열쇠로 잠가 저장소(annualLeaveSync)의 내 칸(apw_…)에 두고 다른 기기는 그것과 맞춰 봄. 가장 나중에 정한 것을 따름.
+   이미 정한 비밀번호가 있으면 [정하기]로 덮어쓰지 못하고(지금 비밀번호를 아는 [바꾸기]나 관리자 [🔑 비밀번호 새로]만), 관리자가 새로 정하게 하면(pr) 그 뒤에 정한 것만 씀 */
+const PWB={got:false,box:null};
+/* 내 칸 이름·열쇠는 신청서 코드(관리자가 직원마다 무작위 8자로 만듦)로 정함 → 짧은 주소·긴 주소 어느 것으로 열어도 같은 칸 */
+function pwTok(){return KEY&&KEY.k?'c.'+KEY.k:''}
+async function pwBoxKey(t){const te=new TextEncoder(),hx=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join('');return {id:'apw_'+hx(new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode('alpwid1|'+t))).slice(0,12)),key:await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',te.encode('alpw1|'+t)),'AES-GCM',false,['encrypt','decrypt'])}}
+function pwBoxUrl(id){const C=window.AL_SYNC_CFG;return 'https://firestore.googleapis.com/v1/projects/'+C.projectId+'/databases/(default)/documents/'+C.col+'/'+id+'?key='+C.apiKey}
+async function pwBoxGet(){const t=pwTok();if(!t||!KEY||!window.AL_SYNC_CFG||!window.crypto||!crypto.subtle)return null;const {id,key}=await pwBoxKey(t);
+  const r=await fetch(pwBoxUrl(id),{cache:'no-store'});if(r.status===404){PWB.got=true;PWB.box=null;return null}if(!r.ok)throw new Error('http '+r.status);
+  const f=(await r.json()).fields||{},g=k=>f[k]&&f[k].stringValue||'',ub=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));let o=null;
+  try{o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(g('iv'))},key,ub(g('z')))))}catch(e){o=null}
+  PWB.got=true;PWB.box=(o&&o.k===KEY.k&&o.h&&o.s)?o:null;return PWB.box}
+async function pwBoxPut(o){const t=pwTok();if(!t||!window.AL_SYNC_CFG||!window.crypto||!crypto.subtle)return false;const {id,key}=await pwBoxKey(t);const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify({k:o.k,h:o.h,s:o.s,n:o.n||'',t:o.t||Date.now()}))));const b=u=>{let x='';for(let i=0;i<u.length;i+=0x8000)x+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(x)};
+  const r=await fetch(pwBoxUrl(id),{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:{iv:{stringValue:b(iv)},z:{stringValue:b(ct)},a:{stringValue:new Date().toISOString()}}})});
+  if(r.ok){PWB.got=true;PWB.box={k:o.k,h:o.h,s:o.s,n:o.n||'',t:o.t||Date.now()};const L=pwLoc();if(L&&L.h===o.h){L.up=1;try{lsS('ap_pw',JSON.stringify(L))}catch(e){}}}return r.ok}
+const pwAt=x=>x?(+x.t||0):0;
+function pwOkN(x){return !RS.pr||(!!x&&x.n===RS.pr)}
+function pwTarget(){const C=[];if(RS.ph&&RS.ph.h&&!RS.pr)C.push(RS.ph);if(PWB.box&&pwOkN(PWB.box))C.push(PWB.box);const L=pwLoc();if(L&&pwOkN(L))C.push(L);C.sort((a,b)=>pwAt(b)-pwAt(a));return C[0]||null}
+function pwMode(){return pwTarget()?'ask':'new'}
+/* 열 때 한 번: 이 기기에만 있던 비밀번호(예: 0.320에서 폰에서 정한 것)는 아직 칸이 비어 있으면 올려서 PC·다른 폰도 같은 비밀번호로 로그인하게 함 */
+async function pwBoxSync(){if(!KEY)return;try{await pwBoxGet()}catch(e){return}const L=pwLoc(),B=PWB.box&&pwOkN(PWB.box)?PWB.box:null;
+  if(L&&pwOkN(L)&&!(B&&B.h===L.h)&&(!B||(L.v==='chg'&&!L.up&&pwAt(L)>pwAt(B)))){const o=Object.assign({},L,{t:pwAt(L)||Date.now()});try{lsS('ap_pw',JSON.stringify(o))}catch(e){}try{await pwBoxPut(o)}catch(e){}}
+  if(!PW.ok&&pwMode()!==PW.m)try{pwDraw()}catch(e){}}
 function pwFail(){const fk='al_pwfail',now=Date.now();let F={};try{F=JSON.parse(lsG('al_pwfail')||'{}')||{}}catch(e){}return {F,fk,now,left:Math.max(AL.rate('apw'),(F.until||0)-now)}}
-function pwOpen(){PW.ok=true;try{localStorage.removeItem('al_pwfail')}catch(e){}const R0=$('#fRrn');R0.value=(KEY.rf||'000000-0')+'******';const w=$('#rrnBox');if(w)w.innerHTML='<b style="font-size:16px;letter-spacing:1px">'+(KEY.rf?String(KEY.rf).replace(/[<&]/g,'')+'******':'관리자 기록')+'</b><span class="tag" style="background:#e3f4ec;color:#1e6e5a;padding:2px 8px;border-radius:8px">✔ 확인됨</span>';const y=$('#ytBox');if(y)y.style.display='';try{draw()}catch(e){} /* 0.309 처음 열 때(관리자 미리 보기)는 아직 다른 칸이 준비 전이라 여기서 그리다 멈추면 비밀번호 칸이 다시 나왔음 */}
+function pwOpen(pv){PW.ok=true;try{localStorage.removeItem('al_pwfail')}catch(e){}const R0=$('#fRrn');R0.value=(KEY.rf||'000000-0')+'******';const w=$('#rrnBox');if(w)w.innerHTML='<b style="font-size:16px;letter-spacing:1px">'+(KEY.rf?String(KEY.rf).replace(/[<&]/g,'')+'******':'관리자 기록')+'</b><span class="tag" style="background:#e3f4ec;color:#1e6e5a;padding:2px 8px;border-radius:8px">✔ 확인됨</span>'+(pv?'':'<button type="button" class="btn sm gray noprint" id="pwChg2" data-tip="지금 비밀번호를 넣고 새 비밀번호로 바꿉니다. 바꾸면 PC·폰 모두 새 비밀번호로 로그인합니다">🔁 비밀번호 바꾸기</button>');{const c=$('#pwChg2');if(c)c.onclick=pwChange}const y=$('#ytBox');if(y)y.style.display='';try{draw()}catch(e){} /* 0.309 처음 열 때(관리자 미리 보기)는 아직 다른 칸이 준비 전이라 여기서 그리다 멈추면 비밀번호 칸이 다시 나왔음 */}
 function pwSay(m,bad){const s=$('#pwSay');if(s){s.textContent=m;s.style.color=bad?'#c0392b':'#1e6e5a'}}
 function pwDraw(){const R0=$('#fRrn');if(!R0||!KEY)return;const L=R0.closest('label');R0.style.display='none';let w=$('#rrnBox');if(!w){w=document.createElement('span');w.id='rrnBox';w.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0';R0.after(w)}
   const lab=L.querySelector('span');if(lab&&!/비밀번호/.test(lab.textContent))lab.innerHTML='<span class="rq">*</span>본인 비밀번호';
-  L.dataset.tip='본인 확인입니다. 이 신청서는 본인이 정한 비밀번호로 엽니다 (주민등록번호를 넣지 않습니다).&#10;처음에는 비밀번호를 두 번 넣어 정하고, 다음부터는 한 번 넣으면 열립니다.&#10;잊었으면 [🔑 비밀번호 모름]을 누르세요. 관리자는 비밀번호와 상관없이 기록을 봅니다.';
+  L.dataset.tip='본인 확인입니다. 이 신청서는 본인이 정한 비밀번호로 엽니다 (주민등록번호를 넣지 않습니다).&#10;처음 한 번 [정하기]로 정하면 PC·폰 어디서나 같은 비밀번호로 [로그인하기] 합니다.&#10;[🔁 비밀번호 바꾸기]로 바꾸고, 잊었으면 [🔑 비밀번호 찾기·다시 정하기]를 누르세요. 관리자는 비밀번호와 상관없이 기록을 봅니다.';
   const y=$('#ytBox');if(y)y.style.display='none';{const fr=$('#ytFixRow');if(fr)fr.style.display='none'}
-  try{const a=+lsG('ap_admpv')||0;if(a&&Date.now()-a<180000){try{localStorage.removeItem('ap_admpv')}catch(e){}pwOpen();const s=$('#rrnBox');if(s)s.insertAdjacentHTML('beforeend','<span class="tag">관리자 미리 보기 (비밀번호 없이)</span>');return}}catch(e){}
-  const m=pwMode();const ip='type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1;min-width:130px"';
+  try{const a=+lsG('ap_admpv')||0;if(a&&Date.now()-a<180000){try{localStorage.removeItem('ap_admpv')}catch(e){}pwOpen(1);const s=$('#rrnBox');if(s)s.insertAdjacentHTML('beforeend','<span class="tag">관리자 미리 보기 (비밀번호 없이)</span>');return}}catch(e){}
+  const m=pwMode();PW.m=m;const ip='type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1;min-width:130px"';
   /* 0.314 대표님 지시: 본인 비밀번호를 제대로 눌렀는지 볼 수 있게 [보기]·[숨기기] (처음에는 숨김) */
   const eye='<button type="button" class="btn sm gray" id="pwEye" aria-pressed="false" data-tip="누르면 넣은 비밀번호 글자가 보입니다. 다시 누르면 숨깁니다.">👁 보기</button>';
-  w.innerHTML=(m==='new'?'<input id="pw1" '+ip+' placeholder="새 비밀번호 (4자 이상)"><input id="pw2" '+ip+' placeholder="한 번 더">'+eye+'<button type="button" class="btn sm" id="pwGo">정하기</button>':'<input id="pw1" '+ip+' placeholder="내 비밀번호">'+eye+'<button type="button" class="btn sm" id="pwGo">열기</button><button type="button" class="btn sm gray" id="pwLost">🔑 비밀번호 모름</button>')+'<div id="pwSay" class="note" style="width:100%;margin:2px 0 0"></div>';
+  const lost='<button type="button" class="btn sm gray" id="pwLost" data-tip="비밀번호를 잊었을 때: 관리자에게 새로 정하기를 부탁합니다">🔑 비밀번호 찾기·다시 정하기</button>';
+  w.innerHTML=(m==='new'?'<input id="pw1" '+ip+' placeholder="새 비밀번호 (4자 이상)"><input id="pw2" '+ip+' placeholder="한 번 더">'+eye+'<button type="button" class="btn sm" id="pwGo" data-tip="처음 한 번 비밀번호를 정합니다. 정하면 PC·폰 어디서나 이 비밀번호로 로그인합니다">정하기</button><button type="button" class="btn sm blue" id="pwIn" data-tip="다른 기기(폰·PC)에서 이미 비밀번호를 정했으면 그 비밀번호로 들어갑니다">로그인하기</button>'+lost:'<input id="pw1" '+ip+' placeholder="내 비밀번호">'+eye+'<button type="button" class="btn sm" id="pwGo">로그인하기</button><button type="button" class="btn sm gray" id="pwChg" data-tip="지금 비밀번호를 넣고 새 비밀번호로 바꿉니다">🔁 비밀번호 바꾸기</button>'+lost)+'<div id="pwSay" class="note" style="width:100%;margin:2px 0 0"></div>';
   const go=async()=>{const f=pwFail();if(f.left>0){pwSay((AL.rate('apw')>0?'너무 빠르게 여러 번 넣어 기계 접근으로 보고 막았습니다. ':'비밀번호를 5번 틀렸습니다. ')+Math.ceil(f.left/60000)+'분 뒤에 다시 넣어 주세요',1);return}
     const a=$('#pw1').value;if(m==='new'){const b=$('#pw2').value;if(a.length<4){pwSay('비밀번호는 4자 이상으로 정해 주세요',1);return}if(a!==b){pwSay('두 번 넣은 비밀번호가 다릅니다',1);return}
-      const s=(KEY.k||'')+'.'+Math.random().toString(36).slice(2,10);const h=await pwHash(a,s);try{lsS('ap_pw',JSON.stringify({k:KEY.k,h,s,n:RS.pr||''}))}catch(e){}toast('비밀번호를 정했습니다',5000);pwOpen();return}
-    const T=pwTarget();if(!T){pwSay('비밀번호 기록이 없습니다. [🔑 비밀번호 모름]을 눌러 주세요',1);return}const h=await pwHash(a,T.s);
-    if(h===T.h){if(!pwLoc()||pwLoc().h!==T.h)try{lsS('ap_pw',JSON.stringify({k:KEY.k,h:T.h,s:T.s,n:RS.pr||''}))}catch(e){}pwOpen();toast('본인 확인이 끝났습니다',5000)}
+      pwSay('확인하는 중…');let net=true;try{await pwBoxGet()}catch(e){net=false}
+      if(PWB.box&&pwOkN(PWB.box)){pwDraw();pwSay('이미 다른 기기(폰·PC)에서 정한 비밀번호가 있습니다. 그 비밀번호를 넣고 [로그인하기]를 눌러 주세요. 잊었으면 [🔑 비밀번호 찾기·다시 정하기]',1);return}
+      const s=(KEY.k||'')+'.'+Math.random().toString(36).slice(2,10);const h=await pwHash(a,s);const o={k:KEY.k,h,s,n:RS.pr||'',t:Date.now()};try{lsS('ap_pw',JSON.stringify(o))}catch(e){}let up=false;if(net)try{up=await pwBoxPut(o)}catch(e){}
+      toast(up?'비밀번호를 정했습니다. PC·폰 어디서나 이 비밀번호로 로그인합니다':'비밀번호를 정했습니다. 인터넷이 되면 다른 기기에도 알려집니다',7000);pwOpen();return}
+    const T=pwTarget();if(!T){pwSay('정한 비밀번호가 없습니다. [정하기]로 정하거나 [🔑 비밀번호 찾기·다시 정하기]를 눌러 주세요',1);return}const h=await pwHash(a,T.s);
+    if(h===T.h){if(!pwLoc()||pwLoc().h!==T.h)try{lsS('ap_pw',JSON.stringify({k:KEY.k,h:T.h,s:T.s,n:T.n!=null?T.n:(RS.pr||''),t:pwAt(T),up:T===PWB.box?1:0}))}catch(e){}pwOpen();toast('로그인했습니다',5000);pwBoxSync()}
     else{const F=f.F;F.n=(F.n||0)+1;if(F.n>=5){F.n=0;F.until=f.now+600000}try{localStorage.setItem(f.fk,JSON.stringify(F))}catch(e){}$('#pw1').value='';pwSay('비밀번호가 맞지 않습니다'+(F.until>f.now?'. 5번 틀려 10분 동안 막힙니다':' ('+F.n+'/5번 틀림, 5번 틀리면 10분 동안 막힘)'),1)}};
   $('#pwGo').onclick=go;w.querySelectorAll('input').forEach(i=>i.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();go()}});
   {const E=$('#pwEye');if(E)E.onclick=()=>{const show=E.getAttribute('aria-pressed')!=='true';w.querySelectorAll('#pw1,#pw2').forEach(i=>{i.type=show?'text':'password'});E.setAttribute('aria-pressed',show?'true':'false');E.textContent=show?'🙈 숨기기':'👁 보기';const i=$('#pw1');if(i)try{i.focus();const n=i.value.length;i.setSelectionRange(n,n)}catch(z){}}}
-  if($('#pwLost'))$('#pwLost').onclick=pwLost}
+  if($('#pwLost'))$('#pwLost').onclick=pwLost;if($('#pwChg'))$('#pwChg').onclick=pwChange;
+  if($('#pwIn'))$('#pwIn').onclick=async()=>{pwSay('다른 기기에서 정한 비밀번호를 찾는 중…');try{await pwBoxGet()}catch(e){pwSay('인터넷 연결을 확인해 주세요',1);return}
+    if(pwTarget()){pwDraw();pwSay('다른 기기에서 정한 비밀번호를 넣고 [로그인하기]를 눌러 주세요');const i=$('#pw1');if(i)i.focus()}
+    else pwSay('다른 기기에서 정한 비밀번호가 아직 없습니다. 비밀번호를 정한 폰(또는 PC)에서 이 신청서를 한 번 열면 여기서도 같은 비밀번호로 로그인할 수 있습니다',1)}}
+/* 0.321 비밀번호 바꾸기: 지금 비밀번호를 알아야 바꿈 → PC·폰 모두 새 비밀번호 */
+function pwChange(){let d=$('#pwChgBox');if(d){d.remove();return}const ip='type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1;min-width:120px"';
+  d=document.createElement('div');d.id='pwChgBox';d.className='w2';d.style.cssText='background:#eef6f1;border:2px solid #1e6e5a;border-radius:8px;padding:10px;margin:6px 0;font-size:15px;line-height:1.6';
+  d.innerHTML='<b>🔁 비밀번호 바꾸기</b><div class="note" style="margin:2px 0 6px">지금 비밀번호를 넣고 새 비밀번호를 두 번 넣습니다. 바꾸면 PC·폰 모두 새 비밀번호로 로그인합니다.</div><div style="display:flex;gap:6px;flex-wrap:wrap"><input id="pcO" '+ip+' placeholder="지금 비밀번호"><input id="pcN1" '+ip+' placeholder="새 비밀번호 (4자 이상)"><input id="pcN2" '+ip+' placeholder="한 번 더"><button type="button" class="btn sm" id="pcGo">바꾸기</button><button type="button" class="btn sm gray" id="pcNo">취소</button></div><div id="pcSay" class="note"></div>';
+  $('#rrnBox').after(d);const say=(m,b)=>{const x=$('#pcSay');x.textContent=m;x.style.color=b?'#c0392b':'#1e6e5a'};$('#pcNo').onclick=()=>d.remove();$('#pcO').focus();
+  const go=async()=>{const f=pwFail();if(f.left>0){say('비밀번호를 여러 번 틀렸습니다. '+Math.ceil(f.left/60000)+'분 뒤에 다시 해 주세요',1);return}
+    const o=$('#pcO').value,a=$('#pcN1').value,b=$('#pcN2').value;if(a.length<4){say('새 비밀번호는 4자 이상으로 정해 주세요',1);return}if(a!==b){say('새 비밀번호 두 번이 다릅니다',1);return}
+    say('확인하는 중…');try{await pwBoxGet()}catch(e){}const T=pwTarget();if(!T){say('정한 비밀번호가 없습니다. 먼저 [정하기]로 정해 주세요',1);return}
+    if(await pwHash(o,T.s)!==T.h){const F=f.F;F.n=(F.n||0)+1;if(F.n>=5){F.n=0;F.until=f.now+600000}try{localStorage.setItem(f.fk,JSON.stringify(F))}catch(e){}$('#pcO').value='';say('지금 비밀번호가 맞지 않습니다'+(F.until>f.now?'. 5번 틀려 10분 동안 막힙니다':' ('+F.n+'/5번 틀림)'),1);return}
+    const s=(KEY.k||'')+'.'+Math.random().toString(36).slice(2,10),x={k:KEY.k,h:await pwHash(a,s),s,n:RS.pr||'',t:Date.now(),v:'chg'};try{lsS('ap_pw',JSON.stringify(x))}catch(e){}let up=false;try{up=await pwBoxPut(x)}catch(e){}
+    d.remove();toast(up?'비밀번호를 바꿨습니다. PC·폰 모두 새 비밀번호로 로그인합니다':'비밀번호를 바꿨습니다. 인터넷이 되면 다른 기기에도 알려집니다',7000);if(!PW.ok)pwOpen()};
+  $('#pcGo').onclick=go;d.querySelectorAll('input').forEach(i=>i.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();go()}})}
 function pwLost(){const nm=$('#fN').value||KEY.n||'';const txt='[연차유급휴가신청서 비밀번호 새로 정하기 부탁]\n'+(KEY.c||'')+' '+nm+'\n비밀번호를 잊었습니다. 새로 정하는 주소를 제 번호로 보내 주세요.\n\n(관리자: 연차유급휴가계산기 → 📝 연차유급휴가신청서 → 공유 칸 '+nm+' 줄 [🔑 비밀번호 새로] → [문자]나 [카톡]으로 보내기)';
   let d=$('#pwLostBox');if(d){d.remove();return}d=document.createElement('div');d.id='pwLostBox';d.className='w2';d.style.cssText='background:#f6effa;border:2px solid #8e24aa;border-radius:8px;padding:10px;margin:6px 0;font-size:15px;line-height:1.6';
-  d.innerHTML='<b>🔑 비밀번호를 잊으셨나요?</b><br>비밀번호는 관리자도 알 수 없게 지문으로만 남아 있어 찾아 드릴 수는 없고, <b>새로 정할 수 있습니다.</b><br>① 아래 단추로 관리자에게 부탁을 보냅니다.<br>② 관리자가 [🔑 비밀번호 새로]를 눌러 <b>본인 모바일 폰 번호로 문자(또는 카톡)</b>를 보냅니다.<br>③ 받은 주소를 열면 새 비밀번호를 두 번 넣어 정합니다. 본인 번호로 받은 주소만 쓸 수 있어 그것이 본인 확인이 됩니다.<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn sm" style="background:#fee500;color:#191919" data-pl="kakao">카톡으로 부탁</button><button type="button" class="btn sm org" data-pl="sms">문자로 부탁</button><button type="button" class="btn sm gray" data-pl="other">다른 앱 (메일 등)</button><button type="button" class="btn sm gray" data-pl="copy">글 복사</button></div>';
+  d.innerHTML='<b>🔑 비밀번호 찾기·다시 정하기</b><br>비밀번호는 관리자도 알 수 없게 잠가 두어 찾아 드릴 수는 없고, <b>새로 정할 수 있습니다.</b> 다른 기기에서 정한 비밀번호가 생각나면 [로그인하기]로 들어가면 됩니다.<br>① 아래 단추로 관리자에게 부탁을 보냅니다.<br>② 관리자가 [🔑 비밀번호 새로]를 눌러 <b>본인 모바일 폰 번호로 문자(또는 카톡)</b>를 보냅니다.<br>③ 받은 주소를 열면 새 비밀번호를 두 번 넣어 정합니다. 본인 번호로 받은 주소만 쓸 수 있어 그것이 본인 확인이 됩니다.<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn sm" style="background:#fee500;color:#191919" data-pl="kakao">카톡으로 부탁</button><button type="button" class="btn sm org" data-pl="sms">문자로 부탁</button><button type="button" class="btn sm gray" data-pl="other">다른 앱 (메일 등)</button><button type="button" class="btn sm gray" data-pl="copy">글 복사</button></div>';
   $('#rrnBox').after(d);d.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>sendText(txt,b.dataset.pl,'비밀번호 새로 정하기 부탁'))}
 if(KEY)try{pwDraw()}catch(e){}
+if(KEY)pwBoxSync();
 {const b=document.getElementById('ytFix');if(b)b.onclick=ytFix}
 const SEQ=['fN','fRrn','fDp','fP','fHd','fT','fK','fF','fE','fD','fR','fM']; /* 0.100 구분을 먼저 고를 수 있게 (회사 지정 연차유급휴가는 회사 쉬는 날도 됨) */
 const NEED={fN:v=>v.trim().length>=2||'성명을 적어 주세요',fRrn:v=>KEY?(PW.ok||'본인 비밀번호를 넣어 주세요'):(AL.rrnBad(v)?'주민등록번호가 이상합니다: '+AL.rrnBad(v)+'. 다시 확인해 주세요':/^\d{6}-?[1-8]\d{6}$/.test(v.replace(/\s/g,''))?(RS.rh&&rrnH(v)!==RS.rh?'주민등록번호가 관리자 기록과 다릅니다. 본인 주민등록번호를 다시 확인해 주세요':true):false)||'주민등록번호 13자리를 적어 주세요 (예: 900101-1234567). 고용노동부 노무 처리에 참고 자료가 됩니다',fDp:v=>!!v.trim()||'부서명을 적어 주세요',
@@ -348,7 +398,7 @@ function ytFix(){let d=$('#ytFixBox');if(d){d.remove();return}const nm=$('#fN').
     sendText('[연차유급휴가 지난 날짜 고쳐 주세요]\n'+(KEY.c||'')+' '+nm+'\n'+w+'\n\n(관리자: 연차유급휴가계산기 → '+nm+' 직원 창 → 사용 내역에서 고친 뒤, 새 신청서부터 맞게 나옵니다)',b.dataset.yf,'지난 날짜 고쳐 주세요')})}
 function ytShow(){const el=$('#ytBox');if(!el)return;{const fr=$('#ytFixRow');if(fr)fr.style.display=el.style.display==='none'?'none':''}const h=AL.formHtml(req(),ytInfo());const m=h.match(/<table class="y">[\s\S]*?<\/table>/);el.innerHTML=m?m[0].replace('class="y"','class="yt"').replace(/class="c (\w)"/g,'class="$1"'):''}
 function ytInfo(){const y=RS.yt||{};return Object.assign({},y,{R:ruleR()})}
-function req(){const v=$('#fK').value;return {rrn:$('#fRrn').value.replace(/\s/g,''),dp:$('#fDp').value.trim(),hd:$('#fHd').value,v:1,kc:KEY?KEY.k:'',id:(me.id||'')+Date.now().toString(36),c:$('#fC').value.trim(),n:$('#fN').value.trim(),p:$('#fP').value.trim(),tel:[AL.telFix($('#fT').value),txVal()].filter(Boolean).join(' / '),k:kindBase(v),am:v.split('|')[1]||'',f:$('#fF').value,t:$('#fE').value,d:+$('#fD').value||0,ds:selDs()||undefined,ht:(halfShow()||'').replace(/ \(근무 시간.*$/,'').replace(/^[^:]*: /,''),r:$('#fR').value.trim(),m:$('#fM').value.trim(),at:new Date().toISOString(),e:ED,pw:(()=>{const L=KEY&&pwLoc();return L?{h:L.h,s:L.s,n:L.n||''}:undefined})()}}
+function req(){const v=$('#fK').value;return {rrn:$('#fRrn').value.replace(/\s/g,''),dp:$('#fDp').value.trim(),hd:$('#fHd').value,v:1,kc:KEY?KEY.k:'',id:(me.id||'')+Date.now().toString(36),c:$('#fC').value.trim(),n:$('#fN').value.trim(),p:$('#fP').value.trim(),tel:[AL.telFix($('#fT').value),txVal()].filter(Boolean).join(' / '),k:kindBase(v),am:v.split('|')[1]||'',f:$('#fF').value,t:$('#fE').value,d:+$('#fD').value||0,ds:selDs()||undefined,ht:(halfShow()||'').replace(/ \(근무 시간.*$/,'').replace(/^[^:]*: /,''),r:$('#fR').value.trim(),m:$('#fM').value.trim(),at:new Date().toISOString(),e:ED,pw:(()=>{const L=KEY&&pwLoc();return L?{h:L.h,s:L.s,n:L.n||'',t:L.t||0}:undefined})()}}
 function kindTxt(q){return AL.kLabel(q.k)+(q.am?' ('+q.am+(q.ht?', '+q.ht:'')+')':'')}
 function reqText(q){return '[연차유급휴가신청서]\n회사: '+q.c+'\n성명: '+q.n+(q.p?' ('+q.p+')':'')+'\n부서명: '+(q.dp||'')+'\n주민등록번호: '+String(q.rrn||'').replace(/\D/g,'').replace(/^(\d{6})(\d)\d*$/,'$1-$2******')+'\n입사일자: '+dot(q.hd||'')+'\n종류: '+kindTxt(q)+'\n연차유급휴가 신청기간: '+(q.ds?AL.dsTxt(AL.dsList(q))+' (연차유급휴가 '+q.d+'일)':dot(q.f)+(q.t!==q.f?' ~ '+dot(q.t):'')+' (총 '+AL.calDays(q.f,q.t)+'일간, 연차유급휴가 '+q.d+'일)')+'\n사유: '+(q.r||'-')+(q.m?'\n인계: '+q.m:'')+(q.tel?'\n연차유급휴가 중 연락처: '+q.tel:'')+'\n신청일: '+dot(q.at.slice(0,10))+'\n\n▶ 관리자 확인·승인 (눌러서 열기)\n'+ADMIN+'?req='+enc(q)}
 function monShow(){const b=$('#monBox');if(b)b.style.display='none'}
@@ -378,10 +428,10 @@ function calDraw(){const W=$('#calW');if(!W)return;const on=KEY&&PW.ok;W.style.d
   let h='<div class="cKB">'+KIND_L.map(([v])=>'<button type="button" data-ck="'+esc(v)+'"'+(v===k?' class="on"':'')+'>'+esc(KSH[v]||v)+'</button>').join('')+'</div>'+
    '<div class="cHd"><button type="button" id="cPrev"'+(CS.m<=L.lo?' disabled':'')+'>◀</button><b>'+y+'년 '+mo+'월</b><button type="button" id="cNext"'+(CS.m>=L.hi?' disabled':'')+'>▶</button></div><div class="cG">'+
    ['일','월','화','수','목','금','토'].map((w,i)=>'<div class="w'+(i===0?' su':i===6?' sa':'')+'">'+w+'</div>').join('')+'<div class="d x"></div>'.repeat(f0);
-  for(let i=1;i<=nd;i++){const d=CS.m+'-'+String(i).padStart(2,'0'),off=offFor(d),u=U[d],c=['d'];if(off)c.push('off');if(u)c.push(u==='a'||u==='h'?'ua':u==='p'?'up':u==='x'?'ux':'u');
-    if(CS.sel.includes(d))c.push(half?(pm?'sp':'sa'):'s');if(P[d])c.push('pd');if(OB[d]&&!off)c.push('ob');if(d===td)c.push('t');
+  for(let i=1;i<=nd;i++){const d=CS.m+'-'+String(i).padStart(2,'0'),off=offFor(d),u=U[d],c=['d'];if(off)c.push('off');if(u){c.push(u==='a'||u==='h'?'ua':u==='p'?'up':u==='x'?'ux':'u');if(u!=='x'&&AL.pd(d).getDay()===1)c.push('mo')}
+    if(CS.sel.includes(d))c.push(half?(pm?'sp':'sa'):'s');if(P[d])c.push('pd');if(d===td)c.push('t');
     h+='<button type="button" class="'+c.join(' ')+'" data-cd="'+d+'"'+(off?' disabled':'')+'>'+i+'</button>'}
-  h+='</div><div class="cLg"><span><i style="background:#2f6fb3"></i>쓴 날</span><span><i style="background:#e67e22"></i>고른 날</span><span><i style="background:linear-gradient(#2f6fb3 50%,#fff 50%);border:1px solid #2f6fb3;box-sizing:border-box"></i>오전 반차</span><span><i style="background:linear-gradient(#fff 50%,#e67e22 50%);border:1px solid #e67e22;box-sizing:border-box"></i>오후 반차</span>'+(Object.keys(P).length?'<span><i style="border:2px dashed #e67e22;box-sizing:border-box"></i>보낸 신청</span>':'')+(Object.keys(OB).length?'<span><i style="border:3px solid #d63a2f;box-sizing:border-box"></i>다른 사람 쉼</span>':'')+'</div>'+(CS.sel.length?'<div class="cSel" id="cSel">'+esc(selTxt())+'</div><div class="cSv">'+(CS.saved&&CS.key===selKey()?'<span class="ok" id="cSaved">✔ 저장했습니다. 아래 단추로 보내 주세요</span>':'<button type="button" class="btn" id="cSave">💾 저장하기</button>')+'<button type="button" class="btn gray sm" id="cClr">고른 날 지우기</button></div>':'');
+  h+='</div><div class="cLg"><span><i style="background:#2f6fb3"></i>쓴 날</span><span><i style="background:#e67e22"></i>고른 날</span><span><i style="background:linear-gradient(#2f6fb3 50%,#fff 50%);border:1px solid #2f6fb3;box-sizing:border-box"></i>오전 반차</span><span><i style="background:linear-gradient(#fff 50%,#e67e22 50%);border:1px solid #e67e22;box-sizing:border-box"></i>오후 반차</span>'+(Object.keys(U).some(d=>U[d]!=='x'&&AL.pd(d).getDay()===1)?'<span><i style="background:#ffe45c;border:1px solid #d9ad00;box-sizing:border-box"></i>쓴 월요일(1년 '+ruleR().once+'번)</span>':'')+(Object.keys(P).length?'<span><i style="border:2px dashed #e67e22;box-sizing:border-box"></i>보낸 신청</span>':'')+'</div>'+(CS.sel.length?'<div class="cSel" id="cSel">'+esc(selTxt())+'</div><div class="cSv">'+(CS.saved&&CS.key===selKey()?'<span class="ok" id="cSaved">✔ 저장했습니다. 아래 단추로 보내 주세요</span>':'<button type="button" class="btn" id="cSave">💾 저장하기</button>')+'<button type="button" class="btn gray sm" id="cClr">고른 날 지우기</button></div>':'');
   W.innerHTML=h;W.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>kindTap(b.dataset.ck));W.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>dayTap(b.dataset.cd));
   $('#cPrev').onclick=()=>{CS.m=ymAdd(CS.m,-1);calDraw()};$('#cNext').onclick=()=>{CS.m=ymAdd(CS.m,1);calDraw()};
   if($('#cSave'))$('#cSave').onclick=selSave;if($('#cClr'))$('#cClr').onclick=()=>{CS.sel=[];try{lsD('ap_draft')}catch(e){}selSync()}}
@@ -391,8 +441,11 @@ function selSave(){if(!CS.sel.length)return;const I=blockedList(CS.sel);if(I.len
 function selSync(){CS.saved=false;const L=CS.sel;$('#fF').value=L[0]||'';$('#fE').value=L[L.length-1]||'';try{lastF=$('#fF').value;lastE=$('#fE').value}catch(e){}dTouched=false;window.__dirty=1;autoDays()}
 function dayTap(d){if(offFor(d))return;const v=$('#fK').value,n=CS.sel.indexOf(d);if(n>=0){CS.sel.splice(n,1);selSync();return}
   const c=dayClash(udMap()[d],v);if(c){alarm('이미 쉬는 날입니다',dot(d)+c);return}
+  /* 0.321 대표님 지시: 짝이 이미 고른(쓴·신청한) 날은 알림 창 대신 칸을 잠깐 깜빡이고 이름만 잠깐 띄움 (골라지지 않음) */
+  if(RS.pg&&busyD().includes(d)){const N=(offMap()[d]||[]).join(', ');dayBlink(d);nameTip(dot(d).slice(5)+'은(는) 짝'+(N?' '+N+' 님':'')+'이 이미 고른 날이라 못 고릅니다');return}
   const L=CS.sel.concat(d).sort(),I=blockedList(L);if(I.length){alarm('관리자 허가가 필요한 날입니다',I.join('\n'));return}
   CS.sel=L;selSync();{const N=offMap()[d];if(N&&N.length)nameTip(dot(d).slice(5)+'에는 '+N.join(', ')+' 님도 쉽니다')}}
+function dayBlink(d){const b=document.querySelector('[data-cd="'+d+'"]');if(!b)return;b.classList.remove('blk');void b.offsetWidth;b.classList.add('blk');setTimeout(()=>{const x=document.querySelector('[data-cd="'+d+'"]');if(x)x.classList.remove('blk')},1700)}
 /* 0.319 대표님 지시: 이름 알림은 작게, 화면 위쪽(머리띠 바로 아래)에 띄워 저장하기 단추를 가리지 않게. 7초 뒤 사라지고 누르면 꺼짐 */
 let nmT=null;function nameTip(t){let b=$('#nmTip');if(!b){b=document.createElement('div');b.id='nmTip';b.setAttribute('role','status');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);z-index:60;max-width:80vw;background:rgba(40,30,22,.9);color:#fff;font-size:14px;line-height:1.4;padding:5px 12px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;text-align:center';b.onclick=()=>{clearTimeout(nmT);b.remove()};document.body.appendChild(b)}
   const H=document.querySelector('header'),y=H?Math.max(0,H.getBoundingClientRect().bottom):0;b.style.top=(y+6)+'px';b.textContent=t;clearTimeout(nmT);nmT=setTimeout(()=>{const x=$('#nmTip');if(x)x.remove()},7000)}
