@@ -69,6 +69,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 @media (max-width:640px){.lf{grid-template-columns:1fr}.lf>label,.lf>.lfr{grid-template-columns:118px minmax(0,1fr);font-size:13px}.lf>label>span,.lf>.lfr>span{padding:8px 3px}}
 /* 0.308 대표님 지시: 직원 신청서는 1. 대상자 인적사항 + 쓴 날·남은 날 표 + 달력만. 설명·규칙 글은 모두 뺌 */
 .gone{display:none!important}#formBox>h3.lfS{margin-top:0}
+.btn.dim{opacity:.55}
 .balT{width:100%;border-collapse:collapse;margin:14px 0 4px;text-align:center;background:#fff;border:2px solid #000}
 .balT th{font-weight:400;font-size:15px;padding:6px 4px;border:1px solid #000;background:#faf6f0}
 .balT.by th.yh{font-size:16px;font-weight:700;width:5.5em;background:#f3ede4}.balT.by th.yh small{display:block;font-size:11px;font-weight:400;color:#8a6d3b}.balT.by td{font-size:21px}
@@ -146,7 +147,7 @@ body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--r
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.337</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.338</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -226,7 +227,7 @@ body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--r
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.337',ICON_V='1';
+const VER='0.338',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
@@ -446,7 +447,7 @@ let gateMsg='';function gate(){let bad=-1;for(let i=0;i<SEQ.length;i++){const id
   {const rr=$('#fRrn'),dg=rr.value.replace(/\D/g,'');if(dg.length>=13)rr.classList.toggle('rrnBad',SEQ[bad]==='fRrn')} /* 0.105 이상한 주민등록번호는 빨갛게 깜박임 */
   SEQ.forEach((id,i)=>{const el=$('#'+id);if(el.readOnly)return;el.disabled=bad>=0&&i>bad;el.style.outline=(i===bad)?'2px solid #c0392b':''});
   if(bad>=0&&$('#fE').disabled===false&&SEQ[bad]!=='fE'){}
-  ['bPrint','bKakao','bSms','bFlow','bOther','bCopy'].forEach(b=>{const x=$('#'+b);if(x)x.disabled=bad>=0});
+  /* 0.338 대표님 지시: PC에서 [출력해서 직접 서명하기]가 꿈쩍도 안 함 = 빠진 칸이 있으면 단추를 꺼 두어(disabled) 눌러도 아무 일이 없었음 → 흐리게만 하고, 누르면 무엇이 빠졌는지 알림 창 + 그 자리로 옮김 */['bPrint','bKakao','bSms','bFlow','bOther','bCopy'].forEach(b=>{const x=$('#'+b);if(x){x.disabled=false;x.classList.toggle('dim',bad>=0)}});
   /* 0.323 대표님 지시: "달력에서 고른 날을 저장해 주세요" 노란 칸은 띄우지 않음 */const g=$('#gateMsg');/* 0.336 대표님 지시: '★ 달력에서 날짜를 눌러 주세요' 칸은 지움 (날짜 칸 차례에서는 띄우지 않음) */const show=bad>=0&&bad<SEQ.length&&!/^f[FE]$/.test(SEQ[bad]);if(g){g.style.display=show?'block':'none';g.textContent=show?'★ '+gateMsg:''}return bad<0}
 function totShow(){const f=$('#fF').value,t=$('#fE').value;if(!f){$('#fTot').textContent='';return}const n=AL.calDays(f,t);const d=+$('#fD').value||0;$('#fTot').textContent='(총 '+n+'일간'+(d&&d!==n?', 연차유급휴가 '+d+'일':'')+')'}
 /* 0.283 관리자 지시: 이미 쉰 날은 직원이 고치지 못하고, 틀렸으면 관리자에게 알림 */
@@ -581,7 +582,7 @@ function kindTap(v){const s=$('#fK');if(![...s.options].some(o=>o.value===v))ret
   CS.sel.forEach(d=>{if(!CS.kd[d])CS.kd[d]=old});s.value=v;dTouched=false;autoDays();
   nameTip('이제 누르는 날은 '+ro(KSH[v]||v)+' 골라집니다'+(CS.sel.length?' (이미 고른 날은 그대로)':''))}
 function draw(){gate();try{balShow()}catch(e){}try{monShow()}catch(e){}totShow();ruleShow();halfShow();try{ytShow()}catch(e){};try{calDraw()}catch(e){console.warn(e)}const q=req();$('#sum').textContent=reqText(q).split('\n\n▶')[0];jobIdle()}
-function check(q){if(!gate()){toast(gateMsg,8000);return false}if(CS.sel.length&&!(CS.saved&&CS.key===selKey())){alarm('저장하기를 먼저 눌러 주세요','달력에서 고른 날을 [💾 저장하기]로 저장한 뒤 보내거나 출력할 수 있습니다.');try{$('#calW').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}return false}{const I=ruleShow();if(I.length){alarm('관리자 허가가 필요한 날입니다',I.join('\n'));return false}}if(!q.c){toast('회사를 적어 주세요');$('#fC').focus();return false}if(!q.n){toast('이름을 적어 주세요');$('#fN').focus();return false}if(!q.f){toast('달력에서 날짜를 눌러 주세요');try{$('#calW').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}return false}if(!(q.d>0)){toast('일수를 넣어 주세요');$('#fD').focus();return false}return true}
+function check(q){if(!gate()){const id=SEQ.find(k=>{const f=NEED[k];return f&&f($('#'+k).value||'')!==true}),dt=/^f[FE]$/.test(id||'');alarm('아직 출력하거나 보낼 수 없습니다',gateMsg+(dt?'\n\n달력에서 쉴 날짜를 누른 뒤 [💾 저장하기]를 누르고 다시 눌러 주세요.':'\n\n그 칸을 채운 뒤 다시 눌러 주세요.'));try{const el=dt?$('#calW'):$('#'+id);el.scrollIntoView({behavior:'smooth',block:'center'});if(!dt&&el.focus&&!el.readOnly)setTimeout(()=>el.focus(),400)}catch(e){}return false}if(CS.sel.length&&!(CS.saved&&CS.key===selKey())){alarm('저장하기를 먼저 눌러 주세요','달력에서 고른 날을 [💾 저장하기]로 저장한 뒤 보내거나 출력할 수 있습니다.');try{$('#calW').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}return false}{const I=ruleShow();if(I.length){alarm('관리자 허가가 필요한 날입니다',I.join('\n'));return false}}if(!q.c){toast('회사를 적어 주세요');$('#fC').focus();return false}if(!q.n){toast('이름을 적어 주세요');$('#fN').focus();return false}if(!q.f){toast('달력에서 날짜를 눌러 주세요');try{$('#calW').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}return false}if(!(q.d>0)){toast('일수를 넣어 주세요');$('#fD').focus();return false}return true}
 function keep(q){const m={rrn:q.rrn,dp:q.dp,hd:q.hd,c:q.c,n:q.n,p:q.p,t:String(q.tel||'').split(' / ')[0],t2:txVal(),id:me.id||Math.random().toString(36).slice(2,6)};lsS('ap_me',JSON.stringify(m));Object.assign(me,m);
   const L=JSON.parse(lsG('ap_list')||'[]');L.unshift({id:q.id,k:kindTxt(q),f:q.f,t:q.t,d:q.d,ds:q.ds,dk:q.dk,at:q.at,st:'wait'});lsS('ap_list',JSON.stringify(L.slice(0,60)));try{lsD('ap_draft')}catch(e){}drawMine();try{calDraw()}catch(e){}}
 function cp(t,msg){const done=()=>toast(msg||'복사했습니다. 보낼 곳에 붙여넣어 주세요');
