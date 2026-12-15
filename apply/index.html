@@ -85,14 +85,15 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 .cG .d.x{visibility:hidden}
 .cG .d.off{background:#eeeae4;color:#b3aaa0;border-color:#eeeae4;cursor:default}
 .cG .d.u{background:#2f6fb3;border-color:#2f6fb3;color:#fff;font-weight:700}
-.cG .d.ua{background:linear-gradient(#2f6fb3 50%,#fff 50%);border-color:#2f6fb3;font-weight:700}
-.cG .d.up{background:linear-gradient(#fff 50%,#2f6fb3 50%);border-color:#2f6fb3;font-weight:700}
+/* 0.316 대표님 지시: 오전 반차는 위 절반 파랑, 오후 반차는 아래 절반 주황 (쓴 날·고른 날 같은 색, 테두리: 쓴 날 파랑·고른 날 주황). 출력 양식도 같은 색 */
+.cG .d.ua{background:linear-gradient(#2f6fb3 50%,#fff 50%);border:2px solid #2f6fb3;font-weight:700}
+.cG .d.up{background:linear-gradient(#fff 50%,#e67e22 50%);border:2px solid #2f6fb3;font-weight:700}
 .cG .d.ux{background:#8e5bb5;border-color:#8e5bb5;color:#fff}
 .cG .d.s{background:#e67e22;border-color:#e67e22;color:#fff;font-weight:700}
-.cG .d.sa{background:linear-gradient(#e67e22 50%,#fff 50%);border-color:#e67e22;font-weight:700}
-.cG .d.sp{background:linear-gradient(#fff 50%,#e67e22 50%);border-color:#e67e22;font-weight:700}
+.cG .d.sa{background:linear-gradient(#2f6fb3 50%,#fff 50%);border:2px solid #e67e22;font-weight:700}
+.cG .d.sp{background:linear-gradient(#fff 50%,#e67e22 50%);border:2px solid #e67e22;font-weight:700}
 .cG .d.ua,.cG .d.up,.cG .d.sa,.cG .d.sp{color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff}
-.cG .d.ua.sp{background:linear-gradient(#2f6fb3 50%,#e67e22 50%)}.cG .d.up.sa{background:linear-gradient(#e67e22 50%,#2f6fb3 50%)}
+.cG .d.ua.sp,.cG .d.up.sa{background:linear-gradient(#2f6fb3 50%,#e67e22 50%)}
 .cSv{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.cSv .btn{margin:0}.cSv .ok{color:#1e6e5a;font-weight:700}
 .cG .d.pd{outline:2px dashed #e67e22;outline-offset:-5px}
 .cG .d.t{box-shadow:inset 0 0 0 2px var(--ink)}
@@ -109,7 +110,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.315</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.316</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -184,11 +185,11 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 </div>
 <div id="toast"><span id="toastT"></span><button id="toastX">닫기</button></div>
 <div id="tip"><div class="b" id="tipB"></div><div class="f"><button id="tipCopy">복사</button><button id="tipNo">오늘 더 이상 보지 않기</button><button id="tipX">닫기</button></div></div>
-<script src="calc.js?v=315"></script>
+<script src="calc.js?v=316"></script>
 <script src="scpick.js?v=253"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.315',ICON_V='1';
+const VER='0.316',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
@@ -242,7 +243,7 @@ const d6=x=>x&&/^\d{6}$/.test(x)?'20'+x.slice(0,2)+'-'+x.slice(2,4)+'-'+x.slice(
 let RS=(()=>{let o=null;try{o=JSON.parse(lsG('ap_rule')||'null')}catch(e){}const k=KEY&&KEY.bt?KEY:null;if(k&&(!o||String(k.bt)>=String(o.bt||'')))o={bt:k.bt,rr:k.rr,b:k.b,dp:k.dp,pg:k.pg,hf:k.hf,ab:k.ab,yt:k.yt,rh:k.rh,sm:k.sm,lg:k.lg,kx:k.kx,ph:k.ph,pr:k.pr,ud:k.ud};return o||{}})();
 AL.addKinds((KEY&&KEY.kx)||RS.kx||[]);const KIND_L=AL.PICK; /* 0.97 구분 넷만 */
 $('#fK').innerHTML=KIND_L.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('');
-function ruleR(){const r=RS.rr||{};return {once:r.once==null?1:+r.once,run:r.run||1,wk:false,off:String(r.off||'').split(',').map(d6).filter(Boolean),work:String(r.work||'').split(',').map(d6).filter(Boolean)}}
+function ruleR(){const r=RS.rr||{};return {once:r.once==null?1:+r.once,run:r.run||2,wk:false,off:String(r.off||'').split(',').map(d6).filter(Boolean),work:String(r.work||'').split(',').map(d6).filter(Boolean)}}
 function busyD(){return String(RS.b||'').split(',').map(d6).filter(Boolean)}
 function workDays(a,b){if(!a)return 0;return AL.workList(a,b||a,ruleR()).length}
 function abC(){const c={};String(RS.ab||'').split(',').forEach(x=>{const m=x.split(':');if(m[1])c[m[0]]=+m[1]});return c}
@@ -375,7 +376,7 @@ function calDraw(){const W=$('#calW');if(!W)return;const on=KEY&&PW.ok;W.style.d
   for(let i=1;i<=nd;i++){const d=CS.m+'-'+String(i).padStart(2,'0'),off=offFor(d),u=U[d],c=['d'];if(off)c.push('off');if(u)c.push(u==='a'||u==='h'?'ua':u==='p'?'up':u==='x'?'ux':'u');
     if(CS.sel.includes(d))c.push(half?(pm?'sp':'sa'):'s');if(P[d])c.push('pd');if(d===td)c.push('t');
     h+='<button type="button" class="'+c.join(' ')+'" data-cd="'+d+'"'+(off?' disabled':'')+'>'+i+'</button>'}
-  h+='</div><div class="cLg"><span><i style="background:#2f6fb3"></i>쓴 날</span><span><i style="background:#e67e22"></i>고른 날</span><span><i style="background:linear-gradient(#e67e22 50%,#fff 50%);border:1px solid #e67e22;box-sizing:border-box"></i>오전 반차</span><span><i style="background:linear-gradient(#fff 50%,#e67e22 50%);border:1px solid #e67e22;box-sizing:border-box"></i>오후 반차</span>'+(Object.keys(P).length?'<span><i style="border:2px dashed #e67e22;box-sizing:border-box"></i>보낸 신청</span>':'')+'</div>'+(CS.sel.length?'<div class="cSel" id="cSel">'+esc(selTxt())+'</div><div class="cSv">'+(CS.saved&&CS.key===selKey()?'<span class="ok" id="cSaved">✔ 저장했습니다. 아래 단추로 보내 주세요</span>':'<button type="button" class="btn" id="cSave">💾 저장하기</button>')+'<button type="button" class="btn gray sm" id="cClr">고른 날 지우기</button></div>':'');
+  h+='</div><div class="cLg"><span><i style="background:#2f6fb3"></i>쓴 날</span><span><i style="background:#e67e22"></i>고른 날</span><span><i style="background:linear-gradient(#2f6fb3 50%,#fff 50%);border:1px solid #2f6fb3;box-sizing:border-box"></i>오전 반차</span><span><i style="background:linear-gradient(#fff 50%,#e67e22 50%);border:1px solid #e67e22;box-sizing:border-box"></i>오후 반차</span>'+(Object.keys(P).length?'<span><i style="border:2px dashed #e67e22;box-sizing:border-box"></i>보낸 신청</span>':'')+'</div>'+(CS.sel.length?'<div class="cSel" id="cSel">'+esc(selTxt())+'</div><div class="cSv">'+(CS.saved&&CS.key===selKey()?'<span class="ok" id="cSaved">✔ 저장했습니다. 아래 단추로 보내 주세요</span>':'<button type="button" class="btn" id="cSave">💾 저장하기</button>')+'<button type="button" class="btn gray sm" id="cClr">고른 날 지우기</button></div>':'');
   W.innerHTML=h;W.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>kindTap(b.dataset.ck));W.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>dayTap(b.dataset.cd));
   $('#cPrev').onclick=()=>{CS.m=ymAdd(CS.m,-1);calDraw()};$('#cNext').onclick=()=>{CS.m=ymAdd(CS.m,1);calDraw()};
   if($('#cSave'))$('#cSave').onclick=selSave;if($('#cClr'))$('#cClr').onclick=()=>{CS.sel=[];try{lsD('ap_draft')}catch(e){}selSync()}}
