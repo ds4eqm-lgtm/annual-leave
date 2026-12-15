@@ -76,7 +76,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt=""><span id="ver">Ver 1.0</span><h1>세무기장함</h1><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header>
+<header><img src="icon-192.png" alt=""><span id="ver">Ver 1.1</span><h1>세무기장함</h1><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header>
 <main class="wrap" id="app"><div class="empty">여는 중…</div></main>
 <nav id="dock" hidden>
   <button type="button" id="dPhoto" title="사진을 찍거나 골라 지금 폴더에 올립니다"><b>📷</b>＋사진</button>
@@ -98,7 +98,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
    - 깃허브에는 이 화면(프로그램)만 있고 자료는 없다. 자료는 잠긴 채로만 오가며 열쇠는 각 기기 안에만 있다.
    - 폰에서 고친 것은 PC 화면이 켜져 있을 때 폴더에 그대로 반영한다 (지운 것은 폴더 안 _세무기장함_휴지통 으로 옮김, 바로 지우지 않음).
    - 함께 쓰기: 주소(한 번만 쓰임, 3일 안) + 숫자 6자리. 들어올 때 그 폰 지문을 등록하고, 열 때마다(5분 넘게 떠나 있었으면) 지문을 묻는다. 업데이트로 다시 열 때는 묻지 않는다. */
-const VER='1.0';
+const VER='1.1';
 const FB={projectId:'serogochim-inventory',apiKey:'AIzaSyCNpACKBrRc4e0aZcy4yindQPIHSMcOp50'};
 const COLS=['semuSync','annualLeaveSync'];
 const CH=900000,TRASH='_세무기장함_휴지통',LOCKMS=5*60*1000,MAXUP=100*1048576,FREE=1073741824;
@@ -204,7 +204,7 @@ const ext=p=>{const n=base(p),i=n.lastIndexOf('.');return i>0?n.slice(i+1).toLow
 function uniq(path,taken){if(!taken(path))return path;const d=dirOf(path),n=base(path),i=n.lastIndexOf('.'),a=i>0?n.slice(0,i):n,x=i>0?n.slice(i):'';for(let k=2;k<999;k++){const p=join(d,a+' ('+k+')'+x);if(!taken(p))return p}return join(d,a+' '+Date.now()+x)}
 const liveTaken=(m,skipId)=>p=>Object.entries(m.files).some(([id,e])=>id!==skipId&&!e.del&&e.p===p);
 function icon(p){const x=ext(p);return x==='pdf'?'📕':/^(jpe?g|png|gif|webp|heic|bmp)$/.test(x)?'🖼':/^(xlsx?|csv|cell)$/.test(x)?'📊':/^(hwpx?|docx?|txt|rtf)$/.test(x)?'📝':/^(pptx?|show)$/.test(x)?'📑':/^(zip|7z|rar|alz|egg)$/.test(x)?'📦':/^(psd|ai|svg)$/.test(x)?'🎨':'📄'}
-function skipped(p,m){const t=p.split('/')[0];return (m||M).cfg.skip.includes(t)&&p.includes('/')}
+function skipped(p,m){return (m||M).cfg.skip.some(s=>s&&p.startsWith(s+'/'))}
 
 /* ---------- 화면 상태 ---------- */
 let UNLOCKED=false,CUR='',Q='',VIEW='files',HIDAT=0,POLL=null;
@@ -439,17 +439,24 @@ function pcBarHtml(){const used=Object.values(M.files).reduce((a,e)=>a+(+e.s||0)
 function pcBarWire(){const b=$('#pcNow');if(!b)return;b.onclick=()=>pcSync(true);
   $('#pcRe').onclick=async()=>{if(DIR&&await dirPerm(true)==='granted'){PCST.err='';pcSync(true);return}try{const d=await window.showDirectoryPicker({id:'semu',mode:'readwrite'});if(M.cfg.root&&d.name!==M.cfg.root&&!await ask('📁 다른 폴더입니다','지금 세무기장함은 '+esc(M.cfg.root)+' 폴더 것입니다.\n'+esc(d.name)+' 폴더로 바꾸면 그 안의 파일을 새로 올립니다.','바꾸기'))return;DIR=d;await IDB.set('dir_'+C.V,d);if(d.name!==M.cfg.root)await commit(m=>{m.cfg.root=d.name},{a:'폴더 바꿈',p:d.name});PCST.err='';pcSync(true)}catch(e){if(e.name!=='AbortError')toast(e.message)}};
   $('#pcTop').onclick=()=>pickTop(false);$('#pcInv').onclick=()=>{memSheet();setTimeout(invForm,50)}}
-/* 폴더 안 맨 위 폴더마다 올릴지 고름 (처음엔 모두) */
+/* 올릴 폴더 고르기: 맨 위 폴더와 그 안 폴더(두 단계)마다 체크. 신분증·인감·통장처럼 폰에 둘 필요 없는 폴더는 뺄 수 있음 (처음엔 모두) */
 async function pickTop(first){if(!DIR){toast('먼저 폴더를 지정해 주세요');return}openS('<h3>☑ 올릴 폴더 고르기</h3><div class="empty">폴더를 살펴보는 중…</div>');
   let sc;try{sc=await scan(true)}catch(e){openS('<h3>폴더를 읽지 못했습니다</h3><p class="note">'+esc(e.message)+'</p>');return}
-  const T=new Map();for(const f of sc.files){const t=f.p.includes('/')?f.p.split('/')[0]:'';const x=T.get(t)||{n:0,s:0};x.n++;x.s+=f.s;T.set(t,x)}sc.dirs.filter(d=>!d.includes('/')).forEach(d=>{if(!T.has(d))T.set(d,{n:0,s:0})});
-  const keys=[...T.keys()].sort(ncmp);const sk=new Set(M.cfg.skip);
-  openS('<h3>☑ 올릴 폴더 고르기</h3><div class="note">'+esc(DIR.name)+' 폴더 안입니다. 체크한 폴더만 잠가서 올립니다. 신분증·인감·통장 사본처럼 폰에 둘 필요가 없는 폴더는 빼도 됩니다.<br>올린 뒤에 빼면 그 폴더 자료는 세무기장함(폰·클라우드)에서 지웁니다 (PC 폴더는 그대로).</div>'+
-   keys.map(k=>'<label class="chk"><input type="checkbox" data-t="'+esc(k)+'"'+(k===''||!sk.has(k)?' checked':'')+(k===''?' disabled':'')+'><span style="flex:1">'+(k===''?'📄 맨 위 파일':'📁 '+esc(k))+'</span><span class="note">'+T.get(k).n+'개 · '+sz(T.get(k).s)+'</span></label>').join('')+
+  const S=new Map(),add=(k,f)=>{const x=S.get(k)||{n:0,s:0};x.n++;x.s+=f.s;S.set(k,x)};
+  for(const f of sc.files){const g=f.p.split('/');if(g.length===1)add('',f);else{add(g[0],f);if(g.length>=3)add(g[0]+'/'+g[1],f)}}
+  sc.dirs.forEach(d=>{if(d.split('/').length<=2&&!S.has(d))S.set(d,{n:0,s:0})});
+  const tops=[...S.keys()].filter(k=>k&&!k.includes('/')).sort(ncmp),subs=t=>[...S.keys()].filter(k=>k.startsWith(t+'/')).sort(ncmp),sk=new Set(M.cfg.skip),st=k=>(S.get(k)||{n:0,s:0});
+  const row=(k,lab,d,par,dis)=>'<label class="chk" style="'+(d===2?'padding-left:30px;font-size:15px':'')+'"><input type="checkbox" data-t="'+esc(k)+'" data-d="'+d+'"'+(par?' data-par="'+esc(par)+'"':'')+(!sk.has(k)?' checked':'')+(dis?' disabled':'')+'><span style="flex:1">'+lab+'</span><span class="note">'+st(k).n+'개 · '+sz(st(k).s)+'</span></label>';
+  openS('<h3>☑ 올릴 폴더 고르기</h3><div class="note">'+esc(DIR.name)+' 폴더 안입니다. 체크한 폴더만 잠가서 올립니다. ▸를 누르면 안쪽 폴더도 하나씩 고를 수 있습니다.<br>신분증·인감증명·통장 사본처럼 폰에 둘 필요가 없는 폴더는 빼도 됩니다. 올린 뒤에 빼면 그 폴더 자료는 세무기장함(폰·클라우드)에서 지웁니다 (PC 폴더는 그대로).</div>'+
+   (S.has('')?row('','📄 맨 위 파일',1,'',true):'')+tops.map(t=>{const L=subs(t);return '<div class="tp"><div class="flex" style="flex-wrap:nowrap">'+(L.length?'<button type="button" class="btn gray sm" data-x="'+esc(t)+'" style="padding:4px 9px">▸</button>':'<span style="width:34px"></span>')+'<div style="flex:1">'+row(t,'📁 '+esc(t),1,'',false)+'</div></div><div data-sub="'+esc(t)+'" hidden>'+L.map(k=>row(k,'📁 '+esc(k.slice(t.length+1)),2,t,false)).join('')+'</div></div>'}).join('')+
    '<p class="note" id="tSum"></p><div class="acts"><button type="button" class="btn gray" id="tNo">'+(first?'나중에':'취소')+'</button><button type="button" class="btn" id="tOk">'+(first?'⬆ 올리기 시작':'저장하고 맞추기')+'</button></div>',()=>{
-   const sum=()=>{let n=0,s=0;$$('#sbox [data-t]').forEach(c=>{if(c.checked){n+=T.get(c.dataset.t).n;s+=T.get(c.dataset.t).s}});$('#tSum').innerHTML='올릴 것: '+n+'개 · '+sz(s)+(s>FREE*.6?' <span class="warn">무료 칸(1GB, 재고관리·연차와 같이 씀)에 비해 큽니다. 꼭 필요한 폴더만 골라 주세요</span>':'')};
-   $$('#sbox [data-t]').forEach(c=>c.onchange=sum);sum();$('#tNo').onclick=closeS;
-   $('#tOk').onclick=async()=>{const skip=$$('#sbox [data-t]').filter(c=>!c.checked).map(c=>c.dataset.t).filter(Boolean);const drop=Object.entries(M.files).filter(([id,e])=>skip.includes(e.p.split('/')[0])&&e.p.includes('/'));
+   const C1=()=>$$('#sbox [data-t]'),off=()=>{const u=[];C1().forEach(c=>{if(c.dataset.t&&!c.checked&&!(c.dataset.par&&!$('#sbox [data-t="'+CSS.escape(c.dataset.par)+'"]').checked))u.push(c.dataset.t)});return u};
+   const sync=()=>{C1().forEach(c=>{if(c.dataset.par){const p=$('#sbox [data-t="'+CSS.escape(c.dataset.par)+'"]');c.disabled=!p.checked}});const u=off();let n=0,z=0;sc.files.forEach(f=>{if(!u.some(x=>f.p.startsWith(x+'/'))){n++;z+=f.s}});
+     $('#tSum').innerHTML='올릴 것: '+n+'개 · '+sz(z)+(u.length?' (뺀 폴더 '+u.length+'개)':'')+(z>FREE*.6?' <span class="warn">무료 칸(1GB, 재고관리·연차와 같이 씀)에 비해 큽니다. 꼭 필요한 폴더만 골라 주세요</span>':'')};
+   C1().forEach(c=>c.onchange=sync);$$('#sbox [data-x]').forEach(b=>b.onclick=()=>{const d=$('#sbox [data-sub="'+CSS.escape(b.dataset.x)+'"]');d.hidden=!d.hidden;b.textContent=d.hidden?'▸':'▾'});
+   sk.forEach(k=>{if(k.includes('/')){const d=$('#sbox [data-sub="'+CSS.escape(k.split('/')[0])+'"]'),b=$('#sbox [data-x="'+CSS.escape(k.split('/')[0])+'"]');if(d){d.hidden=false;if(b)b.textContent='▾'}}});
+   sync();$('#tNo').onclick=closeS;
+   $('#tOk').onclick=async()=>{const skip=off();const drop=Object.entries(M.files).filter(([id,e])=>skip.some(x=>e.p.startsWith(x+'/')));
      if(drop.length&&!await ask('빼는 폴더의 자료를 지울까요?','빼는 폴더에 이미 올린 파일 '+drop.length+'개를 세무기장함(폰·클라우드)에서 지웁니다.\nPC 폴더의 파일은 그대로 둡니다.','빼고 지우기',true)){pickTop(first);return}
      closeS();try{await commit(m=>{m.cfg.skip=skip;m.cfg.go=1;drop.forEach(([id])=>delete m.files[id])},{a:'올릴 폴더 고름',p:skip.length?'뺀 폴더: '+skip.join(', '):'모두 올림'});drop.forEach(([id,e])=>blobDel(e.f,e.c));pcSync(true)}catch(x){toast(x.message)}}})}
 async function dirAt(path,create){let d=DIR;for(const s of path.split('/').filter(Boolean))d=await d.getDirectoryHandle(s,{create:!!create});return d}
@@ -461,7 +468,7 @@ async function moveTo(from,to){const src=await fileAt(from);if(!src)return null;
   const u=new Uint8Array(await (await src.getFile()).arrayBuffer());const r=await writeAt(to,u);await (await dirAt(dirOf(from))).removeEntry(base(from));return r}
 async function freePath(path,okPath){if(path===okPath||!(await exists(path)))return path;const d=dirOf(path),n=base(path),i=n.lastIndexOf('.'),a=i>0?n.slice(0,i):n,x=i>0?n.slice(i):'';for(let k=2;k<999;k++){const p=join(d,a+' ('+k+')'+x);if(p===okPath||!(await exists(p)))return p}return join(d,a+' '+Date.now()+x)}
 async function scan(all){const out={files:[],dirs:[]};const sk=new Set(all?[]:M.cfg.skip);
-  const walk=async(d,b)=>{for await (const [name,h] of d.entries()){if(JUNK.test(name))continue;const p=join(b,name);if(h.kind==='directory'){if(!b&&(name===TRASH||sk.has(name)))continue;out.dirs.push(p);await walk(h,p)}else{try{const f=await h.getFile();out.files.push({p,s:f.size,t:f.lastModified,h})}catch(e){}}}};
+  const walk=async(d,b)=>{for await (const [name,h] of d.entries()){if(JUNK.test(name))continue;const p=join(b,name);if(h.kind==='directory'){if((!b&&name===TRASH)||sk.has(p))continue;out.dirs.push(p);await walk(h,p)}else{try{const f=await h.getFile();out.files.push({p,s:f.size,t:f.lastModified,h})}catch(e){}}}};
   await walk(DIR,'');return out}
 /* 폴더에 반영할 자리: 휴지통이면 TRASH 아래(이미 있으면 그대로), PC에 없던 지운 파일은 할 일 없음 */
 function pcWant(e){if(e.del){if(e.q==null||String(e.q).startsWith(TRASH+'/'))return null;return 'T'}if(e.q===e.p)return null;return 'P'}
