@@ -157,7 +157,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.319</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.320</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -190,6 +190,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
     <button class="btn gray" id="bCsv" data-tip="지금 고른 회사 탭 직원들의 연차유급휴가 현황(발생·사용·남음·정산)과 사용 내역을 엑셀에서 열리는 표 파일로 이 기기의 다운로드 폴더에 저장합니다.&#10;누구에게 보내는 것이 아니라 인쇄·결재·보관용입니다. 주민번호는 뒷자리를 가립니다.">📊 엑셀 표로 저장</button>
     <button class="btn gray" id="bUndo" data-tip="[◀ 뒤로 되돌리기] 바로 전에 고친 것 하나를 취소합니다 (최근 100번까지 차례로). 누르기 전에 아래 [📜 고친 기록] 칸에 무엇이 언제(연월일 시분초) 되돌아가는지 보입니다. 되돌린 것도 기록에 초까지 남고 [앞으로 되돌리기 ▶]로 다시 살릴 수 있습니다.">◀ 뒤로 되돌리기</button><button class="btn" id="bRedo" style="background:#2e7d32" disabled data-tip="[앞으로 되돌리기 ▶] 뒤로 되돌린 것을 다시 앞으로 돌려 되살립니다. 무엇이 언제(처음 고친 시각, 뒤로 되돌린 시각, 초까지) 살아나는지 [📜 고친 기록] 칸에 먼저 보이고, 누른 것도 기록에 초까지 남습니다. 뒤로 되돌린 뒤 다른 것을 새로 고치면 앞으로 돌릴 것은 사라집니다.">앞으로 되돌리기 ▶</button>
     <button class="btn gray" id="bHist" data-tip="누가 언제 무엇을 넣고 고치고 지웠는지 이력을 봅니다.">📜 바뀐 이력</button>
+    <button class="btn gray" id="bBin" data-tip="[🗑 지운 직원] 지운 직원은 여기 남아 있어 언제든 [↩ 되살리기]로 지우기 전 모습 그대로 되돌릴 수 있습니다.&#10;지운 일과 되살린 일은 [📜 고친 기록]에 남습니다.">🗑 지운 직원<span id="binN"></span></button>
     <button class="btn gray" id="bPrev" data-tip="[올해 이전 마무리] 올해 이전(기본 올해 1월 1일 전)에 생긴 연차유급휴가와 그 전 사용 내역을 직원마다 한꺼번에 &quot;정산 마침&quot;으로 합니다.&#10;처리 까닭(모두 사용함 / 남은 것 수당 지급함 / 사용촉진 2번 하고 소멸)을 고르고, 직원을 체크해서 바꿉니다.&#10;바꾼 뒤에도 ◀ 뒤로 되돌리기와 바뀐 이력에 남습니다.">📦 올해 이전 마무리</button>
     <button class="btn gray" id="bHChk" data-tip="[입사일 점검] 모든 직원의 입사일·직위·부서가 이상하지 않은지 살펴봅니다.&#10;① 이상한 해(1900년 등), 같은 회사 다른 직원과 입사일이 똑같은 것, 숫자만 있는 직위·부서를 빨갛게 보여 줍니다.&#10;② [계약서로 대조하기]로 근로계약서 폴더를 고르면, 계약서의 최초 입사일과 지금 적힌 입사일이 다른 직원을 목록으로 보여 주고, 체크한 것만 바꿉니다.">🔍 입사일 점검</button>
     <button class="btn gray" id="bRule" data-tip="이 계산기가 연차유급휴가를 어떤 기준으로 계산하는지 (취업규칙·근로기준법) 설명을 봅니다.">📘 계산 기준</button>
@@ -224,10 +225,10 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="scpick.js?v=253"></script>
 <script src="sync_cfg.js?v=253"></script>
 <script src="sync.js?v=289"></script>
-<script src="lawcheck.js?v=303"></script>
+<script src="lawcheck.js?v=320"></script>
 <script>
 'use strict';
-const VER='0.319',ICON_V='1';
+const VER='0.320',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -406,7 +407,7 @@ const SEED=()=>({v:1,companies:[],emps:[],hist:[],set:{cap:25,base:15,user:'',se
 let db;
 try{db=JSON.parse(lsG('al_db')||'null')}catch(e){db=null}
 if(!db||!db.emps){db=SEED()}
-db.set=Object.assign({cap:25,base:15,user:''},db.set||{});db.hist=db.hist||[];
+db.set=Object.assign({cap:25,base:15,user:''},db.set||{});db.hist=db.hist||[];db.bin=Array.isArray(db.bin)?db.bin:[];
 /* Ver 0.2: 기본 회사에 현대상사 더하기 (한 번만, 이미 있으면 그대로) */
 /* Ver 0.38 회사 이름 오늘가스 → 오늘까세 (관리자가 바로잡음) */
 if(!db.set.gaseFix){db.set.gaseFix=1;db.companies.forEach(c=>{if(c.name==='오늘가스')c.name='오늘까세';if(c.full==='오늘가스')c.full='오늘까세'});(db.reqs||[]).forEach(r=>{if(r.c==='오늘가스')r.c='오늘까세'});lsS('al_db',JSON.stringify(db))}
@@ -457,10 +458,10 @@ function closeAsk(){if(!(TX.on&&TX.n)){closeS();return}
 window.addEventListener('beforeunload',ev=>{if(TX.on&&TX.n){ev.preventDefault();ev.returnValue='저장하지 않은 고침이 있습니다';return ev.returnValue}});
 /* 0.214 지침 50: 되돌리기 100번까지(저장 공간이 모자라면 오래된 것부터 줄임), 되돌린 것은 [↷ 다시 하기]로 다시 */
 let redo=[];try{redo=JSON.parse(lsG('al_redo')||'[]')}catch(e){redo=[]}
-function curSnap(){return JSON.stringify({companies:db.companies,emps:db.emps,reqs:db.reqs||[]})}
+function curSnap(){return JSON.stringify({companies:db.companies,emps:db.emps,reqs:db.reqs||[],bin:db.bin||[]})}
 function undoSave(){for(let i=0;i<6;i++){if(lsS('al_undo',JSON.stringify(undo)))return;undo.splice(0,Math.max(1,Math.ceil(undo.length/3)))}}
 function redoSave(){for(let i=0;i<6;i++){if(lsS('al_redo',JSON.stringify(redo)))return;redo.splice(0,Math.max(1,Math.ceil(redo.length/2)))}}
-function snapApply(sj){const s=JSON.parse(sj);db.companies=s.companies;db.emps=s.emps;if(s.reqs)db.reqs=s.reqs;if(typeof reqCount==='function')reqCount()}
+function snapApply(sj){const s=JSON.parse(sj);db.companies=s.companies;db.emps=s.emps;if(s.reqs)db.reqs=s.reqs;if(s.bin)db.bin=s.bin;binFix();if(typeof reqCount==='function')reqCount()}
 function snap(msg){undo.push({m:msg,t:new Date().toISOString(),s:curSnap()});if(undo.length>100)undo.shift();undoSave();if(redo.length){redo=[];redoSave()}}
 function histUi(list){const used=new Set();return x=>{if(/^(↶|↷|◀|▶)/.test(x.m))return -1;for(let i=undo.length-1;i>=0;i--){if(used.has(i))continue;const u=undo[i];if(u.m===x.m&&(!u.t||Math.abs(new Date(u.t)-new Date(x.t))<120000)){used.add(i);return i}}return -1}}
 async function undoTo(i){const u=undo[i];if(!u)return;const k=undo.length-1-i;
@@ -897,9 +898,12 @@ async function ctRecheckAll(){const ch=[];for(const e of db.emps.slice()){if(!ct
   hireAskPop(db.emps.filter(e=>HNEW.has(e.id)));
   if(ch.length){try{render();if(typeof ctBtn==='function')ctBtn()}catch(x){}toast('📄 가장 새 근로계약서로 법 규정 검토를 다시 했습니다: '+ch.join(', ')+' (각 직원 창 근로계약서 원본 맨 위 ★ 최신 계약서 기준)',14000)}return ch}
 setTimeout(()=>dkRecover(true).then(()=>ctRecheckAll()),2500);
-function dkConfirm(title,body,ok){return new Promise(res=>{const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center';
+function dkConfirm(title,body,ok,wait){return new Promise(res=>{const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center';
   w.innerHTML='<div style="background:#fff;border-radius:12px;padding:18px;max-width:440px;width:92%;font-size:16px;line-height:1.6"><h3 style="margin:0 0 8px">'+title+'</h3><div class="note" style="white-space:pre-line">'+body+'</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn gray" id="dcN">아니요</button><button class="btn" style="background:#c0392b" id="dcY">'+ok+'</button></div></div>';
-  document.body.appendChild(w);const end=v=>{w.remove();res(v)};w.querySelector('#dcN').onclick=()=>end(false);w.querySelector('#dcY').onclick=()=>end(true)})}
+  document.body.appendChild(w);let tk=null;const Y=w.querySelector('#dcY'),end=v=>{clearInterval(tk);w.remove();res(v)};
+  /* 0.320 wait(ms): 빨간 단추를 잠깐 잠가 두 번 빨리 눌러 넘어가는 것을 막음 (직원 지우기 마지막 확인) */
+  if(wait>0){let n=Math.ceil(wait/1000);Y.disabled=true;Y.style.opacity='.55';Y.textContent=Y.textContent+' ('+n+')';tk=setInterval(()=>{n--;if(n<=0){clearInterval(tk);Y.disabled=false;Y.style.opacity='';Y.innerHTML=ok}else Y.textContent=Y.textContent.replace(/\(\d+\)$/,'('+n+')')},1000)}
+  w.querySelector('#dcN').onclick=()=>end(false);Y.onclick=()=>{if(!Y.disabled)end(true)}})}
 async function dkDel(e,d){if(!d)return;const cur=d.id===e.ctDoc;const left=(e.docs||[]).filter(x=>x.id!==d.id);
   if(!await dkConfirm('🗑 근로계약서 원본 지우기',esc(e.name)+' 님의 「'+esc(d.name)+'」을(를) 지울까요?'+(cur?'\n이 계약서는 지금 법 규정 검토 기준(최신)입니다. '+(left.length?'지우면 남은 계약서 가운데 가장 새 것으로 다시 검토합니다.':'지우면 남은 계약서가 없어 계약서 기준 법 규정 검토도 함께 비워집니다.'):'')+'\n[◀ 뒤로 되돌리기]로 되살릴 수 있습니다.','지우기'))return;
   change(e.name+' 근로계약서 원본 지움: '+d.name,()=>{e.docs=left;e.docsDel=(e.docsDel||[]).concat(d.id);if(cur){delete e.ctDoc;if(!left.length){if(e.ct)e.ctOld=(e.ctOld||[]).concat({doc:e.ct.doc||'',cdate:e.ct.cdate||'',at:e.ct.at||'',file:e.ct.file||'',pay:e.ct.pay||null,tm:e.ct.tm||null,bad:e.ct.bad||0,until:today()}).slice(-10);delete e.ct}else left.forEach(x=>{x.chk=0})}});
@@ -1156,6 +1160,8 @@ function empMergeInto(ex,e){let n=0;['pos','dept','tel','tel2','addr','leave','m
       ex.uses=ex.uses||[];(e.uses||[]).forEach(u=>{if(!ex.uses.some(v=>v.id===u.id||(v.d===u.d&&v.kind===u.kind&&+v.days===+u.days))){ex.uses.push(u);n++}})
   return n}
 function mergeDb(d,tag){let add=0,mix=0,uN=0;const cmap={};
+  /* 0.320 지운 직원 칸도 합침. 지운 상태인 직원은 다른 기기 기록에 남아 있어도 다시 넣지 않고, 다른 기기에서 지운 직원은 목록에서 빼되 그쪽 고침은 보관본에 합쳐 둠 */
+  db.bin=binMerge(db.bin,d&&d.bin);const binOn=new Set(db.bin.filter(b=>b&&!b.back).map(b=>String(b.id)));
   try{/* 0.285 넘친 날·남은 날 까닭 목록은 모든 직원·모든 관리자 기기 공통: 합칠 때 잃지 않게 합침 (지운 것은 빼고) */const xd=new Set([...(db.set.prevWhyDel||[]),...((d&&d.set&&d.set.prevWhyDel)||[])]);if(xd.size)db.set.prevWhyDel=[...xd];['prevWhy','prevWhyL','prevWhyO'].forEach(k=>{const A=(db.set[k]||[]).concat((d&&d.set&&d.set[k])||[]);const u=[...new Set(A)].filter(t=>!xd.has(t));if(u.length||db.set[k])db.set[k]=u})}catch(e){}
   try{if(d&&d.set&&d.set.signIds)db.set.signIds=[...new Set((db.set.signIds||[]).concat(d.set.signIds))]}catch(e){}
   try{if(d&&d.set&&d.set.hireOk)db.set.hireOk=Object.assign({},d.set.hireOk,db.set.hireOk||{})}catch(e){}
@@ -1163,9 +1169,10 @@ function mergeDb(d,tag){let add=0,mix=0,uN=0;const cmap={};
   try{const x=d&&d.set&&d.set.pay,y=db.set.pay;if(x&&x.h&&(!y||String(x.at||'')>String(y.at||'')))db.set.pay=x}catch(e){}/* 0.185 급여 비밀번호도 관리자 기기끼리 같게 */
   try{const x=d&&d.set&&d.set.adm,y=db.set.adm;if(x&&x.h&&(!y||String(x.at||'')>String(y.at||''))&&!(db.set.admOffAt&&db.set.admOffAt>String(x.at||'')))db.set.adm=x}catch(e){}
   (d.companies||[]).forEach(c=>{c.name=String(c.name||'').replace(/오늘\s*[까가]\s*[세스]/g,'오늘까세');let x=db.companies.find(y=>y.name===c.name);if(!x){x=Object.assign({},c);if(db.companies.some(y=>y.id===x.id))x.id='c'+uid();db.companies.push(x)}cmap[c.id]=x.id;if(c.basis==='fy'&&!x.basis)x.basis='fy';if(c.fyM&&!x.fyM)x.fyM=c.fyM});
-  (d.emps||[]).forEach(e=>{const cid=cmap[e.cid]||e.cid;const cn=(comp(cid)||{}).name;const ex=db.emps.find(y=>sameEmp(y,e,(comp(y.cid)||{}).name,cn));
+  (d.emps||[]).forEach(e=>{if(binOn.has(String(e.id)))return;const cid=cmap[e.cid]||e.cid;const cn=(comp(cid)||{}).name;const ex=db.emps.find(y=>sameEmp(y,e,(comp(y.cid)||{}).name,cn));
     if(ex){mix++;uN+=empMergeInto(ex,e)}
     else{const n=Object.assign({},e,{cid});if(db.emps.some(y=>y.id===n.id))n.id='e'+uid();db.emps.push(n);add++}});
+  if(binOn.size){db.emps.filter(y=>binOn.has(String(y.id))).forEach(y=>{const b=db.bin.filter(x=>!x.back&&x.e&&String(x.id)===String(y.id)).pop();if(b)empMergeInto(b.e,y)});db.emps=db.emps.filter(y=>!binOn.has(String(y.id)))}
   db.reqs=db.reqs||[];(d.reqs||[]).forEach(r=>{if(!db.reqs.some(x=>x.id===r.id))db.reqs.push(r)});
   db.photoH=(db.photoH||[]).concat((d.photoH||[]).filter(h=>!(db.photoH||[]).includes(h)));
   return {add,mix,uN}}
@@ -1217,13 +1224,13 @@ function readFix134(){if(db.set.rf134)return;db.set.rf134=1;const L=[];db.emps.f
 /* 0.139 5조 ④항 문구 항목에 '계산 금액은 맞음, 문구 표현만 잘못됨'을 붙임 (이미 저장된 검토 결과도) */
 function otwFix139(){if(db.set.otw139)return;db.set.otw139=1;const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';db.emps.forEach(e=>{const c=e.ct;if(!c||!c.items)return;c.items.forEach(it=>{if(it.k!=='otw'||it.amtOk!=null)return;const p=c.pay||{};const ok=p.ot&&p.otH&&p.hourly&&Math.abs(p.otH*p.hourly-p.ot)<=p.ot*0.01+10;it.amtOk=!!ok;
   if(ok)it.t+=' · 계산 금액은 맞음 ('+won(p.ot)+' = 할증 '+p.otH+'시간 × 통상시급 '+won(p.hourly)+'), 문구 표현만 잘못됨';else if(p.ot&&p.otH&&p.hourly)it.t+=' · 계산 금액도 다름 (아래 금액 항목 확인)'})});save()}
-function render(){try{histDraw()}catch(x){}compSort();try{dupDraw()}catch(e){}ctSeed83();ctFix88();telFix107();readFix134();otwFix139();ctBtn();
+function render(){try{histDraw()}catch(x){}try{binBadge()}catch(x){}compSort();try{dupDraw()}catch(e){}ctSeed83();ctFix88();telFix107();readFix134();otwFix139();ctBtn();
   if(curC!=='all'&&!comp(curC))curC='all';
   const cnt=id=>db.emps.filter(e=>(id==='all'||e.cid===id)&&(!e.leave||!$('#hideOut').checked||e.leave>=today())).length;
   $('#tabs').innerHTML='<div class="tab'+(curC==='all'?' on':'')+'" data-c="all" data-tip="모든 회사 직원을 함께 봅니다.">전체<span class="n">'+cnt('all')+'</span></div>'+
     db.companies.map(c=>'<div class="tab'+(curC===c.id?' on':'')+'" data-c="'+c.id+'" data-hold="cname:'+c.id+'" data-menu="'+c.id+'" data-tip="'+esc(c.name)+' 직원만 봅니다.&#10;PC: 오른쪽 마우스 / 모바일 폰: 1초 길게 누르면 [바탕화면에 바로가기 만들기 (이 회사)]·[주소 복사] 메뉴가 나옵니다.&#10;5초 누르고 있으면 회사 이름을 고칠 수 있습니다.">'+esc(c.name)+'<span class="n">'+cnt(c.id)+'</span></div>').join('')+
     '<div class="tab" id="tAddC" data-tip="새 회사를 더합니다 (예: 오늘까세, 새로고침).">＋ 회사</div>'+
-    '<div class="tab" id="tRule" data-tip="연차유급휴가 규칙: 같은 부서(기획부·영업부 등)는 회사가 달라도 같은 날 한 명만 쉽니다. 연휴 뒤 첫 영업일에는 쉴 수 없습니다.&#10;직원 신청서에서는 이런 날을 아예 고를 수 없고, 관리자 허가가 필요하다고 알립니다.&#10;부서·연휴 기준·회사 쉬는 날을 여기서 고칩니다.">🚫 연차유급휴가 규칙</div>'+
+    '<div class="tab" id="tRule" data-tip="연차유급휴가 규칙: 짝을 지은 사람끼리는 같은 날 한 명만 쉽니다. 같은 부서라도 짝이 아니면 함께 쉴 수 있습니다 (예: 기획부는 남직원 둘이 한 짝, 여직원 둘이 한 짝).&#10;연휴 뒤 첫 영업일과 1년에 정한 횟수를 넘는 월요일은 관리자 허가가 필요합니다.&#10;직원 신청서에서는 이런 날을 고를 수 없고, 관리자 허가가 필요하다고 알립니다.&#10;짝·연휴 기준·회사 쉬는 날을 여기서 고칩니다.">🚫 연차유급휴가 규칙</div>'+
     '<div class="tab" id="tStl" data-tip="연차유급휴가 정산 동의서 (넘게 사용한 날 차인 지급 · 남은 날 수당 지급)를 직원마다 한 장씩 출력합니다.&#10;회사·성명·부서·직위·입사일·생년월일은 직원 기록에서 채워지고, 작성 연월일과 근로자 서명만 손으로 씁니다.">🖨 정산 동의서</div>'+
     '<div class="tab" id="tLegal" data-tip="[참고사항 (법정 휴가)] 출산전후휴가, 배우자 출산휴가, 유산·사산휴가, 난임치료휴가, 임신 중 정기검진, 생리휴가, 가족돌봄휴가, 육아휴직, 예비군·민방위 훈련, 공민권 행사를 모아 둔 곳입니다.&#10;법이 정한 최소 기준이라 알고 있어야 하는 것이고, 회사에서 실시하게 되면 [실시함]에 체크합니다.&#10;체크한 휴가만 사용 종류와 직원 신청서에 나오며, 모두 연차유급휴가에서 빼지 않습니다.">📘 참고사항</div>'+
     '<div class="tab" id="tPromo" data-tip="연차유급휴가 사용촉진(근로기준법 61조) 1차·2차 통보 문자를 회사별로 만들어 두고, 날짜가 되면 저절로 보냅니다.&#10;&#10;■ 사용촉진 규정 (근로기준법 61조)&#10;① 1년 넘게 일한 직원 (해마다 생기는 15일 이상)&#10;  · 1차: 연차유급휴가를 사용할 수 있는 기간이 끝나기 6개월 전부터 10일 안에, 남은 일수를 알리고 사용할 날을 정해 달라고 글로 알립니다.&#10;  · 2차: 직원이 10일 안에 사용할 날을 정하지 않으면, 끝나기 2개월 전까지 회사가 사용할 날을 정해 글로 알립니다.&#10;  예) 2027.01.01에 생긴 15일 (2027.12.31까지 사용) → 1차 2027.07.01 ~ 07.10, 2차 2027.10.31까지&#10;② 입사 1년이 안 된 직원 (한 달 개근마다 1일, 최대 11일)&#10;  · 먼저 생긴 9일: 1차 = 입사 1년 되기 3개월 전부터 10일 안, 2차 = 1개월 전까지&#10;  · 나중 생긴 2일: 1차 = 1개월 전부터 5일 안, 2차 = 10일 전까지&#10;  예) 2026.08.27 입사 (첫 1년 끝 2027.08.26)&#10;     먼저 9일 → 1차 2027.05.27 ~ 06.05, 2차 2027.07.26까지&#10;     나중 2일 → 1차 2027.07.27 ~ 07.31, 2차 2027.08.16까지&#10;③ 1차·2차를 모두 제때 글로 알렸는데도 직원이 사용하지 않으면, 남은 연차유급휴가 수당을 주지 않아도 됩니다. 한 번이라도 빠지거나 늦으면 수당을 줘야 합니다.&#10;  · 문자·카카오톡은 글로 알린 것으로 인정되지 않을 수 있습니다. 통보서를 종이로 주고 서명을 받거나, 직원의 받았음 답장을 꼭 남겨 두세요.&#10;  · 직원마다 보낼 날은 첫 화면 표의 [사용촉진] 칸과 이 창에 저절로 계산해 보여 줍니다.&#10;&#10;저절로 보내기는 관리자 모바일 폰 앱에서만 됩니다 (문자 보내기 허용 한 번).&#10;보낼 예정·보낸 기록·직원 확인을 한눈에 봅니다.">📨 사용촉진 문자'+(promoDueN()?'<span class="n" style="background:#d33;color:#fff">'+promoDueN()+'</span>':'')+'</div>'+
@@ -1295,13 +1302,43 @@ function empCard(x,hl){const c=comp(x.cid);const n=(x.uses||[]).length;return '<
 function delEmp(e){const same=db.emps.filter(x=>x.id!==e.id&&x.name===e.name);
   openS('<h3>🗑 직원 지우기</h3><div class="sec">'+empCard(e,true)+
    (same.length?'<div class="note neg" style="font-size:15px;line-height:1.7;margin-top:8px">⚠ 이름이 같은 직원(동명이인)이 '+same.length+'명 더 있습니다. 아래 직원은 <b>지우지 않습니다</b>. 위 빨간 칸의 직원 한 사람만 지웁니다.</div>'+same.map(x=>empCard(x,false)).join(''):'')+
-   '<label style="display:block;margin-top:10px;font-size:15px">지우려면 이름 <b>'+esc(e.name)+'</b> 을(를) 똑같이 써 주세요 (◀ 뒤로 되돌리기로 살릴 수 있습니다)<input id="delN" autocomplete="off" style="width:100%;font-size:17px"></label>'+
+   '<div class="note" style="font-size:14px;line-height:1.6;margin-top:8px">그만둔 직원은 지우지 말고 직원 창에서 퇴사일을 넣어 두세요. 연차유급휴가 기록은 퇴사 뒤 3년 보관해야 합니다 (근로기준법 42조). 지우기는 잘못 넣었거나 겹쳐 넣은 직원에만 쓰세요.</div>'+
+   '<label style="display:block;margin-top:10px;font-size:15px">지우려면 이름 <b>'+esc(e.name)+'</b> 을(를) 똑같이 써 주세요. 한 번 더 묻고 지우며, 지운 뒤에도 맨 아래 [🗑 지운 직원]에서 언제든 되살릴 수 있습니다<input id="delN" autocomplete="off" style="width:100%;font-size:17px"></label>'+
    '<div class="foot"><button class="btn" id="delGo" style="background:#c0392b" data-tip="위 빨간 칸의 직원 한 사람만 지웁니다. 이름이 같은 다른 직원은 그대로 둡니다.">🗑 이 직원만 지우기</button><button class="btn gray" id="delNo">취소</button></div></div>',
    ()=>{$('#delN').focus();$('#delNo').onclick=()=>openEmp(e.id);
-    const go=()=>{if($('#delN').value.trim()!==e.name){toast('이름이 달라 지우지 않았습니다');$('#delN').focus();return}
-      const id=e.id;change('직원 지움: '+e.name+(same.length?' ('+((comp(e.cid)||{}).name||'')+', 입사 '+(e.hire||'-')+')':''),()=>{db.emps=db.emps.filter(x=>x.id!==id)});closeS();
-      toast(e.name+' 을(를) 지웠습니다'+(same.length?' (이름이 같은 다른 직원 '+same.length+'명은 그대로 있습니다)':'')+'. ◀ 뒤로 되돌리기로 살릴 수 있습니다',9000)};
+    /* 0.320 대표님 지시: 이름을 맞게 쓴 뒤 한 번 더 확인(빨간 단추는 2초 잠금)하고, 지운 직원은 [🗑 지운 직원] 칸에 통째로 보관 → 언제든 되살림. 지운 일은 고친 기록에 남음 */
+    let busy=false;const go=async()=>{if(busy)return;if($('#delN').value.trim()!==e.name){toast('이름이 달라 지우지 않았습니다');$('#delN').focus();return}
+      busy=true;const c=comp(e.cid),n=(e.uses||[]).length,rq=(db.reqs||[]).filter(r=>r&&r.eid===e.id).length,pm=pairTxt(e);
+      const ok=await dkConfirm('🗑 마지막 확인: 정말 지울까요?','<b>'+esc(e.name)+'</b> · '+esc(c?cFull(c):'회사 없음')+(e.dept?' · '+esc(e.dept):'')+(e.pos?' · '+esc(e.pos):'')+'\n입사일 '+(e.hire?AL.dot(AL.pd(e.hire)):'없음')+' · 사용 기록 '+n+'건'+(rq?' · 신청서 '+rq+'건':'')+(pm?' · 짝 '+esc(pm):'')+
+        '\n\n지우면 직원 목록, 직원 신청서 주소, 구글 캘린더 일정에서 빠집니다.\n지운 직원은 맨 아래 [🗑 지운 직원]에 그대로 남아, 언제든 [↩ 되살리기]로 지우기 전 모습(사용 기록·짝·신청서 주소)으로 돌아옵니다.\n지운 일과 되살린 일은 [📜 고친 기록]에 남습니다.','🗑 네, 지웁니다',2000);
+      busy=false;if(!ok){toast('지우지 않았습니다');return}
+      if(!emp(e.id)){closeS();return}
+      const id=e.id,at=new Date().toISOString();
+      change('직원 지움: '+e.name+(same.length?' ('+((comp(e.cid)||{}).name||'')+', 입사 '+(e.hire||'-')+')':'')+' → 🗑 지운 직원 칸에 보관',()=>{const i=db.emps.findIndex(x=>x.id===id);if(i<0)return;const x=db.emps[i];db.emps.splice(i,1);binAll().push({id,n:x.name,at,who:db.set.user||'이 기기',i,e:x})});closeS();
+      toast(e.name+' 을(를) 지웠습니다'+(same.length?' (이름이 같은 다른 직원 '+same.length+'명은 그대로 있습니다)':'')+'. 맨 아래 [🗑 지운 직원]에서 언제든 되살릴 수 있습니다',9000)};
     $('#delGo').onclick=go;$('#delN').onkeydown=ev=>{if(ev.key==='Enter')go()}})}
+/* 0.320 대표님 지시: 지운 직원도 되돌릴 수 있게 [🗑 지운 직원] 칸(db.bin)에 보관하고, 지운 일·되살린 일은 [📜 고친 기록]에 남김.
+   db.bin = [{id, n 이름, at 지운 때, who 지운 기기, i 목록 자리, e 직원 기록 전체, back 되살린 때, bw 되살린 기기}]. 되살리면 e는 빼고 기록만 남김.
+   관리자 기기끼리 합칠 때(mergeDb)는 같은 지움(id+지운 때)을 하나로 보고, 어느 쪽이든 되살렸으면 되살린 것으로 봄 */
+function binAll(){if(!Array.isArray(db.bin))db.bin=[];return db.bin}
+function binAct(){return binAll().filter(b=>b&&!b.back&&b.e)}
+function binFix(){const ids=new Set((db.emps||[]).map(x=>String(x.id)));binAll().forEach(b=>{if(b&&!b.back&&ids.has(String(b.id))){b.back=new Date().toISOString();b.bw='뒤로 되돌리기';delete b.e}})}
+function binMerge(A,B){const m=new Map();(A||[]).concat(B||[]).forEach(b=>{if(!b||!b.id||!b.at)return;const k=b.id+'|'+b.at,x=m.get(k);if(!x){m.set(k,Object.assign({},b));return}
+    if(b.back||x.back){x.back=[x.back,b.back].filter(Boolean).sort().pop();x.bw=x.bw||b.bw;delete x.e}else if(!x.e&&b.e)x.e=b.e});
+  return [...m.values()].sort((a,b)=>String(a.at).localeCompare(String(b.at)))}
+function binBadge(){const n=binAct().length,s=document.getElementById('binN');if(s)s.textContent=n?' ('+n+')':''}
+function binBack(id,at){const b=binAll().find(x=>x&&String(x.id)===String(id)&&x.at===at&&!x.back);if(!b||!b.e){toast('이미 되살렸거나 없는 기록입니다');return false}
+  const now=new Date().toISOString(),who=db.set.user||'이 기기';
+  if(db.emps.some(x=>String(x.id)===String(id))){change('지운 직원 칸 정리: '+b.n+' (이미 직원 목록에 있음)',()=>{b.back=now;b.bw=who;delete b.e});toast(b.n+' 님은 이미 직원 목록에 있어 지운 직원 칸에서만 뺐습니다',8000);return true}
+  const same=db.emps.filter(x=>x.name===b.n).length;
+  change('직원 되살림: '+b.n+' (지운 때 '+tsK(b.at)+')',()=>{db.emps.splice(Math.min(Math.max(0,+b.i||0),db.emps.length),0,b.e);b.back=now;b.bw=who;delete b.e});
+  toast('↩ '+b.n+' 님을 되살렸습니다. 사용 기록·짝·신청서 주소가 지우기 전대로 돌아왔습니다'+(same?' (이름이 같은 직원이 이미 '+same+'명 있으니 겹쳐 넣은 것인지 확인해 주세요)':''),10000);return true}
+function binOpen(){const draw=()=>{const A=binAct().slice().reverse(),B=binAll().filter(b=>b&&b.back).slice(-20).reverse();
+    $('#binL').innerHTML=(A.length?A.map(b=>'<div class="binI" style="border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:8px 0">'+empCard(b.e,false)+'<div class="note" style="margin:2px 0 6px">지운 때 '+esc(tsK(b.at))+' · '+esc(b.who||'')+'</div><button class="btn" style="background:#2e7d32" data-bk="'+esc(b.id)+'|'+esc(b.at)+'" data-tip="지우기 전 모습 그대로(사용 기록·짝·신청서 주소·급여 기록 포함) 직원 목록에 되돌립니다.&#10;되살린 일은 [📜 고친 기록]에 남습니다.">↩ 되살리기</button></div>').join(''):'<div class="note" style="font-size:15px">지운 직원이 없습니다.</div>')+
+     (B.length?'<h4 style="margin-top:14px">되살린 기록</h4><div class="note" id="binB">'+B.map(b=>esc(b.n||'')+' · 지운 때 '+esc(tsK(b.at))+' → 되살린 때 '+esc(tsK(b.back))+(b.bw?' ('+esc(b.bw)+')':'')).join('<br>')+'</div>':'');
+    $('#binL').querySelectorAll('[data-bk]').forEach(x=>x.onclick=()=>{const k=x.dataset.bk,p=k.indexOf('|');if(binBack(k.slice(0,p),k.slice(p+1))&&TX.on&&TX.n)txCommit();draw()})};
+  openS('<h3>🗑 지운 직원</h3><div class="note" style="margin-top:0;font-size:15px;line-height:1.6">지운 직원은 여기 남아 있습니다. [↩ 되살리기]를 누르면 지우기 전 모습 그대로 직원 목록에 돌아옵니다.<br>지운 일과 되살린 일은 맨 아래 [📜 고친 기록]에 남습니다.</div><div id="binL"></div>',draw)}
+$('#bBin').onclick=binOpen;
 function ask(title,label,val,cb){openS('<h3>'+esc(title)+'</h3><div class="grid"><label class="w2">'+esc(label)+'<input id="askI" value="'+esc(val||'')+'"></label></div><div class="foot"><button class="btn" id="askOk">확인</button><button class="btn gray" id="askNo">취소</button></div>',()=>{
   const i=$('#askI');i.focus();i.select();const ok=()=>{const v=i.value.trim();cb(v)};$('#askOk').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()};$('#askNo').onclick=closeAsk})}
 
@@ -2848,7 +2885,7 @@ function openRules(){const R=rules();const t=today();const up=[];let d=t,g=0;whi
   const hol=Object.keys(AL.HOL).filter(x=>x>=t).slice(0,30).map(x=>AL.dot(AL.pd(x))+' '+AL.HOL[x]).join(', ');
   openS('<h3>🚫 연차유급휴가 규칙</h3><div class="sec"><div class="note">직원 신청서에서 아래 규칙에 걸리는 날은 고를 수 없고 "관리자 허가가 필요합니다"라고 알립니다. 관리자 화면에서 승인할 때도 다시 검사하며, [관리자가 허가하고 승인합니다]에 체크해야 승인됩니다.</div>'+
    '<div class="grid"><div class="w2 note" style="font-weight:700;color:#1e6e5a">같은 날 쉬는 것은 짝을 지은 사람끼리만 막습니다. 짝이 없으면 같은 부서 사람이 쉬어도 막지 않고, 직원 달력에 빨간 네모로 누가 쉬는지 보여 줍니다.</div><label class="w2" style="display:none" data-tip="같은 날 한 명만 쉴 수 있는 부서입니다. 쉼표로 나눕니다. 회사가 달라도(오늘까세·새로고침·현대상사) 부서 이름이 같으면 같은 부서로 봅니다.&#10;부서 이름은 직원 화면의 [부서] 칸을 씁니다 (기획부·기획팀·기획 모두 같게 봅니다).">같은 날 한 명만 쉬는 부서<input id="ruOne" value="'+esc(R.one.join(', '))+'"></label>'+
-   '<div class="w2" style="border:1px dashed var(--line);border-radius:8px;padding:6px 8px" data-tip="서로 대신 일해 주는 사람끼리 짝을 짓습니다. 짝을 지은 사람은 부서 규칙 대신 짝끼리만 같은 날 한 명 쉽니다.&#10;예: 영업부 정용기·고건 한 짝, 박부장·서수민 한 짝이면 정용기와 박부장은 같은 날 쉴 수 있고, 정용기와 고건은 같은 날 쉴 수 없습니다.&#10;짝이 없는 사람은 같은 부서 사람이 쉬어도 막지 않습니다 (직원 달력에 빨간 네모로 누가 쉬는지만 보임). 세 명도 한 묶음으로 지을 수 있습니다.&#10;[저장]을 눌러야 적용됩니다."><b>👥 같은 날 한 명만 쉬는 짝</b><div class="note" style="margin:2px 0 4px">짝을 지은 사람은 부서 대신 짝끼리만 같은 날 한 명 쉽니다. 예: 영업부 정용기·고건 한 짝, 박부장·서수민 한 짝</div><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="ruPa"></select><select id="ruPb"></select><select id="ruPc"></select><button class="btn sm" id="ruPairGo" type="button">＋ 짝 짓기</button></div><div id="ruPairL" style="margin-top:6px"></div></div>'+
+   '<div class="w2" style="border:1px dashed var(--line);border-radius:8px;padding:6px 8px" data-tip="서로 대신 일해 주는 사람끼리 짝을 짓습니다. 짝을 지은 사람끼리만 같은 날 한 명 쉽니다. 같은 부서라도 짝이 아니면 함께 쉴 수 있습니다 (예: 기획부 남직원 둘 한 짝, 여직원 둘 한 짝).&#10;예: 영업부 정용기·고건 한 짝, 박부장·서수민 한 짝이면 정용기와 박부장은 같은 날 쉴 수 있고, 정용기와 고건은 같은 날 쉴 수 없습니다.&#10;짝이 없는 사람은 같은 부서 사람이 쉬어도 막지 않습니다 (직원 달력에 빨간 네모로 누가 쉬는지만 보임). 세 명도 한 묶음으로 지을 수 있습니다.&#10;[저장]을 눌러야 적용됩니다."><b>👥 같은 날 한 명만 쉬는 짝</b><div class="note" style="margin:2px 0 4px">짝을 지은 사람끼리만 같은 날 한 명 쉽니다. 같은 부서라도 짝이 아니면 함께 쉴 수 있습니다. 예: 기획부 남직원 둘 한 짝·여직원 둘 한 짝, 예: 영업부 정용기·고건 한 짝, 박부장·서수민 한 짝</div><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="ruPa"></select><select id="ruPb"></select><select id="ruPc"></select><button class="btn sm" id="ruPairGo" type="button">＋ 짝 짓기</button></div><div id="ruPairL" style="margin-top:6px"></div></div>'+
    '<label data-tip="휴일(공휴일·대체공휴일·회사 쉬는 날) 바로 뒤 첫 영업일은 관리자 승인이 필요합니다. 여기서는 며칠 이상 이어 쉰 뒤부터 막을지 고릅니다.&#10;기본은 연휴(공휴일이 끼어 2일 이상 이어 쉼) 뒤만 막습니다. 예: 2027년 5월 13일(목) 부처님오신날 하루만 쉰 다음 14일(금)은 막지 않고, 12일·13일이 모두 쉬는 날이었다면 14일은 막습니다.&#10;목록에 없으면 맨 아래 [＋ 직접 더하기]를 골라 날 수를 넣고 [더하기]를 누릅니다.&#10;휴일 뒤 첫 영업일이 월요일이면 이 규칙이 아니라 아래 월요일 규칙을 따릅니다 (그해 월요일이 남았으면 허가 없이 쉼).">휴일 뒤 첫 영업일<select id="ruRun">'+runOpts(R).map(n=>'<option value="'+n+'"'+(R.run==n?' selected':'')+'>'+runLbl(n)+'</option>').join('')+'<option value="add">＋ 직접 더하기</option></select><span id="ruRunAdd" style="display:none;margin-top:4px"><input id="ruRunN" type="number" min="1" max="30" placeholder="며칠 이상 (예: 4)" style="width:9em"> <button class="btn sm" id="ruRunGo" type="button">더하기</button></span></label>'+
    '<label data-tip="월요일은 물량이 가장 많아 한 사람이 1년에 이만큼만 쉴 수 있습니다. 그보다 많으면 막고 관리자 허가가 필요하다고 알립니다. 사용한 월요일은 신청서 연차유급휴가일자에 노란 칸으로 표시됩니다.&#10;목록에 없으면 [＋ 직접 더하기]로 횟수를 더합니다.">월요일 휴무<select id="ruOnce">'+onceOpts(R).map(n=>'<option value="'+n+'"'+(R.once==n?' selected':'')+'>1년에 '+n+'번</option>').join('')+'<option value="add">＋ 직접 더하기</option></select><span id="ruOnceAdd" style="display:none;margin-top:4px"><input id="ruOnceN" type="number" min="0" max="52" placeholder="1년에 몇 번 (예: 4)" style="width:9em"> <button class="btn sm" id="ruOnceGo" type="button">더하기</button></span></label>'+
    '<div class="w2" style="border:1px dashed var(--line);border-radius:8px;padding:6px 8px" data-tip="공휴일 말고 회사가 따로 쉬는 날입니다. 날짜와 까닭(드롭다운)을 고르고 [＋ 더하기]를 누릅니다. 까닭이 목록에 없으면 [직접 쓰기]를 고릅니다.&#10;더한 날은 아래에 나오며 ✕로 뺍니다. [저장]을 눌러야 적용됩니다."><b>회사 쉬는 날 더하기</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><input type="date" id="ruOffD"><select id="ruOffR"><option>창립기념일</option><option>근로자의 날</option><option>택배 없는 날</option><option>여름 휴가</option><option>연말 휴무</option><option>설·추석 앞뒤 휴무</option><option value="__">직접 쓰기</option></select><input id="ruOffT" placeholder="까닭을 적어 주세요" style="display:none"><button class="btn sm" id="ruOffGo" type="button">＋ 더하기</button></div><div id="ruOffL" style="margin-top:6px"></div></div>'+
@@ -2879,7 +2916,7 @@ function openRules(){const R=rules();const t=today();const up=[];let d=t,g=0;whi
       const act=db.emps.filter(x=>x.name&&!(x.leave&&x.leave<today())&&!used.has(x.id)).sort((p,q)=>String(p.dept||'힣').localeCompare(String(q.dept||'힣'))||String(p.name).localeCompare(String(q.name)));
       const opt=ph=>'<option value="">'+ph+'</option>'+act.map(x=>'<option value="'+x.id+'">'+esc((x.dept?x.dept+' · ':'')+x.name+(x.pos?' '+x.pos:'')+' ('+((comp(x.cid)||{}).name||'')+')')+'</option>').join('');
       $('#ruPa').innerHTML=opt('첫째 사람');$('#ruPb').innerHTML=opt('둘째 사람');$('#ruPc').innerHTML=opt('셋째 (없으면 비움)');
-      $('#ruPairL').innerHTML=ST.pairs.length?ST.pairs.map(g=>'<span style="display:inline-flex;gap:4px;align-items:center;background:#eef0fb;border-radius:14px;padding:3px 9px;margin:2px">👥 '+esc(g.m.map(pName).join(' · '))+' <button type="button" class="btn gray sm" data-px="'+g.id+'" style="padding:0 6px">✕</button></span>').join(''):'<span class="note">아직 없습니다 (모두 부서 규칙을 따름)</span>';
+      $('#ruPairL').innerHTML=ST.pairs.length?ST.pairs.map(g=>'<span style="display:inline-flex;gap:4px;align-items:center;background:#eef0fb;border-radius:14px;padding:3px 9px;margin:2px">👥 '+esc(g.m.map(pName).join(' · '))+' <button type="button" class="btn gray sm" data-px="'+g.id+'" style="padding:0 6px">✕</button></span>').join(''):'<span class="note">아직 없습니다 (짝이 없으면 같은 날 쉬어도 막지 않음)</span>';
       $('#sbox').querySelectorAll('[data-px]').forEach(b=>b.onclick=()=>{const g=ST.pairs.find(x=>x.id===b.dataset.px);ST.pairs=ST.pairs.filter(x=>x!==g);drawP();toast((g?g.m.map(pName).join('·'):'')+' 짝을 풀었습니다. [저장]을 눌러야 적용됩니다',7000)})};
     drawP();
     $('#ruPairGo').onclick=()=>{const ids=[...new Set(['#ruPa','#ruPb','#ruPc'].map(k=>$(k).value).filter(Boolean))];if(ids.length<2){toast('짝을 지을 사람을 두 명 이상 골라 주세요');return}
