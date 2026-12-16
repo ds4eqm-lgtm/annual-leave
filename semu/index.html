@@ -80,7 +80,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt=""><span id="ver">Ver 0.18</span><h1>세무기장함</h1><button id="bInst" type="button" title="바탕화면(모바일 폰 홈 화면)에 세무기장함 아이콘을 만듭니다. 다음부터는 아이콘을 누르고 지문만 대면 바로 열립니다">📌 바탕화면 바로가기</button><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header>
+<header><img src="icon-192.png" alt=""><span id="ver">Ver 0.19</span><h1>세무기장함</h1><button id="bInst" type="button" title="바탕화면(모바일 폰 홈 화면)에 세무기장함 아이콘을 만듭니다. 다음부터는 아이콘을 누르고 지문만 대면 바로 열립니다">📌 바탕화면 바로가기</button><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header>
 <main class="wrap" id="app"><div class="empty">여는 중…</div></main>
 <nav id="dock" hidden>
   <button type="button" id="dPhoto" title="사진을 찍거나 골라 지금 폴더에 올립니다"><b>📷</b>＋사진</button>
@@ -102,7 +102,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
    - 깃허브에는 이 화면(프로그램)만 있고 자료는 없다. 자료는 잠긴 채로만 오가며 열쇠는 각 기기 안에만 있다.
    - 폰에서 고친 것은 PC 화면이 켜져 있을 때 폴더에 그대로 반영한다 (지운 것은 폴더 안 _세무기장함_휴지통 으로 옮김, 바로 지우지 않음).
    - 함께 쓰기: 주소(한 번만 쓰임, 3일 안) + 숫자 6자리. 들어올 때 그 폰 지문을 등록하고, 열 때마다(5분 넘게 떠나 있었으면) 지문을 묻는다. 업데이트로 다시 열 때는 묻지 않는다. */
-const VER='0.18'; /* 0.18 대표님 지시: 바탕화면에서 들어갈 때 지문으로 — 모바일 폰은 열 때마다 지문(그대로), 본체 PC도 Windows Hello(지문·얼굴·PIN)로 잠금 */ /* 0.17 대표님 지시: 바탕화면(홈 화면) 바로가기 단추 — 오른쪽 위 [⟳ 업데이트] 옆 [📌 바탕화면 바로가기] (지침 14·19·21·37), 앱 설치 창·체크로 고르기 */ /* 0.16 대표님 지시: 엑셀 등 파일을 모바일 폰에서 누르면 바로 열어 보기(+/−/원래 크기), PC 폴더가 없으면 'PC 반영 기다림' 안 보임 */ /* 0.15 대표님 지시: 첫 화면에서 폴더와 더불어 파일(여러 개)로도 골라 시작 */ /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
+const VER='0.19'; /* 0.19 대표님 지시: 실장님 폰에도 주소를 나눠 주기 — 숫자 6자리를 주소에 넣어 주소만 누르고 지문이면 들어감, 카카오톡·문자·플로우·QR·다른 앱·복사, 들어오면 바로 바탕화면 바로가기 묻기 */ /* 0.18 대표님 지시: 바탕화면에서 들어갈 때 지문으로 — 모바일 폰은 열 때마다 지문(그대로), 본체 PC도 Windows Hello(지문·얼굴·PIN)로 잠금 */ /* 0.17 대표님 지시: 바탕화면(홈 화면) 바로가기 단추 — 오른쪽 위 [⟳ 업데이트] 옆 [📌 바탕화면 바로가기] (지침 14·19·21·37), 앱 설치 창·체크로 고르기 */ /* 0.16 대표님 지시: 엑셀 등 파일을 모바일 폰에서 누르면 바로 열어 보기(+/−/원래 크기), PC 폴더가 없으면 'PC 반영 기다림' 안 보임 */ /* 0.15 대표님 지시: 첫 화면에서 폴더와 더불어 파일(여러 개)로도 골라 시작 */ /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
 const PICK_HELP='폴더를 고르지 못했습니다. 아래를 확인해 주세요.\n① 폴더 고르는 창에서 [취소]를 누르셨으면 다시 눌러 주세요.\n② 크롬은 D:\\ 같은 드라이브 맨 위, 바탕화면·문서·다운로드 폴더 자체, Windows·Program Files 폴더는 막습니다. D:\\serogochim\\08 서류처럼 그 안쪽 폴더를 골라 주세요.\n③ 폴더를 고른 뒤 "이 사이트에서 파일을 보도록 허용할까요?"가 뜨면 [보기 허용] 또는 [업로드]를, "변경사항을 저장할까요?"가 뜨면 [변경사항 저장] 또는 [허용]을 눌러 주세요. [취소]를 누르면 넘어가지 않습니다.'; /* Ver 0.13 (2026-12-16 대표님 지시): 판 이름은 늘 'Ver 0.13'처럼 */
 /* 0.12 대표님 지시: 판 이름을 다른 프로그램처럼 Ver 0.xx로 (1.0=0.10, 1.1=0.11, 1.2=0.12). version.json의 ver는 예전 1.x 판이 새 판을 찾도록 남긴 비교값(1.13…), 보여 주는 판은 show */
 /* 1.2 대표님 지시: 세무기장함은 연차유급휴가와 무관한 따로 프로그램 → 모바일 폰 앱판(APK)·PC판을 따로 내려받게 함.
@@ -419,25 +419,27 @@ async function invMake(n,role){const raw=await IDB.get('key_'+C.V);if(!(raw inst
   const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:salt.subarray(0,12)},await pbk(code,salt),te.encode(JSON.stringify({k:b64(raw),col:C.col,role,n,iid,root:M.cfg.root||''}))));
   await fPut(P()+'_i'+iid,{s:BV(salt),d:BV(ct),x:{integerValue:String(x)}});
   await commit(m=>{m.inv[iid]={n,role,at:Date.now(),x,by:who()}},{a:'함께 쓰기 주소 만듦',p:n+' ('+roleTxt(role)+')'});
-  return {n,role,code,x,link:location.origin+location.pathname+'#j='+C.V+'.'+iid}}
-function invShow(o){const msg='세무기장함 함께 쓰기 ('+o.n+')\n'+o.link+'\n\n위 주소를 크롬·삼성 인터넷·사파리로 열고 따로 받은 숫자 6자리를 넣은 뒤 지문을 대 주세요. ('+dt(o.x)+'까지, 한 번만 쓰임)';
-  openS('<h3>✉ '+esc(o.n)+' 주소</h3><div class="note">주소와 숫자는 <b>따로</b> 보내 주세요 (예: 주소는 카카오톡, 숫자는 전화나 문자). '+dt(o.x)+'까지 한 번만 쓸 수 있습니다.</div><div class="card" style="word-break:break-all;font-size:14px">'+esc(o.link)+'</div>'+
-   '<div class="acts"><button type="button" class="btn" id="sSh">📤 주소 보내기</button><button type="button" class="btn gray" id="sCp">📋 주소 복사</button></div><div class="note" style="margin-top:6px">숫자 6자리</div><div class="code" id="sCode">'+o.code.slice(0,3)+' '+o.code.slice(3)+'</div>'+
-   '<div class="acts"><button type="button" class="btn gray" id="cSms">💬 숫자 문자로</button><button type="button" class="btn gray" id="cCp">📋 숫자 복사</button></div><div id="qrB" style="text-align:center"></div><button type="button" class="btn gray" id="sBack" style="width:100%;margin-top:6px">함께 쓰기로 돌아가기</button>',()=>{
-   $('#sSh').onclick=async()=>{if(navigator.share){try{await navigator.share({text:msg})}catch(x){}}else{try{await navigator.clipboard.writeText(msg);toast('주소 글을 복사했습니다. 카카오톡에 붙여넣어 주세요')}catch(x){toast('복사하지 못했습니다')}}};
-   $('#sCp').onclick=async()=>{try{await navigator.clipboard.writeText(o.link);toast('주소를 복사했습니다')}catch(x){toast('복사하지 못했습니다')}};
-   $('#cCp').onclick=async()=>{try{await navigator.clipboard.writeText(o.code);toast('숫자를 복사했습니다')}catch(x){toast('복사하지 못했습니다')}};
-   $('#cSms').onclick=()=>{location.href='sms:?body='+encodeURIComponent('세무기장함 숫자 6자리: '+o.code)};$('#sBack').onclick=memSheet;
-   if(!MOB)qrShow(o.link)})}
-async function qrShow(t){try{if(!window.qrcode)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-  const q=qrcode(0,'M');q.addData(t);q.make();const b=$('#qrB');if(b)b.innerHTML='<div class="note">폰 카메라로 비추면 주소가 열립니다</div><img alt="QR" style="width:220px;height:220px;image-rendering:pixelated" src="'+q.createDataURL(6,8)+'">'}catch(e){}}
+  return {n,role,code,x,link:location.origin+location.pathname+'#j='+C.V+'.'+iid+'.'+code}}
+function invShow(o){const msg='세무기장함 ('+o.n+') 주소입니다.\n'+o.link+'\n\n① 위 주소를 누르면 크롬(아이폰은 사파리)으로 열립니다.\n② [지문 등록하고 들어가기]를 누르고 지문을 대면 들어갑니다 (숫자 넣을 것 없음).\n③ 들어간 뒤 [📌 바탕화면 바로가기] → [설치]를 누르면 홈 화면에 아이콘이 생기고, 다음부터는 아이콘을 누르고 지문만 대면 열립니다.\n('+dt(o.x)+'까지 한 번만 쓰이는 주소입니다)';
+  const cp=async(t,say)=>{try{await navigator.clipboard.writeText(t);if(say)toast(say,7000);return true}catch(x){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();if(say)toast(ok?say:'복사하지 못했습니다',7000);return ok}};
+  openS('<h3>📤 '+esc(o.n)+'에게 주소 나눠 주기</h3><div class="note" style="font-size:15px">아래 단추로 보내면 <b>주소만 누르고 지문을 대면</b> 바로 들어갑니다. 숫자 6자리는 주소 안에 들어 있어 따로 보내지 않아도 됩니다.<br><span class="warn" style="white-space:normal">이 주소가 곧 열쇠입니다. '+esc(o.n)+'에게만 보내 주세요.</span> '+dt(o.x)+'까지 한 번만 쓰이고, 들어온 뒤에는 쓸 수 없습니다.</div>'+
+   '<div class="acts"><button type="button" class="btn" id="sKa" style="background:#fee500;color:#3c1e1e">💬 카카오톡으로</button><button type="button" class="btn" id="sSms">✉ 문자로</button><button type="button" class="btn blue" id="sFl">🌊 플로우로</button><button type="button" class="btn" id="sSh">📤 다른 앱으로</button><button type="button" class="btn gray" id="sCp">📋 주소 복사</button><button type="button" class="btn gray" id="sQr">🔳 QR 크게</button></div>'+
+   '<div class="card" style="word-break:break-all;font-size:13px">'+esc(o.link)+'</div><div id="qrB" style="text-align:center"></div><button type="button" class="btn gray" id="sBack" style="width:100%;margin-top:6px">함께 쓰기로 돌아가기</button>',()=>{
+   $('#sKa').onclick=async()=>{await cp(msg,'주소 글을 복사했습니다. 카카오톡 대화방에 붙여넣어 보내 주세요');if(MOB)location.href='kakaotalk://launch';else location.href='kakaoopen://';};
+   $('#sSms').onclick=()=>{location.href='sms:'+(/iPhone|iPad/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(msg)};
+   $('#sFl').onclick=async()=>{await cp(msg,'주소 글을 복사했습니다. 플로우에 붙여넣어 보내 주세요');location.href=MOB?'flow://':'https://flow.team/main.act'};
+   $('#sSh').onclick=async()=>{if(navigator.share){try{await navigator.share({text:msg})}catch(x){}}else cp(msg,'주소 글을 복사했습니다. 보낼 곳에 붙여넣어 주세요')};
+   $('#sCp').onclick=()=>cp(o.link,'주소를 복사했습니다');$('#sQr').onclick=()=>{qrShow(o.link,true)};$('#sBack').onclick=memSheet;
+   qrShow(o.link)})}
+async function qrShow(t,big){try{if(!window.qrcode)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  const q=qrcode(0,'M');q.addData(t);q.make();const b=$('#qrB');if(b)b.innerHTML='<div class="note">폰 카메라로 비추면 주소가 열립니다</div><img alt="QR" style="width:220px;height:220px;image-rendering:pixelated" src="'+q.createDataURL(6,8)+'">';if(big){const im=$('#qrB img');if(im){im.style.width='min(90vw,520px)';im.style.height='auto';im.scrollIntoView({behavior:'smooth'})}}}catch(e){}}
 
 /* ---------- 폰 들어오기 (주소 + 숫자 6자리 + 지문) ---------- */
 let JOINFAIL=0;
-function joinScreen(s){$('#dock').hidden=true;const m=String(s).match(/^([A-Za-z0-9]{20})\.([A-Za-z0-9]{10})$/);
+function joinScreen(s){$('#dock').hidden=true;const m=String(s).match(/^([A-Za-z0-9]{20})\.([A-Za-z0-9]{10})(?:\.(\d{6}))?$/);
   if(!m){$('#app').innerHTML='<div class="lockbox"><div class="ic">⚠</div><p>주소가 잘렸거나 틀렸습니다. 받은 주소를 통째로 다시 눌러 주세요.</p></div>';return}
   if(C&&C.V===m[1]){history.replaceState(null,'',location.pathname);return boot()}
-  $('#app').innerHTML='<div class="lockbox"><div class="ic">📒</div><h2>세무기장함 들어가기</h2>'+inappNote()+'<div class="card" style="text-align:left"><label class="f">따로 받은 숫자 6자리<input id="jC" inputmode="numeric" maxlength="7" autocomplete="one-time-code" placeholder="000000" style="font-size:26px;letter-spacing:6px;text-align:center"></label><label class="f">이 폰 이름<input id="jN" maxlength="20" placeholder="예: 실장님 폰"></label><button type="button" class="btn big" id="jGo">👆 지문 대고 들어가기</button><p class="note" id="jM"></p></div>'+(C?'<p class="note warn">이 폰은 다른 세무기장함에 들어가 있습니다. 들어가면 그 기록은 이 폰에서 빠집니다.</p>':'')+'</div>';
+  $('#app').innerHTML='<div class="lockbox"><div class="ic">📒</div><h2>세무기장함 들어가기</h2>'+inappNote()+'<div class="card" style="text-align:left"><label class="f"'+(m[3]?' hidden':'')+'>따로 받은 숫자 6자리<input id="jC" value="'+(m[3]||'')+'" inputmode="numeric" maxlength="7" autocomplete="one-time-code" placeholder="000000" style="font-size:26px;letter-spacing:6px;text-align:center"></label><label class="f">이 폰 이름<input id="jN" maxlength="20" placeholder="예: 실장님 폰"></label>'+(m[3]?'<p class="note">받은 주소로 바로 들어갑니다. 숫자는 넣지 않아도 됩니다.</p>':'')+'<button type="button" class="btn big" id="jGo">'+(m[3]?'➡ 들어가기':'👆 지문 대고 들어가기')+'</button><p class="note" id="jM"></p></div>'+(C?'<p class="note warn">이 폰은 다른 세무기장함에 들어가 있습니다. 들어가면 그 기록은 이 폰에서 빠집니다.</p>':'')+'</div>';
   inappWire();$('#jGo').onclick=()=>joinGo(m[1],m[2]);$('#jC').onkeydown=ev=>{if(ev.key==='Enter')$('#jGo').click()}}
 async function joinGo(V,iid){const say=t=>{$('#jM').textContent=t};const code=$('#jC').value.replace(/\D/g,'');if(code.length!==6){say('숫자 6자리를 넣어 주세요');return}
   if(JOINFAIL>=5){say('여러 번 틀려 잠시 막았습니다. 1분 뒤 다시 해 주세요');setTimeout(()=>{JOINFAIL=0},60000);return}
@@ -458,7 +460,7 @@ async function joinBio(V,iid,o,col,n){const say=t=>{$('#jM').textContent=t};cons
   try{if(C&&C.V){try{await IDB.del('key_'+C.V)}catch(e){}}
     C={V,col:o.col||col,role:o.role==='owner'?'owner':'mem',dev:{id:rid(10),n},cred,at:Date.now()};await keySave(b64d(o.k),C.role==='owner');M=null;META={r:0,n:0,k:'',ut:''};
     say('들어가는 중…');await commit(m=>{m.mem[C.dev.id]={n,role:C.role,at:Date.now(),iid};delete m.inv[iid]},{a:'함께 쓰기 들어옴',p:n+' ('+roleTxt(C.role)+')'});
-    cSave();await fDel(P()+'_i'+iid);history.replaceState(null,'',location.pathname);UNLOCKED=true;ulMark();toast(n+'(으)로 들어왔습니다. 다음부터는 지문만 대면 열립니다',7000);startMain()}
+    cSave();await fDel(P()+'_i'+iid);history.replaceState(null,'',location.pathname);UNLOCKED=true;ulMark();toast(n+'(으)로 들어왔습니다. 다음부터는 지문만 대면 열립니다',7000);startMain();setTimeout(()=>{if(APP)return;if(window.SCP&&SCP.o)SCP.open();else phoneShortcut()},2500)}
   catch(e){say('들어가지 못했습니다: '+e.message);b.disabled=false}}
 
 /* ---------- PC 본체: 폴더 지정·맞추기 ---------- */
