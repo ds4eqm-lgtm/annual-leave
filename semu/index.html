@@ -15,7 +15,9 @@ header{background:#1f5f4a;color:#fff;display:flex;align-items:center;gap:8px;pad
 header img{width:30px;height:30px;border-radius:7px}
 header h1{font-size:19px;margin:0;flex:1;white-space:nowrap}
 #ver{font-size:12px;background:rgba(255,255,255,.18);border-radius:6px;padding:2px 6px;white-space:nowrap}
-header{flex-wrap:wrap}header button{background:#fff;color:#1f5f4a;border:0;border-radius:8px;padding:7px 10px;font-weight:700;font-size:14px;cursor:pointer}
+header{flex-wrap:wrap}
+#bUpd.blink{animation:ubl 1s ease-in-out infinite}@keyframes ubl{50%{background:#ffd54f;color:#7a2e00}}
+#updBand{display:none;background:#fff8e1;border-bottom:1px solid #f0d58c;padding:6px 12px;font-size:14px;font-weight:700;color:#7a4a00;position:sticky;top:0;z-index:19}#updBand.on{display:block}#updBand .prog{margin-top:4px}header button{background:#fff;color:#1f5f4a;border:0;border-radius:8px;padding:7px 10px;font-weight:700;font-size:14px;cursor:pointer}
 .wrap{max-width:900px;margin:0 auto;padding:10px}
 .btn{border:0;border-radius:10px;padding:11px 14px;font-size:16px;font-weight:700;background:#2e7d32;color:#fff;cursor:pointer;font-family:inherit}
 .btn.gray{background:#e3e9e5;color:#1d2a24}.btn.red{background:#c0392b}.btn.blue{background:#2b5fa8}.btn.org{background:#c46a12}.btn.sm{padding:6px 10px;font-size:14px}
@@ -80,7 +82,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt=""><span id="ver">Ver 0.19</span><h1>세무기장함</h1><button id="bInst" type="button" title="바탕화면(모바일 폰 홈 화면)에 세무기장함 아이콘을 만듭니다. 다음부터는 아이콘을 누르고 지문만 대면 바로 열립니다">📌 바탕화면 바로가기</button><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header>
+<header><img src="icon-192.png" alt=""><span id="ver">Ver 0.20</span><h1>세무기장함</h1><button id="bInst" type="button" title="바탕화면(모바일 폰 홈 화면)에 세무기장함 아이콘을 만듭니다. 다음부터는 아이콘을 누르고 지문만 대면 바로 열립니다">📌 바탕화면 바로가기</button><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header><div id="updBand"><span id="updT"></span><div class="prog"><i id="updP"></i></div></div>
 <main class="wrap" id="app"><div class="empty">여는 중…</div></main>
 <nav id="dock" hidden>
   <button type="button" id="dPhoto" title="사진을 찍거나 골라 지금 폴더에 올립니다"><b>📷</b>＋사진</button>
@@ -102,7 +104,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
    - 깃허브에는 이 화면(프로그램)만 있고 자료는 없다. 자료는 잠긴 채로만 오가며 열쇠는 각 기기 안에만 있다.
    - 폰에서 고친 것은 PC 화면이 켜져 있을 때 폴더에 그대로 반영한다 (지운 것은 폴더 안 _세무기장함_휴지통 으로 옮김, 바로 지우지 않음).
    - 함께 쓰기: 주소(한 번만 쓰임, 3일 안) + 숫자 6자리. 들어올 때 그 폰 지문을 등록하고, 열 때마다(5분 넘게 떠나 있었으면) 지문을 묻는다. 업데이트로 다시 열 때는 묻지 않는다. */
-const VER='0.19'; /* 0.19 대표님 지시: 실장님 폰에도 주소를 나눠 주기 — 숫자 6자리를 주소에 넣어 주소만 누르고 지문이면 들어감, 카카오톡·문자·플로우·QR·다른 앱·복사, 들어오면 바로 바탕화면 바로가기 묻기 */ /* 0.18 대표님 지시: 바탕화면에서 들어갈 때 지문으로 — 모바일 폰은 열 때마다 지문(그대로), 본체 PC도 Windows Hello(지문·얼굴·PIN)로 잠금 */ /* 0.17 대표님 지시: 바탕화면(홈 화면) 바로가기 단추 — 오른쪽 위 [⟳ 업데이트] 옆 [📌 바탕화면 바로가기] (지침 14·19·21·37), 앱 설치 창·체크로 고르기 */ /* 0.16 대표님 지시: 엑셀 등 파일을 모바일 폰에서 누르면 바로 열어 보기(+/−/원래 크기), PC 폴더가 없으면 'PC 반영 기다림' 안 보임 */ /* 0.15 대표님 지시: 첫 화면에서 폴더와 더불어 파일(여러 개)로도 골라 시작 */ /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
+const VER='0.20'; /* 0.20 대표님 지시: 새 판이 있으면 묻지 않고 저절로 업데이트 — 켤 때·2분마다 확인, [⟳ 업데이트] 깜빡임, "새 판 받기 N% → 설치 N%" 띠, 고르는 중·올리는 중이면 끝난 뒤 */ /* 0.19 대표님 지시: 실장님 폰에도 주소를 나눠 주기 — 숫자 6자리를 주소에 넣어 주소만 누르고 지문이면 들어감, 카카오톡·문자·플로우·QR·다른 앱·복사, 들어오면 바로 바탕화면 바로가기 묻기 */ /* 0.18 대표님 지시: 바탕화면에서 들어갈 때 지문으로 — 모바일 폰은 열 때마다 지문(그대로), 본체 PC도 Windows Hello(지문·얼굴·PIN)로 잠금 */ /* 0.17 대표님 지시: 바탕화면(홈 화면) 바로가기 단추 — 오른쪽 위 [⟳ 업데이트] 옆 [📌 바탕화면 바로가기] (지침 14·19·21·37), 앱 설치 창·체크로 고르기 */ /* 0.16 대표님 지시: 엑셀 등 파일을 모바일 폰에서 누르면 바로 열어 보기(+/−/원래 크기), PC 폴더가 없으면 'PC 반영 기다림' 안 보임 */ /* 0.15 대표님 지시: 첫 화면에서 폴더와 더불어 파일(여러 개)로도 골라 시작 */ /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
 const PICK_HELP='폴더를 고르지 못했습니다. 아래를 확인해 주세요.\n① 폴더 고르는 창에서 [취소]를 누르셨으면 다시 눌러 주세요.\n② 크롬은 D:\\ 같은 드라이브 맨 위, 바탕화면·문서·다운로드 폴더 자체, Windows·Program Files 폴더는 막습니다. D:\\serogochim\\08 서류처럼 그 안쪽 폴더를 골라 주세요.\n③ 폴더를 고른 뒤 "이 사이트에서 파일을 보도록 허용할까요?"가 뜨면 [보기 허용] 또는 [업로드]를, "변경사항을 저장할까요?"가 뜨면 [변경사항 저장] 또는 [허용]을 눌러 주세요. [취소]를 누르면 넘어가지 않습니다.'; /* Ver 0.13 (2026-12-16 대표님 지시): 판 이름은 늘 'Ver 0.13'처럼 */
 /* 0.12 대표님 지시: 판 이름을 다른 프로그램처럼 Ver 0.xx로 (1.0=0.10, 1.1=0.11, 1.2=0.12). version.json의 ver는 예전 1.x 판이 새 판을 찾도록 남긴 비교값(1.13…), 보여 주는 판은 show */
 /* 1.2 대표님 지시: 세무기장함은 연차유급휴가와 무관한 따로 프로그램 → 모바일 폰 앱판(APK)·PC판을 따로 내려받게 함.
@@ -293,9 +295,26 @@ function scInit(){if(!window.SCP){$('#bInst').onclick=phoneShortcut;return}
   SCP.init({name:'세무기장함',url:SC_URL,ico:SC_URL+'favicon.ico',key:'semu',file:'semu',iconV:'1',btn:$('#bInst'),toast:(t,ms)=>toast(t,ms),prompt:()=>{if(instEv){doPrompt();return true}return false},phone:phoneShortcut})}
 (function(){const sc=document.createElement('script');sc.src='../scpick.js?v=semu17';sc.onload=scInit;sc.onerror=scInit;document.head.appendChild(sc)})();
 if('serviceWorker' in navigator&&!APP)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
-$('#bUpd').onclick=async()=>{if(APP){try{ALApp.updateNow()}catch(e){}}let v='';try{v=(j=>j.show||j.ver)(await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json())}catch(e){}
-  if(UNLOCKED&&C&&C.role!=='pc')ulMark();if(v&&v!==VER){toast('새 판 Ver '+v+'을(를) 받습니다');location.replace(location.pathname+'?v='+encodeURIComponent(v))}else{toast('지금이 새 판입니다 (Ver '+VER+')');if(UNLOCKED)tick()}};
-setInterval(async()=>{try{const v=(j=>j.show||j.ver)(await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json());if(v&&v!==VER&&!$('#sheet').classList.contains('on')&&!$('.viewer')){if(UNLOCKED&&C&&C.role!=='pc')ulMark();location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}},10*60e3);
+/* 0.20 저절로 업데이트 */
+const vNum=v=>{const m=String(v||'').match(/^(\d+)\.(\d+)$/);return m?(+m[1])*1000+(+m[2]):0};
+let NEWV='',UPGO=false;
+async function upGet(){const j=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();return j.show||j.ver}
+function upBusy(){const a=document.activeElement;return $('#sheet').classList.contains('on')||!!$('.viewer')||!!$('#scpBox')||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||SYNCING}
+function upBand(t,pct){$('#updBand').classList.add('on');$('#updT').textContent=t;$('#updP').style.width=Math.max(0,Math.min(100,pct))+'%'}
+async function upCheck(manual){let v='';try{v=await upGet()}catch(e){if(manual)toast('새 판을 확인하지 못했습니다. 인터넷 연결을 확인해 주세요',7000);return}
+  if(!(vNum(v)>vNum(VER))){NEWV='';$('#bUpd').classList.remove('blink');$('#bUpd').textContent='⟳ 업데이트';if(manual){toast('지금 Ver '+VER+'이(가) 가장 새 판입니다',7000);if(UNLOCKED)tick()}return}
+  NEWV=v;$('#bUpd').classList.add('blink');$('#bUpd').textContent='⟳ 새 판 Ver '+v;if(APP){try{ALApp.updateNow()}catch(e){}}
+  if(manual||!upBusy())upApply();else upBand('새 판 Ver '+v+'이(가) 있습니다 · 지금 하던 일을 마치면 저절로 바꿉니다',0)}
+async function upApply(){if(UPGO||!NEWV)return;UPGO=true;const v=NEWV;
+  try{upBand('① 새 판 Ver '+v+' 받는 중 0%',0);const r=await fetch('index.html?v='+encodeURIComponent(v),{cache:'reload'});const tot=+r.headers.get('content-length')||0;
+    if(r.body&&tot){const rd=r.body.getReader();let got=0;for(;;){const x=await rd.read();if(x.done)break;got+=x.value.length;upBand('① 새 판 Ver '+v+' 받는 중 '+Math.round(got/tot*100)+'%',got/tot*100)}}else await r.text();
+    upBand('① 새 판 100% 받음 ✔ → ② 설치 중 50%',50);try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}
+    upBand('① 새 판 100% 받음 ✔ → ② 설치 중 100% · 다시 여는 중',100);if(UNLOCKED&&C)ulMark();
+    setTimeout(()=>location.replace(location.pathname+'?v='+encodeURIComponent(v)),600)}catch(e){UPGO=false;upBand('새 판을 받지 못했습니다. 잠시 뒤 다시 해 봅니다',0)}}
+$('#bUpd').onclick=()=>{if(APP){try{ALApp.updateNow()}catch(e){}}upCheck(true)};
+setTimeout(()=>upCheck(false),3000);setInterval(()=>{if(NEWV&&!upBusy())upApply();else upCheck(false)},2*60e3);
+setInterval(()=>{if(NEWV&&!UPGO&&!upBusy())upApply()},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')upCheck(false)});
 
 /* ---------- 목록 화면 ---------- */
 function liveList(m){m=m||M;return Object.entries(m.files).filter(([id,e])=>!e.del&&!skipped(e.p,m))}
