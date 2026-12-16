@@ -159,7 +159,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.347</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.348</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -230,7 +230,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=320"></script>
 <script>
 'use strict';
-const VER='0.347',ICON_V='1';
+const VER='0.348',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -3473,11 +3473,11 @@ ADM.ask=function(cfg,title,note,done,full){const w=document.createElement('div')
   let tm=null;const tick=()=>{const L=ADM.lockLeft();if(L>0){const s=Math.ceil(L/1000);msg.textContent=(ADM.botLeft()>0?'⛔ 사람이 할 수 없는 빠르기로 계속 시도해 기계 접근으로 보고 막았습니다. ':'⛔ 비밀번호를 '+cfg.n+'번 틀려 ')+Math.floor(s/60)+'분 '+(s%60)+'초 동안 들어올 수 없습니다';p1.disabled=p2.disabled=go.disabled=true}else{if(go.disabled){msg.textContent='';p1.disabled=p2.disabled=go.disabled=false;p1.focus()}}};
   tick();tm=setInterval(tick,1000);
   const af=w.querySelector('#amAddF');if(af)af.onclick=()=>ADM.addFinger(msg);
-  const bb=w.querySelector('#amBio');if(bb){const bio=async()=>{if(ADM.lockLeft()>0)return;bb.disabled=true;const r=await ADM.bioAsk(false);bb.disabled=false;if(r.ok){ADM.failS({});clearInterval(tm);w.remove();done(true);return}if(r.m&&r.m!=='cancel')msg.textContent='지문으로 열지 못했습니다: '+r.m+' (비밀번호로 열어 주세요)'};bb.onclick=bio;setTimeout(bio,300)}
+  const bb=w.querySelector('#amBio');if(bb){const bio=async()=>{if(ADM.lockLeft()>0)return;bb.disabled=true;const r=await ADM.bioAsk(false);bb.disabled=false;if(r.ok){ADM.failS({});clearInterval(tm);w.remove();done(true);return}if(r.m&&r.m!=='cancel'){if(!bb.dataset.re){bb.dataset.re=1;setTimeout(bio,1500);return}msg.textContent='지문으로 열지 못했습니다: '+r.m+' (비밀번호로 열어 주세요)'}};bb.onclick=bio;setTimeout(bio,document.readyState==='complete'?300:1200)}
   else setTimeout(()=>!p1.disabled&&p1.focus(),50);
   const tryGo=async()=>{if(ADM.lockLeft()>0)return;if(AL.rate('adm')>0){tick();return}const a=PWS.lat(p1.value),b=PWS.lat(p2.value);if(!a||!b){msg.textContent='두 칸 모두 넣어 주세요';return}
     go.disabled=true;go.textContent='확인 중…';const okp=a===b&&await ADM.match(a,cfg);go.textContent='🔓 들어가기';go.disabled=false;
-    if(okp){ADM.failS({});clearInterval(tm);w.remove();try{const ac=ADM.cfg();if(ac&&cfg.h===ac.h&&isPhone())VAULT.put(a,cfg.h)}catch(x){}done(true);return}
+    if(okp){ADM.failS({});clearInterval(tm);w.remove();try{const ac=ADM.cfg();if(ac&&cfg.h===ac.h&&isPhone())VAULT.put(a,cfg.h)}catch(x){}try{const ac=ADM.cfg();if(ac&&cfg.h===ac.h&&ADM.bioKeep())setTimeout(()=>toast('✔ 지문으로 열기를 그대로 이어서 씁니다 (지문 추가 필요 없음)',8000),700)}catch(x){}done(true);return}
     const f=ADM.failG();f.n=(f.n||0)+1;p1.value=p2.value='';
     if(f.n>=cfg.n){f.n=0;f.until=Date.now()+cfg.m*60000;ADM.failS(f);tick()}else{ADM.failS(f);msg.textContent=(a!==b?'두 칸의 비밀번호가 서로 다릅니다':'비밀번호가 맞지 않습니다')+' ('+f.n+'/'+cfg.n+'번 틀림, '+cfg.n+'번 틀리면 '+cfg.m+'분 동안 막힘)';p1.focus()}};
   go.onclick=tryGo;p2.onkeydown=e=>{if(e.key==='Enter')tryGo()};p1.onkeydown=e=>{if(e.key==='Enter')p2.focus()}};
@@ -3498,8 +3498,12 @@ var UPASS={k:'al_updpass',ms:10*60000,told:0,
     if(!this.told){this.told=1;setTimeout(()=>{try{toast('✔ 업데이트로 다시 열려 비밀번호를 다시 묻지 않았습니다',8000)}catch(e){}},900)}return true}};
 setTimeout(()=>{try{if((!ADM.cfg()||ADM.ok())&&UPASS.pay())render()}catch(e){}},0);
 /* 0.173 지문으로 열기: 앱은 안드로이드 지문 창(ALApp.bioAsk), 브라우저는 이 기기의 지문·얼굴·Windows Hello(WebAuthn). 기기마다 따로 켬, 관리자 비밀번호를 바꾸면 다시 켜야 함 */
-ADM.bioG=()=>{try{return JSON.parse(localStorage.getItem('al_bio')||'null')}catch(e){return null}};
-ADM.bioS=v=>{try{v?localStorage.setItem('al_bio',JSON.stringify(v)):localStorage.removeItem('al_bio')}catch(e){}};
+/* 0.348 대표님 지시: 지문으로 열기를 한 번 켜 두면 업데이트 뒤에도 그대로. 지문 기록을 브라우저 저장소 + (앱이면) 앱 자체 저장소 두 곳에 두고, 한쪽이 비면 다른 쪽에서 되살림.
+   관리자 비밀번호가 바뀐 것처럼 보여도(다른 기기에서 같은 비밀번호로 다시 정함 등) 이 기기에서 비밀번호를 한 번 맞게 넣으면 지문 추가 없이 지문으로 열기가 저절로 이어짐 */
+ADM.bioG=()=>{let v=null;try{v=JSON.parse(localStorage.getItem('al_bio')||'null')}catch(e){}if(!v){try{if(window.ALApp&&ALApp.kvGet){const n=ALApp.kvGet('al_bio');if(n){v=JSON.parse(n);localStorage.setItem('al_bio',n)}}}catch(e){}}return v};
+ADM.bioS=v=>{try{const j=v?JSON.stringify(v):'';v?localStorage.setItem('al_bio',j):localStorage.removeItem('al_bio');if(window.ALApp&&ALApp.kvSet)ALApp.kvSet('al_bio',j)}catch(e){}if(!v){try{localStorage.removeItem('al_bioOff')}catch(e){}}};
+ADM.bioKeep=()=>{const a=ADM.cfg(),b=ADM.bioG();if(!a||!b||b.off||b.h===a.h)return false;b.h=a.h;b.re=new Date().toISOString();ADM.bioS(b);return true};
+setTimeout(()=>{try{const b=ADM.bioG();if(b&&window.ALApp&&ALApp.kvSet&&!ALApp.kvGet('al_bio'))ALApp.kvSet('al_bio',JSON.stringify(b))}catch(e){}},1500);
 ADM.bioOn=()=>{const a=ADM.cfg(),b=ADM.bioG();return !!(a&&b&&b.h===a.h)};
 ADM.bioCan=async()=>{try{if(window.ALApp&&ALApp.bioCan)return ALApp.bioCan()===0;if(window.ALApp)return false;
   return !!(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}};
