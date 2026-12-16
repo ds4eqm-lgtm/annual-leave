@@ -62,6 +62,10 @@ header button{background:#fff;color:#1f5f4a;border:0;border-radius:8px;padding:7
 .viewer .vb{flex:1;overflow:auto;text-align:center;-webkit-overflow-scrolling:touch}
 .viewer img{max-width:100%;height:auto;background:#fff}
 .viewer canvas{display:block;margin:8px auto;max-width:100%;background:#fff}
+.viewer .xl{background:#fff;color:#111;text-align:left;display:inline-block;min-width:100%;padding:6px}
+.viewer .xl table{border-collapse:collapse;font-size:13px}.viewer .xl td,.viewer .xl th{border:1px solid #c9c9c9;padding:3px 6px;white-space:nowrap;vertical-align:top}
+.viewer .xtab{display:flex;gap:4px;flex-wrap:wrap;padding:6px;background:#2a2a2a}.viewer .xtab button{border:0;border-radius:8px;padding:6px 10px;font-weight:700;background:#444;color:#fff}.viewer .xtab button.on{background:#2e7d32}
+.viewer .vz{display:flex;gap:6px;padding:6px 8px;background:#222;justify-content:center}.viewer .vz button{min-width:64px;font-size:18px}
 .viewer pre{color:#eee;text-align:left;white-space:pre-wrap;padding:12px;font-size:14px}
 .code{font-size:34px;font-weight:800;letter-spacing:6px;text-align:center;background:#f1f6f3;border-radius:12px;padding:10px;margin:8px 0}
 .tag{display:inline-block;background:#e3efe8;color:#1f5f4a;border-radius:8px;padding:1px 6px;font-size:12px;font-weight:700}
@@ -76,7 +80,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt=""><span id="ver">Ver 0.15</span><h1>세무기장함</h1><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header>
+<header><img src="icon-192.png" alt=""><span id="ver">Ver 0.16</span><h1>세무기장함</h1><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header>
 <main class="wrap" id="app"><div class="empty">여는 중…</div></main>
 <nav id="dock" hidden>
   <button type="button" id="dPhoto" title="사진을 찍거나 골라 지금 폴더에 올립니다"><b>📷</b>＋사진</button>
@@ -98,7 +102,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
    - 깃허브에는 이 화면(프로그램)만 있고 자료는 없다. 자료는 잠긴 채로만 오가며 열쇠는 각 기기 안에만 있다.
    - 폰에서 고친 것은 PC 화면이 켜져 있을 때 폴더에 그대로 반영한다 (지운 것은 폴더 안 _세무기장함_휴지통 으로 옮김, 바로 지우지 않음).
    - 함께 쓰기: 주소(한 번만 쓰임, 3일 안) + 숫자 6자리. 들어올 때 그 폰 지문을 등록하고, 열 때마다(5분 넘게 떠나 있었으면) 지문을 묻는다. 업데이트로 다시 열 때는 묻지 않는다. */
-const VER='0.15'; /* 0.15 대표님 지시: 첫 화면에서 폴더와 더불어 파일(여러 개)로도 골라 시작 */ /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
+const VER='0.16'; /* 0.16 대표님 지시: 엑셀 등 파일을 모바일 폰에서 누르면 바로 열어 보기(+/−/원래 크기), PC 폴더가 없으면 'PC 반영 기다림' 안 보임 */ /* 0.15 대표님 지시: 첫 화면에서 폴더와 더불어 파일(여러 개)로도 골라 시작 */ /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
 const PICK_HELP='폴더를 고르지 못했습니다. 아래를 확인해 주세요.\n① 폴더 고르는 창에서 [취소]를 누르셨으면 다시 눌러 주세요.\n② 크롬은 D:\\ 같은 드라이브 맨 위, 바탕화면·문서·다운로드 폴더 자체, Windows·Program Files 폴더는 막습니다. D:\\serogochim\\08 서류처럼 그 안쪽 폴더를 골라 주세요.\n③ 폴더를 고른 뒤 "이 사이트에서 파일을 보도록 허용할까요?"가 뜨면 [보기 허용] 또는 [업로드]를, "변경사항을 저장할까요?"가 뜨면 [변경사항 저장] 또는 [허용]을 눌러 주세요. [취소]를 누르면 넘어가지 않습니다.'; /* Ver 0.13 (2026-12-16 대표님 지시): 판 이름은 늘 'Ver 0.13'처럼 */
 /* 0.12 대표님 지시: 판 이름을 다른 프로그램처럼 Ver 0.xx로 (1.0=0.10, 1.1=0.11, 1.2=0.12). version.json의 ver는 예전 1.x 판이 새 판을 찾도록 남긴 비교값(1.13…), 보여 주는 판은 show */
 /* 1.2 대표님 지시: 세무기장함은 연차유급휴가와 무관한 따로 프로그램 → 모바일 폰 앱판(APK)·PC판을 따로 내려받게 함.
@@ -278,7 +282,7 @@ function kids(path){const pre=path?path+'/':'',D=new Map(),F=[];
   for(const d of Object.keys(M.dirs)){if(M.dirs[d].del||skipped(d+'/x'))continue;if(path&&!d.startsWith(pre))continue;const rest=d.slice(pre.length);if(!rest)continue;const n=rest.split('/')[0];if(!D.has(n))D.set(n,0)}
   return {dirs:[...D.entries()].sort((a,b)=>ncmp(a[0],b[0])),files:F.sort((a,b)=>ncmp(base(a[1].p),base(b[1].p)))}}
 function allDirs(){const S=new Set(['']);liveList().forEach(([id,e])=>{let d=dirOf(e.p);while(d){S.add(d);d=dirOf(d)}});Object.keys(M.dirs).forEach(d=>{if(!M.dirs[d].del){let x=d;while(x){S.add(x);x=dirOf(x)}}});return [...S].sort(ncmp)}
-function fileRow(id,e,showDir){const pend=C.role!=='pc'&&!e.del&&e.q!==e.p;
+function fileRow(id,e,showDir){const pend=C.role!=='pc'&&!!M.cfg.root&&!e.del&&e.q!==e.p;
   return '<div class="row" data-f="'+esc(id)+'"><div class="ic">'+icon(e.p)+'</div><div class="tx"><div class="nm">'+esc(base(e.p))+'</div><div class="sub">'+(showDir&&dirOf(e.p)?esc(dirOf(e.p))+' · ':'')+sz(e.s)+' · '+dt(e.t||e.at)+(e.by&&e.by!=='PC'?' · '+esc(e.by):'')+(pend?' <span class="tag y">PC 반영 기다림</span>':'')+'</div>'+(e.m?'<div class="mm">📝 '+esc(e.m.length>80?e.m.slice(0,80)+'…':e.m)+'</div>':'')+'</div></div>'}
 function render(){if(!UNLOCKED||!M||!C)return;const trN=Object.values(M.files).filter(e=>e.del).length;$('#trN').textContent=trN?' '+trN:'';
   $('#dMem').hidden=!OWN();$('#dock').hidden=false;$('#dock').style.gridTemplateColumns='repeat('+(OWN()?6:5)+',1fr)';
@@ -295,12 +299,19 @@ function listDraw(){const L=$('#list');if(!L)return;let h='';
   else{const k=kids(CUR);h=(CUR?'<div class="row" data-c="'+esc(dirOf(CUR))+'"><div class="ic">⬆</div><div class="tx"><div class="nm">위 폴더로</div></div></div>':'')+
     k.dirs.map(([n,c])=>'<div class="row" data-c="'+esc(join(CUR,n))+'"><div class="ic">📁</div><div class="tx"><div class="nm">'+esc(n)+'</div></div><div class="cnt">'+c+'개</div></div>').join('')+
     k.files.map(([id,e])=>fileRow(id,e,false)).join('')+(!k.dirs.length&&!k.files.length?'<div class="empty">'+(C.role==='pc'&&!Object.keys(M.files).length?'아직 올린 파일이 없습니다. 위에서 올릴 폴더를 골라 주세요':'비어 있는 폴더입니다')+'</div>':'')}
-  L.innerHTML=h;$$('#list [data-c]').forEach(a=>a.onclick=()=>go(a.dataset.c));$$('#list [data-f]').forEach(a=>a.onclick=()=>fileSheet(a.dataset.f))}
+  L.innerHTML=h;$$('#list [data-c]').forEach(a=>a.onclick=()=>go(a.dataset.c));$$('#list [data-f]').forEach(a=>a.onclick=()=>{const e=M.files[a.dataset.f];if(e&&canView(e.p))viewFile(a.dataset.f);else fileSheet(a.dataset.f)})}
+const XLX=/^(xlsx|xlsm|xls|ods)$/;
+function canView(p){const x=ext(p);return x==='pdf'||/^(jpe?g|png|gif|webp|bmp|txt|csv)$/.test(x)||XLX.test(x)}
+let XLSXP=null;function xlsxLoad(){if(window.XLSX)return Promise.resolve();if(!XLSXP)XLSXP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='../xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>{XLSXP=null;no(new Error('엑셀 보기 부품을 받지 못했습니다'))};document.head.appendChild(sc)});return XLSXP}
+async function xlShow(u,B,v){await xlsxLoad();const wb=XLSX.read(u,{type:'array'});const names=wb.SheetNames.filter(n=>{const w=wb.Sheets[n];return w&&w['!ref']});if(!names.length){B.innerHTML='<p style="color:#ccc">빈 엑셀입니다</p>';return}
+  const tab=document.createElement('div');tab.className='xtab';v.insertBefore(tab,B);const show=n=>{tab.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.n===n));B.innerHTML='<div class="xl">'+XLSX.utils.sheet_to_html(wb.Sheets[n],{header:'',footer:''})+'</div>';B.scrollTo(0,0);vzApply(v)};
+  names.forEach(n=>{const b=document.createElement('button');b.type='button';b.dataset.n=n;b.textContent=n;b.onclick=()=>show(n);tab.appendChild(b)});if(names.length<2)tab.hidden=true;show(names[0])}
+function vzApply(v){const z=+v.dataset.z||1;const c=v.querySelector('#vB');[...c.children].forEach(k=>k.style.zoom=z);const t=v.querySelector('#vZt');if(t)t.textContent=Math.round(z*100)+'%'}
 
 /* ---------- 파일 하나 ---------- */
 function fileSheet(id){const e=M.files[id];if(!e){toast('없는 파일입니다');return}
-  const x=ext(e.p),img=/^(jpe?g|png|gif|webp|bmp)$/.test(x),pdf=x==='pdf',txt=/^(txt|csv)$/.test(x);
-  openS('<h3>'+icon(e.p)+' '+esc(base(e.p))+'</h3><div class="note">'+esc(dirOf(e.p)||(M.cfg.root||'처음'))+'<br>'+sz(e.s)+' · 고친 때 '+dt(e.t||e.at)+'<br>넣은 사람 '+esc(e.by||'')+' · '+dt(e.at)+(!e.del&&e.q!==e.p&&C.role!=='pc'?'<br><span class="tag y">PC 폴더에 아직 반영 안 됨 (PC 화면이 켜지면 들어감)</span>':'')+'</div>'+
+  const x=ext(e.p),img=/^(jpe?g|png|gif|webp|bmp)$/.test(x),pdf=x==='pdf',txt=/^(txt|csv)$/.test(x)||XLX.test(x);
+  openS('<h3>'+icon(e.p)+' '+esc(base(e.p))+'</h3><div class="note">'+esc(dirOf(e.p)||(M.cfg.root||'처음'))+'<br>'+sz(e.s)+' · 고친 때 '+dt(e.t||e.at)+'<br>넣은 사람 '+esc(e.by||'')+' · '+dt(e.at)+(!e.del&&e.q!==e.p&&C.role!=='pc'&&M.cfg.root?'<br><span class="tag y">PC 폴더에 아직 반영 안 됨 (PC 화면이 켜지면 들어감)</span>':'')+'</div>'+
    (e.m?'<div class="card" style="white-space:pre-line">📝 '+esc(e.m)+'<div class="note" style="margin-top:4px">'+esc(e.mb||'')+' · '+dt(e.ma)+'</div></div>':'')+
    '<div class="acts"><button type="button" class="btn" id="fView">'+(img||pdf||txt?'👁 보기':'📲 다른 앱으로 열기')+'</button><button type="button" class="btn gray" id="fDown">⬇ 내려받기</button>'+
    '<button type="button" class="btn gray" id="fMemo">📝 메모</button><button type="button" class="btn gray" id="fRen">✏ 이름 바꾸기</button>'+
@@ -315,10 +326,12 @@ async function downFile(id){const e=M.files[id];try{const u=await getBytes(id);i
 async function shareFile(id){const e=M.files[id];try{const u=await getBytes(id);if(APP&&ALApp.saveShare){appSave(u,e,true);return}const f=new File([u],base(e.p),{type:mime(e.p)});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:base(e.p)})}catch(x){if(x.name!=='AbortError')toast('보내기 창을 열지 못했습니다. [내려받기]로 받아 주세요')}}else downFile(id)}catch(x){toast(x.message)}}
 async function viewFile(id){const e=M.files[id];let u;try{u=await getBytes(id)}catch(x){toast(x.message);return}
-  const v=document.createElement('div');v.className='viewer';v.innerHTML='<div class="vt"><b>'+esc(base(e.p))+'</b><button type="button" class="btn gray sm" id="vS">공유</button><button type="button" class="btn gray sm" id="vX">닫기 ✕</button></div><div class="vb" id="vB"></div>';document.body.appendChild(v);
-  const url=URL.createObjectURL(new Blob([u],{type:mime(e.p)}));const close=()=>{URL.revokeObjectURL(url);v.remove()};v.querySelector('#vX').onclick=close;v.querySelector('#vS').onclick=()=>shareFile(id);
+  const v=document.createElement('div');v.className='viewer';v.innerHTML='<div class="vt"><b>'+esc(base(e.p))+'</b><button type="button" class="btn gray sm" id="vM">⋯ 더 하기</button><button type="button" class="btn gray sm" id="vS">공유</button><button type="button" class="btn gray sm" id="vX">닫기 ✕</button></div><div class="vz"><button type="button" class="btn gray sm" id="vZm">－</button><button type="button" class="btn gray sm" id="vZ0">원래 크기 <span id="vZt">100%</span></button><button type="button" class="btn gray sm" id="vZp">＋</button></div><div class="vb" id="vB"></div>';document.body.appendChild(v);
+  const url=URL.createObjectURL(new Blob([u],{type:mime(e.p)}));const close=()=>{URL.revokeObjectURL(url);v.remove()};v.querySelector('#vX').onclick=close;v.querySelector('#vS').onclick=()=>shareFile(id);v.querySelector('#vM').onclick=()=>{close();fileSheet(id)};
+  const zs=d=>{v.dataset.z=d?Math.min(4,Math.max(.3,Math.round(((+v.dataset.z||1)*(d>0?1.25:0.8))*100)/100)):1;vzApply(v)};v.querySelector('#vZp').onclick=()=>zs(1);v.querySelector('#vZm').onclick=()=>zs(-1);v.querySelector('#vZ0').onclick=()=>zs(0);
   const B=v.querySelector('#vB'),x=ext(e.p);
   if(x==='pdf'){B.innerHTML='<p style="color:#ccc">PDF 여는 중…</p>';try{await pdfShow(u,B)}catch(err){B.innerHTML='<p style="color:#ccc;padding:20px">이 폰에서 PDF를 바로 보여 주지 못했습니다.<br><br><a class="btn" href="'+url+'" download="'+esc(base(e.p))+'">⬇ 내려받아 열기</a></p>'}}
+  else if(XLX.test(x)){B.innerHTML='<p style="color:#ccc">엑셀 여는 중…</p>';try{await xlShow(u,B,v)}catch(err){B.innerHTML='<p style="color:#ccc;padding:20px">이 엑셀을 바로 보여 주지 못했습니다 ('+esc(err.message)+').<br><br>[공유]로 엑셀 앱에서 열어 주세요.</p>'}}
   else if(/^(txt|csv)$/.test(x)){const p=document.createElement('pre');p.textContent=td.decode(u);B.appendChild(p)}
   else{const im=new Image();im.src=url;im.alt=base(e.p);B.appendChild(im)}}
 let PDFJS=null;
