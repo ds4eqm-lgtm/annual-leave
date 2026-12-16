@@ -147,7 +147,7 @@ body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--r
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.341</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.342</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -195,6 +195,7 @@ body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--r
     </div>
     <div id="gateMsg" style="display:none;background:#fff3cd;border:2px solid #e0a800;border-radius:8px;padding:8px;font-weight:700;margin:8px 0"></div>
     <div class="row noprint" data-tipok>
+      <button class="btn" id="bBox" style="background:#1e6e5a" data-tip="[📨 관리자에게 바로 보내기] 신청서를 관리자 화면으로 바로 보냅니다. 카카오톡·문자를 거치지 않아도 관리자 화면에 숫자와 알림이 뜹니다.&#10;출력하거나 카카오톡·문자로 보낼 때도 저절로 함께 들어가며, 같은 신청은 한 번만 들어갑니다.">📨 관리자에게 바로 보내기</button>
       <button class="btn" id="bPrint" data-tip="[🖨 출력해서 직접 서명하기] 이 신청서를 A4 한 장으로 인쇄합니다. 인쇄한 종이에 직접 서명해서 관리자에게 냅니다.&#10;먼저 달력에서 날을 고르고 [💾 저장하기]를 눌러야 합니다. PC는 인쇄 창이 바로 열리고, 모바일 폰은 인쇄(또는 PDF로 저장) 화면이 열립니다.">🖨 출력해서 직접 서명하기</button>
       <button class="btn" id="bKakao" data-tip="[카카오톡] 신청서 글과 관리자가 여는 주소를 카카오톡으로 관리자에게 보냅니다. 글은 저절로 복사됩니다.&#10;모바일 폰은 카카오톡이 바로 열리고, PC는 카카오톡이 열리면 관리자 대화방에 붙여넣기(Ctrl+V)만 하면 됩니다." style="background:#fee500;color:#191919">카카오톡</button>
       <button class="btn" id="bSms" data-tip="[문자] 신청서 글을 문자로 관리자에게 보냅니다. 모바일 폰은 문자 앱이 글이 채워진 채로 열립니다.&#10;PC는 「휴대폰과 연결」 앱이 열리면 문자 칸에 붙여넣기(Ctrl+V)해서 보냅니다.">문자</button>
@@ -227,7 +228,7 @@ body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--r
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.341',ICON_V='1';
+const VER='0.342',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
@@ -447,7 +448,7 @@ let gateMsg='';function gate(){let bad=-1;for(let i=0;i<SEQ.length;i++){const id
   {const rr=$('#fRrn'),dg=rr.value.replace(/\D/g,'');if(dg.length>=13)rr.classList.toggle('rrnBad',SEQ[bad]==='fRrn')} /* 0.105 이상한 주민등록번호는 빨갛게 깜박임 */
   SEQ.forEach((id,i)=>{const el=$('#'+id);if(el.readOnly)return;el.disabled=bad>=0&&i>bad;el.style.outline=(i===bad)?'2px solid #c0392b':''});
   if(bad>=0&&$('#fE').disabled===false&&SEQ[bad]!=='fE'){}
-  /* 0.338 대표님 지시: PC에서 [출력해서 직접 서명하기]가 꿈쩍도 안 함 = 빠진 칸이 있으면 단추를 꺼 두어(disabled) 눌러도 아무 일이 없었음 → 흐리게만 하고, 누르면 무엇이 빠졌는지 알림 창 + 그 자리로 옮김 */['bPrint','bKakao','bSms','bFlow','bOther','bCopy'].forEach(b=>{const x=$('#'+b);if(x){x.disabled=false;x.classList.toggle('dim',bad>=0)}});
+  /* 0.338 대표님 지시: PC에서 [출력해서 직접 서명하기]가 꿈쩍도 안 함 = 빠진 칸이 있으면 단추를 꺼 두어(disabled) 눌러도 아무 일이 없었음 → 흐리게만 하고, 누르면 무엇이 빠졌는지 알림 창 + 그 자리로 옮김 */['bBox','bPrint','bKakao','bSms','bFlow','bOther','bCopy'].forEach(b=>{const x=$('#'+b);if(x){x.disabled=false;x.classList.toggle('dim',bad>=0)}});
   /* 0.323 대표님 지시: "달력에서 고른 날을 저장해 주세요" 노란 칸은 띄우지 않음 */const g=$('#gateMsg');/* 0.336 대표님 지시: '★ 달력에서 날짜를 눌러 주세요' 칸은 지움 (날짜 칸 차례에서는 띄우지 않음) */const show=bad>=0&&bad<SEQ.length&&!/^f[FE]$/.test(SEQ[bad]);if(g){g.style.display=show?'block':'none';g.textContent=show?'★ '+gateMsg:''}return bad<0}
 function totShow(){const f=$('#fF').value,t=$('#fE').value;if(!f){$('#fTot').textContent='';return}const n=AL.calDays(f,t);const d=+$('#fD').value||0;$('#fTot').textContent='(총 '+n+'일간'+(d&&d!==n?', 연차유급휴가 '+d+'일':'')+')'}
 /* 0.283 관리자 지시: 이미 쉰 날은 직원이 고치지 못하고, 틀렸으면 관리자에게 알림 */
@@ -598,13 +599,30 @@ function sendText(txt,app,title){cp(txt,app==='copy'?'복사했습니다. 보낼
     location.href=AND?'intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT='+encodeURIComponent(txt)+';package='+pkg+';end':(app==='kakao'?'kakaotalk://launch':'flow://');return}
   if(app==='kakao'){tryScheme('kakaotalk://');setTimeout(()=>toast('신청서를 복사했습니다. PC 카카오톡 관리자 대화방에 붙여넣어(Ctrl+V) 보내 주세요',8000),400)}
   else{window.open('https://flow.team/main.act','_blank');setTimeout(()=>toast('신청서를 복사했습니다. 플로우 대화방에 붙여넣어(Ctrl+V) 보내 주세요',8000),400)}}
-function go(app){if(!KEY){toast('관리자에게 받은 본인 전용 주소로 열어 주세요',8000);return}const q=req();if(!check(q))return;job('신청서 보내기',60,app);keep(q);sendText(reqText(q),app,'연차유급휴가신청서');lastJob='신청서 보냄 ('+dot(q.f)+')';setTimeout(jobIdle,1500)}
+/* 0.342 대표님 지시: 직원이 주소를 보내지 않아도 신청이 관리자 화면에 바로 들어감. 직원 열쇠(share.code)로 잠근 '우편함' 칸(rq_…)을 저장소에 두고 신청서를 넣음 → 관리자 화면이 30초마다 받아 숫자 깜빡임·알림 띠 */
+async function rqBox(code){const te=new TextEncoder(),hx=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join('');return {id:'rq_'+hx(new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode('alrqid1|'+code)))).slice(0,24),key:await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',te.encode('alrq1|'+code)),'AES-GCM',false,['encrypt','decrypt'])}}
+function rqU(id,q){const C=window.AL_SYNC_CFG;return 'https://firestore.googleapis.com/v1/projects/'+C.projectId+'/databases/(default)/documents/'+C.col+'/'+id+'?key='+C.apiKey+(q||'')}
+const rqB64=u=>{let x='';for(let i=0;i<u.length;i+=0x8000)x+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(x)},rqUb=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function rqOpen(B,doc){const f=(doc&&doc.fields)||{},z=f.z&&f.z.stringValue;if(!z)return [];const a=rqUb(z);try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},B.key,a.slice(12))))||[]}catch(e){return []}}
+async function rqSeal(B,items){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},B.key,new TextEncoder().encode(JSON.stringify(items)))),a=new Uint8Array(12+ct.length);a.set(iv);a.set(ct,12);return rqB64(a)}
+async function rqPost(q){if(!window.AL_SYNC_CFG||!KEY||!KEY.k||!crypto.subtle)return false;const B=await rqBox(KEY.k);
+  for(let t=0;t<4;t++){const r=await fetch(rqU(B.id),{cache:'no-store'});let doc=null;if(r.ok)doc=await r.json();else if(r.status!==404)throw new Error('http '+r.status);
+    const items=(await rqOpen(B,doc)).filter(x=>x&&x.id!==q.id&&Date.now()-Date.parse(x.at||0)<60*86400000);items.push(Object.assign({},q,{at:q.at||new Date().toISOString()}));
+    const pre=doc&&doc.updateTime?'&currentDocument.updateTime='+encodeURIComponent(doc.updateTime):'&currentDocument.exists=false';
+    const w=await fetch(rqU(B.id,pre),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{z:{stringValue:await rqSeal(B,items)},at:{stringValue:new Date().toISOString()},n:{integerValue:String(items.length)}}}),cache:'no-store'});
+    if(w.ok)return true;if(w.status!==400&&w.status!==409&&w.status!==412)throw new Error('http '+w.status);await new Promise(r=>setTimeout(r,400+Math.random()*600))}
+  throw new Error('busy')}
+/* 같은 고른 날이면 같은 신청 번호 (출력하고 보내도 한 건) */
+function rqStable(q){try{const o=JSON.parse(lsG('ap_rqid')||'null'),k=selKey()+'|'+q.k+'|'+q.f+'|'+q.t+'|'+(q.r||'');if(o&&o.k===k){q.id=o.id;q.at=o.at||q.at}else lsS('ap_rqid',JSON.stringify({k,id:q.id,at:q.at||new Date().toISOString()}))}catch(e){}return q}
+async function rqSend(q,quiet){job('관리자에게 신청 보내기',40,'저장소 우편함에 넣는 중');try{await rqPost(q);job('관리자에게 신청 보내기',100,'보냄');if(!quiet)alarm('✔ 관리자에게 신청을 보냈습니다','관리자 화면에 바로 들어가고 알림이 뜹니다. 승인·반려되면 관리자가 답장을 보냅니다.\n\n'+(AL.dkList(q)?AL.dkTxt(AL.dkList(q)):q.ds?AL.dsTxt(AL.dsList(q)):dot(q.f)+(q.t!==q.f?' ~ '+dot(q.t):''))+' · '+kindTxt(q));lastJob='관리자에게 신청 보냄 ('+dot(q.f)+')';setTimeout(jobIdle,1500);return true}
+  catch(e){job('관리자에게 신청 보내기',0,'못 보냄');if(!quiet)alarm('관리자 화면으로 바로 보내지 못했습니다','인터넷 연결을 확인해 주세요. 그동안은 [카카오톡]·[문자]·[플로우]로 보내면 됩니다.');setTimeout(jobIdle,2500);return false}}
+function go(app){if(!KEY){toast('관리자에게 받은 본인 전용 주소로 열어 주세요',8000);return}const q=rqStable(req());if(!check(q))return;job('신청서 보내기',60,app);keep(q);rqSend(q,true);if(app==='box'){rqSend(q);return}sendText(reqText(q),app,'연차유급휴가신청서');lastJob='신청서 보냄 ('+dot(q.f)+')';setTimeout(jobIdle,1500)}
 /* 0.319 대표님 지시: 직원 화면에서 뺀 설명·규칙은 [📘 연차유급휴가 규정집]에서 봄 */
 function ruleBookOpen(){let w=$('#rbW');if(w)w.remove();w=document.createElement('div');w.id='rbW';w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center';const R=ruleR();
   w.innerHTML='<div style="background:#fff;border-radius:14px;max-width:640px;width:94%;max-height:88vh;display:flex;flex-direction:column"><div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #eee"><b style="font-size:18px">📘 연차유급휴가 규정집</b><button type="button" class="btn gray sm" id="rbX">닫기 ✕</button></div><div style="overflow:auto;padding:4px 16px 16px">'+AL.ruleBook({once:R.once,run:R.run})+'</div></div>';
   document.body.appendChild(w);w.querySelector('#rbX').onclick=()=>w.remove();w.onclick=e=>{if(e.target===w)w.remove()}}
 $('#bRuleBook').onclick=ruleBookOpen;
-$('#bKakao').onclick=()=>go('kakao');$('#bSms').onclick=()=>go('sms');$('#bFlow').onclick=()=>go('flow');$('#bOther').onclick=()=>go('other');$('#bCopy').onclick=()=>go('copy');
+$('#bBox').onclick=()=>go('box');$('#bKakao').onclick=()=>go('kakao');$('#bSms').onclick=()=>go('sms');$('#bFlow').onclick=()=>go('flow');$('#bOther').onclick=()=>go('other');$('#bCopy').onclick=()=>go('copy');
 /* 0.318 대표님 지시: 앱·폰에서는 주변 프린터(와이파이·네트워크 프린터)를 골라 인쇄하게 안내, PC는 바로 프린터를 골라 인쇄. 카톡 같은 앱 안 화면은 인쇄가 안 되므로 인터넷 앱으로 열게 함 (고른 날은 주소 뒤에 붙여 따라감) */
 function prEnv(){if(window.ALApp&&ALApp.print)return 'app';if(/KAKAOTALK/i.test(UA))return 'kakao';if(AND&&/; wv\)/.test(UA))return 'wv';if(IOS&&!/Safari\//.test(UA)&&!/CriOS|FxiOS|EdgiOS/.test(UA))return 'iwv';if(AND)return 'and';if(IOS)return 'ios';return 'pc'}
 function prBox(title,body,okLbl,ok,keyNo){return new Promise(res=>{const w=document.createElement('div');w.id='prG';w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center';
@@ -615,7 +633,7 @@ function prExternal(){const u=prExtUrl();cp(u,'주소를 복사했습니다');if
 function prGuide(env,go){if(env==='pc'){go();return}const inapp=env==='kakao'||env==='wv'||env==='iwv';
   if(inapp){prBox('🖨 인쇄는 인터넷 앱에서','지금 화면(카카오톡 같은 앱 안 화면)에서는 인쇄가 안 됩니다.\n[인터넷 앱으로 열기]를 눌러 '+(IOS?'사파리':'크롬이나 삼성 인터넷')+'에서 연 뒤, 비밀번호를 넣고 [출력해서 직접 서명하기]를 다시 눌러 주세요. 고른 날은 그대로 따라갑니다.','인터넷 앱으로 열기',prExternal);return}
   if(lsG('ap_prg')==='1'){go();return}prBox('🖨 주변 프린터로 인쇄',env==='ios'?'1. 다음 화면에서 [프린터]를 누릅니다\n2. 주변 에어프린트(와이파이) 프린터를 고릅니다\n3. [프린트]를 누릅니다\n\n프린터가 안 보이면 아이폰과 프린터가 같은 와이파이에 있는지 봐 주세요':'1. 다음 인쇄 화면 맨 위 [프린터 선택]을 누릅니다\n2. [모든 프린터]를 눌러 주변 와이파이·네트워크 프린터를 고릅니다\n3. [인쇄]를 누릅니다\n\n프린터가 안 보이면\n· 폰과 프린터가 같은 와이파이에 있는지 봐 주세요\n· 폰 [설정]에서 "인쇄"를 찾아 기본 인쇄 서비스나 프린터 회사 앱(삼성·HP·캐논·엡손 등)을 켜 주세요','인쇄 화면 열기',go,'ap_prg')}
-$('#bPrint').onclick=()=>{const q=req();if(!check(q))return;const h=AL.formHtml(q,ytInfo());prGuide(prEnv(),()=>prDo(q,h))};
+$('#bPrint').onclick=()=>{const q=rqStable(req());if(!check(q))return;if(KEY){keep(q);rqSend(q,true)}const h=AL.formHtml(q,ytInfo());prGuide(prEnv(),()=>prDo(q,h))};
 function prInPage(h){const doc=new DOMParser().parseFromString(h,'text/html');const css=[...doc.querySelectorAll('style')].map(x=>x.textContent).join('\n');const PG=/@page\s*[^{]*\{[^}]*\}/g;const pg=(css.match(PG)||[]).join('');
   doc.querySelectorAll('style,script').forEach(x=>x.remove());let host=document.getElementById('prArea');if(host)host.remove();host=document.createElement('div');host.id='prArea';document.body.appendChild(host);
   const sr=host.attachShadow({mode:'open'});sr.innerHTML='<style>:host{display:block;background:#fff;color:#000}'+css.replace(PG,'').replace(/(^|[\s,}])(html|body)(?=[\s,{.:#\[])/g,'$1:host')+'</style><div class="prRoot">'+doc.body.innerHTML+'</div>';

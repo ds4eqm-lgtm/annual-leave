@@ -117,6 +117,8 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 #tip .f button{border:1px solid #c9b96a;background:#fff;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:13px}
 .holding{background-image:linear-gradient(90deg,rgba(217,130,43,.45),rgba(217,130,43,.45));background-repeat:no-repeat;background-size:0 100%;animation:fill 5s linear forwards}
 #sbox input:placeholder-shown,#sbox select.ept{background:#fffbe6}.bkt{border-collapse:collapse}.bkt th,.bkt td{border:1px solid #ddd;padding:4px 6px;white-space:nowrap}.bkt th{background:#f3f3f3}.bkt select,.bkt input{font-size:14px;padding:4px;border:1px solid #bbb;border-radius:6px}#sbox input::placeholder{color:#b0a27a;font-style:italic}
+@keyframes rqb{50%{background:#c0392b;box-shadow:0 0 0 4px rgba(192,57,43,.35)}}#bReq.rqBlink{animation:rqb 1s step-end infinite}#bReq.rqBlink #reqN{background:#fff;color:#c0392b;border-radius:10px;padding:0 7px;margin-left:4px;font-weight:800}
+#rqBan{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9000;background:#fff8e6;border:3px solid #c46a12;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:94vw;font-size:16px}#rqBan b{color:#8a4a00;font-size:17px}#rqBan span{flex:1 1 240px}
 @keyframes ctb{50%{background:#c0392b;color:#fff}}#bCt.blink{animation:ctb 1s step-end infinite}
 @keyframes syb{50%{background:#f39c12;color:#000}}#bSync.blink{animation:syb 1.2s step-end infinite}
 @keyframes fill{to{background-size:100% 100%}}
@@ -157,7 +159,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.341</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.342</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -228,7 +230,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=320"></script>
 <script>
 'use strict';
-const VER='0.341',ICON_V='1';
+const VER='0.342',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -2513,7 +2515,7 @@ function prBox(title,body,okLbl,ok,keyNo){return new Promise(res=>{const w=docum
   w.innerHTML='<div style="background:#fff;border-radius:14px;padding:18px;max-width:440px;width:92%;font-size:16px;line-height:1.6;color:#222"><h3 style="margin:0 0 8px">'+esc(title)+'</h3><div style="white-space:pre-line">'+esc(body)+'</div>'+(keyNo?'<label style="display:flex;gap:6px;align-items:center;margin-top:10px;font-size:15px"><input type="checkbox" id="prGno"> 다음부터 이 안내 안 보기</label>':'')+'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn gray" id="prGx">닫기</button><button type="button" class="btn" id="prGgo">'+esc(okLbl)+'</button></div></div>';
   document.body.appendChild(w);const end=v=>{if(keyNo&&v&&w.querySelector('#prGno').checked)try{lsS(keyNo,'1')}catch(z){}w.remove();res(v)};w.querySelector('#prGx').onclick=()=>end(false);w.querySelector('#prGgo').onclick=()=>{end(true);ok()}})}
 function appPrint(h,t){const go=()=>{try{window.ALApp.print(h,t)}catch(e){toast('인쇄 창을 열지 못했습니다',6000)}};if(lsG('al_prg')==='1'){go();return}prBox('🖨 주변 프린터로 인쇄','1. 다음 인쇄 화면 맨 위 [프린터 선택]을 누릅니다\n2. [모든 프린터]를 눌러 주변 와이파이·네트워크 프린터를 고릅니다\n3. [인쇄]를 누릅니다\n\n프린터가 안 보이면\n· 폰과 프린터가 같은 와이파이에 있는지 봐 주세요\n· 폰 [설정]에서 "인쇄"를 찾아 기본 인쇄 서비스나 프린터 회사 앱(삼성·HP·캐논·엡손 등)을 켜 주세요','인쇄 화면 열기',go,'al_prg')}
-function reqCount(){const n=db.reqs.filter(r=>r.st==='wait').length;const el=$('#reqN');if(el)el.textContent=n?' '+n:''}
+function reqCount(){const n=db.reqs.filter(r=>r.st==='wait').length;const el=$('#reqN');if(el)el.textContent=n?' '+n:'';/* 0.342 답을 기다리는 신청이 있으면 단추가 깜빡임 */const b=$('#bReq');if(b){b.classList.toggle('rqBlink',n>0);b.dataset.n=n}}
 function reqFind(q){if(q.kc){const x=db.emps.find(e=>e.share&&(e.share.code===q.kc||(e.share.old||[]).some(o=>o.code===q.kc)));if(x)return x}if(q.rrn){const R=String(q.rrn).replace(/\D/g,'');const x=db.emps.filter(e=>String(e.rrn||'').replace(/\D/g,'')===R&&e.name===q.n);if(x.length===1)return x[0]}const L=db.emps.filter(e=>e.name===q.n);const c=db.companies.find(c=>c.name===q.c||c.full===q.c);const L2=c?L.filter(e=>e.cid===c.id):[];return L2.length===1?L2[0]:L.length===1?L[0]:null}
 function reqTake(q,quiet){if(!q||!q.n||!q.f)return null;let r=db.reqs.find(x=>x.id===q.id);
   if(!r){r=Object.assign({st:'wait',got:new Date().toISOString()},q);db.reqs.unshift(r);if(db.reqs.length>500)db.reqs.length=500;save('연차유급휴가신청서 받음: '+q.n+' '+AL.dot(AL.pd(q.f))+' '+reqKindTxt(q)+' '+q.d+'일');if(!quiet)toast('연차유급휴가신청서를 받았습니다: '+q.n,6000)}
@@ -2605,6 +2607,24 @@ async function cardSync(){if(!window.AL_SYNC_CFG||!window.crypto||!crypto.subtle
     for(const t of Object.keys(CARDH)){if(want[t])continue;try{await cardDel(t);delete CARDH[t];cardHSave()}catch(x){}}
   }catch(x){cardFail=Date.now()+600000;console.warn('card',x)}finally{cardBusy=false;if(cardAgain){cardAgain=false;cardSoon(500)}}}
 setTimeout(()=>{try{cardSoon(0)}catch(x){}},5000);
+/* 0.342 대표님 지시: 직원 신청이 오면 숫자 깜빡임 + 알림 띠. 직원 우편함(rq_…, 직원 열쇠로 잠금)을 30초마다 받아 신청서 목록에 넣고, 다 넣었으면 우편함을 비움 */
+async function rqBox(code){const te=new TextEncoder(),hx=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join('');return {id:'rq_'+hx(new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode('alrqid1|'+code)))).slice(0,24),key:await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',te.encode('alrq1|'+code)),'AES-GCM',false,['encrypt','decrypt'])}}
+async function rqOpen(B,doc){const f=(doc&&doc.fields)||{},z=f.z&&f.z.stringValue;if(!z)return [];const a=Uint8Array.from(atob(z),c=>c.charCodeAt(0));try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},B.key,a.slice(12))))||[]}catch(e){return []}}
+let rqBusy=false,rqLast=0;
+async function rqPoll(force){if(rqBusy||!window.AL_SYNC_CFG||!crypto.subtle||!db||!db.emps)return;if(!force&&Date.now()-rqLast<8000)return;rqBusy=true;rqLast=Date.now();const got=[];
+  try{const td=today();for(const e of db.emps){if(!e.share||!e.share.on||!e.share.code||(e.leave&&e.leave<td))continue;const B=await rqBox(e.share.code);
+      const r=await fetch(cardURL(B.id),{cache:'no-store'});if(r.status===404||!r.ok)continue;const doc=await r.json();const items=await rqOpen(B,doc);let all=true;
+      for(const q of items){if(!q||!q.id)continue;if(db.reqs.some(x=>x.id===q.id))continue;if(q.kc&&q.kc!==e.share.code){continue}const x=reqTake(q,true);if(x)got.push(x);else all=false}
+      if(all&&doc.updateTime){try{await fetch(cardURL(B.id)+'&currentDocument.updateTime='+encodeURIComponent(doc.updateTime),{method:'DELETE',cache:'no-store'})}catch(z){}}}
+  }catch(x){console.warn('rq',x)}finally{rqBusy=false}
+  if(got.length)rqAlert(got)}
+function rqAlert(L){reqCount();let b=$('#rqBan');if(!b){b=document.createElement('div');b.id='rqBan';b.setAttribute('role','alert');document.body.appendChild(b)}
+  const W=db.reqs.filter(r=>r.st==='wait');b.innerHTML='<b>📝 새 연차유급휴가신청서 '+L.length+'건</b><span>'+L.slice(0,4).map(r=>esc(r.n)+' '+esc(AL.dot(AL.pd(r.f)))+(r.t&&r.t!==r.f?'~':'')+' '+esc(reqKindTxt(r))).join(' · ')+(L.length>4?' 외 '+(L.length-4)+'건':'')+(W.length>L.length?' (답을 기다리는 신청 모두 '+W.length+'건)':'')+'</span><button type="button" class="btn" id="rqBanGo">열어 보기</button><button type="button" class="btn gray" id="rqBanX">닫기 ✕</button>';
+  $('#rqBanGo').onclick=()=>{b.remove();if(L.length===1)openReq(L[0].id);else openReqs()};$('#rqBanX').onclick=()=>b.remove();
+  try{document.title='('+W.length+') 새 신청 · 연차유급휴가계산기';setTimeout(()=>{document.title='연차유급휴가계산기'},60000)}catch(e){}
+  try{if(window.ALApp&&ALApp.vibrate)ALApp.vibrate(400);else if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
+setInterval(()=>{if(!document.hidden)rqPoll()},30000);addEventListener('focus',()=>rqPoll());document.addEventListener('visibilitychange',()=>{if(!document.hidden)rqPoll()});setTimeout(()=>rqPoll(true),3000);
+
 /* 0.309 대표님 지시: 모든 직원이 플로우를 쓰니 플로우 알림봇으로 저절로 보냄.
    플로우 OPEN API: POST https://api.flow.team/v1/bots/{알림봇ID}/notifications {receiverId,title(50자),contents(8000자),url}, 머리글 x-flow-api-key.
    직원 플로우 ID(receiverId)는 GET /v1/employees 의 휴대폰 번호·이름으로 저절로 맞추고, 안 맞으면 직접 넣음. 알림봇 ID·API 키는 관리자가 넣고 이 기록(잠긴 동기화)에만 둠 */
