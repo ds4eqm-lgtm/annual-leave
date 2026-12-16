@@ -148,7 +148,7 @@ body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--r
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.343</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.344</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -229,7 +229,7 @@ body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--r
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.343',ICON_V='1';
+const VER='0.344',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
@@ -615,7 +615,7 @@ function rqU(id,q){const C=window.AL_SYNC_CFG;return 'https://firestore.googleap
 const rqB64=u=>{let x='';for(let i=0;i<u.length;i+=0x8000)x+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(x)},rqUb=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function rqOpen(B,doc){const f=(doc&&doc.fields)||{},z=f.z&&f.z.stringValue;if(!z)return [];const a=rqUb(z);try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},B.key,a.slice(12))))||[]}catch(e){return []}}
 async function rqSeal(B,items){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},B.key,new TextEncoder().encode(JSON.stringify(items)))),a=new Uint8Array(12+ct.length);a.set(iv);a.set(ct,12);return rqB64(a)}
-async function rqPost(q){if(!window.AL_SYNC_CFG||!KEY||!KEY.k||!crypto.subtle)return false;const B=await rqBox(KEY.k);
+async function rqPost(q,code){code=code||(KEY&&KEY.k);if(!window.AL_SYNC_CFG||!code||!crypto.subtle)return false;const B=await rqBox(code);
   for(let t=0;t<4;t++){const r=await fetch(rqU(B.id),{cache:'no-store'});let doc=null;if(r.ok)doc=await r.json();else if(r.status!==404)throw new Error('http '+r.status);
     const items=(await rqOpen(B,doc)).filter(x=>x&&x.id!==q.id&&Date.now()-Date.parse(x.at||0)<60*86400000);items.push(Object.assign({},q,{at:q.at||new Date().toISOString()}));
     const pre=doc&&doc.updateTime?'&currentDocument.updateTime='+encodeURIComponent(doc.updateTime):'&currentDocument.exists=false';
@@ -669,8 +669,10 @@ drawMine();autoDays();
 (function(){const t=QS.get('pn');if(!t)return;const o=dec(t);if(!o)return;const b=$('#pnBox');b.style.display='block';$('#lockBox').style.display='none';
   const k=+o.k;b.innerHTML='<h2>📨 연차유급휴가 사용 '+(k===1?'촉구 (1차)':'시기 지정 (2차)')+'</h2><div>'+esc(o.c||'')+' · <b>'+esc(o.n||'')+'</b> 님</div><div style="margin-top:6px">남은 연차유급휴가 <span class="left">'+esc(o.x)+'일</span> ('+esc(o.l||'')+')</div><div>사용 기한: <b>'+dot(o.e)+'</b>까지</div>'+
    (k===1?'<div class="note" style="margin-top:8px">근로기준법 제61조에 따라 알려 드립니다. 이 통보를 받은 날부터 10일 안에 남은 연차유급휴가를 사용할 날짜를 정해 회사에 알려 주십시오. 알려 주지 않으면 회사가 사용할 날을 정해 알려 드리며, 기한까지 쓰지 않은 연차유급휴가는 사라지고 수당이 지급되지 않습니다.</div>':'<div style="margin-top:8px">회사가 정한 사용일: <b>'+esc(o.d||'')+'</b></div><div class="note">정한 날에 쓰지 않은 연차유급휴가는 기한이 지나면 사라지고 수당이 지급되지 않습니다.</div>')+
-   '<div style="margin-top:10px;font-weight:700">받으셨으면 아래 단추로 회사에 확인을 보내 주십시오.</div><div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn" id="pnK" style="background:#f7e600;color:#3a1d1d">💬 카카오톡으로 확인 보내기</button><button class="btn" id="pnS">📱 문자로 확인 보내기</button><button class="btn gray" id="pnC">복사</button></div>';
+   '<div style="margin-top:10px;font-weight:700">받으셨으면 아래 단추로 회사에 확인을 보내 주십시오.</div>'+(o.kc?'<div style="margin-top:6px"><button class="btn" id="pnB" style="font-size:18px;padding:12px 18px">✔ 받았습니다 (회사에 바로 확인 보내기)</button> <span id="pnSay"></span></div><div class="note">또는</div>':'')+'<div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn" id="pnK" style="background:#f7e600;color:#3a1d1d">💬 카카오톡으로 확인 보내기</button><button class="btn" id="pnS">📱 문자로 확인 보내기</button><button class="btn gray" id="pnC">복사</button></div>';
   const txt=()=>'[연차유급휴가 사용촉진 '+k+'차 통보 받음 확인]\n'+(o.c||'')+' '+(o.n||'')+'\n'+(o.l||'')+' 남은 '+o.x+'일, 기한 '+dot(o.e)+'\n받은 시각: '+new Date().toLocaleString('ko-KR')+'\n\n▶ 관리자 기록에 남기기 (눌러서 열기)\n'+ADMIN+'?pna='+enc({i:o.i,l:o.l,k,n:o.n,at:new Date().toISOString()});
+  /* 0.344 [받았습니다] = 저장소 우편함으로 바로 (관리자 화면에 '직원 확인' 시각이 남음) */
+  if($('#pnB'))$('#pnB').onclick=async()=>{const B=$('#pnB'),S=$('#pnSay');B.disabled=true;S.textContent='보내는 중…';try{const ok=await rqPost({id:'pa_'+o.i+'_'+o.l+'_'+k,t:'pna',i:o.i,l:o.l,k,n:o.n,at:new Date().toISOString()},o.kc);if(!ok)throw 0;S.textContent='✔ 회사에 확인을 보냈습니다 ('+new Date().toLocaleString('ko-KR')+')';B.textContent='✔ 받았다고 보냈습니다'}catch(x){B.disabled=false;S.textContent='못 보냈습니다. 아래 카카오톡·문자로 보내 주세요'}};
   $('#pnK').onclick=()=>sendText(txt(),'kakao','사용촉진 통보 확인');$('#pnS').onclick=()=>sendText(txt(),'sms');$('#pnC').onclick=()=>sendText(txt(),'copy');
   b.scrollIntoView({behavior:'smooth'})})();
 /* 주소 나눠 주기 */
