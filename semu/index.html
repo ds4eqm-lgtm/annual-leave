@@ -23,7 +23,7 @@ header button{background:#fff;color:#1f5f4a;border:0;border-radius:8px;padding:7
 .big{font-size:20px;padding:16px;width:100%}
 .card{background:#fff;border:1px solid #d5ded8;border-radius:12px;padding:12px;margin:10px 0}
 .note{color:#5b6b63;font-size:14px;line-height:1.6}
-.warn{color:#b71c1c;font-weight:700}
+.warn{color:#b71c1c;font-weight:700;white-space:pre-line;text-align:left;line-height:1.6}
 #crumb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:15px;margin:2px 0 8px}
 #crumb a{color:#1f5f4a;font-weight:700;text-decoration:none;background:#e3efe8;border-radius:8px;padding:4px 8px;cursor:pointer}
 #crumb span{color:#9aa8a0}
@@ -76,7 +76,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt=""><span id="ver">Ver 0.13</span><h1>세무기장함</h1><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header>
+<header><img src="icon-192.png" alt=""><span id="ver">Ver 0.14</span><h1>세무기장함</h1><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header>
 <main class="wrap" id="app"><div class="empty">여는 중…</div></main>
 <nav id="dock" hidden>
   <button type="button" id="dPhoto" title="사진을 찍거나 골라 지금 폴더에 올립니다"><b>📷</b>＋사진</button>
@@ -98,7 +98,8 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
    - 깃허브에는 이 화면(프로그램)만 있고 자료는 없다. 자료는 잠긴 채로만 오가며 열쇠는 각 기기 안에만 있다.
    - 폰에서 고친 것은 PC 화면이 켜져 있을 때 폴더에 그대로 반영한다 (지운 것은 폴더 안 _세무기장함_휴지통 으로 옮김, 바로 지우지 않음).
    - 함께 쓰기: 주소(한 번만 쓰임, 3일 안) + 숫자 6자리. 들어올 때 그 폰 지문을 등록하고, 열 때마다(5분 넘게 떠나 있었으면) 지문을 묻는다. 업데이트로 다시 열 때는 묻지 않는다. */
-const VER='0.13'; /* Ver 0.13 (2026-12-16 대표님 지시): 판 이름은 늘 'Ver 0.13'처럼 */
+const VER='0.14'; /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
+const PICK_HELP='폴더를 고르지 못했습니다. 아래를 확인해 주세요.\n① 폴더 고르는 창에서 [취소]를 누르셨으면 다시 눌러 주세요.\n② 크롬은 D:\\ 같은 드라이브 맨 위, 바탕화면·문서·다운로드 폴더 자체, Windows·Program Files 폴더는 막습니다. D:\\serogochim\\08 서류처럼 그 안쪽 폴더를 골라 주세요.\n③ 폴더를 고른 뒤 "이 사이트에서 파일을 보도록 허용할까요?"가 뜨면 [보기 허용] 또는 [업로드]를, "변경사항을 저장할까요?"가 뜨면 [변경사항 저장] 또는 [허용]을 눌러 주세요. [취소]를 누르면 넘어가지 않습니다.'; /* Ver 0.13 (2026-12-16 대표님 지시): 판 이름은 늘 'Ver 0.13'처럼 */
 /* 0.12 대표님 지시: 판 이름을 다른 프로그램처럼 Ver 0.xx로 (1.0=0.10, 1.1=0.11, 1.2=0.12). version.json의 ver는 예전 1.x 판이 새 판을 찾도록 남긴 비교값(1.13…), 보여 주는 판은 show */
 /* 1.2 대표님 지시: 세무기장함은 연차유급휴가와 무관한 따로 프로그램 → 모바일 폰 앱판(APK)·PC판을 따로 내려받게 함.
    앱 안(ALApp)에서는 지문을 안드로이드 지문 창(BiometricPrompt)으로, 내려받기·보내기를 앱 기능으로 */
@@ -427,8 +428,9 @@ async function joinBio(V,iid,o,col,n){const say=t=>{$('#jM').textContent=t};cons
 /* ---------- PC 본체: 폴더 지정·맞추기 ---------- */
 let DIR=null,SYNCING=false,PCST={at:0,msg:'',err:'',pct:-1};
 async function pcCreate(){const n=($('#pcN').value.trim()||'PC').slice(0,20);let dir;
-  try{dir=await window.showDirectoryPicker({id:'semu',mode:'readwrite'})}catch(e){if(e.name!=='AbortError')toast('폴더를 열지 못했습니다: '+e.message);return}
-  $('#app').innerHTML='<div class="empty">세무기장함을 만드는 중…</div>';
+  const pb=$('#bPick');if(pb){pb.disabled=true;pb.textContent='📁 폴더 고르는 창이 열렸습니다 · 폴더를 고르고 [폴더 선택]을 눌러 주세요'}
+  try{dir=await window.showDirectoryPicker({id:'semu',mode:'readwrite'})}catch(e){setupScreen(PICK_HELP+(e.name!=='AbortError'?'\n(크롬이 알려 준 까닭: '+e.message+')':''));const pn=$('#pcN');if(pn)pn.value=n;return}
+  $('#app').innerHTML='<div class="empty">세무기장함을 만드는 중… ('+esc(dir.name)+' 폴더) · 회사 저장소에 칸을 만들고 있습니다</div>';
   const raw=rnd(32);C={V:rid(20),col:COLS[0],role:'pc',dev:{id:rid(10),n},at:Date.now()};await keySave(raw,true);M=mNew();M.cfg.root=dir.name;M.mem[C.dev.id]={n,role:'pc',at:Date.now()};META={r:0,n:0,k:'',ut:''};
   let ok=false,err=null;for(const col of COLS){C.col=col;try{await push(M);ok=true;break}catch(e){err=e;if(e.code!==403&&e.code!==401&&!/PERMISSION/.test(e.st))break}}
   if(!ok){try{await IDB.del('key_'+C.V)}catch(e){}C=null;setupScreen('파이어베이스에 칸을 만들지 못했습니다: '+(err&&err.message));return}
