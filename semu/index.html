@@ -76,7 +76,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt=""><span id="ver">Ver 0.12</span><h1>세무기장함</h1><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header>
+<header><img src="icon-192.png" alt=""><span id="ver">Ver 0.13</span><h1>세무기장함</h1><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header>
 <main class="wrap" id="app"><div class="empty">여는 중…</div></main>
 <nav id="dock" hidden>
   <button type="button" id="dPhoto" title="사진을 찍거나 골라 지금 폴더에 올립니다"><b>📷</b>＋사진</button>
@@ -98,7 +98,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
    - 깃허브에는 이 화면(프로그램)만 있고 자료는 없다. 자료는 잠긴 채로만 오가며 열쇠는 각 기기 안에만 있다.
    - 폰에서 고친 것은 PC 화면이 켜져 있을 때 폴더에 그대로 반영한다 (지운 것은 폴더 안 _세무기장함_휴지통 으로 옮김, 바로 지우지 않음).
    - 함께 쓰기: 주소(한 번만 쓰임, 3일 안) + 숫자 6자리. 들어올 때 그 폰 지문을 등록하고, 열 때마다(5분 넘게 떠나 있었으면) 지문을 묻는다. 업데이트로 다시 열 때는 묻지 않는다. */
-const VER='0.12';
+const VER='0.13'; /* Ver 0.13 (2026-12-16 대표님 지시): 판 이름은 늘 'Ver 0.13'처럼 */
 /* 0.12 대표님 지시: 판 이름을 다른 프로그램처럼 Ver 0.xx로 (1.0=0.10, 1.1=0.11, 1.2=0.12). version.json의 ver는 예전 1.x 판이 새 판을 찾도록 남긴 비교값(1.13…), 보여 주는 판은 show */
 /* 1.2 대표님 지시: 세무기장함은 연차유급휴가와 무관한 따로 프로그램 → 모바일 폰 앱판(APK)·PC판을 따로 내려받게 함.
    앱 안(ALApp)에서는 지문을 안드로이드 지문 창(BiometricPrompt)으로, 내려받기·보내기를 앱 기능으로 */
@@ -266,7 +266,7 @@ document.addEventListener('visibilitychange',()=>{if(!C||C.role==='pc')return;if
   if(UNLOCKED&&HIDAT&&Date.now()-HIDAT>LOCKMS){try{sessionStorage.removeItem(SS)}catch(e){}$$('.viewer').forEach(v=>v.remove());lockScreen();return}
   if(UNLOCKED){ulMark();tick()}});
 $('#bUpd').onclick=async()=>{if(APP){try{ALApp.updateNow()}catch(e){}}let v='';try{v=(j=>j.show||j.ver)(await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json())}catch(e){}
-  if(UNLOCKED&&C&&C.role!=='pc')ulMark();if(v&&v!==VER){toast('새 판 '+v+'을(를) 받습니다');location.replace(location.pathname+'?v='+encodeURIComponent(v))}else{toast('지금이 새 판입니다 (Ver '+VER+')');if(UNLOCKED)tick()}};
+  if(UNLOCKED&&C&&C.role!=='pc')ulMark();if(v&&v!==VER){toast('새 판 Ver '+v+'을(를) 받습니다');location.replace(location.pathname+'?v='+encodeURIComponent(v))}else{toast('지금이 새 판입니다 (Ver '+VER+')');if(UNLOCKED)tick()}};
 setInterval(async()=>{try{const v=(j=>j.show||j.ver)(await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json());if(v&&v!==VER&&!$('#sheet').classList.contains('on')&&!$('.viewer')){if(UNLOCKED&&C&&C.role!=='pc')ulMark();location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}},10*60e3);
 
 /* ---------- 목록 화면 ---------- */
