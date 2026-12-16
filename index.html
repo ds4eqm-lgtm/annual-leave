@@ -159,7 +159,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.342</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.343</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -230,7 +230,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=320"></script>
 <script>
 'use strict';
-const VER='0.342',ICON_V='1';
+const VER='0.343',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -2561,7 +2561,7 @@ function openReq(id){const r=db.reqs.find(x=>x.id===id);if(!r)return;let e=r.eid
   const draw=()=>{const B=e?calcBoth(e):null;let after='';
     if(B&&!B.h.err&&!B.f.err){const K=AL.dkList&&AL.dkList(r),cut=K?K.some(x=>AL.kindOf(x.k).cut):AL.kindOf(r.k).cut;const t2=Object.assign({},e,{uses:(e.uses||[]).concat(r.st==='ok'||!cut?[]:K?reqUses(r).map(u=>Object.assign({},u,{id:'tmp_'+u.id})):[{id:'tmp',d:r.f,to:r.t,kind:r.k,days:r.d}])});const A=calcBoth(t2);
       after='<table class="cmp"><tr><th></th><th'+(B.main==='h'?' class="mainb"':'')+'>입사일 기준</th><th'+(B.main==='f'?' class="mainb"':'')+'>회계연도 기준</th></tr><tr><th>지금 사용할 수 있음</th><td>'+n2(B.h.live)+'</td><td>'+n2(B.f.live)+'</td></tr>'+(r.st==='wait'&&cut?'<tr><th>승인하면</th><td>'+n2(A.h.live)+'</td><td>'+n2(A.f.live)+'</td></tr>':'')+'</table>'+(r.st==='wait'&&cut&&A[A.main].live<0?'<div class="warn">승인하면 쓸 수 있는 연차유급휴가보다 '+n2(-A[A.main].live)+'일 더 쓰게 됩니다 (앞당겨 사용함).</div>':'')+(!cut?'<div class="note">'+esc(AL.kLabel(r.k))+'은(는) 연차유급휴가에서 빼지 않고 따로 셉니다.</div>':K&&K.some(x=>!AL.kindOf(x.k).cut)?'<div class="note">'+esc(AL.dkSum(K))+' · 무급 등은 연차유급휴가에서 빼지 않고 따로 셉니다.</div>':'')}
-    const I=e&&r.st==='wait'?ruleCheck(e,r.f,r.t,'rq'+r.id,r.id,AL.dsList(r)):[];if(I.length)after='<div class="warn" id="rqRule"><b>🚫 연차유급휴가 규칙에 걸립니다 (관리자 허가가 필요합니다)</b><br>'+I.map(x=>esc(x)).join('<br>')+'<br><label style="display:inline-flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="rqAllow"> 관리자가 허가하고 승인합니다</label></div>'+after;
+    const I=e&&r.st==='wait'?ruleCheck(e,r.f,r.t,'rq'+r.id,r.id,AL.dsList(r)):[];if(I.length)after='<div class="warn" id="rqRule"><b>🚫 연차유급휴가 규칙에 걸립니다 (관리자 허가가 필요합니다)</b><br>'+(r.ask&&r.ask.length?'<b style="color:#c0392b">🙋 직원이 허가를 요청했습니다: '+r.ask.map(x=>esc(AL.dot(AL.pd(x.d)))).join(', ')+'</b><br>':'')+I.map(x=>esc(x)).join('<br>')+'<br><label style="display:inline-flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="rqAllow"> 관리자가 허가하고 승인합니다</label></div>'+after;
     $('#rqB').innerHTML=after};
   openS('<h3>📝 연차유급휴가신청서 <span class="tag'+(r.st==='ok'?' ok':r.st==='no'?' q':'')+'">'+(r.st==='ok'?'승인함':r.st==='no'?'반려함':'답을 기다리는 중')+'</span></h3>'+
     '<div class="facts"><div>회사·이름: <b>'+esc(r.c)+' '+esc(r.n)+'</b>'+(r.p?' ('+esc(r.p)+')':'')+'</div>'+(r.dp||r.hd||r.rrn?'<div>부서: '+esc(r.dp||'-')+' · 입사일자: '+(r.hd?AL.dot(AL.pd(r.hd)):'-')+' · 주민번호: '+esc(maskRrn(String(r.rrn||'').replace(/\D/g,'')))+'</div>':'')+'<div>종류: <b>'+esc(reqKindTxt(r))+'</b></div><div>날짜: <b>'+reqDateTxt(r)+' ('+(AL.dkList&&AL.dkList(r)?AL.dkSum(AL.dkList(r)):r.d+'일')+')</b></div><div>사유: '+esc(r.r||'-')+'</div>'+(r.m?'<div>인계: '+esc(r.m)+'</div>':'')+(r.tel?'<div>연차유급휴가 중 연락처: '+esc(r.tel)+'</div>':'')+'<div>신청: '+AL.dot(AL.pd((r.at||'').slice(0,10)))+'</div></div>'+
@@ -2619,7 +2619,7 @@ async function rqPoll(force){if(rqBusy||!window.AL_SYNC_CFG||!crypto.subtle||!db
   }catch(x){console.warn('rq',x)}finally{rqBusy=false}
   if(got.length)rqAlert(got)}
 function rqAlert(L){reqCount();let b=$('#rqBan');if(!b){b=document.createElement('div');b.id='rqBan';b.setAttribute('role','alert');document.body.appendChild(b)}
-  const W=db.reqs.filter(r=>r.st==='wait');b.innerHTML='<b>📝 새 연차유급휴가신청서 '+L.length+'건</b><span>'+L.slice(0,4).map(r=>esc(r.n)+' '+esc(AL.dot(AL.pd(r.f)))+(r.t&&r.t!==r.f?'~':'')+' '+esc(reqKindTxt(r))).join(' · ')+(L.length>4?' 외 '+(L.length-4)+'건':'')+(W.length>L.length?' (답을 기다리는 신청 모두 '+W.length+'건)':'')+'</span><button type="button" class="btn" id="rqBanGo">열어 보기</button><button type="button" class="btn gray" id="rqBanX">닫기 ✕</button>';
+  const W=db.reqs.filter(r=>r.st==='wait');b.innerHTML='<b>📝 새 연차유급휴가신청서 '+L.length+'건</b><span>'+L.slice(0,4).map(r=>esc(r.n)+' '+esc(AL.dot(AL.pd(r.f)))+(r.t&&r.t!==r.f?'~':'')+' '+esc(reqKindTxt(r))+(r.ask&&r.ask.length?' 🙋 허가 요청':'')).join(' · ')+(L.length>4?' 외 '+(L.length-4)+'건':'')+(W.length>L.length?' (답을 기다리는 신청 모두 '+W.length+'건)':'')+'</span><button type="button" class="btn" id="rqBanGo">열어 보기</button><button type="button" class="btn gray" id="rqBanX">닫기 ✕</button>';
   $('#rqBanGo').onclick=()=>{b.remove();if(L.length===1)openReq(L[0].id);else openReqs()};$('#rqBanX').onclick=()=>b.remove();
   try{document.title='('+W.length+') 새 신청 · 연차유급휴가계산기';setTimeout(()=>{document.title='연차유급휴가계산기'},60000)}catch(e){}
   try{if(window.ALApp&&ALApp.vibrate)ALApp.vibrate(400);else if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
