@@ -82,14 +82,14 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt=""><span id="ver">Ver 0.20</span><h1>세무기장함</h1><button id="bInst" type="button" title="바탕화면(모바일 폰 홈 화면)에 세무기장함 아이콘을 만듭니다. 다음부터는 아이콘을 누르고 지문만 대면 바로 열립니다">📌 바탕화면 바로가기</button><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header><div id="updBand"><span id="updT"></span><div class="prog"><i id="updP"></i></div></div>
+<header><img src="icon-192.png" alt=""><span id="ver">Ver 0.21</span><h1>세무기장함</h1><button id="bInst" type="button" title="바탕화면(모바일 폰 홈 화면)에 세무기장함 아이콘을 만듭니다. 다음부터는 아이콘을 누르고 지문만 대면 바로 열립니다">📌 바탕화면 바로가기</button><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header><div id="updBand"><span id="updT"></span><div class="prog"><i id="updP"></i></div></div>
 <main class="wrap" id="app"><div class="empty">여는 중…</div></main>
 <nav id="dock" hidden>
   <button type="button" id="dPhoto" title="사진을 찍거나 골라 지금 폴더에 올립니다"><b>📷</b>＋사진</button>
   <button type="button" id="dFile" title="파일을 골라 지금 폴더에 올립니다"><b>📎</b>＋파일</button>
   <button type="button" id="dDir"><b>📁</b>새 폴더</button>
   <button type="button" id="dTrash"><b>🗑</b>휴지통<span id="trN"></span></button>
-  <button type="button" id="dLog"><b>📜</b>기록</button>
+  <button type="button" id="dLog"><b>📜</b>고친 이력</button>
   <button type="button" id="dMem"><b>👥</b>함께 쓰기</button>
 </nav>
 <input type="file" id="inPhoto" accept="image/*" capture="environment" hidden>
@@ -104,7 +104,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
    - 깃허브에는 이 화면(프로그램)만 있고 자료는 없다. 자료는 잠긴 채로만 오가며 열쇠는 각 기기 안에만 있다.
    - 폰에서 고친 것은 PC 화면이 켜져 있을 때 폴더에 그대로 반영한다 (지운 것은 폴더 안 _세무기장함_휴지통 으로 옮김, 바로 지우지 않음).
    - 함께 쓰기: 주소(한 번만 쓰임, 3일 안) + 숫자 6자리. 들어올 때 그 폰 지문을 등록하고, 열 때마다(5분 넘게 떠나 있었으면) 지문을 묻는다. 업데이트로 다시 열 때는 묻지 않는다. */
-const VER='0.20'; /* 0.20 대표님 지시: 새 판이 있으면 묻지 않고 저절로 업데이트 — 켤 때·2분마다 확인, [⟳ 업데이트] 깜빡임, "새 판 받기 N% → 설치 N%" 띠, 고르는 중·올리는 중이면 끝난 뒤 */ /* 0.19 대표님 지시: 실장님 폰에도 주소를 나눠 주기 — 숫자 6자리를 주소에 넣어 주소만 누르고 지문이면 들어감, 카카오톡·문자·플로우·QR·다른 앱·복사, 들어오면 바로 바탕화면 바로가기 묻기 */ /* 0.18 대표님 지시: 바탕화면에서 들어갈 때 지문으로 — 모바일 폰은 열 때마다 지문(그대로), 본체 PC도 Windows Hello(지문·얼굴·PIN)로 잠금 */ /* 0.17 대표님 지시: 바탕화면(홈 화면) 바로가기 단추 — 오른쪽 위 [⟳ 업데이트] 옆 [📌 바탕화면 바로가기] (지침 14·19·21·37), 앱 설치 창·체크로 고르기 */ /* 0.16 대표님 지시: 엑셀 등 파일을 모바일 폰에서 누르면 바로 열어 보기(+/−/원래 크기), PC 폴더가 없으면 'PC 반영 기다림' 안 보임 */ /* 0.15 대표님 지시: 첫 화면에서 폴더와 더불어 파일(여러 개)로도 골라 시작 */ /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
+const VER='0.21'; /* 0.21 대표님 지시: 고친 이력(누가·언제 초까지·무엇·전→후), 이력 지우기, [◀ 뒤로 되돌리기 (리와인드)]·[앞으로 되돌리기 (포워드) ▶] (지침 50~53) */ /* 0.20 대표님 지시: 새 판이 있으면 묻지 않고 저절로 업데이트 — 켤 때·2분마다 확인, [⟳ 업데이트] 깜빡임, "새 판 받기 N% → 설치 N%" 띠, 고르는 중·올리는 중이면 끝난 뒤 */ /* 0.19 대표님 지시: 실장님 폰에도 주소를 나눠 주기 — 숫자 6자리를 주소에 넣어 주소만 누르고 지문이면 들어감, 카카오톡·문자·플로우·QR·다른 앱·복사, 들어오면 바로 바탕화면 바로가기 묻기 */ /* 0.18 대표님 지시: 바탕화면에서 들어갈 때 지문으로 — 모바일 폰은 열 때마다 지문(그대로), 본체 PC도 Windows Hello(지문·얼굴·PIN)로 잠금 */ /* 0.17 대표님 지시: 바탕화면(홈 화면) 바로가기 단추 — 오른쪽 위 [⟳ 업데이트] 옆 [📌 바탕화면 바로가기] (지침 14·19·21·37), 앱 설치 창·체크로 고르기 */ /* 0.16 대표님 지시: 엑셀 등 파일을 모바일 폰에서 누르면 바로 열어 보기(+/−/원래 크기), PC 폴더가 없으면 'PC 반영 기다림' 안 보임 */ /* 0.15 대표님 지시: 첫 화면에서 폴더와 더불어 파일(여러 개)로도 골라 시작 */ /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
 const PICK_HELP='폴더를 고르지 못했습니다. 아래를 확인해 주세요.\n① 폴더 고르는 창에서 [취소]를 누르셨으면 다시 눌러 주세요.\n② 크롬은 D:\\ 같은 드라이브 맨 위, 바탕화면·문서·다운로드 폴더 자체, Windows·Program Files 폴더는 막습니다. D:\\serogochim\\08 서류처럼 그 안쪽 폴더를 골라 주세요.\n③ 폴더를 고른 뒤 "이 사이트에서 파일을 보도록 허용할까요?"가 뜨면 [보기 허용] 또는 [업로드]를, "변경사항을 저장할까요?"가 뜨면 [변경사항 저장] 또는 [허용]을 눌러 주세요. [취소]를 누르면 넘어가지 않습니다.'; /* Ver 0.13 (2026-12-16 대표님 지시): 판 이름은 늘 'Ver 0.13'처럼 */
 /* 0.12 대표님 지시: 판 이름을 다른 프로그램처럼 Ver 0.xx로 (1.0=0.10, 1.1=0.11, 1.2=0.12). version.json의 ver는 예전 1.x 판이 새 판을 찾도록 남긴 비교값(1.13…), 보여 주는 판은 show */
 /* 1.2 대표님 지시: 세무기장함은 연차유급휴가와 무관한 따로 프로그램 → 모바일 폰 앱판(APK)·PC판을 따로 내려받게 함.
@@ -201,8 +201,8 @@ async function push(m){const rev=(META.r||0)+1,k=rid(6),body=await packJ(m),n=Ma
   return true}
 /* op(m)으로 고친 뒤 올림. 다른 기기가 먼저 고쳤으면 새로 받아 op를 다시 적용 */
 let CQ=Promise.resolve();
-function commit(op,logs){const run=async()=>{for(let t=0;t<7;t++){await pull();const m=mFix(JSON.parse(JSON.stringify(M||mNew())));const r=op(m);if(r===false)return false;
-    [].concat(logs||[]).filter(Boolean).forEach(l=>m.log.push(Object.assign({t:Date.now(),w:who()},l)));if(m.log.length>3000)m.log.splice(0,m.log.length-3000);
+function commit(op,logs){const run=async()=>{for(let t=0;t<7;t++){await pull();const m=mFix(JSON.parse(JSON.stringify(M||mNew())));const b4={files:JSON.parse(JSON.stringify(m.files)),dirs:JSON.parse(JSON.stringify(m.dirs))};const r=op(m);if(r===false)return false;
+    const L=[].concat(logs||[]).filter(Boolean).map(l=>Object.assign({t:Date.now(),w:who(),id:rid(8)},l));if(L.length){const d=hDiff(b4,m);if(d){const sz=JSON.stringify(d).length;if(sz<300000)L[L.length-1].d=d}}L.forEach(l=>m.log.push(l));hTrim(m);if(m.log.length>3000)m.log.splice(0,m.log.length-3000);
     try{await push(m);M=m;return true}catch(e){if(e.code===400||e.code===409||e.code===412||/FAILED_PRECONDITION|ABORTED|ALREADY_EXISTS/.test(e.st)){await sleep(300+Math.random()*900);continue}throw e}}
   throw new Error('다른 기기와 동시에 고치고 있습니다. 잠시 뒤 다시 해 주세요')};
   const p=CQ.then(run,run);CQ=p.catch(()=>{});return p.then(r=>{render();return r})}
@@ -332,7 +332,7 @@ function render(){if(!UNLOCKED||!M||!C)return;const trN=Object.values(M.files).f
   if(C.role==='pc'){$('#pcSlot').innerHTML=pcBarHtml();pcBarWire()}
   const segs=CUR?CUR.split('/'):[];
   $('#crumb').innerHTML='<a data-c="">🏠 '+esc(M.cfg.root||'처음')+'</a>'+segs.map((s,i)=>'<span>›</span><a data-c="'+esc(segs.slice(0,i+1).join('/'))+'">'+esc(s)+'</a>').join('');
-  $$('#crumb [data-c]').forEach(a=>a.onclick=()=>go(a.dataset.c));listDraw()}
+  $$('#crumb [data-c]').forEach(a=>a.onclick=()=>go(a.dataset.c));if(!$('#hSlot'))$('#crumb').insertAdjacentHTML('afterend','<div id="hSlot"></div>');$('#hSlot').innerHTML=hPairHtml();hPairWire();listDraw()}
 function go(c){CUR=c;Q='';const q=$('#q');if(q)q.value='';render();scrollTo(0,0)}
 function listDraw(){const L=$('#list');if(!L)return;let h='';
   if(Q.trim()){const qq=Q.trim().toLowerCase();const R=liveList().filter(([id,e])=>e.p.toLowerCase().includes(qq)||(e.m||'').toLowerCase().includes(qq)).sort((a,b)=>ncmp(a[1].p,b[1].p));
@@ -416,8 +416,49 @@ function trashSheet(){const L=Object.entries(M.files).filter(([id,e])=>e.del).so
      if(!await ask('⚠ 완전히 지울까요?',esc(base(e.p))+'\n\n세무기장함(폰·클라우드)에서 완전히 지워 되살릴 수 없습니다.\nPC 폴더의 '+TRASH+' 안 사본은 그대로 남습니다.','완전히 지우기',true)){trashSheet();return}
      try{await commit(m=>{if(!m.files[id]||!m.files[id].del)return false;delete m.files[id]},{a:'완전히 지움',p:e.p});blobDel(e.f,e.c);toast('완전히 지웠습니다');trashSheet()}catch(x){toast(x.message)}})})}
 
+/* ---------- 0.21 고친 이력 · 뒤로/앞으로 되돌리기 ---------- */
+function tsK(t){const d=new Date(t||Date.now()),h=d.getHours();return d.getFullYear()+'.'+p2(d.getMonth()+1)+'.'+p2(d.getDate())+' '+(h<12?'오전':'오후')+' '+p2(h%12||12)+'시 '+p2(d.getMinutes())+'분 '+p2(d.getSeconds())+'초'}
+function hDiff(b,m){const d={f:{},r:{}};let n=0,gone=0;const J=x=>JSON.stringify(x===undefined?null:x);
+  for(const k of new Set([...Object.keys(b.files),...Object.keys(m.files)])){const x=b.files[k],y=m.files[k];if(J(x)!==J(y)){d.f[k]=[x||null,y||null];n++;if(x&&!y)gone++}}
+  for(const k of new Set([...Object.keys(b.dirs),...Object.keys(m.dirs)])){const x=b.dirs[k],y=m.dirs[k];const sx=x?Object.assign({},x,{q:0}):null,sy=y?Object.assign({},y,{q:0}):null;if(J(sx)!==J(sy)){d.r[k]=[x||null,y||null];n++}}
+  if(!n)return null;if(gone)d.nu=1;return d}
+function hTrim(m){if(m.log.length>3000)m.log.splice(0,m.log.length-3000);let k=0;for(let i=m.log.length-1;i>=0;i--){if(m.log[i].d){k++;if(k>300)delete m.log[i].d}}}
+const hCan=l=>!!(l&&l.d&&!l.d.nu&&!l.r&&!l.x);
+function hBack(){for(let i=M.log.length-1;i>=0;i--){const l=M.log[i];if(hCan(l)&&!l.u)return l}return null}
+function hFwd(){let best=null;for(const l of M.log)if(hCan(l)&&l.u&&(!best||l.ut>best.ut))best=l;return best}
+function hLine(l){return (l.a||'')+(l.p?' · '+l.p:'')+' · '+tsK(l.t)+(l.w?' · '+l.w:'')}
+async function hApply(id,fwd){const l0=M.log.find(x=>x.id===id);if(!hCan(l0)){toast('이 기록은 되돌릴 수 없습니다'+(l0&&l0.d&&l0.d.nu?' (완전히 지운 것)':''),7000);return}
+  if(!fwd&&l0.u){toast('이미 뒤로 되돌린 기록입니다',6000);return}if(fwd&&!l0.u){toast('되돌린 적이 없는 기록입니다',6000);return}
+  const k=fwd?1:0,J=x=>JSON.stringify(x||null);let changed=0;
+  for(const [fid,v] of Object.entries(l0.d.f||{})){const cur=M.files[fid];const want=v[1-k];if(J(cur)!==J(want)&&!(want===null&&cur&&cur.del))changed++}
+  if(changed&&!await ask('⚠ 그 뒤에 또 바뀌었습니다',esc(hLine(l0))+'\n\n이 기록 뒤에 같은 파일이 '+changed+'번 더 바뀌었습니다. 그래도 '+(fwd?'앞으로':'뒤로')+' 되돌릴까요?',fwd?'앞으로 되돌리기 ▶':'◀ 뒤로 되돌리기'))return;
+  try{await commit(m=>{const l=m.log.find(x=>x.id===id);if(!l||!hCan(l)||(!!l.u)===!fwd)return false;
+      for(const [fid,v] of Object.entries(l.d.f||{})){const w=v[k];if(w){const e=JSON.parse(JSON.stringify(w));if(!e.del)e.p=uniq(e.p,liveTaken(m,fid));e.q=m.files[fid]?m.files[fid].q:e.q;m.files[fid]=e}else if(m.files[fid]&&!m.files[fid].del)m.files[fid].del={t:Date.now(),by:who(),hist:1}}
+      for(const [dk,v] of Object.entries(l.d.r||{})){const w=v[k];if(w)m.dirs[dk]=Object.assign({},w,{q:m.dirs[dk]?m.dirs[dk].q:w.q});else if(m.dirs[dk])m.dirs[dk].del=Date.now()}
+      l.u=fwd?0:1;l.ut=Date.now()},{a:fwd?'앞으로 되돌림 (포워드) ▶':'◀ 뒤로 되돌림 (리와인드)',p:(l0.a||'')+(l0.p?' · '+l0.p:'')+' (그 일을 한 때 '+tsK(l0.t)+')',r:id});
+    toast((fwd?'앞으로 되돌렸습니다 ▶ ':'◀ 뒤로 되돌렸습니다 ')+(l0.a||'')+(l0.p?' · '+l0.p:'')+' · 그 일을 한 때 '+tsK(l0.t)+' · 되돌린 때 '+tsK(Date.now()),12000);if($('#sheet').classList.contains('on')&&$('#hTab'))histSheet()}catch(x){toast(x.message,8000)}}
+function hPairHtml(){const b=hBack(),f=hFwd();if(!b&&!f)return '';
+  return '<div class="card" id="hPair" style="padding:8px 10px"><div class="flex"><button type="button" class="btn gray sm" id="hB"'+(b?'':' disabled')+'>◀ 뒤로 되돌리기 (리와인드)</button><button type="button" class="btn gray sm" id="hF"'+(f?'':' disabled')+'>앞으로 되돌리기 (포워드) ▶</button><button type="button" class="btn gray sm" id="hL">📜 고친 이력</button></div>'+
+   '<div class="note" style="margin-top:4px;font-size:13px">◀ 누르면 되돌아가는 것: '+(b?esc(hLine(b)):'없음')+'<br>▶ 누르면 다시 살아나는 것: '+(f?esc(hLine(f)):'없음')+'</div></div>'}
+function hPairWire(){const b=$('#hB');if(!b)return;b.onclick=()=>{const l=hBack();if(l)hApply(l.id,false)};$('#hF').onclick=()=>{const l=hFwd();if(l)hApply(l.id,true)};$('#hL').onclick=histSheet}
+function hDet(l){if(!l.d)return '';return Object.values(l.d.f||{}).slice(0,3).map(v=>{const a=v[0],b=v[1];
+  if(a&&b){if(a.p!==b.p)return esc(base(a.p))+' → '+esc(base(b.p));if(!a.del&&b.del)return esc(base(a.p))+' → 휴지통';if(a.del&&!b.del)return '휴지통 → '+esc(base(b.p));if((a.m||'')!==(b.m||''))return '메모: '+esc((a.m||'없음').slice(0,20))+' → '+esc((b.m||'없음').slice(0,20));return esc(base(b.p))+' 내용 바뀜'}
+  if(!a&&b)return '없음 → '+esc(base(b.p));if(a&&!b)return esc(base(a.p))+' → 완전히 지움';return ''}).join('<br>')}
+function histSheet(){const L=M.log.slice(-500).reverse(),own=OWN();
+  openS('<h3 id="hTab">📜 고친 이력</h3><div class="note">누가 · 언제(초까지) · 무엇을 · 고치기 전 → 고친 뒤가 남습니다 (최근 '+L.length+'줄). 줄마다 [◀ 이것 되돌리기]·[▶ 다시 살리기]를 누를 수 있습니다.'+(own?' 체크한 줄은 [🗑 고른 이력 지우기]로 지울 수 있습니다 (파일은 그대로).':'')+'</div>'+hPairHtml()+
+   (own?'<div class="flex" style="margin:6px 0"><label class="flex" style="font-size:14px"><input type="checkbox" id="hAll"> 모두 고르기</label><button type="button" class="btn red sm" id="hDel">🗑 고른 이력 지우기</button></div>':'')+
+   '<table class="t"><thead style="position:sticky;top:-16px;background:#fff;z-index:2"><tr>'+(own?'<th style="width:26px"></th>':'')+'<th style="width:150px">언제</th><th style="width:80px">누가</th><th>무엇을 (전 → 후)</th><th style="width:96px"></th></tr></thead><tbody>'+
+   L.map(l=>{const det=hDet(l);
+     return '<tr style="'+(l.u?'opacity:.55;text-decoration:line-through':'')+'">'+(own?'<td><input type="checkbox" data-hk="'+esc(l.id||'')+'"></td>':'')+'<td style="font-size:12.5px">'+tsK(l.t)+'</td><td>'+esc(l.w||'')+'</td><td><b>'+esc(l.a||'')+'</b>'+(l.u?' <span class="tag">뒤로 되돌려 둠</span>':'')+'<br><span class="note">'+esc(l.p||'')+'</span>'+(det?'<div class="note" style="font-size:12.5px">'+det+'</div>':'')+'</td><td>'+(hCan(l)?(l.u?'<button type="button" class="btn sm" data-hf="'+esc(l.id)+'">▶ 다시 살리기</button>':'<button type="button" class="btn gray sm" data-hb="'+esc(l.id)+'">◀ 이것 되돌리기</button>'):'')+'</td></tr>'}).join('')+'</tbody></table>'+
+   '<div style="text-align:right;margin-top:8px"><button type="button" class="btn gray" id="hX2">닫기</button></div>',()=>{
+   hPairWire();if($('#hL'))$('#hL').hidden=true;$('#hX2').onclick=closeS;
+   $$('#sbox [data-hb]').forEach(b=>b.onclick=()=>hApply(b.dataset.hb,false));$$('#sbox [data-hf]').forEach(b=>b.onclick=()=>hApply(b.dataset.hf,true));
+   if(own){$('#hAll').onchange=e=>$$('#sbox [data-hk]').forEach(c=>c.checked=e.target.checked);
+     $('#hDel').onclick=async()=>{const ids=$$('#sbox [data-hk]').filter(c=>c.checked).map(c=>c.dataset.hk).filter(Boolean);if(!ids.length){toast('지울 줄을 체크해 주세요');return}
+       if(!await ask('🗑 고친 이력 '+ids.length+'줄을 지울까요?','이력 줄만 지웁니다. 파일·폴더는 그대로입니다.\n지운 이력 줄로는 되돌리기를 할 수 없습니다.\n("이력 N줄 지움"이라는 한 줄은 남습니다)','지우기',true)){histSheet();return}
+       try{const S=new Set(ids);await commit(m=>{const n0=m.log.length;m.log=m.log.filter(l=>!S.has(l.id));if(m.log.length===n0)return false},{a:'이력 '+ids.length+'줄 지움',x:1});toast('이력 '+ids.length+'줄을 지웠습니다 · '+tsK(Date.now()),8000);histSheet()}catch(x){toast(x.message)}}}})}
 /* ---------- 기록 ---------- */
-$('#dLog').onclick=()=>{const L=M.log.slice(-400).reverse();openS('<h3>📜 기록</h3><div class="note">누가 언제 무엇을 했는지 남습니다 (최근 '+L.length+'줄)</div><table class="t"><tr><th style="width:118px">언제</th><th style="width:84px">누가</th><th>무엇을</th></tr>'+L.map(l=>'<tr><td>'+dt(l.t)+'</td><td>'+esc(l.w||'')+'</td><td><b>'+esc(l.a||'')+'</b><br><span class="note">'+esc(l.p||'')+'</span></td></tr>').join('')+'</table>')};
+$('#dLog').onclick=histSheet;const _oldLog=()=>{const L=M.log.slice(-400).reverse();openS('<h3>📜 기록</h3><div class="note">누가 언제 무엇을 했는지 남습니다 (최근 '+L.length+'줄)</div><table class="t"><tr><th style="width:118px">언제</th><th style="width:84px">누가</th><th>무엇을</th></tr>'+L.map(l=>'<tr><td>'+dt(l.t)+'</td><td>'+esc(l.w||'')+'</td><td><b>'+esc(l.a||'')+'</b><br><span class="note">'+esc(l.p||'')+'</span></td></tr>').join('')+'</table>')};
 
 /* ---------- 함께 쓰기 (대표님만) ---------- */
 $('#dMem').onclick=memSheet;
