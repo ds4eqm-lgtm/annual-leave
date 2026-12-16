@@ -82,7 +82,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
 </style>
 </head>
 <body>
-<header><img src="icon-192.png?v=22" alt=""><span id="ver">Ver 0.22</span><h1>세무기장함</h1><button id="bInst" type="button" title="바탕화면(모바일 폰 홈 화면)에 세무기장함 아이콘을 만듭니다. 다음부터는 아이콘을 누르고 지문만 대면 바로 열립니다">📌 바탕화면 바로가기</button><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header><div id="updBand"><span id="updT"></span><div class="prog"><i id="updP"></i></div></div>
+<header><img src="icon-192.png?v=22" alt=""><span id="ver">Ver 0.23</span><h1>세무기장함</h1><button id="bInst" type="button" title="바탕화면(모바일 폰 홈 화면)에 세무기장함 아이콘을 만듭니다. 다음부터는 아이콘을 누르고 지문만 대면 바로 열립니다">📌 바탕화면 바로가기</button><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header><div id="updBand"><span id="updT"></span><div class="prog"><i id="updP"></i></div></div>
 <main class="wrap" id="app"><div class="empty">여는 중…</div></main>
 <nav id="dock" hidden>
   <button type="button" id="dPhoto" title="사진을 찍거나 골라 지금 폴더에 올립니다"><b>📷</b>＋사진</button>
@@ -104,7 +104,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
    - 깃허브에는 이 화면(프로그램)만 있고 자료는 없다. 자료는 잠긴 채로만 오가며 열쇠는 각 기기 안에만 있다.
    - 폰에서 고친 것은 PC 화면이 켜져 있을 때 폴더에 그대로 반영한다 (지운 것은 폴더 안 _세무기장함_휴지통 으로 옮김, 바로 지우지 않음).
    - 함께 쓰기: 주소(한 번만 쓰임, 3일 안) + 숫자 6자리. 들어올 때 그 폰 지문을 등록하고, 열 때마다(5분 넘게 떠나 있었으면) 지문을 묻는다. 업데이트로 다시 열 때는 묻지 않는다. */
-const VER='0.22'; /* 0.22 대표님 지시: 바탕화면·앱 아이콘에 영문 띠 TAX BOX, 이미 만든 바로가기도 새 아이콘으로 바꾸기 */ /* 0.21 대표님 지시: 고친 이력(누가·언제 초까지·무엇·전→후), 이력 지우기, [◀ 뒤로 되돌리기 (리와인드)]·[앞으로 되돌리기 (포워드) ▶] (지침 50~53) */ /* 0.20 대표님 지시: 새 판이 있으면 묻지 않고 저절로 업데이트 — 켤 때·2분마다 확인, [⟳ 업데이트] 깜빡임, "새 판 받기 N% → 설치 N%" 띠, 고르는 중·올리는 중이면 끝난 뒤 */ /* 0.19 대표님 지시: 실장님 폰에도 주소를 나눠 주기 — 숫자 6자리를 주소에 넣어 주소만 누르고 지문이면 들어감, 카카오톡·문자·플로우·QR·다른 앱·복사, 들어오면 바로 바탕화면 바로가기 묻기 */ /* 0.18 대표님 지시: 바탕화면에서 들어갈 때 지문으로 — 모바일 폰은 열 때마다 지문(그대로), 본체 PC도 Windows Hello(지문·얼굴·PIN)로 잠금 */ /* 0.17 대표님 지시: 바탕화면(홈 화면) 바로가기 단추 — 오른쪽 위 [⟳ 업데이트] 옆 [📌 바탕화면 바로가기] (지침 14·19·21·37), 앱 설치 창·체크로 고르기 */ /* 0.16 대표님 지시: 엑셀 등 파일을 모바일 폰에서 누르면 바로 열어 보기(+/−/원래 크기), PC 폴더가 없으면 'PC 반영 기다림' 안 보임 */ /* 0.15 대표님 지시: 첫 화면에서 폴더와 더불어 파일(여러 개)로도 골라 시작 */ /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
+const VER='0.23'; /* 0.23 대표님 지시: 모바일 폰 앱에서 들어가지지 않음 → 처음 화면에 [📋 복사한 주소로 들어가기]·주소 붙여넣기 칸 */ /* 0.22 대표님 지시: 바탕화면·앱 아이콘에 영문 띠 TAX BOX, 이미 만든 바로가기도 새 아이콘으로 바꾸기 */ /* 0.21 대표님 지시: 고친 이력(누가·언제 초까지·무엇·전→후), 이력 지우기, [◀ 뒤로 되돌리기 (리와인드)]·[앞으로 되돌리기 (포워드) ▶] (지침 50~53) */ /* 0.20 대표님 지시: 새 판이 있으면 묻지 않고 저절로 업데이트 — 켤 때·2분마다 확인, [⟳ 업데이트] 깜빡임, "새 판 받기 N% → 설치 N%" 띠, 고르는 중·올리는 중이면 끝난 뒤 */ /* 0.19 대표님 지시: 실장님 폰에도 주소를 나눠 주기 — 숫자 6자리를 주소에 넣어 주소만 누르고 지문이면 들어감, 카카오톡·문자·플로우·QR·다른 앱·복사, 들어오면 바로 바탕화면 바로가기 묻기 */ /* 0.18 대표님 지시: 바탕화면에서 들어갈 때 지문으로 — 모바일 폰은 열 때마다 지문(그대로), 본체 PC도 Windows Hello(지문·얼굴·PIN)로 잠금 */ /* 0.17 대표님 지시: 바탕화면(홈 화면) 바로가기 단추 — 오른쪽 위 [⟳ 업데이트] 옆 [📌 바탕화면 바로가기] (지침 14·19·21·37), 앱 설치 창·체크로 고르기 */ /* 0.16 대표님 지시: 엑셀 등 파일을 모바일 폰에서 누르면 바로 열어 보기(+/−/원래 크기), PC 폴더가 없으면 'PC 반영 기다림' 안 보임 */ /* 0.15 대표님 지시: 첫 화면에서 폴더와 더불어 파일(여러 개)로도 골라 시작 */ /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
 const PICK_HELP='폴더를 고르지 못했습니다. 아래를 확인해 주세요.\n① 폴더 고르는 창에서 [취소]를 누르셨으면 다시 눌러 주세요.\n② 크롬은 D:\\ 같은 드라이브 맨 위, 바탕화면·문서·다운로드 폴더 자체, Windows·Program Files 폴더는 막습니다. D:\\serogochim\\08 서류처럼 그 안쪽 폴더를 골라 주세요.\n③ 폴더를 고른 뒤 "이 사이트에서 파일을 보도록 허용할까요?"가 뜨면 [보기 허용] 또는 [업로드]를, "변경사항을 저장할까요?"가 뜨면 [변경사항 저장] 또는 [허용]을 눌러 주세요. [취소]를 누르면 넘어가지 않습니다.'; /* Ver 0.13 (2026-12-16 대표님 지시): 판 이름은 늘 'Ver 0.13'처럼 */
 /* 0.12 대표님 지시: 판 이름을 다른 프로그램처럼 Ver 0.xx로 (1.0=0.10, 1.1=0.11, 1.2=0.12). version.json의 ver는 예전 1.x 판이 새 판을 찾도록 남긴 비교값(1.13…), 보여 주는 판은 show */
 /* 1.2 대표님 지시: 세무기장함은 연차유급휴가와 무관한 따로 프로그램 → 모바일 폰 앱판(APK)·PC판을 따로 내려받게 함.
@@ -246,7 +246,7 @@ async function boot(){$('#ver').textContent='Ver '+VER;cLoad();
   if(C.role==='pc'&&!C.cred||ulOk()){UNLOCKED=true;ulMark();return startMain()}
   lockScreen()}
 function setupScreen(msg){$('#dock').hidden=true;
-  if(MOB){$('#app').innerHTML='<div class="lockbox"><div class="ic">📒</div><h2>세무기장함</h2>'+(msg?'<p class="warn">'+esc(msg)+'</p>':'')+'<p class="note" style="font-size:16px">이 폰은 아직 세무기장함에 들어가 있지 않습니다.<br>대표님께 받은 주소를 누르고 숫자 6자리를 넣어 주세요.</p>'+inappNote()+'</div>';inappWire();return}
+  if(MOB){$('#app').innerHTML='<div class="lockbox"><div class="ic">📒</div><h2>세무기장함</h2>'+(msg?'<p class="warn">'+esc(msg)+'</p>':'')+'<p class="note" style="font-size:16px">이 폰은 아직 세무기장함에 들어가 있지 않습니다.<br>대표님께 받은 주소를 누르고 숫자 6자리를 넣어 주세요.</p>'+inappNote()+'<div class="card" style="text-align:left;margin-top:12px"><b>'+(APP?'📱 세무기장함 앱에서 들어가기':'주소가 다른 곳에서 열릴 때')+'</b><div class="note" style="font-size:15px;margin:6px 0">카카오톡·문자에서 받은 주소를 길게 눌러 <b>복사</b>한 뒤 아래 단추를 누르세요. 주소를 누르면 앱이 아니라 크롬이 열리는 모바일 폰이 많습니다.<br>주소 하나는 한 번만 들어갈 수 있습니다. 크롬에서 이미 들어갔다면 PC [📱 폰 넣기]에서 새 주소를 받아 주세요.</div><button type="button" class="btn big" id="bJoinCb">📋 복사한 주소로 들어가기</button><label class="f" style="margin-top:8px">또는 여기에 주소를 붙여넣기<input id="inJoin" placeholder="예: https://ds4eqm-lgtm.github.io/annual-leave/semu/#j=…" autocomplete="off"></label><button type="button" class="btn gray" id="bJoinIn">➡ 붙여넣은 주소로 들어가기</button><p class="warn" id="joinMsg" hidden></p></div></div>';inappWire();joinPasteWire();return}
   const can=!!window.showDirectoryPicker;
   $('#app').innerHTML='<div class="lockbox" style="max-width:560px"><div class="ic">📒</div><h2>이 PC를 세무기장함 본체로 정합니다</h2>'+(msg?'<p class="warn">'+esc(msg)+'</p>':'')+
    '<div class="card" style="text-align:left"><div class="note" style="font-size:15px">세무기장 자료가 있는 폴더(예: D:\\serogochim\\08 서류)를 지정하면 그 안의 파일을 잠가서 올립니다. 깃허브에는 자료가 올라가지 않습니다.<br>지정한 뒤에는 이 화면을 켜 두면 폰에서 올리거나 고친 것이 폴더에도 저절로 들어갑니다.</div>'+
@@ -255,6 +255,12 @@ function setupScreen(msg){$('#dock').hidden=true;
    '<p class="note">폰에서 이미 쓰고 있다면 대표님 PC에서 만든 주소로 들어와 주세요.</p></div>';
   if(can)$('#bPick').onclick=()=>pcCreate();
   $('#bPickF').onclick=()=>$('#inStartF').click();$('#inStartF').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)pcCreate(f)}}
+/* 0.23 대표님 지시: PC에서 받은 주소로 모바일 폰 앱에 들어가기 — 앱은 크롬과 저장 칸이 달라 주소를 눌러도 크롬으로 열리면 앱은 그대로임 → 복사한 주소를 앱에 붙여넣어 들어감 */
+function joinFrom(s){const m=String(s||'').match(/#j=([A-Za-z0-9.%]+)/)||String(s||'').match(/\b([A-Za-z0-9]{20}\.[A-Za-z0-9]{10}(?:\.\d{6})?)\b/);if(!m)return false;location.hash='#j='+decodeURIComponent(m[1]);return true}
+function joinPasteWire(){const say=x=>{const w=$('#joinMsg');w.hidden=false;w.textContent=x};
+  $('#bJoinCb').onclick=async()=>{let s='';try{s=await navigator.clipboard.readText()}catch(e){}if(!s){say('복사한 글을 읽지 못했습니다. 아래 칸을 길게 눌러 [붙여넣기]한 뒤 [➡ 붙여넣은 주소로 들어가기]를 눌러 주세요');$('#inJoin').focus();return}if(!joinFrom(s))say('복사한 글에 세무기장함 주소(…/semu/#j=…)가 없습니다. 카카오톡에서 주소를 다시 길게 눌러 복사해 주세요')};
+  $('#bJoinIn').onclick=()=>{if(!joinFrom($('#inJoin').value))say('세무기장함 주소(…/semu/#j=…)가 아닙니다. 받은 글 전체를 붙여넣어도 됩니다')};
+  $('#inJoin').onpaste=()=>setTimeout(()=>{joinFrom($('#inJoin').value)},50)}
 function lockScreen(){UNLOCKED=false;$('#dock').hidden=true;closeS();
   $('#app').innerHTML='<div class="lockbox"><div class="ic">🔒</div><h2>세무기장함</h2><p class="note" style="font-size:16px">'+esc(who())+' · '+(C.role==='pc'?'지문(또는 Windows Hello 얼굴·PIN)을 대면 열립니다':'지문을 대면 열립니다')+'</p>'+inappNote()+'<button type="button" class="btn big" id="bBio">👆 지문으로 열기</button><p class="note" id="bioMsg"></p></div>';
   inappWire();const go=async quiet=>{if(!BIO.ok()){$('#bioMsg').textContent='이 화면에서는 지문을 쓸 수 없습니다. 인터넷 앱(크롬·삼성 인터넷·사파리)으로 열어 주세요';return}
