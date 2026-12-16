@@ -155,11 +155,59 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 #calSec .foot>#calUn,#calSec .foot>#calRe{grid-column:span 3}
 #calSec .foot>#calDelP,#calSec .foot>#calRunJ{grid-column:1/7}
 #eTop{position:static!important;flex-wrap:wrap;justify-content:flex-end;margin:0 70px 6px 0}#calSec .foot>.btn{padding:6px 3px;font-size:13.5px;line-height:1.2}#calSec .foot>#calGo{font-size:15px}#calMemo{max-width:100%!important;width:100%;padding:4px 6px}#calN{font-size:14px}}.calKB .btn{background:#eee;color:#333;border:2px solid #ccc}.calKB .btn.on{background:#1e6e5a;color:#fff;border-color:#0d4a3a;font-weight:700}.cl-n{background:#7b4fa0;color:#fff;--hc:#a77cc8}.cl-p{background:#8d6e63;color:#fff;--hc:#8d6e63}.calH{line-height:1.35}.cl-y{background:#ffe066;color:#222;--hc:#ffe066}.calD b[data-so]::before{content:attr(data-so);position:absolute;right:2px;top:-3px;font-size:11px;font-weight:900;color:#fff;background:#e65100;border-radius:7px;padding:0 3px;line-height:14px}/* 0.261 고른 차례 */.cl-w::after{content:attr(data-x);position:absolute;left:2px;top:-3px;font-size:12px;font-weight:900;color:#d32f2f}#calK2.on{background:#1e6e5a;color:#fff;font-weight:700}@keyframes clfl{0%,100%{box-shadow:0 0 0 0 #e53935}50%{box-shadow:0 0 0 4px #e53935;transform:scale(1.12)}}.cl-fl{animation:clfl .6s ease-in-out 20;z-index:2}.cl-f{outline:1px dashed #8fb0e0;outline-offset:-2px}#sbox.calBig #calWrap{max-height:calc(100vh - 250px)!important}#sbox.calBig .calD b{line-height:36px;font-size:17px}@media(min-width:900px){#sbox.calBig .calG{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}}.cl-k{display:inline-block;padding:0 6px;border-radius:4px;margin:0 2px 0 8px}@media(max-width:600px){.calG{grid-template-columns:1fr}.calD b{line-height:38px;font-size:17px}}</style><style>.zhit{outline:3px solid #e74c3c!important;background:rgba(255,230,0,.45)!important}</style>
+<script>
+/*UPDBLINK 공통 업데이트 깜빡임 (2026-12-14, 대표님 모든 프로그램)
+  새 판이 있는데 아직 바뀌지 않은 동안 오른쪽 위 [⟳ 업데이트] 단추가 빨강·노랑으로 깜빡입니다.
+  - 새 판을 찾으면 UPDBLINK.on(단추, '0.26', '까닭')  → 깜빡임 시작, 설명(title)에 새 판 번호와 까닭
+  - 새 판으로 바뀌었거나 최신판이면 UPDBLINK.off(단추)
+  - 받기·설치가 끝나 화면이 다시 열리면 새 코드에는 깜빡임이 없으므로 저절로 멈춥니다.
+  - 움직임 줄이기 설정을 켠 기기에서도 색은 바뀌어 보이게 합니다(깜빡임만 느리게).
+  쓰는 법: index.html의 <head> 안에 이 파일 내용을 <script>로 그대로 넣습니다(따로 받는 파일 없이). */
+(function(root){
+  if(root.UPDBLINK)return;
+  var CSS='@keyframes updBlinkK{0%,100%{background:#ffd54a;color:#1b1b1b;border-color:#e53935;box-shadow:0 0 0 0 rgba(229,57,53,0)}'+
+    '50%{background:#e53935;color:#fff;border-color:#ffd54a;box-shadow:0 0 0 5px rgba(229,57,53,.45)}}'+
+    '.upd-blink{animation:updBlinkK 1s ease-in-out infinite!important;position:relative;font-weight:700!important}'+
+    '.upd-blink::after{content:attr(data-ubv);position:absolute;top:-9px;right:-6px;background:#e53935;color:#fff;font-size:10px;line-height:1;'+
+    'padding:2px 4px;border-radius:8px;border:1px solid #fff;white-space:nowrap;pointer-events:none}'+
+    '@media (prefers-reduced-motion:reduce){.upd-blink{animation-duration:2s!important}}';
+  function css(){
+    if(document.getElementById('updBlinkCss'))return;
+    var s=document.createElement('style');s.id='updBlinkCss';s.textContent=CSS;
+    (document.head||document.documentElement).appendChild(s);
+  }
+  function el(b){return typeof b==='string'?document.getElementById(b):b}
+  var A={ver:'',why:''};
+  A.on=function(b,ver,why){
+    b=el(b);if(!b)return;css();
+    A.ver=String(ver||'');function UBVL(v){v=String(v||'').replace(/^\s*v(er)?\.?\s*/i,'');return v?'Ver '+v:''}A.why=why||'';
+    if(!b.classList.contains('upd-blink')){
+      if(b.getAttribute('data-ub-title')===null)b.setAttribute('data-ub-title',b.getAttribute('title')||'');
+      b.classList.add('upd-blink');
+    }
+    b.setAttribute('data-ubv',A.ver?'새 판 '+UBVL(A.ver):'새 판');
+    var t='새 판'+(A.ver?'('+UBVL(A.ver)+')':'')+'이 나왔습니다. '+(A.why||'저절로 받아 설치합니다. 지금 바로 바꾸려면 이 단추를 누르세요.')+' (기록은 그대로 남습니다)';
+    b.setAttribute('title',t);if(b.dataset&&'tip' in b.dataset)b.dataset.tip=t;
+  };
+  A.off=function(b){
+    b=el(b);if(!b)return;
+    b.classList.remove('upd-blink');b.removeAttribute('data-ubv');
+    var o=b.getAttribute('data-ub-title');if(o!==null){b.setAttribute('title',o);b.removeAttribute('data-ub-title')}
+    A.ver='';A.why='';
+  };
+  A.is=function(b){b=el(b);return !!(b&&b.classList.contains('upd-blink'))};
+  /* 버전 비교: '0.26' > '0.9' 처럼 점으로 나눈 숫자로 견줌 */
+  A.newer=function(a,b){var x=String(a).split('.'),y=String(b).split('.');
+    for(var i=0;i<Math.max(x.length,y.length);i++){var d=(parseInt(x[i],10)||0)-(parseInt(y[i],10)||0);if(d)return d>0}return false};
+  root.UPDBLINK=A;
+})(typeof window!=='undefined'?window:this);
+
+</script>
 </head>
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.348</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.349</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -230,7 +278,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=320"></script>
 <script>
 'use strict';
-const VER='0.348',ICON_V='1';
+const VER='0.349',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -2461,8 +2509,12 @@ function updShow(t,p){{const u=$('#upd');if(document.getElementById('admLock')&&
 function updBusy(){if(document.getElementById('admLock'))return false;const a=document.activeElement;return (a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='search')||$('#sheet').classList.contains('on')}
 function verBase(){return LIVE?location.origin+location.pathname.replace(/[^\/]*$/,''):OFFICIAL}
 function getVer(){return fetch(verBase()+'version.json?ts='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)}
-function checkUpd(force){if(updRun||!LIVE)return;if(!force&&Date.now()-updAt<10*60000)return;updAt=Date.now();
-  getVer().then(j=>{if(!j||!j.ver||verCmp(j.ver,VER)<=0)return;let tn=0;try{tn=+sessionStorage.getItem('al_auto_'+j.ver)||0}catch(x){}if(tn>=2)return;
+/* 0.349 대표님 지시: 새 판이 있으면 [⟳ 업데이트]가 깜빡이고 알림 (창을 내려 두었으면 윈도우 알림 창, 모바일 폰 앱은 닫혀 있어도 알림). 5분마다 확인 */
+function updNote(v){try{UPDBLINK.on($('#bUpdNow'),v,'새 판이 나왔습니다. 누르면 바로 바뀝니다')}catch(x){}if(lsG('al_updNoted')===v)return;try{lsS('al_updNoted',v)}catch(x){}
+  try{if(!window.ALApp&&'Notification' in window&&Notification.permission==='granted'&&(document.hidden||!document.hasFocus())){const N=new Notification('⟳ 연차유급휴가계산기 새 판 Ver '+v,{body:'새 판이 나왔습니다. 눌러서 열면 바로 바뀝니다.',icon:'icon-192.png',tag:'alupd'});N.onclick=()=>{try{window.focus()}catch(x){}N.close()}}}catch(x){}
+  try{toast('⟳ 새 판 Ver '+v+'이 나왔습니다. 오른쪽 위 깜빡이는 [⟳ 업데이트]를 누르면 바로 바뀝니다 (적는 중이 아니면 저절로 바뀝니다)',10000)}catch(x){}}
+function checkUpd(force){if(updRun||!LIVE)return;if(!force&&Date.now()-updAt<4*60000)return;updAt=Date.now();
+  getVer().then(j=>{if(!j||!j.ver||verCmp(j.ver,VER)<=0){try{UPDBLINK.off($('#bUpdNow'))}catch(x){}return}updNote(j.ver);let tn=0;try{tn=+sessionStorage.getItem('al_auto_'+j.ver)||0}catch(x){}if(tn>=2)return;
     const go=()=>{if(updBusy()){updShow('새 판 Ver '+j.ver+'이 있습니다. 적고 있는 것을 마치고 창을 닫으면 저절로 바뀝니다.',0);setTimeout(go,4000);return}
       try{sessionStorage.setItem('al_auto_'+j.ver,String(tn+1))}catch(x){}updRun=true;runUpd(j.ver)};go()}).catch(()=>{})}
 function runUpd(v){if(typeof UPASS!=='undefined')UPASS.set();lsS('al_upd_done',v);const fs=['./','index.html','calc.js','scpick.js','xlsx.full.min.js','docread.js','lib/jszip.min.js','lib/pdf.min.js','lib/pdf.worker.min.js','manifest.json','sw.js'];let n=0;
@@ -2488,7 +2540,7 @@ $('#bUpdNow').onclick=()=>{if(window.ALApp){if(typeof UPASS!=='undefined')UPASS.
     if(verCmp(j.ver,VER)<=0){end('✔ 최신판','확인 100% ✔ 지금 Ver '+VER+'이 가장 새 판입니다. 바꿀 것이 없습니다.',9000);return}
     if(!LIVE){end('새 판 있음','새 판 Ver '+j.ver+'이 있습니다. 인터넷 주소('+OFFICIAL+')로 열면 저절로 바뀝니다.',10000);return}
     clearInterval(tk);b.textContent='⟳ 바꾸는 중';updRun=true;runUpd(j.ver)}).catch(()=>end('⚠ 확인 못 함','새 판을 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.',9000))};
-setInterval(()=>checkUpd(),30*60000);checkUpd(true);
+setInterval(()=>checkUpd(),5*60000);checkUpd(true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()});
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
@@ -2623,7 +2675,7 @@ async function rqPoll(force){if(rqBusy||!window.AL_SYNC_CFG||!crypto.subtle||!db
 /* 0.347 대표님 지시: 계산기를 닫아 두어도 새 신청을 알 수 있게.
    모바일 폰 앱: 우편함 주소 목록(내용은 잠겨 있음)을 앱에 넘겨 두면 앱이 닫혀 있어도 15분쯤마다 확인해 알림 + 아이콘 숫자.
    PC: 컴퓨터 켤 때 같이 시작해 두면 창을 내려 두어도(최소화) 1분마다 확인 → 윈도우 알림 창 + 작업 표시줄 아이콘 숫자 + 창 제목 깜빡임 */
-let rqWH='';async function rqWatchSet(){if(!(window.ALApp&&ALApp.setRqWatch))return;const td=today(),U=[];for(const e of db.emps){if(!e.share||!e.share.on||!e.share.code||(e.leave&&e.leave<td))continue;U.push(cardURL((await rqBox(e.share.code)).id))}const j=JSON.stringify(U);if(j===rqWH)return;rqWH=j;ALApp.setRqWatch(j,db.set.rqNote!==false)}
+let rqWH='';async function rqWatchSet(){if(!(window.ALApp&&ALApp.setRqWatch))return;const td=today(),U=[];for(const e of db.emps){if(!e.share||!e.share.on||!e.share.code||(e.leave&&e.leave<td))continue;U.push(cardURL((await rqBox(e.share.code)).id))}const j=JSON.stringify(U);if(j===rqWH)return;rqWH=j;ALApp.setRqWatch(j,true)}
 function noteOn(){return window.ALApp?(!ALApp.notePerm||ALApp.notePerm()):('Notification' in window&&Notification.permission==='granted')}
 function noteAsk(){if(window.ALApp){if(ALApp.noteAsk)ALApp.noteAsk();return}if(!('Notification' in window)){toast('이 브라우저는 알림 창을 띄울 수 없습니다',8000);return}Notification.requestPermission().then(p=>{toast(p==='granted'?'✔ 새 신청서 알림을 켰습니다. 창을 내려 두어도 윈도우 알림 창이 뜹니다':'알림이 막혀 있습니다. 주소창 왼쪽 자물쇠 → 알림 → 허용으로 바꿔 주세요',9000);try{noteBar()}catch(x){}})}
 function noteBar(){const o=$('#noteBar');if(noteOn()||lsG('al_noteNo')===today()||!(window.ALApp||'Notification' in window)||(!window.ALApp&&Notification.permission==='denied')){if(o)o.remove();return}if(o)return;const b=document.createElement('div');b.id='noteBar';b.className='noprint';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:900;background:#fff8e1;border:2px solid #e67e22;border-radius:12px;padding:8px 12px;box-shadow:0 4px 14px rgba(0,0,0,.2);display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:94vw;font-size:15px';
