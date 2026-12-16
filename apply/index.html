@@ -65,6 +65,24 @@ textarea{min-height:70px;resize:vertical}
 .ytb col.h1{width:40px}.ytb col.h2{width:64px}.ytb .b{background:#c9dcef}.ytb .y{background:#fff27a}.lfEnd{text-align:center;margin:16px 0 4px;font-size:16px}.lfTo{text-align:right;font-size:22px;letter-spacing:2px;margin:6px 4px 10px}
 #fD::-webkit-inner-spin-button,#fD::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}#fD{-moz-appearance:textfield;appearance:textfield} /* 0.108 뺄 일수 위아래 화살표 없앰 */
 input.lockd{background:#eef1f0!important;color:#333;cursor:default}
+/* 0.350 대표님 지시: 대상자 인적사항(관리자 기록 값)은 진하고 크게, 고치는 단추·규정집은 흐리게, 내 비밀번호 칸과 [로그인하기]는 가장 크게 */
+#formBox>h3.lfS{font-size:19px;color:#111}
+.lf>label>span,.lf>.lfr>span{color:#111;font-weight:700;background:#f3ede4;align-self:stretch;display:flex;align-items:center;justify-content:center;text-align:center}
+.lf input.lockd{background:#fff!important;color:#000!important;font-weight:800;font-size:18px;letter-spacing:.3px;-webkit-text-fill-color:#000;opacity:1}
+#rrnBox{display:flex!important;flex-direction:column;align-items:stretch!important;gap:6px!important;padding:8px}
+#rrnBox .pwMain{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+#rrnBox .pwMain input{flex:1 1 170px;min-width:150px!important;font-size:21px!important;font-weight:700;padding:12px 12px!important;border:3px solid #d35400!important;border-radius:10px!important;background:#fffaf2!important;color:#000;box-shadow:0 0 0 4px rgba(211,84,0,.15)}
+#rrnBox .pwMain input::placeholder{color:#a0603a;font-weight:700;opacity:1}
+#rrnBox .pwMain input:focus{outline:0;box-shadow:0 0 0 5px rgba(211,84,0,.35)}
+#rrnBox .pwBig{font-size:20px!important;font-weight:800;padding:12px 22px!important;border-radius:10px!important;background:#d35400!important;color:#fff!important;border:0;box-shadow:0 3px 0 #8e3a00;flex:0 0 auto;margin:0}
+#rrnBox .pwSub{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+#rrnBox .pwSub button{background:transparent!important;color:#8a8a8a!important;border:1px solid #e2e2e2!important;box-shadow:none!important;font-size:12px!important;font-weight:400!important;padding:3px 8px!important;border-radius:6px!important;margin:0}
+#rrnBox .pwSub button:hover{color:#555!important;border-color:#bbb!important}
+#rrnBox #pwSay{font-size:15px;font-weight:700}
+#bRuleBook{background:transparent!important;color:#9a9a9a!important;border:1px dashed #d8d8d8!important;box-shadow:none!important;font-size:13px!important;font-weight:400!important;padding:6px!important}
+#pwChg2{opacity:.6;font-size:11px!important}
+.fTxI{flex:1 1 260px;max-width:420px}.fTxI input{flex:1 1 auto;width:auto!important;min-width:0}.fTxI select{flex:0 0 auto;max-width:48%}@media (max-width:640px){.fTxI{flex-wrap:wrap;position:relative}.fTxI select{max-width:none;flex:1 1 100%;border-radius:6px 6px 0 0}.fTxI a{position:absolute;right:0;bottom:6px}.fTxI input{font-size:17px!important;padding-right:34px!important}}#fT2Row>span{font-weight:700}.fTxI select{width:auto!important;border:0;background:#f6f1ea;font-size:14px;padding:6px 4px;border-radius:6px 0 0 6px}
+#fTxSel{font-size:15px;padding:7px 8px;border:2px solid #1e6e5a;border-radius:8px;background:#fff;color:#1e6e5a;font-weight:700;width:auto!important}
 .fTxI{display:flex;align-items:center;gap:4px;border:1px solid #999;border-radius:6px;background:#fff}.fTxI input{border:0!important;width:170px!important;padding:7px!important}.fTxI a{color:#c0392b;padding:0 8px;text-decoration:none;font-size:18px}
 @media (max-width:640px){.lf{grid-template-columns:1fr}.lf>label,.lf>.lfr{grid-template-columns:118px minmax(0,1fr);font-size:13px}.lf>label>span,.lf>.lfr>span{padding:8px 3px}}
 /* 0.308 대표님 지시: 직원 신청서는 1. 대상자 인적사항 + 쓴 날·남은 날 표 + 달력만. 설명·규칙 글은 모두 뺌 */
@@ -148,7 +166,7 @@ body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--r
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.349</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.350</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -174,7 +192,7 @@ body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--r
       <label><span>직　　책</span><input id="fP" placeholder="대리"></label>
       <label><span><span class="rq">*</span>입사일자</span><input id="fHd" type="date"></label>
       <label><span><span class="rq">*</span>연차유급휴가 중 연락처</span><input id="fT" inputmode="tel" placeholder="010-0000-0000"></label>
-      <div class="lfr gone" id="fT2Row" style="grid-column:1/-1"><span>추가 연락처</span><div id="fTxBox" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px"><button type="button" class="btn sm" id="fTAdd" style="margin:0">＋ 연락처 추가</button></div></div>
+      <div class="lfr" id="fT2Row" style="grid-column:1/-1"><span>연차유급휴가 중<br>다른 연락처</span><div id="fTxBox" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px"><select id="fTxSel" class="noprint" data-tipok data-tip="연차유급휴가 동안 연락받을 번호를 더 적습니다. 누구 번호인지 고르면 칸이 하나 생깁니다 (최대 5개)."><option value="">＋ 연락처 더하기 ▾</option></select><button type="button" class="btn sm gone" id="fTAdd" style="margin:0">＋ 연락처 추가</button></div></div>
     </div>
     <div id="balBox" style="display:none" data-tipok></div>
     <div id="calW" style="display:none" data-tipok></div>
@@ -229,7 +247,7 @@ body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--r
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.349',ICON_V='1';
+const VER='0.350',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
@@ -268,7 +286,7 @@ const dot=d=>d?d.replace(/-/g,'.'):'';
 const today=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
 /* 종류 */
 ['오늘까세','새로고침','현대상사'].concat((QS.get('c')||'').split(',')).filter(Boolean).forEach((c,i,a)=>{if(a.indexOf(c)===i)$('#cList').insertAdjacentHTML('beforeend','<option value="'+esc(c)+'">')});
-const me=JSON.parse(lsG('ap_me')||'{}');$('#fC').value=KEY?KEY.c:(me.c||'');$('#fN').value=KEY?KEY.n:(me.n||'');if(KEY){$('#fC').readOnly=true;$('#fN').readOnly=true}else{$('#lockBox').style.display='block';$('#formBox').style.display='none'}$('#fP').value=(KEY&&KEY.ps)||me.p||'';$('#fT').value=AL.telFix(me.t||(KEY&&KEY.tl)||'');$('#fRrn').value=me.rrn||'';$('#fDp').value=(KEY&&KEY.nd)||me.dp||'';$('#fHd').value=(KEY&&KEY.hd)||me.hd||'';$('#fTo').textContent=($('#fC').value||'')+' 귀중';
+const me=JSON.parse(lsG('ap_me')||'{}');$('#fC').value=KEY?KEY.c:(me.c||'');$('#fN').value=KEY?KEY.n:(me.n||'');if(KEY){$('#fC').readOnly=true;$('#fN').readOnly=true;$('#fN').classList.add('lockd')}else{$('#lockBox').style.display='block';$('#formBox').style.display='none'}$('#fP').value=(KEY&&KEY.ps)||me.p||'';$('#fT').value=AL.telFix(me.t||(KEY&&KEY.tl)||'');$('#fRrn').value=me.rrn||'';$('#fDp').value=(KEY&&KEY.nd)||me.dp||'';$('#fHd').value=(KEY&&KEY.hd)||me.hd||'';$('#fTo').textContent=($('#fC').value||'')+' 귀중';
 window.__dirty=0;document.addEventListener('input',()=>{window.__dirty=1},true);
 if(CARD.need){$('#lockBox').style.display='none';const L=document.createElement('div');L.className='card';L.id='cardLd';L.textContent='불러오는 중…';$('.wrap').prepend(L);
   cardGet(TOK).then(j=>{const o=j?JSON.parse(j):null;if(!o||!o.k||!o.n)throw new Error('none');lsS('ap_key',enc(o));lsS('ap_tok',TOK);lsS('ap_cardj',j);/* 0.318 주소 뒤에 #d=(고른 날)가 있으면 replace는 다시 읽지 않으므로 reload */if(location.hash)location.reload();else location.replace(HREF0)}).catch(e=>{L.remove();$('#lockBox').style.display='block';$('#lockBox h2').textContent=navigator.onLine===false?'🔒 인터넷 연결을 확인해 주세요':'🔒 주소를 열지 못했습니다. 관리자에게 새 주소를 받아 주세요'})}
@@ -351,10 +369,17 @@ $('#fK').onchange=()=>{dTouched=false;autoDays();try{draw()}catch(e){gate()}};$(
 /* Ver 0.28 꼭 채울 칸(*)을 위에서부터 차례로 채워야 다음 칸이 열림 */
 /* 0.109 예전 calc.js가 브라우저에 남아 있으면 (화면은 새 판, 계산 파일은 옛 판) 칸이 움직이지 않음 → 한 번 새로 받기 */
 if(typeof AL.telFix!=='function'||typeof AL.dkList!=='function'){if(!sessionStorage.getItem('alRl')){sessionStorage.setItem('alRl','1');location.reload()}}else sessionStorage.removeItem('alRl');
-/* 0.107 추가 연락처 여러 개 (최대 3) */
-function txAdd(v,focus){const box=$('#fTxBox');if(box.querySelectorAll('.fTx').length>=3){toast('추가 연락처는 3개까지입니다',5000);return}const w=document.createElement('span');w.className='fTxI';w.innerHTML='<input class="fTx" inputmode="tel" placeholder="010-0000-0000" autocomplete="off"><a href="#" data-tip="이 번호를 뺍니다">✕</a>';const i=w.querySelector('input');i.value=AL.telFix(v||'');i.oninput=draw;i.onchange=draw;w.querySelector('a').onclick=ev=>{ev.preventDefault();w.remove();$('#fTAdd').style.display='';draw()};box.insertBefore(w,$('#fTAdd'));if(box.querySelectorAll('.fTx').length>=3)$('#fTAdd').style.display='none';if(focus)i.focus()}
-function txVal(){return [...document.querySelectorAll('.fTx')].map(i=>AL.telFix(i.value)).filter(Boolean).join(' / ')}
-$('#fTAdd').onclick=()=>txAdd('',true);$('#fTAdd').dataset.tip='연차유급휴가 동안 연락받을 다른 번호를 하나 더 적습니다 (최대 3개). 관리자 기록의 번호는 그대로 둡니다.';
+/* 0.107 추가 연락처 여러 개 → 0.350 대표님 지시: [＋ 연락처 더하기 ▾] 드롭다운에서 누구 번호인지 골라 여러 개(최대 5개) 더함 */
+const TX_K=['다른 모바일 폰','집 전화','가족 (배우자)','가족 (부모)','가족 (자녀)','가족 (형제자매)','회사 동료','그 밖의 번호'],TX_MAX=5;
+{const S=$('#fTxSel');TX_K.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;S.appendChild(o)});S.onchange=()=>{const k=S.value;S.value='';if(k)txAdd('',true,k)}}
+function txKOpts(k){return TX_K.map(x=>'<option'+(x===k?' selected':'')+'>'+x+'</option>').join('')}
+function txAdd(v,focus,k){const box=$('#fTxBox');if(box.querySelectorAll('.fTx').length>=TX_MAX){toast('다른 연락처는 '+TX_MAX+'개까지입니다',5000);return}
+  let num=String(v||''),kind=k||'';{const m=num.match(/^(.*?)\s*(\+?\d[\d\s-]{5,})$/);if(m){if(!kind&&m[1])kind=m[1].trim();num=m[2]}}if(kind&&TX_K.indexOf(kind)<0)kind='그 밖의 번호';if(!kind)kind='다른 모바일 폰';
+  const w=document.createElement('span');w.className='fTxI';w.innerHTML='<select class="fTxK" aria-label="누구 번호">'+txKOpts(kind)+'</select><input class="fTx" inputmode="tel" placeholder="010-0000-0000" autocomplete="off"><a href="#" data-tip="이 번호를 뺍니다">✕</a>';
+  const i=w.querySelector('input');i.value=AL.telFix(num);i.oninput=draw;i.onchange=draw;w.querySelector('select').onchange=draw;w.querySelector('a').onclick=ev=>{ev.preventDefault();w.remove();$('#fTxSel').style.display='';draw()};
+  box.insertBefore(w,$('#fTxSel'));if(box.querySelectorAll('.fTx').length>=TX_MAX)$('#fTxSel').style.display='none';if(focus)i.focus()}
+function txVal(){return [...document.querySelectorAll('.fTxI')].map(w=>{const n=AL.telFix(w.querySelector('.fTx').value);return n?w.querySelector('.fTxK').value+' '+n:''}).filter(Boolean).join(' / ')}
+$('#fTAdd').onclick=()=>txAdd('',true);
 String(me.t2||'').split(' / ').filter(Boolean).forEach(v=>txAdd(v));
 AL.autoDash(document,{rrn:'#fRrn',tel:'#fT,.fTx'});
 /* 0.160 오늘까세는 법인이 아니라 결재 칸 이름이 '대표' */
@@ -412,7 +437,8 @@ function pwDraw(){const R0=$('#fRrn');if(!R0||!KEY)return;const L=R0.closest('la
   /* 0.314 대표님 지시: 본인 비밀번호를 제대로 눌렀는지 볼 수 있게 [보기]·[숨기기] (처음에는 숨김) */
   const eye='<button type="button" class="btn sm gray" id="pwEye" aria-pressed="false" data-tip="누르면 넣은 비밀번호 글자가 보입니다. 다시 누르면 숨깁니다.">👁 보기</button>';
   const lost='<button type="button" class="btn sm gray" id="pwLost" data-tip="비밀번호를 잊었을 때: 관리자에게 새로 정하기를 부탁합니다">🔑 비밀번호 찾기·다시 정하기</button>';
-  w.innerHTML=(m==='new'?'<input id="pw1" '+ip+' placeholder="새 비밀번호 (4자 이상)"><input id="pw2" '+ip+' placeholder="한 번 더">'+eye+'<button type="button" class="btn sm" id="pwGo" data-tip="처음 한 번 비밀번호를 정합니다. 정하면 PC·폰 어디서나 이 비밀번호로 로그인합니다">정하기</button><button type="button" class="btn sm blue" id="pwIn" data-tip="다른 기기(폰·PC)에서 이미 비밀번호를 정했으면 그 비밀번호로 들어갑니다">로그인하기</button>'+lost:'<input id="pw1" '+ip+' placeholder="내 비밀번호">'+eye+'<button type="button" class="btn sm" id="pwGo">로그인하기</button><button type="button" class="btn sm gray" id="pwChg" data-tip="지금 비밀번호를 넣고 새 비밀번호로 바꿉니다">🔁 비밀번호 바꾸기</button>'+lost)+'<div id="pwSay" class="note" style="width:100%;margin:2px 0 0"></div>';
+  /* 0.350 대표님 지시: 비밀번호 칸 + [로그인하기](정하기)는 크게 한 줄, 보기·바꾸기·찾기는 아래에 작고 흐리게 */
+  w.innerHTML=(m==='new'?'<div class="pwMain"><input id="pw1" '+ip+' placeholder="새 비밀번호 (4자 이상)"><input id="pw2" '+ip+' placeholder="한 번 더"><button type="button" class="btn pwBig" id="pwGo" data-tip="처음 한 번 비밀번호를 정합니다. 정하면 PC·폰 어디서나 이 비밀번호로 로그인합니다">정하기</button></div><div class="pwSub">'+eye+'<button type="button" class="btn sm" id="pwIn" data-tip="다른 기기(폰·PC)에서 이미 비밀번호를 정했으면 그 비밀번호로 들어갑니다">이미 정했어요 (로그인하기)</button>'+lost+'</div>':'<div class="pwMain"><input id="pw1" '+ip+' placeholder="내 비밀번호 넣기" enterkeyhint="go"><button type="button" class="btn pwBig" id="pwGo">로그인하기</button></div><div class="pwSub">'+eye+'<button type="button" class="btn sm gray" id="pwChg" data-tip="지금 비밀번호를 넣고 새 비밀번호로 바꿉니다">🔁 비밀번호 바꾸기</button>'+lost+'</div>')+'<div id="pwSay" class="note" style="width:100%;margin:2px 0 0"></div>';
   const go=async()=>{const f=pwFail();if(f.left>0){pwSay((AL.rate('apw')>0?'너무 빠르게 여러 번 넣어 기계 접근으로 보고 막았습니다. ':'비밀번호를 5번 틀렸습니다. ')+Math.ceil(f.left/60000)+'분 뒤에 다시 넣어 주세요',1);return}
     const a=$('#pw1').value;if(m==='new'){const b=$('#pw2').value;if(a.length<4){pwSay('비밀번호는 4자 이상으로 정해 주세요',1);return}if(a!==b){pwSay('두 번 넣은 비밀번호가 다릅니다',1);return}
       pwSay('확인하는 중…');let net=true;try{await pwBoxGet()}catch(e){net=false}
@@ -422,7 +448,10 @@ function pwDraw(){const R0=$('#fRrn');if(!R0||!KEY)return;const L=R0.closest('la
     const T=pwTarget();if(!T){pwSay('정한 비밀번호가 없습니다. [정하기]로 정하거나 [🔑 비밀번호 찾기·다시 정하기]를 눌러 주세요',1);return}const h=await pwHash(a,T.s);
     if(h===T.h){if(!pwLoc()||pwLoc().h!==T.h)try{lsS('ap_pw',JSON.stringify({k:KEY.k,h:T.h,s:T.s,n:T.n!=null?T.n:(RS.pr||''),t:pwAt(T),up:T===PWB.box?1:0}))}catch(e){}pwOpen();toast('로그인했습니다',5000);pwBoxSync()}
     else{const F=f.F;F.n=(F.n||0)+1;if(F.n>=5){F.n=0;F.until=f.now+600000}try{localStorage.setItem(f.fk,JSON.stringify(F))}catch(e){}$('#pw1').value='';pwSay('비밀번호가 맞지 않습니다'+(F.until>f.now?'. 5번 틀려 10분 동안 막힙니다':' ('+F.n+'/5번 틀림, 5번 틀리면 10분 동안 막힘)'),1)}};
-  $('#pwGo').onclick=go;w.querySelectorAll('input').forEach(i=>i.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();go()}});
+  let busy=false,kd=0;const go1=async()=>{if(busy)return;{const i=$('#pw1');if(i&&!i.value){pwSay('비밀번호를 넣어 주세요',1);i.focus();return}}busy=true;try{await go()}finally{busy=false}};
+  /* 0.350 비밀번호를 넣고 엔터를 눌러도 [로그인하기]와 같음 (한글 입력 중 엔터는 손을 뗄 때 처리) */
+  $('#pwGo').onclick=go1;w.querySelectorAll('input').forEach(i=>{i.onkeydown=ev=>{if(ev.key==='Enter'||ev.keyCode===13){ev.preventDefault();if(ev.isComposing||ev.keyCode===229){kd=0;return}kd=Date.now();go1()}};i.onkeyup=ev=>{if((ev.key==='Enter'||ev.keyCode===13)&&Date.now()-kd>400){ev.preventDefault();go1()}}});
+  {const i=$('#pw1');if(i&&!matchMedia('(pointer:coarse)').matches)setTimeout(()=>{try{if(!document.activeElement||document.activeElement===document.body)i.focus({preventScroll:true})}catch(e){}},300)}
   {const E=$('#pwEye');if(E)E.onclick=()=>{const show=E.getAttribute('aria-pressed')!=='true';w.querySelectorAll('#pw1,#pw2').forEach(i=>{i.type=show?'text':'password'});E.setAttribute('aria-pressed',show?'true':'false');E.textContent=show?'🙈 숨기기':'👁 보기';const i=$('#pw1');if(i)try{i.focus();const n=i.value.length;i.setSelectionRange(n,n)}catch(z){}}}
   if($('#pwLost'))$('#pwLost').onclick=pwLost;if($('#pwChg'))$('#pwChg').onclick=pwChange;
   if($('#pwIn'))$('#pwIn').onclick=async()=>{pwSay('다른 기기에서 정한 비밀번호를 찾는 중…');try{await pwBoxGet()}catch(e){pwSay('인터넷 연결을 확인해 주세요',1);return}
