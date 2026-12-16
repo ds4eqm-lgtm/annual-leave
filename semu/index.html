@@ -5,9 +5,9 @@
 <meta name="theme-color" content="#1f5f4a">
 <meta name="robots" content="noindex,nofollow">
 <title>세무기장함</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest?v=22">
+<link rel="icon" href="icon-192.png?v=22">
+<link rel="apple-touch-icon" href="icon-192.png?v=22">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f3f6f4;color:#1d2a24;font-size:16px;padding-bottom:92px;-webkit-text-size-adjust:100%}
@@ -82,7 +82,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt=""><span id="ver">Ver 0.21</span><h1>세무기장함</h1><button id="bInst" type="button" title="바탕화면(모바일 폰 홈 화면)에 세무기장함 아이콘을 만듭니다. 다음부터는 아이콘을 누르고 지문만 대면 바로 열립니다">📌 바탕화면 바로가기</button><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header><div id="updBand"><span id="updT"></span><div class="prog"><i id="updP"></i></div></div>
+<header><img src="icon-192.png?v=22" alt=""><span id="ver">Ver 0.22</span><h1>세무기장함</h1><button id="bInst" type="button" title="바탕화면(모바일 폰 홈 화면)에 세무기장함 아이콘을 만듭니다. 다음부터는 아이콘을 누르고 지문만 대면 바로 열립니다">📌 바탕화면 바로가기</button><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header><div id="updBand"><span id="updT"></span><div class="prog"><i id="updP"></i></div></div>
 <main class="wrap" id="app"><div class="empty">여는 중…</div></main>
 <nav id="dock" hidden>
   <button type="button" id="dPhoto" title="사진을 찍거나 골라 지금 폴더에 올립니다"><b>📷</b>＋사진</button>
@@ -104,7 +104,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
    - 깃허브에는 이 화면(프로그램)만 있고 자료는 없다. 자료는 잠긴 채로만 오가며 열쇠는 각 기기 안에만 있다.
    - 폰에서 고친 것은 PC 화면이 켜져 있을 때 폴더에 그대로 반영한다 (지운 것은 폴더 안 _세무기장함_휴지통 으로 옮김, 바로 지우지 않음).
    - 함께 쓰기: 주소(한 번만 쓰임, 3일 안) + 숫자 6자리. 들어올 때 그 폰 지문을 등록하고, 열 때마다(5분 넘게 떠나 있었으면) 지문을 묻는다. 업데이트로 다시 열 때는 묻지 않는다. */
-const VER='0.21'; /* 0.21 대표님 지시: 고친 이력(누가·언제 초까지·무엇·전→후), 이력 지우기, [◀ 뒤로 되돌리기 (리와인드)]·[앞으로 되돌리기 (포워드) ▶] (지침 50~53) */ /* 0.20 대표님 지시: 새 판이 있으면 묻지 않고 저절로 업데이트 — 켤 때·2분마다 확인, [⟳ 업데이트] 깜빡임, "새 판 받기 N% → 설치 N%" 띠, 고르는 중·올리는 중이면 끝난 뒤 */ /* 0.19 대표님 지시: 실장님 폰에도 주소를 나눠 주기 — 숫자 6자리를 주소에 넣어 주소만 누르고 지문이면 들어감, 카카오톡·문자·플로우·QR·다른 앱·복사, 들어오면 바로 바탕화면 바로가기 묻기 */ /* 0.18 대표님 지시: 바탕화면에서 들어갈 때 지문으로 — 모바일 폰은 열 때마다 지문(그대로), 본체 PC도 Windows Hello(지문·얼굴·PIN)로 잠금 */ /* 0.17 대표님 지시: 바탕화면(홈 화면) 바로가기 단추 — 오른쪽 위 [⟳ 업데이트] 옆 [📌 바탕화면 바로가기] (지침 14·19·21·37), 앱 설치 창·체크로 고르기 */ /* 0.16 대표님 지시: 엑셀 등 파일을 모바일 폰에서 누르면 바로 열어 보기(+/−/원래 크기), PC 폴더가 없으면 'PC 반영 기다림' 안 보임 */ /* 0.15 대표님 지시: 첫 화면에서 폴더와 더불어 파일(여러 개)로도 골라 시작 */ /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
+const VER='0.22'; /* 0.22 대표님 지시: 바탕화면·앱 아이콘에 영문 띠 TAX BOX, 이미 만든 바로가기도 새 아이콘으로 바꾸기 */ /* 0.21 대표님 지시: 고친 이력(누가·언제 초까지·무엇·전→후), 이력 지우기, [◀ 뒤로 되돌리기 (리와인드)]·[앞으로 되돌리기 (포워드) ▶] (지침 50~53) */ /* 0.20 대표님 지시: 새 판이 있으면 묻지 않고 저절로 업데이트 — 켤 때·2분마다 확인, [⟳ 업데이트] 깜빡임, "새 판 받기 N% → 설치 N%" 띠, 고르는 중·올리는 중이면 끝난 뒤 */ /* 0.19 대표님 지시: 실장님 폰에도 주소를 나눠 주기 — 숫자 6자리를 주소에 넣어 주소만 누르고 지문이면 들어감, 카카오톡·문자·플로우·QR·다른 앱·복사, 들어오면 바로 바탕화면 바로가기 묻기 */ /* 0.18 대표님 지시: 바탕화면에서 들어갈 때 지문으로 — 모바일 폰은 열 때마다 지문(그대로), 본체 PC도 Windows Hello(지문·얼굴·PIN)로 잠금 */ /* 0.17 대표님 지시: 바탕화면(홈 화면) 바로가기 단추 — 오른쪽 위 [⟳ 업데이트] 옆 [📌 바탕화면 바로가기] (지침 14·19·21·37), 앱 설치 창·체크로 고르기 */ /* 0.16 대표님 지시: 엑셀 등 파일을 모바일 폰에서 누르면 바로 열어 보기(+/−/원래 크기), PC 폴더가 없으면 'PC 반영 기다림' 안 보임 */ /* 0.15 대표님 지시: 첫 화면에서 폴더와 더불어 파일(여러 개)로도 골라 시작 */ /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
 const PICK_HELP='폴더를 고르지 못했습니다. 아래를 확인해 주세요.\n① 폴더 고르는 창에서 [취소]를 누르셨으면 다시 눌러 주세요.\n② 크롬은 D:\\ 같은 드라이브 맨 위, 바탕화면·문서·다운로드 폴더 자체, Windows·Program Files 폴더는 막습니다. D:\\serogochim\\08 서류처럼 그 안쪽 폴더를 골라 주세요.\n③ 폴더를 고른 뒤 "이 사이트에서 파일을 보도록 허용할까요?"가 뜨면 [보기 허용] 또는 [업로드]를, "변경사항을 저장할까요?"가 뜨면 [변경사항 저장] 또는 [허용]을 눌러 주세요. [취소]를 누르면 넘어가지 않습니다.'; /* Ver 0.13 (2026-12-16 대표님 지시): 판 이름은 늘 'Ver 0.13'처럼 */
 /* 0.12 대표님 지시: 판 이름을 다른 프로그램처럼 Ver 0.xx로 (1.0=0.10, 1.1=0.11, 1.2=0.12). version.json의 ver는 예전 1.x 판이 새 판을 찾도록 남긴 비교값(1.13…), 보여 주는 판은 show */
 /* 1.2 대표님 지시: 세무기장함은 연차유급휴가와 무관한 따로 프로그램 → 모바일 폰 앱판(APK)·PC판을 따로 내려받게 함.
@@ -266,7 +266,13 @@ async function startMain(){$('#app').innerHTML='<div class="empty">자료 목록
   $('#dock').hidden=false;render();
   const me=M.mem[C.dev.id];if(me&&(!me.seen||Date.now()-me.seen>12*3600e3))commit(m=>{if(!m.mem[C.dev.id])return false;m.mem[C.dev.id].seen=Date.now()}).catch(()=>{});
   clearInterval(POLL);POLL=setInterval(tick,C.role==='pc'?15000:20000);
-  if(C.role==='pc'){pcInit();setTimeout(pcBioOffer,1500)}}
+  if(C.role==='pc'){pcInit();setTimeout(pcBioOffer,1500)}
+  setTimeout(iconNew,4000)}
+/* 0.22 대표님 지시: 아이콘에 영문 띠 TAX BOX — 이미 바로가기를 만든 기기는 한 번 '새 아이콘으로 바꾸기'를 물음 */
+const ICON_V='22';function iconNew(n){try{if(APP||!localStorage.getItem('semu_sc_made')||localStorage.getItem('semu_icon_v')===ICON_V||localStorage.getItem('semu_icon_ask')===ICON_V||typeof SCP==='undefined')return}catch(e){return}
+  if($('#sheet').classList.contains('on')||$('.viewer')||$('.alk-bg')){if((n||0)<60)setTimeout(()=>iconNew((n||0)+1),5000);return}
+  try{localStorage.setItem('semu_icon_ask',ICON_V)}catch(e){}
+  openS('<h3>🖼 세무기장함 아이콘이 바뀌었습니다</h3><div style="text-align:center"><img src="icon-192.png?v='+ICON_V+'" alt="" style="width:120px;height:120px"></div><div class="note">여러 아이콘 사이에서 금방 찾도록 그림 아래 어두운 띠에 영문 TAX BOX (택스 박스 / 세무 서류 상자)를 넣었습니다. 이미 만든 바탕화면 바로가기를 새 아이콘으로 바꾸려면 아래 단추를 누르세요.</div><div class="flex"><button type="button" class="btn" id="icGo">🖼 새 아이콘으로 바꾸기</button><button type="button" class="btn gray" id="icNo">나중에 (단추로 언제든)</button></div>',()=>{$('#icGo').onclick=()=>{closeS();SCP.open()};$('#icNo').onclick=()=>{closeS();toast('오른쪽 위 [📌 바탕화면 바로가기]를 누르면 언제든 새 아이콘으로 바꿉니다',7000)}})}
 /* 0.18 본체 PC도 열 때 지문(Windows Hello)으로: 아직 안 정했으면 한 번 묻고 등록 */
 async function pcBioOffer(manual,n){if(!C||C.role!=='pc'||C.cred||C.noBio&&Date.now()-C.noBio<7*864e5)return;if($('#sheet').classList.contains('on')||$('.viewer')){if((n||0)<60)setTimeout(()=>pcBioOffer(manual,(n||0)+1),5000);return}
   let can=false;try{can=BIO.ok()&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){}
@@ -292,7 +298,7 @@ function phoneShortcut(){const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/i.te
   if(AND){toast(/SamsungBrowser/.test(UA)?'삼성 인터넷 아래 [≡] → [+ 페이지 추가] → [홈 화면]을 누르면 아이콘이 생깁니다':'크롬 오른쪽 위 [⋮] → [홈 화면에 추가] → [설치]를 누르면 아이콘이 생깁니다',12000);return}
   toast('브라우저 주소창 오른쪽 [설치] 아이콘을 누르거나, 압축 파일의 [세무기장함_바로가기_만들기.bat]을 눌러 주세요',12000)}
 function scInit(){if(!window.SCP){$('#bInst').onclick=phoneShortcut;return}
-  SCP.init({name:'세무기장함',url:SC_URL,ico:SC_URL+'favicon.ico',key:'semu',file:'semu',iconV:'1',btn:$('#bInst'),toast:(t,ms)=>toast(t,ms),prompt:()=>{if(instEv){doPrompt();return true}return false},phone:phoneShortcut})}
+  SCP.init({name:'세무기장함',url:SC_URL,ico:SC_URL+'favicon.ico?v=22',key:'semu',file:'semu',iconV:'22',btn:$('#bInst'),toast:(t,ms)=>toast(t,ms),prompt:()=>{if(instEv){doPrompt();return true}return false},phone:phoneShortcut})}
 (function(){const sc=document.createElement('script');sc.src='../scpick.js?v=semu17';sc.onload=scInit;sc.onerror=scInit;document.head.appendChild(sc)})();
 if('serviceWorker' in navigator&&!APP)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
 /* 0.20 저절로 업데이트 */
