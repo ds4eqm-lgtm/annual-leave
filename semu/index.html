@@ -76,7 +76,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt=""><span id="ver">Ver 0.14</span><h1>세무기장함</h1><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header>
+<header><img src="icon-192.png" alt=""><span id="ver">Ver 0.15</span><h1>세무기장함</h1><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header>
 <main class="wrap" id="app"><div class="empty">여는 중…</div></main>
 <nav id="dock" hidden>
   <button type="button" id="dPhoto" title="사진을 찍거나 골라 지금 폴더에 올립니다"><b>📷</b>＋사진</button>
@@ -98,7 +98,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
    - 깃허브에는 이 화면(프로그램)만 있고 자료는 없다. 자료는 잠긴 채로만 오가며 열쇠는 각 기기 안에만 있다.
    - 폰에서 고친 것은 PC 화면이 켜져 있을 때 폴더에 그대로 반영한다 (지운 것은 폴더 안 _세무기장함_휴지통 으로 옮김, 바로 지우지 않음).
    - 함께 쓰기: 주소(한 번만 쓰임, 3일 안) + 숫자 6자리. 들어올 때 그 폰 지문을 등록하고, 열 때마다(5분 넘게 떠나 있었으면) 지문을 묻는다. 업데이트로 다시 열 때는 묻지 않는다. */
-const VER='0.14'; /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
+const VER='0.15'; /* 0.15 대표님 지시: 첫 화면에서 폴더와 더불어 파일(여러 개)로도 골라 시작 */ /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
 const PICK_HELP='폴더를 고르지 못했습니다. 아래를 확인해 주세요.\n① 폴더 고르는 창에서 [취소]를 누르셨으면 다시 눌러 주세요.\n② 크롬은 D:\\ 같은 드라이브 맨 위, 바탕화면·문서·다운로드 폴더 자체, Windows·Program Files 폴더는 막습니다. D:\\serogochim\\08 서류처럼 그 안쪽 폴더를 골라 주세요.\n③ 폴더를 고른 뒤 "이 사이트에서 파일을 보도록 허용할까요?"가 뜨면 [보기 허용] 또는 [업로드]를, "변경사항을 저장할까요?"가 뜨면 [변경사항 저장] 또는 [허용]을 눌러 주세요. [취소]를 누르면 넘어가지 않습니다.'; /* Ver 0.13 (2026-12-16 대표님 지시): 판 이름은 늘 'Ver 0.13'처럼 */
 /* 0.12 대표님 지시: 판 이름을 다른 프로그램처럼 Ver 0.xx로 (1.0=0.10, 1.1=0.11, 1.2=0.12). version.json의 ver는 예전 1.x 판이 새 판을 찾도록 남긴 비교값(1.13…), 보여 주는 판은 show */
 /* 1.2 대표님 지시: 세무기장함은 연차유급휴가와 무관한 따로 프로그램 → 모바일 폰 앱판(APK)·PC판을 따로 내려받게 함.
@@ -245,9 +245,10 @@ function setupScreen(msg){$('#dock').hidden=true;
   $('#app').innerHTML='<div class="lockbox" style="max-width:560px"><div class="ic">📒</div><h2>이 PC를 세무기장함 본체로 정합니다</h2>'+(msg?'<p class="warn">'+esc(msg)+'</p>':'')+
    '<div class="card" style="text-align:left"><div class="note" style="font-size:15px">세무기장 자료가 있는 폴더(예: D:\\serogochim\\08 서류)를 지정하면 그 안의 파일을 잠가서 올립니다. 깃허브에는 자료가 올라가지 않습니다.<br>지정한 뒤에는 이 화면을 켜 두면 폰에서 올리거나 고친 것이 폴더에도 저절로 들어갑니다.</div>'+
    '<label class="f">이 PC 이름<input id="pcN" value="commerce06" maxlength="20"></label>'+
-   (can?'<button type="button" class="btn big" id="bPick">📁 폴더 지정해서 시작</button>':'<p class="warn">이 브라우저는 폴더를 지정할 수 없습니다. 크롬이나 엣지, 웨일로 열어 주세요.</p>')+'</div>'+
+   (can?'<button type="button" class="btn big" id="bPick">📁 폴더 지정해서 시작</button>':'<p class="warn">이 브라우저는 폴더를 지정할 수 없습니다. 크롬이나 엣지, 웨일로 열어 주세요. 아래 [📄 파일 골라서 시작]은 됩니다.</p>')+'<button type="button" class="btn big blue" id="bPickF" style="margin-top:8px">📄 파일 골라서 시작 (여러 개 고르기)</button><input type="file" id="inStartF" multiple hidden><div class="note" style="margin-top:6px">파일로 시작하면 고른 파일만 잠가서 올립니다. 폴더는 나중에 위쪽 [📁 폴더 지정]으로 더할 수 있습니다.</div></div>'+
    '<p class="note">폰에서 이미 쓰고 있다면 대표님 PC에서 만든 주소로 들어와 주세요.</p></div>';
-  if(can)$('#bPick').onclick=pcCreate}
+  if(can)$('#bPick').onclick=()=>pcCreate();
+  $('#bPickF').onclick=()=>$('#inStartF').click();$('#inStartF').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)pcCreate(f)}}
 function lockScreen(){UNLOCKED=false;$('#dock').hidden=true;closeS();
   $('#app').innerHTML='<div class="lockbox"><div class="ic">🔒</div><h2>세무기장함</h2><p class="note" style="font-size:16px">'+esc(who())+' · 지문을 대면 열립니다</p>'+inappNote()+'<button type="button" class="btn big" id="bBio">👆 지문으로 열기</button><p class="note" id="bioMsg"></p></div>';
   inappWire();const go=async quiet=>{if(!BIO.ok()){$('#bioMsg').textContent='이 화면에서는 지문을 쓸 수 없습니다. 인터넷 앱(크롬·삼성 인터넷·사파리)으로 열어 주세요';return}
@@ -427,15 +428,15 @@ async function joinBio(V,iid,o,col,n){const say=t=>{$('#jM').textContent=t};cons
 
 /* ---------- PC 본체: 폴더 지정·맞추기 ---------- */
 let DIR=null,SYNCING=false,PCST={at:0,msg:'',err:'',pct:-1};
-async function pcCreate(){const n=($('#pcN').value.trim()||'PC').slice(0,20);let dir;
-  const pb=$('#bPick');if(pb){pb.disabled=true;pb.textContent='📁 폴더 고르는 창이 열렸습니다 · 폴더를 고르고 [폴더 선택]을 눌러 주세요'}
-  try{dir=await window.showDirectoryPicker({id:'semu',mode:'readwrite'})}catch(e){setupScreen(PICK_HELP+(e.name!=='AbortError'?'\n(크롬이 알려 준 까닭: '+e.message+')':''));const pn=$('#pcN');if(pn)pn.value=n;return}
-  $('#app').innerHTML='<div class="empty">세무기장함을 만드는 중… ('+esc(dir.name)+' 폴더) · 회사 저장소에 칸을 만들고 있습니다</div>';
-  const raw=rnd(32);C={V:rid(20),col:COLS[0],role:'pc',dev:{id:rid(10),n},at:Date.now()};await keySave(raw,true);M=mNew();M.cfg.root=dir.name;M.mem[C.dev.id]={n,role:'pc',at:Date.now()};META={r:0,n:0,k:'',ut:''};
+async function pcCreate(files){const n=($('#pcN').value.trim()||'PC').slice(0,20);let dir=null;
+  if(!files){  const pb=$('#bPick');if(pb){pb.disabled=true;pb.textContent='📁 폴더 고르는 창이 열렸습니다 · 폴더를 고르고 [폴더 선택]을 눌러 주세요'}
+  try{dir=await window.showDirectoryPicker({id:'semu',mode:'readwrite'})}catch(e){setupScreen(PICK_HELP+(e.name!=='AbortError'?'\n(크롬이 알려 준 까닭: '+e.message+')':''));const pn=$('#pcN');if(pn)pn.value=n;return}}
+  $('#app').innerHTML='<div class="empty">세무기장함을 만드는 중… ('+(dir?esc(dir.name)+' 폴더':'고른 파일 '+files.length+'개')+') · 회사 저장소에 칸을 만들고 있습니다</div>';
+  const raw=rnd(32);C={V:rid(20),col:COLS[0],role:'pc',dev:{id:rid(10),n},at:Date.now()};await keySave(raw,true);M=mNew();M.cfg.root=dir?dir.name:'';M.mem[C.dev.id]={n,role:'pc',at:Date.now()};META={r:0,n:0,k:'',ut:''};
   let ok=false,err=null;for(const col of COLS){C.col=col;try{await push(M);ok=true;break}catch(e){err=e;if(e.code!==403&&e.code!==401&&!/PERMISSION/.test(e.st))break}}
   if(!ok){try{await IDB.del('key_'+C.V)}catch(e){}C=null;setupScreen('파이어베이스에 칸을 만들지 못했습니다: '+(err&&err.message));return}
-  cSave();await IDB.set('dir_'+C.V,dir);DIR=dir;UNLOCKED=true;await commit(m=>{},{a:'세무기장함 만듦',p:dir.name+' 폴더 · '+n});
-  $('#dock').hidden=false;CUR='';render();pickTop(true)}
+  cSave();if(dir)await IDB.set('dir_'+C.V,dir);DIR=dir;UNLOCKED=true;await commit(m=>{},{a:'세무기장함 만듦',p:(dir?dir.name+' 폴더':'파일 '+files.length+'개로 시작')+' · '+n});
+  $('#dock').hidden=false;CUR='';render();if(dir)pickTop(true);else await upload(files,false)}
 async function dirPerm(ask){if(!DIR)return 'none';try{const o={mode:'readwrite'};let s=DIR.queryPermission?await DIR.queryPermission(o):'granted';if(s!=='granted'&&ask&&DIR.requestPermission)s=await DIR.requestPermission(o);return s}catch(e){return 'denied'}}
 async function pcInit(){if(!DIR){try{DIR=await IDB.get('dir_'+C.V)||null}catch(e){DIR=null}}render();if(DIR&&await dirPerm(false)==='granted')pcSync()}
 function pcBarHtml(){const used=Object.values(M.files).reduce((a,e)=>a+(+e.s||0),0),pend=Object.values(M.files).filter(e=>pcWant(e)!=null).length;
@@ -446,7 +447,7 @@ function pcBarHtml(){const used=Object.values(M.files).reduce((a,e)=>a+(+e.s||0)
    '<div class="btns"><button type="button" class="btn sm" id="pcNow">⟳ 지금 맞추기</button><button type="button" class="btn gray sm" id="pcRe">📁 폴더 '+(DIR?'다시 연결':'지정')+'</button><button type="button" class="btn gray sm" id="pcTop">☑ 올릴 폴더 고르기</button><button type="button" class="btn blue sm" id="pcInv">📱 폰 넣기</button></div>'+
    '<div class="note" style="margin-top:4px">이 화면을 켜 두면 15초마다 폰에서 고친 것을 폴더에 넣고, 1분마다 폴더에서 바뀐 것을 올립니다.</div></div>'}
 function pcBarWire(){const b=$('#pcNow');if(!b)return;b.onclick=()=>pcSync(true);
-  $('#pcRe').onclick=async()=>{if(DIR&&await dirPerm(true)==='granted'){PCST.err='';pcSync(true);return}try{const d=await window.showDirectoryPicker({id:'semu',mode:'readwrite'});if(M.cfg.root&&d.name!==M.cfg.root&&!await ask('📁 다른 폴더입니다','지금 세무기장함은 '+esc(M.cfg.root)+' 폴더 것입니다.\n'+esc(d.name)+' 폴더로 바꾸면 그 안의 파일을 새로 올립니다.','바꾸기'))return;DIR=d;await IDB.set('dir_'+C.V,d);if(d.name!==M.cfg.root)await commit(m=>{m.cfg.root=d.name},{a:'폴더 바꿈',p:d.name});PCST.err='';pcSync(true)}catch(e){if(e.name!=='AbortError')toast(e.message)}};
+  $('#pcRe').onclick=async()=>{if(DIR&&await dirPerm(true)==='granted'){PCST.err='';pcSync(true);return}try{const d=await window.showDirectoryPicker({id:'semu',mode:'readwrite'});if(M.cfg.root&&d.name!==M.cfg.root&&!await ask('📁 다른 폴더입니다','지금 세무기장함은 '+esc(M.cfg.root)+' 폴더 것입니다.\n'+esc(d.name)+' 폴더로 바꾸면 그 안의 파일을 새로 올립니다.','바꾸기'))return;DIR=d;await IDB.set('dir_'+C.V,d);if(d.name!==M.cfg.root)await commit(m=>{m.cfg.root=d.name},{a:'폴더 바꿈',p:d.name});PCST.err='';pcSync(true)}catch(e){toast(PICK_HELP+(e.name!=='AbortError'?'\n(크롬이 알려 준 까닭: '+e.message+')':''),20000)}};
   $('#pcTop').onclick=()=>pickTop(false);$('#pcInv').onclick=()=>{memSheet();setTimeout(invForm,50)}}
 /* 올릴 폴더 고르기: 맨 위 폴더와 그 안 폴더(두 단계)마다 체크. 신분증·인감·통장처럼 폰에 둘 필요 없는 폴더는 뺄 수 있음 (처음엔 모두) */
 async function pickTop(first){if(!DIR){toast('먼저 폴더를 지정해 주세요');return}openS('<h3>☑ 올릴 폴더 고르기</h3><div class="empty">폴더를 살펴보는 중…</div>');
