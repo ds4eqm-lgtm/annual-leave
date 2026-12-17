@@ -166,7 +166,7 @@ body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--r
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.351</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.352</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
@@ -214,13 +214,13 @@ body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--r
     </div>
     <div id="gateMsg" style="display:none;background:#fff3cd;border:2px solid #e0a800;border-radius:8px;padding:8px;font-weight:700;margin:8px 0"></div>
     <div class="row noprint" data-tipok>
-      <button class="btn" id="bBox" style="background:#1e6e5a" data-tip="[📨 관리자에게 바로 보내기] 신청서를 관리자 화면으로 바로 보냅니다. 카카오톡·문자를 거치지 않아도 관리자 화면에 숫자와 알림이 뜹니다.&#10;출력하거나 카카오톡·문자로 보낼 때도 저절로 함께 들어가며, 같은 신청은 한 번만 들어갑니다.">📨 관리자에게 바로 보내기</button>
       <button class="btn" id="bPrint" data-tip="[🖨 출력해서 직접 서명하기] 이 신청서를 A4 한 장으로 인쇄합니다. 인쇄한 종이에 직접 서명해서 관리자에게 냅니다.&#10;먼저 달력에서 날을 고르고 [💾 저장하기]를 눌러야 합니다. PC는 인쇄 창이 바로 열리고, 모바일 폰은 인쇄(또는 PDF로 저장) 화면이 열립니다.">🖨 출력해서 직접 서명하기</button>
       <button class="btn" id="bKakao" data-tip="[카카오톡] 신청서 글과 관리자가 여는 주소를 카카오톡으로 관리자에게 보냅니다. 글은 저절로 복사됩니다.&#10;모바일 폰은 카카오톡이 바로 열리고, PC는 카카오톡이 열리면 관리자 대화방에 붙여넣기(Ctrl+V)만 하면 됩니다." style="background:#fee500;color:#191919">카카오톡</button>
       <button class="btn" id="bSms" data-tip="[문자] 신청서 글을 문자로 관리자에게 보냅니다. 모바일 폰은 문자 앱이 글이 채워진 채로 열립니다.&#10;PC는 「휴대폰과 연결」 앱이 열리면 문자 칸에 붙여넣기(Ctrl+V)해서 보냅니다.">문자</button>
       <button class="btn gray" id="bFlow" data-tip="[플로우] 신청서 글을 플로우로 관리자에게 보냅니다. 글은 저절로 복사되고 플로우가 열립니다. 관리자와의 대화방에 붙여넣기(Ctrl+V) 해서 보냅니다.">플로우</button>
       <button class="btn gray" id="bOther" data-tip="[다른 앱] 모바일 폰의 공유 창을 열어 밴드·메일 등 원하는 앱으로 신청서 글을 보냅니다. 글은 저절로 복사됩니다.">다른 앱</button>
       <button class="btn gray" id="bCopy" data-tip="[복사] 신청서 글과 관리자가 여는 주소를 복사만 합니다. 보낼 곳(메일·메신저 등)에 붙여넣기 해서 보내면 됩니다.">복사</button>
+      <!-- 0.352 대표님 지시: [🖨 출력해서 직접 서명하기] 맨 앞, [📨 관리자에게 바로 보내기] 맨 뒤 --><button class="btn" id="bBox" style="background:#1e6e5a" data-tip="[📨 관리자에게 바로 보내기] 신청서를 관리자 화면으로 바로 보냅니다. 카카오톡·문자를 거치지 않아도 관리자 화면에 숫자와 알림이 뜹니다.&#10;출력하거나 카카오톡·문자로 보낼 때도 저절로 함께 들어가며, 같은 신청은 한 번만 들어갑니다.">📨 관리자에게 바로 보내기</button>
     </div>
     <button class="btn gray noprint" id="bRuleBook" style="width:100%;margin-top:10px">📘 연차유급휴가 규정집</button>
   </div>
@@ -247,7 +247,7 @@ body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--r
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.351',ICON_V='1';
+const VER='0.352',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
