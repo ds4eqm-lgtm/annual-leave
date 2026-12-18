@@ -66,7 +66,11 @@ header{flex-wrap:wrap}
 .viewer canvas{display:block;margin:8px auto;max-width:100%;background:#fff}
 .viewer .xl{background:#fff;color:#111;text-align:left;display:inline-block;min-width:100%;padding:6px}
 .viewer .xl table{border-collapse:collapse;font-size:13px}.viewer .xl td,.viewer .xl th{border:1px solid #c9c9c9;padding:3px 6px;white-space:nowrap;vertical-align:top}
-.viewer .xtab{display:flex;gap:4px;flex-wrap:wrap;padding:6px;background:#2a2a2a}.viewer .xtab button{border:0;border-radius:8px;padding:6px 10px;font-weight:700;background:#444;color:#fff}.viewer .xtab button.on{background:#2e7d32}
+.viewer .viewer .xl.xo{padding:0}.viewer .xl table.xs{table-layout:fixed;border-collapse:collapse;font:14.7px "맑은 고딕","Malgun Gothic",Calibri,sans-serif;color:#000}
+.viewer .xl table.xs td{border:1px solid #e1e1e1;padding:1px 3px;white-space:nowrap;overflow:hidden;vertical-align:bottom;line-height:1.2}
+.viewer .xl table.xs th{background:#efefef;color:#555;font-weight:normal;font-size:12px;border:1px solid #c9c9c9;padding:1px 3px;text-align:center;position:sticky;top:0;z-index:1}
+.viewer .xl table.xs tr th:first-child{position:sticky;left:0;z-index:1}.viewer .xl table.xs tr.xh th{z-index:2}
+.xtab{display:flex;gap:4px;flex-wrap:wrap;padding:6px;background:#2a2a2a}.viewer .xtab button{border:0;border-radius:8px;padding:6px 10px;font-weight:700;background:#444;color:#fff}.viewer .xtab button.on{background:#2e7d32}
 .viewer .vz{display:flex;gap:6px;padding:6px 8px;background:#222;justify-content:center}.viewer .vz button{min-width:64px;font-size:18px}
 .viewer pre{color:#eee;text-align:left;white-space:pre-wrap;padding:12px;font-size:14px}
 .code{font-size:34px;font-weight:800;letter-spacing:6px;text-align:center;background:#f1f6f3;border-radius:12px;padding:10px;margin:8px 0}
@@ -82,7 +86,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
 </style>
 </head>
 <body>
-<header><img src="icon-192.png?v=22" alt=""><span id="ver">Ver 0.24</span><h1>세무기장함</h1><button id="bInst" type="button" title="바탕화면(모바일 폰 홈 화면)에 세무기장함 아이콘을 만듭니다. 다음부터는 아이콘을 누르고 지문만 대면 바로 열립니다">📌 바탕화면 바로가기</button><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header><div id="updBand"><span id="updT"></span><div class="prog"><i id="updP"></i></div></div>
+<header><img src="icon-192.png?v=22" alt=""><span id="ver">Ver 0.25</span><h1>세무기장함</h1><button id="bInst" type="button" title="바탕화면(모바일 폰 홈 화면)에 세무기장함 아이콘을 만듭니다. 다음부터는 아이콘을 누르고 지문만 대면 바로 열립니다">📌 바탕화면 바로가기</button><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header><div id="updBand"><span id="updT"></span><div class="prog"><i id="updP"></i></div></div>
 <main class="wrap" id="app"><div class="empty">여는 중…</div></main>
 <nav id="dock" hidden>
   <button type="button" id="dPhoto" title="사진을 찍거나 골라 지금 폴더에 올립니다"><b>📷</b>＋사진</button>
@@ -104,7 +108,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th
    - 깃허브에는 이 화면(프로그램)만 있고 자료는 없다. 자료는 잠긴 채로만 오가며 열쇠는 각 기기 안에만 있다.
    - 폰에서 고친 것은 PC 화면이 켜져 있을 때 폴더에 그대로 반영한다 (지운 것은 폴더 안 _세무기장함_휴지통 으로 옮김, 바로 지우지 않음).
    - 함께 쓰기: 주소(한 번만 쓰임, 3일 안) + 숫자 6자리. 들어올 때 그 폰 지문을 등록하고, 열 때마다(5분 넘게 떠나 있었으면) 지문을 묻는다. 업데이트로 다시 열 때는 묻지 않는다. */
-const VER='0.24'; /* 0.24 대표님 지시: 함께 쓰기에서 주소를 간단히 — [📤 주소 바로 보내기] 카카오톡·플로우·문자·QR·다른 앱·주소 복사 단추 하나로 주소 만들고 복사하고 그 앱 열기 */ /* 0.23 대표님 지시: 모바일 폰 앱에서 들어가지지 않음 → 처음 화면에 [📋 복사한 주소로 들어가기]·주소 붙여넣기 칸 */ /* 0.22 대표님 지시: 바탕화면·앱 아이콘에 영문 띠 TAX BOX, 이미 만든 바로가기도 새 아이콘으로 바꾸기 */ /* 0.21 대표님 지시: 고친 이력(누가·언제 초까지·무엇·전→후), 이력 지우기, [◀ 뒤로 되돌리기 (리와인드)]·[앞으로 되돌리기 (포워드) ▶] (지침 50~53) */ /* 0.20 대표님 지시: 새 판이 있으면 묻지 않고 저절로 업데이트 — 켤 때·2분마다 확인, [⟳ 업데이트] 깜빡임, "새 판 받기 N% → 설치 N%" 띠, 고르는 중·올리는 중이면 끝난 뒤 */ /* 0.19 대표님 지시: 실장님 폰에도 주소를 나눠 주기 — 숫자 6자리를 주소에 넣어 주소만 누르고 지문이면 들어감, 카카오톡·문자·플로우·QR·다른 앱·복사, 들어오면 바로 바탕화면 바로가기 묻기 */ /* 0.18 대표님 지시: 바탕화면에서 들어갈 때 지문으로 — 모바일 폰은 열 때마다 지문(그대로), 본체 PC도 Windows Hello(지문·얼굴·PIN)로 잠금 */ /* 0.17 대표님 지시: 바탕화면(홈 화면) 바로가기 단추 — 오른쪽 위 [⟳ 업데이트] 옆 [📌 바탕화면 바로가기] (지침 14·19·21·37), 앱 설치 창·체크로 고르기 */ /* 0.16 대표님 지시: 엑셀 등 파일을 모바일 폰에서 누르면 바로 열어 보기(+/−/원래 크기), PC 폴더가 없으면 'PC 반영 기다림' 안 보임 */ /* 0.15 대표님 지시: 첫 화면에서 폴더와 더불어 파일(여러 개)로도 골라 시작 */ /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
+const VER='0.25'; /* 0.25 대표님 지시: 엑셀을 원본 그대로 받아 보여 주기 — 셀마다 색·글꼴·테두리·병합·칸 너비 */ /* 0.24 대표님 지시: 함께 쓰기에서 주소를 간단히 — [📤 주소 바로 보내기] 카카오톡·플로우·문자·QR·다른 앱·주소 복사 단추 하나로 주소 만들고 복사하고 그 앱 열기 */ /* 0.23 대표님 지시: 모바일 폰 앱에서 들어가지지 않음 → 처음 화면에 [📋 복사한 주소로 들어가기]·주소 붙여넣기 칸 */ /* 0.22 대표님 지시: 바탕화면·앱 아이콘에 영문 띠 TAX BOX, 이미 만든 바로가기도 새 아이콘으로 바꾸기 */ /* 0.21 대표님 지시: 고친 이력(누가·언제 초까지·무엇·전→후), 이력 지우기, [◀ 뒤로 되돌리기 (리와인드)]·[앞으로 되돌리기 (포워드) ▶] (지침 50~53) */ /* 0.20 대표님 지시: 새 판이 있으면 묻지 않고 저절로 업데이트 — 켤 때·2분마다 확인, [⟳ 업데이트] 깜빡임, "새 판 받기 N% → 설치 N%" 띠, 고르는 중·올리는 중이면 끝난 뒤 */ /* 0.19 대표님 지시: 실장님 폰에도 주소를 나눠 주기 — 숫자 6자리를 주소에 넣어 주소만 누르고 지문이면 들어감, 카카오톡·문자·플로우·QR·다른 앱·복사, 들어오면 바로 바탕화면 바로가기 묻기 */ /* 0.18 대표님 지시: 바탕화면에서 들어갈 때 지문으로 — 모바일 폰은 열 때마다 지문(그대로), 본체 PC도 Windows Hello(지문·얼굴·PIN)로 잠금 */ /* 0.17 대표님 지시: 바탕화면(홈 화면) 바로가기 단추 — 오른쪽 위 [⟳ 업데이트] 옆 [📌 바탕화면 바로가기] (지침 14·19·21·37), 앱 설치 창·체크로 고르기 */ /* 0.16 대표님 지시: 엑셀 등 파일을 모바일 폰에서 누르면 바로 열어 보기(+/−/원래 크기), PC 폴더가 없으면 'PC 반영 기다림' 안 보임 */ /* 0.15 대표님 지시: 첫 화면에서 폴더와 더불어 파일(여러 개)로도 골라 시작 */ /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
 const PICK_HELP='폴더를 고르지 못했습니다. 아래를 확인해 주세요.\n① 폴더 고르는 창에서 [취소]를 누르셨으면 다시 눌러 주세요.\n② 크롬은 D:\\ 같은 드라이브 맨 위, 바탕화면·문서·다운로드 폴더 자체, Windows·Program Files 폴더는 막습니다. D:\\serogochim\\08 서류처럼 그 안쪽 폴더를 골라 주세요.\n③ 폴더를 고른 뒤 "이 사이트에서 파일을 보도록 허용할까요?"가 뜨면 [보기 허용] 또는 [업로드]를, "변경사항을 저장할까요?"가 뜨면 [변경사항 저장] 또는 [허용]을 눌러 주세요. [취소]를 누르면 넘어가지 않습니다.'; /* Ver 0.13 (2026-12-16 대표님 지시): 판 이름은 늘 'Ver 0.13'처럼 */
 /* 0.12 대표님 지시: 판 이름을 다른 프로그램처럼 Ver 0.xx로 (1.0=0.10, 1.1=0.11, 1.2=0.12). version.json의 ver는 예전 1.x 판이 새 판을 찾도록 남긴 비교값(1.13…), 보여 주는 판은 show */
 /* 1.2 대표님 지시: 세무기장함은 연차유급휴가와 무관한 따로 프로그램 → 모바일 폰 앱판(APK)·PC판을 따로 내려받게 함.
@@ -359,6 +363,46 @@ let XLSXP=null;function xlsxLoad(){if(window.XLSX)return Promise.resolve();if(!X
 async function xlShow(u,B,v){await xlsxLoad();const wb=XLSX.read(u,{type:'array'});const names=wb.SheetNames.filter(n=>{const w=wb.Sheets[n];return w&&w['!ref']});if(!names.length){B.innerHTML='<p style="color:#ccc">빈 엑셀입니다</p>';return}
   const tab=document.createElement('div');tab.className='xtab';v.insertBefore(tab,B);const show=n=>{tab.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.n===n));B.innerHTML='<div class="xl">'+XLSX.utils.sheet_to_html(wb.Sheets[n],{header:'',footer:''})+'</div>';B.scrollTo(0,0);vzApply(v)};
   names.forEach(n=>{const b=document.createElement('button');b.type='button';b.dataset.n=n;b.textContent=n;b.onclick=()=>show(n);tab.appendChild(b)});if(names.length<2)tab.hidden=true;show(names[0])}
+/* 0.25 대표님 지시: 엑셀을 원본 그대로 — 셀마다 배경색·글자색·글꼴·크기·굵게·기울임·밑줄·테두리·맞춤·병합·칸 너비·줄 높이·숫자 모양을 그대로 그림 (ExcelJS로 서식 읽기, 숫자 모양은 SheetJS SSF) */
+let EJSP=null;function ejsLoad(){if(window.ExcelJS)return Promise.resolve();if(!EJSP)EJSP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='exceljs.min.js?v=4.4.0';sc.onload=ok;sc.onerror=()=>{EJSP=null;no(new Error('엑셀 서식 읽기 부품을 받지 못했습니다'))};document.head.appendChild(sc)});return EJSP}
+const XIDX=['000000','FFFFFF','FF0000','00FF00','0000FF','FFFF00','FF00FF','00FFFF','000000','FFFFFF','FF0000','00FF00','0000FF','FFFF00','FF00FF','00FFFF','800000','008000','000080','808000','800080','008080','C0C0C0','808080','9999FF','993366','FFFFCC','CCFFFF','660066','FF8080','0066CC','CCCCFF','000080','FF00FF','FFFF00','00FFFF','800080','800000','008080','0000FF','00CCFF','CCFFFF','CCFFCC','FFFF99','99CCFF','FF99CC','CC99FF','FFCC99','3366FF','33CCCC','99CC00','FFCC00','FF9900','FF6600','666699','969696','003366','339966','003300','333300','993300','993366','333399','333333'];
+function xlTheme(wb){const out=['FFFFFF','000000','E7E6E6','44546A','4472C4','ED7D31','A5A5A5','FFC000','5B9BD5','70AD47','0563C1','954F72'];try{const th=wb._themes&&(wb._themes.theme1||Object.values(wb._themes)[0]);if(!th)return out;
+  const sch=(th.match(/<a:clrScheme[\s\S]*?<\/a:clrScheme>/)||[''])[0];const get=n=>{const m=sch.match(new RegExp('<a:'+n+'>[\\s\\S]*?(?:srgbClr val="([0-9A-Fa-f]{6})"|lastClr="([0-9A-Fa-f]{6})")'));return m?(m[1]||m[2]).toUpperCase():null};
+  ['lt1','dk1','lt2','dk2','accent1','accent2','accent3','accent4','accent5','accent6','hlink','folHlink'].forEach((n,i)=>{const v=get(n);if(v)out[i]=v})}catch(e){}return out}
+function xlTint(hex,t){if(!t)return hex;let r=parseInt(hex.slice(0,2),16)/255,g=parseInt(hex.slice(2,4),16)/255,b=parseInt(hex.slice(4,6),16)/255;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0,l=(mx+mn)/2;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}
+  l=t<0?l*(1+t):l*(1-t)+t;const f=(p,q,x)=>{if(x<0)x+=1;if(x>1)x-=1;return x<1/6?p+(q-p)*6*x:x<1/2?q:x<2/3?p+(q-p)*(2/3-x)*6:p};let R,G,B;
+  if(!s){R=G=B=l}else{const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;R=f(p,q,h+1/3);G=f(p,q,h);B=f(p,q,h-1/3)}return [R,G,B].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('').toUpperCase()}
+function xlCol(c,TH,def){if(!c)return def;let h=null;if(c.argb){const a=String(c.argb);h=a.length===8?a.slice(2):a.length===6?a:null}else if(c.theme!=null)h=TH[c.theme]||null;else if(c.indexed!=null){if(c.indexed===64)return def;h=XIDX[c.indexed]||null}
+  if(!h)return def;return '#'+xlTint(h,c.tint||0)}
+const XBD={thin:'1px solid',hair:'1px dotted',dotted:'1px dotted',dashed:'1px dashed',dashDot:'1px dashed',dashDotDot:'1px dashed',medium:'2px solid',mediumDashed:'2px dashed',mediumDashDot:'2px dashed',mediumDashDotDot:'2px dashed',slantDashDot:'2px dashed',thick:'3px solid',double:'3px double'};
+function xlFont(f,TH){if(!f)return '';let s='';if(f.name)s+="font-family:'"+String(f.name).replace(/['"<>&]/g,'')+"','맑은 고딕',sans-serif;";if(f.size)s+='font-size:'+(f.size*4/3).toFixed(1)+'px;';if(f.bold)s+='font-weight:bold;';if(f.italic)s+='font-style:italic;';
+  const dec=[f.underline?'underline':'',f.strike?'line-through':''].filter(Boolean).join(' ');if(dec)s+='text-decoration:'+dec+';';const c=xlCol(f.color,TH,null);if(c)s+='color:'+c+';';if(f.vertAlign==='superscript')s+='vertical-align:super;font-size:smaller;';if(f.vertAlign==='subscript')s+='vertical-align:sub;font-size:smaller;';return s}
+function xlSerial(d){return (d.getTime()-Date.UTC(1899,11,30))/864e5}
+function xlText(cell){let v=cell.value;if(v==null)return {h:'',num:false};
+  if(typeof v==='object'&&!(v instanceof Date)){if(v.richText)return {rich:v.richText,num:false};if(v.error)return {h:esc(v.error),num:false};if('formula' in v||'sharedFormula' in v){v=v.result;if(v==null)return {h:'',num:false};if(typeof v==='object'&&!(v instanceof Date))return {h:esc(v.error||''),num:false}}else if(v.text!=null){v=v.text;if(typeof v==='object'&&v.richText)return {rich:v.richText,num:false}}}
+  const fmt=cell.numFmt;if(v instanceof Date){try{return {h:esc(XLSX.SSF.format(fmt&&fmt!=='General'?fmt:'yyyy-mm-dd',xlSerial(v))),num:true}}catch(e){return {h:esc(v.toISOString().slice(0,10)),num:true}}}
+  if(typeof v==='number'){try{return {h:esc(XLSX.SSF.format(fmt||'General',v)),num:true}}catch(e){return {h:esc(String(v)),num:true}}}
+  if(typeof v==='boolean')return {h:v?'TRUE':'FALSE',num:false};return {h:esc(String(v)),num:false}}
+function xlSheetHtml(ws,TH){const RM=Math.min(ws.rowCount||0,3000),CM=Math.min(ws.columnCount||0,200);if(!RM||!CM)return '<p style="padding:20px">빈 시트입니다</p>';
+  const mg={},cov={};(ws.model.merges||[]).forEach(r=>{const m=String(r).match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/);if(!m)return;const cn=s=>[...s].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0);const r1=+m[2],c1=cn(m[1]),r2=+m[4],c2=cn(m[3]);mg[r1+','+c1]=[r2-r1+1,c2-c1+1];for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)if(r!==r1||c!==c1)cov[r+','+c]=1});
+  const dw=(ws.properties&&ws.properties.defaultColWidth)||8.43,dh=(ws.properties&&ws.properties.defaultRowHeight)||15;
+  const cols=[];let cg='<colgroup><col style="width:34px">';for(let c=1;c<=CM;c++){const co=ws.getColumn(c);if(co.hidden){cols[c]=0;continue}cols[c]=1;const w=co.width||dw;cg+='<col style="width:'+Math.round(w*7+5)+'px">'}cg+='</colgroup>';
+  let h='<table class="xs">'+cg+'<tr class="xh"><th></th>';for(let c=1;c<=CM;c++)if(cols[c]){let n='',x=c;while(x>0){n=String.fromCharCode(65+(x-1)%26)+n;x=Math.floor((x-1)/26)}h+='<th>'+n+'</th>'}h+='</tr>';
+  for(let r=1;r<=RM;r++){const row=ws.getRow(r);if(row.hidden)continue;const ht=row.height||dh;h+='<tr style="height:'+Math.round(ht*4/3)+'px"><th>'+r+'</th>';
+    for(let c=1;c<=CM;c++){if(!cols[c])continue;const k=r+','+c;if(cov[k])continue;const cell=row.getCell(c),st=cell.style||{};let s='';
+      const f=st.fill;if(f&&f.type==='pattern'&&f.pattern&&f.pattern!=='none'){const bg=xlCol(f.pattern==='solid'?f.fgColor:(f.fgColor||f.bgColor),TH,null);if(bg)s+='background:'+bg+';'}else if(f&&f.type==='gradient'&&f.stops&&f.stops[0]){const bg=xlCol(f.stops[0].color,TH,null);if(bg)s+='background:'+bg+';'}
+      s+=xlFont(st.font,TH);const b=st.border||{};['top','right','bottom','left'].forEach(sd=>{const e=b[sd];if(e&&e.style&&XBD[e.style])s+='border-'+sd+':'+XBD[e.style]+' '+xlCol(e.color,TH,'#000')+';'});
+      const t=xlText(cell),al=st.alignment||{};const ha=al.horizontal==='centerContinuous'||al.horizontal==='center'?'center':al.horizontal==='right'?'right':al.horizontal==='left'?'left':al.horizontal==='justify'||al.horizontal==='distributed'?'justify':(t.num?'right':'');if(ha)s+='text-align:'+ha+';';
+      s+='vertical-align:'+(al.vertical==='top'?'top':al.vertical==='middle'?'middle':'bottom')+';';if(al.wrapText)s+='white-space:pre-wrap;';if(al.indent)s+='padding-left:'+(al.indent*9+3)+'px;';
+      let inner=t.h;if(t.rich)inner=t.rich.map(rn=>'<span style="'+xlFont(rn.font,TH)+'">'+esc(rn.text||'')+'</span>').join('');
+      const m=mg[k];h+='<td'+(m?(m[0]>1?' rowspan="'+m[0]+'"':'')+(m[1]>1?' colspan="'+m[1]+'"':''):'')+(s?' style="'+s+'"':'')+'>'+inner+'</td>'}
+    h+='</tr>'}
+  return h+'</table>'+(ws.rowCount>RM?'<p style="padding:8px">… '+RM+'줄까지만 보여 줍니다 (모두 '+ws.rowCount+'줄)</p>':'')}
+async function xlShowStyled(u,B,v){await Promise.all([xlsxLoad(),ejsLoad()]);const wb=new ExcelJS.Workbook();await wb.xlsx.load(u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength));const TH=xlTheme(wb);
+  const sh=wb.worksheets.filter(w=>w.state!=='hidden'&&w.state!=='veryHidden');if(!sh.length){B.innerHTML='<p style="color:#ccc">빈 엑셀입니다</p>';return}
+  const tab=document.createElement('div');tab.className='xtab';v.insertBefore(tab,B);const show=i=>{tab.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));B.innerHTML='<div class="xl xo">'+xlSheetHtml(sh[i],TH)+'</div>';B.scrollTo(0,0);vzApply(v)};
+  sh.forEach((w,i)=>{const b=document.createElement('button');b.type='button';b.dataset.i=i;b.textContent=w.name;const tc=w.properties&&w.properties.tabColor;if(tc){const c=xlCol(tc,TH,null);if(c)b.style.borderBottom='4px solid '+c}b.onclick=()=>show(i);tab.appendChild(b)});if(sh.length<2)tab.hidden=true;show(0)}
 function vzApply(v){const z=+v.dataset.z||1;const c=v.querySelector('#vB');[...c.children].forEach(k=>k.style.zoom=z);const t=v.querySelector('#vZt');if(t)t.textContent=Math.round(z*100)+'%'}
 
 /* ---------- 파일 하나 ---------- */
@@ -384,7 +428,7 @@ async function viewFile(id){const e=M.files[id];let u;try{u=await getBytes(id)}c
   const zs=d=>{v.dataset.z=d?Math.min(4,Math.max(.3,Math.round(((+v.dataset.z||1)*(d>0?1.25:0.8))*100)/100)):1;vzApply(v)};v.querySelector('#vZp').onclick=()=>zs(1);v.querySelector('#vZm').onclick=()=>zs(-1);v.querySelector('#vZ0').onclick=()=>zs(0);
   const B=v.querySelector('#vB'),x=ext(e.p);
   if(x==='pdf'){B.innerHTML='<p style="color:#ccc">PDF 여는 중…</p>';try{await pdfShow(u,B)}catch(err){B.innerHTML='<p style="color:#ccc;padding:20px">이 폰에서 PDF를 바로 보여 주지 못했습니다.<br><br><a class="btn" href="'+url+'" download="'+esc(base(e.p))+'">⬇ 내려받아 열기</a></p>'}}
-  else if(XLX.test(x)){B.innerHTML='<p style="color:#ccc">엑셀 여는 중…</p>';try{await xlShow(u,B,v)}catch(err){B.innerHTML='<p style="color:#ccc;padding:20px">이 엑셀을 바로 보여 주지 못했습니다 ('+esc(err.message)+').<br><br>[공유]로 엑셀 앱에서 열어 주세요.</p>'}}
+  else if(XLX.test(x)){B.innerHTML='<p style="color:#ccc">엑셀 여는 중…</p>';try{if(/^(xlsx|xlsm)$/.test(x)){try{await xlShowStyled(u,B,v)}catch(e2){console.warn(e2);v.querySelectorAll('.xtab').forEach(n=>n.remove());await xlShow(u,B,v)}}else await xlShow(u,B,v)}catch(err){B.innerHTML='<p style="color:#ccc;padding:20px">이 엑셀을 바로 보여 주지 못했습니다 ('+esc(err.message)+').<br><br>[공유]로 엑셀 앱에서 열어 주세요.</p>'}}
   else if(/^(txt|csv)$/.test(x)){const p=document.createElement('pre');p.textContent=td.decode(u);B.appendChild(p)}
   else{const im=new Image();im.src=url;im.alt=base(e.p);B.appendChild(im)}}
 let PDFJS=null;
