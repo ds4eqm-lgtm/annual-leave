@@ -162,13 +162,32 @@ function dkTxt(L){let py='';return (L||[]).map(x=>{const y=x.d.slice(0,4),t=(y!=
 function dkSum(L){let cut=0;const c={},o=[],r=n=>Math.round(n*100)/100;(L||[]).forEach(x=>{if(kindOf(x.k).cut)cut+=x.days;else c[x.k]=(c[x.k]||0)+x.days});if(cut)o.push('연차유급휴가 '+r(cut)+'일');Object.keys(c).forEach(k=>o.push(kLabel(k)+' '+r(c[k])+'일'));return o.join(', ')}
 function dkKinds(L){const o=[];(L||[]).forEach(x=>{const t=dkShort(x);if(!o.includes(t))o.push(t)});return o.join('·')}
 /* 0.319 대표님 지시: 직원 화면에서 뺀 설명·규칙과 대표님이 이 앱을 만들며 정한 연차유급휴가 규칙을 한곳에 모은 '연차유급휴가 규정집' (직원 화면·관리자 화면 같은 글) */
+/* 0.355 대표님 지시: [＋ 규칙 더하기]로 관리자가 직접 더하는 규칙 (넘으면 관리자 허가)
+   t:'wd' 요일 w(2~5)는 1년에 n번까지 / t:'rng' 해마다 f~to(MM-DD) 기간은 허가 / t:'mo' 한 달에 n일까지 */
+const WDN='일월화수목금토';
+function cxMd(m){const x=String(m||'').split('-');return (+x[0])+'월 '+(+x[1])+'일'}
+function cxTxt(x){if(!x)return '';const w=x.why?' ('+x.why+')':'';
+  if(x.t==='wd')return WDN[x.w]+'요일은 1년에 '+x.n+'번까지 본인이 정해 쉽니다. 그보다 많으면 관리자 허가가 필요합니다'+w;
+  if(x.t==='rng')return '해마다 '+cxMd(x.f)+' ~ '+cxMd(x.to)+w+'에는 관리자 허가가 필요합니다';
+  if(x.t==='mo')return '한 달에 '+x.n+'일까지 본인이 정해 쉽니다. 그보다 많으면 관리자 허가가 필요합니다'+w;return ''}
+function cxIn(x,d){const md=String(d).slice(5);return x.f<=x.to?(md>=x.f&&md<=x.to):(md>=x.f||md<=x.to)}
+/* L: 새로 넣을 날 (문자열 또는 {d,v}), prior: 이미 쓴·신청한 날 [{d,v}] → {날짜:[까닭…]} */
+function cxRun(cx,L,prior){const out={},add=(d,m)=>(out[d]=out[d]||[]).push(m),dt=d=>String(d).replace(/-/g,'.');
+  const N=(L||[]).map(x=>typeof x==='string'?{d:x,v:1}:{d:x.d,v:x.v==null?1:+x.v}),P=(prior||[]).filter(p=>p&&p.d&&!N.some(n=>n.d===p.d));
+  (cx||[]).forEach(x=>{if(!x||!x.t)return;
+    if(x.t==='rng'){N.forEach(n=>{if(cxIn(x,n.d))add(n.d,cxMd(x.f)+' ~ '+cxMd(x.to)+(x.why?' ('+x.why+')':'')+' 기간이라 관리자 허가가 필요합니다')});return}
+    if(x.t==='wd'){const w=+x.w,n=+x.n||0,C={},S={};[...new Set(P.map(p=>p.d))].sort().forEach(d=>{if(pd(d).getDay()===w){const y=d.slice(0,4);C[y]=(C[y]||0)+1;(S[y]=S[y]||[]).push(d)}});
+      N.forEach(o=>{if(pd(o.d).getDay()!==w)return;const y=o.d.slice(0,4);if((C[y]||0)<n){C[y]=(C[y]||0)+1;(S[y]=S[y]||[]).push(o.d)}else add(o.d,WDN[w]+'요일은 1년에 '+n+'번만 쉴 수 있는데 '+((S[y]||[]).length?(S[y].map(dt).join(', ')+'에 이미 썼습니다'):y+'년에는 쓸 수 없습니다')+(x.why?' ('+x.why+')':''))});return}
+    if(x.t==='mo'){const n=+x.n||0,M={};P.forEach(p=>{const k=p.d.slice(0,7);M[k]=(M[k]||0)+(+p.v||0)});
+      N.forEach(o=>{const k=o.d.slice(0,7),now=(M[k]||0)+o.v;if(now>n+1e-9)add(o.d,k.slice(0,4)+'년 '+(+k.slice(5))+'월은 한 달에 '+n+'일까지인데 이 날을 넣으면 '+now+'일이 됩니다'+(x.why?' ('+x.why+')':''));M[k]=now});}});
+  return out}
 function ruleBook(o){o=o||{};const once=o.once==null?1:+o.once,run=+o.run||2;
   const S=(t,L)=>'<h3 style="margin:14px 0 6px;font-size:17px;color:#7a4a12">'+t+'</h3><ul style="margin:0;padding-left:18px">'+L.map(x=>'<li style="margin:4px 0">'+x+'</li>').join('')+'</ul>';
   return '<div class="rbook" style="font-size:15px;line-height:1.65;color:#222">'+
   S('1. 연차유급휴가가 생기는 날',['입사 1년 미만은 한 달 개근할 때마다 1일씩 생깁니다 (최대 11일). 수습 기간도 들어갑니다.','1년 동안 80% 이상 출근하면 15일이 생기고, 그 뒤 2년마다 1일씩 더해 최대 25일까지 생깁니다.','회사는 회계연도(1월 1일부터 12월 31일)로 관리합니다. 퇴사할 때는 입사일 기준과 견줘 근로자에게 유리한 쪽으로 정산합니다.'])+
   S('2. 신청하는 법',['미리 협의하고, 쉬는 날보다 5일 전까지 신청합니다.','달력에서 쉬는 날을 하나씩 누릅니다. 다시 누르면 빠지고, 떨어진 날도 함께 고를 수 있습니다.','달력 위 종류 단추(종일, 오전 반차, 오후 반차, 무급, 회사 지정)를 먼저 누르고 날을 누르면 그 종류로 골라집니다. 종류를 바꿔 가며 날마다 섞어 고를 수 있고, 종류 단추를 눌러도 이미 고른 날은 바뀌지 않습니다.','고른 날을 다른 종류로 바꾸려면 그 종류 단추를 누른 뒤 그날을 다시 누릅니다. 같은 종류로 다시 누르면 빠집니다.','[💾 저장하기]를 누른 뒤 카카오톡·문자·플로우로 보내거나, [출력해서 직접 서명하기]로 종이에 서명해 냅니다.','관리자가 승인하거나 반려하면 답장이 오고, 승인한 날은 달력에 쓴 날로 바뀝니다.'])+
   S('3. 달력 보는 법',['파랑은 쓴 날, 주황은 고른 날입니다.','노란 칸은 쓴 월요일입니다 (1년에 '+once+'번 본인이 정해 쉬는 월요일). 출력한 신청서에도 월요일은 노란 칸입니다.','오전 반차는 파란 칸에 흰 글씨로 오전반차, 오후 반차는 황토색 칸에 흰 글씨로 오후반차라고 나옵니다. 고른 반차는 주황 테두리입니다. 출력한 신청서도 같은 색입니다.','점선은 보낸 신청(답을 기다리는 중)입니다.','달력에는 내 날만 보입니다. 날을 누르면 골라지면서 그날 쉬는 다른 사람 이름이 잠깐 나옵니다.','짝이 이미 고른 날은 누르면 칸이 깜빡이고 골라지지 않습니다 (관리자 허가가 필요한 날).','회색 칸은 토요일·일요일·공휴일·회사 쉬는 날이라 고를 수 없습니다.'])+
-  S('4. 관리자 허가가 필요한 날',['월요일은 1년에 '+once+'번까지 본인이 정해 쉽니다. 그보다 많으면 관리자 허가가 필요합니다.',(run>=2?'연휴(공휴일이 끼어 '+run+'일 이상 이어 쉼) 뒤 첫 영업일은 관리자 허가가 필요합니다. 공휴일 하루만 쉰 다음 날은 막지 않습니다.':'공휴일 다음 첫 영업일은 관리자 허가가 필요합니다.'),'다만 그 첫 영업일이 월요일이고 그해 월요일이 남아 있으면 월요일 규칙대로 쉴 수 있습니다 (그해 월요일을 그날로 씀).','짝(서로 대신 일하는 사람)을 지은 사람끼리는 같은 날 한 명만 쉽니다. 짝이 없으면 같은 부서 사람이 쉬어도 막지 않습니다.','관리자 허가는 자동 거절이 아닙니다. 사업 운영에 막대한 지장이 있을 때만 날짜를 바꾸고, 까닭을 적어 알립니다 (근로기준법 60조 5항).'])+
+  S('4. 관리자 허가가 필요한 날',['월요일은 1년에 '+once+'번까지 본인이 정해 쉽니다. 그보다 많으면 관리자 허가가 필요합니다.',(run>=2?'연휴(공휴일이 끼어 '+run+'일 이상 이어 쉼) 뒤 첫 영업일은 관리자 허가가 필요합니다. 공휴일 하루만 쉰 다음 날은 막지 않습니다.':'공휴일 다음 첫 영업일은 관리자 허가가 필요합니다.'),'다만 그 첫 영업일이 월요일이고 그해 월요일이 남아 있으면 월요일 규칙대로 쉴 수 있습니다 (그해 월요일을 그날로 씀).',...(o.cx||[]).map(cxTxt).filter(Boolean),'짝(서로 대신 일하는 사람)을 지은 사람끼리는 같은 날 한 명만 쉽니다. 짝이 없으면 같은 부서 사람이 쉬어도 막지 않습니다.','관리자 허가는 자동 거절이 아닙니다. 사업 운영에 막대한 지장이 있을 때만 날짜를 바꾸고, 까닭을 적어 알립니다 (근로기준법 60조 5항).'])+
   S('5. 반차',['반차는 0.5일이며 오전 반차와 오후 반차가 있습니다.','4시간 이상 이어 일하면 근무 중 30분을 쉽니다 (근로기준법 54조).','반반차(2시간)와 시간 단위 연차유급휴가(시간차)는 쓰지 않습니다.'])+
   S('6. 회사 지정 연차유급휴가',['택배 없는 날처럼 회사 사정으로 정한 날을 연차유급휴가로 쓸 수 있습니다 (근로자대표와 서면 합의).'])+
   S('7. 사용촉진과 남은 연차유급휴가 수당',['회사는 근로기준법 61조에 따라 직원마다 사용촉진 1차와 2차를 합니다.','1차: 사용 기간이 끝나기 6개월 전을 기준으로 10일 안에, 남은 날을 알리고 쓸 날을 정해 달라고 서면으로 알립니다.','2차: 10일 안에 쓸 날을 정하지 않으면, 끝나기 2개월 전까지 회사가 쓸 날을 정해 서면으로 알립니다.','입사 1년 미만은 1차가 3개월 전 기준 10일 안, 2차가 1개월 전까지입니다.','다만 회사 방침으로, 사용 기한까지 쓰지 못하고 남은 연차유급휴가는 연말에 정산해 수당으로 줍니다. 수당은 통상시급 × 8시간 × 남은 일수입니다.','촉진 통보와 서명은 나중에 다툼이 생길 때를 대비한 기록입니다.'])+
@@ -331,6 +350,6 @@ if(typeof document!=='undefined'&&!document.__fwOn){document.__fwOn=1;const RX=/
   document.addEventListener('compositionstart',ev=>{if(want(ev.target))ev.target._fwc=true},true);
   document.addEventListener('compositionend',ev=>{const t=ev.target;if(!want(t))return;t._fwc=false;setTimeout(()=>{if(!t._fwc){fix(t);t.dispatchEvent(new Event('input',{bubbles:true}))}},0)},true);
   document.addEventListener('input',ev=>{const t=ev.target;if(!want(t)||ev.isComposing||t._fwc)return;fix(t)},true)}
-const api={rate,fwHalf,ctDate,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,promoBox,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept,dsList,dsTxt,dsBlocks,dkUnit,dkList,dkShort,dkTxt,dkSum,dkKinds,ruleBook};
+const api={cxTxt,cxRun,cxIn,rate,fwHalf,ctDate,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,promoBox,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept,dsList,dsTxt,dsBlocks,dkUnit,dkList,dkShort,dkTxt,dkSum,dkKinds,ruleBook};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;
 })(this);
