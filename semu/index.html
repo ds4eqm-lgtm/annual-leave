@@ -11,7 +11,7 @@
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f3f6f4;color:#1d2a24;font-size:16px;padding-bottom:92px;-webkit-text-size-adjust:100%}
-header{background:#1f5f4a;color:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px;position:sticky;top:0;z-index:20}
+header{background:#1f5f4a;color:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px;position:sticky;top:0;z-index:20}.hSync{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;}.hSync:empty{display:none}.hSync .hsT{background:#d8f3e3;color:#1b4d36;border-radius:12px;padding:3px 9px;font-size:13px;font-weight:700}.hSync+#bInst{margin-left:0!important}
 header img{width:30px;height:30px;border-radius:7px}
 header h1{font-size:19px;margin:0;flex:1;white-space:nowrap}
 #ver{font-size:12px;background:rgba(255,255,255,.18);border-radius:6px;padding:2px 6px;white-space:nowrap}
@@ -150,9 +150,109 @@ window.addEventListener('beforeunload',function(e){if(pass||window.SAVEWARN.off)
 window.SAVEWARN={passing:function(){return pass},dirty:function(){var r=rootsIn(document.body),n=0;r.forEach(function(o){n+=changed(o.root).length});return n},pass:function(fn){redo(fn)},off:false,ask:function(root,save,close){ask({root:root,save:save},close)}};
 })();
 </script>
+<script>/*BTNPLACE 공통 단추 자리 (2026-12-24, 대표님 모든 프로그램, 단추 자리 통일 기준 4판(멈춤 단추 순서 추가, 오른쪽부터 쌓는 줄도 맞춤, 짧은 [📌 바로가기]도 알아봄, 공통 단추 사이에 낀 프로그램 단추는 왼쪽으로))
+  [윗줄 오른쪽] 프로그램마다 다른 단추 … | [✕ 앱 닫기] [동기화 표시 + ⟳ 지금 다시 동기화] [📌 바탕화면 바로가기] [⟳ 업데이트](맨 오른쪽 모서리)
+  [창 아래 줄] [🗑 지우기 등 위험한 단추](맨 왼쪽) … 다른 단추 … [💾 저장] [닫기 ✕](맨 오른쪽 모서리)
+  [지금 하는 일 줄 오른쪽 끝] … [⏸ 잠깐 멈춤 / ▶ 이어 하기] [■ 그만하기](맨 오른쪽, 빨강)
+  [물음 창(예: 저장 안 함 경고)]은 그대로 둡니다: [돌아가기] … [권하는 단추](맨 오른쪽).
+  이 부품이 하는 일 (원래 단추를 지우거나 새로 만들지 않고, 같은 줄 안에서 자리만 바꿉니다. 누를 때 하는 일은 그대로):
+   1) 윗줄: 업데이트·바탕화면 바로가기·동기화·앱 닫기 단추가 같은 줄에 있으면 위 순서로 맞춥니다.
+   2) 창 아래 줄: 단추만 늘어선 줄에 [저장]과 [닫기]가 함께 있으면 지우기 → 그 밖 → 저장 → 닫기 순서로 맞춥니다.
+   3) 키보드(PC): Esc = 맨 위 창의 [닫기], Ctrl+S = 맨 위 창의 [저장] (저장 안 함 경고 부품과 함께 동작).
+   4) 설명(지침 32)이 없는 공통 단추에 자세한 설명(data-tip)을 붙입니다.
+  끼워 넣기: head 닫는 태그 바로 앞에 이 <script> 한 덩어리 (같은 폴더 inject.py 파일경로). 줄에 data-nobp를 붙이면 그 줄은 손대지 않습니다. */
+(function(){if(window.BTNPLACE)return;
+function txt(b){return (b.innerText||b.textContent||b.value||'').replace(/\s+/g,' ').trim()}
+function vis(e){if(!e||!e.isConnected)return false;var r=e.getClientRects();if(!r.length)return false;var s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none'}
+var BTN='button,input[type=button],input[type=submit],[role=button],a.btn';
+var K={
+ upd:function(t){return t.length<=24&&/업데이트|새 판/.test(t)&&!/엔진|기록|내역|확인 안|끄기/.test(t)},
+ sc:function(t){return t.length<=24&&(/바탕화면\s*바로가기|바로가기 고르기/.test(t)||/^📌\s*(바로가기|홈 화면에 추가)$/.test(t))&&!/이 분류|구역/.test(t)},
+ sync:function(t){return t.length<=20&&(/지금 다시 동기화/.test(t)||/^⟳?\s*동기화(하기)?$/.test(t))},
+ exit:function(t){return t.length<=14&&/^(✕|×)?\s*(앱 닫기|프로그램 닫기|프로그램 끝내기)$/.test(t)}};
+var TOP=['exit','sync','sc','upd'];
+var TIP={upd:'[⟳ 업데이트] 누르면 지금 바로 새 판이 있는지 확인합니다. 새 판이 있으면 묻지 않고 받기 N% → 설치 N%로 바꾸고, 쓰던 기록은 그대로 남습니다. 최신이면 "최신판입니다"라고 알려 줍니다. 새 판이 나왔는데 아직 설치하지 못했으면 이 단추가 깜빡입니다. 모든 대표님 프로그램에서 이 단추는 윗줄 맨 오른쪽 모서리에 있습니다.',
+ sc:'[📌 바탕화면 바로가기] 누르면 컴퓨터(모바일 폰) 켤 때 같이 시작, 시작 화면 고정, 작업 표시줄(홈 화면) 고정, 바탕화면 바로가기 가운데 원하는 것을 체크해 고릅니다. 모든 대표님 프로그램에서 [⟳ 업데이트] 바로 왼쪽에 있습니다.',
+ sync:'[⟳ 지금 다시 동기화] 다른 기기(PC·모바일 폰)에서 고친 내용을 지금 바로 받아 오고, 이 기기에서 고친 것을 올립니다. 누를 때마다 옆의 동기화 시각이 초 단위로 바뀝니다. 모든 대표님 프로그램에서 [📌 바탕화면 바로가기] 바로 왼쪽에 있습니다.',
+ exit:'[✕ 앱 닫기] 하던 일을 저장하고 프로그램을 닫습니다. 저장하지 않은 것이 있으면 먼저 물어봅니다.',
+ save:'[💾 저장] 이 창에서 고친 것을 저장합니다. 모든 대표님 프로그램에서 창 아래 줄 [닫기] 바로 왼쪽에 있습니다. PC에서는 Ctrl+S로도 저장됩니다.',
+ close:'[닫기] 이 창을 닫습니다. 저장하지 않은 것이 있으면 먼저 물어봅니다. 모든 대표님 프로그램에서 창의 오른쪽 위·오른쪽 아래 모서리에 있습니다. PC에서는 Esc로도 닫힙니다.'};
+function kind(b){var t=txt(b);for(var i=0;i<TOP.length;i++)if(K[TOP[i]](t))return TOP[i];return null}
+var SAVE=/저장|^\s*💾|^\s*(적용|확인하고 저장)\s*$/,NOTSAVE=/들은 말|PDF|내려받|다운로드|사진 저장|모바일 폰에 저장|저장소|저장할 곳|백업|되돌리|저장하지 않고|저장 안|저장하고 닫기/;
+var CLOSE=/^\s*(✕|×|✖)?\s*(닫기|창 닫기|취소|돌아가기|그만두기)\s*(✕|×|✖)?\s*$|^\s*(✕|×|✖)\s*$/;
+var DANGER=/지우기|삭제|버리기|없애기|🗑/;
+function isSave(b){var t=txt(b);return t.length<=24&&SAVE.test(t)&&!NOTSAVE.test(t)}
+function isClose(b){var t=txt(b);return t.length<=14&&CLOSE.test(t)}
+function isDanger(b){var t=txt(b);return t.length<=24&&DANGER.test(t)&&!isSave(b)}
+/* 같은 부모 안에서 els가 차지한 자리들에 want 순서대로 다시 넣기 (다른 것은 그대로) */
+function reslot(els,want){var same=true;for(var i=0;i<els.length;i++)if(els[i]!==want[i]){same=false;break}if(same)return false;
+ var marks=els.map(function(e){var m=document.createComment('bp');e.parentNode.insertBefore(m,e);return m});
+ want.forEach(function(e,i){marks[i].parentNode.replaceChild(e,marks[i])});return true}
+function inPop(e){return !!(e.closest&&e.closest('.sw-bg,[data-nobp]'))}
+function tip(b,k){if(!b.hasAttribute('data-tip')&&!b.hasAttribute('title'))b.setAttribute('data-tip',TIP[k])}
+function topRow(){var all=document.querySelectorAll(BTN),found={};
+ for(var i=0;i<all.length;i++){var b=all[i];if(inPop(b))continue;var k=kind(b);if(!k)continue;tip(b,k);if(!found[k]&&vis(b))found[k]=b}
+ var up=found.upd;if(!up)return;var P=up.parentNode,units=[{u:up,k:'upd'}];
+ /* 다른 공통 단추는 업데이트와 같은 줄(P)에 있는 칸 단위로 묶음: 단추 하나만 든 감싸개(동기화 시각+단추 등)는 통째로 */
+ ['exit','sync','sc'].forEach(function(k){var b=found[k];if(!b)return;var e=b,n=0;while(e&&e.parentNode!==P&&n<3){e=e.parentNode;n++}
+  if(!e||e.parentNode!==P)return;if(e!==b&&e.querySelectorAll(BTN).length>1)return;units.push({u:e,k:k})});
+ if(units.length<2)return;
+ var kids=Array.prototype.filter.call(P.children,function(c){return c.nodeType===1});
+ var us=units.map(function(o){return o.u}),idx=us.map(function(u){return kids.indexOf(u)}),first=Math.min.apply(null,idx);
+ /* 프로그램 단추가 공통 단추 사이·뒤에 끼어 있으면 공통 단추 묶음 앞(왼쪽)으로 */
+ var els=units.slice().sort(function(a,b){return (a.u.compareDocumentPosition(b.u)&4)?-1:1}).map(function(o){return o.u});
+ /* 오른쪽부터 쌓는 줄(float:right, row-reverse)은 화면 순서가 글 순서와 거꾸로이므로 거꾸로 맞춤 */
+ var rev=false,x0=els[0].getBoundingClientRect(),x1=els[els.length-1].getBoundingClientRect();if(Math.abs(x0.top-x1.top)<8&&x0.left>x1.left)rev=true;
+ if(!rev){var last=Math.max.apply(null,idx),head=kids[first];
+  kids.filter(function(c,i){return i>first&&i<last+1&&us.indexOf(c)<0&&c.matches(BTN)&&!inPop(c)}).forEach(function(c){P.insertBefore(c,head);moved++});
+  kids.filter(function(c,i){return i>last&&us.indexOf(c)<0&&c.matches(BTN)&&!inPop(c)}).forEach(function(c){P.insertBefore(c,head);moved++})}
+ else{var lastU=kids[Math.max.apply(null,idx)];
+  kids.filter(function(c,i){return i<Math.max.apply(null,idx)&&i>first&&us.indexOf(c)<0&&c.matches(BTN)&&!inPop(c)}).forEach(function(c){P.insertBefore(c,lastU.nextSibling);moved++})}
+ var want=units.slice().sort(function(a,b){return TOP.indexOf(a.k)-TOP.indexOf(b.k)}).map(function(o){return o.u});if(rev)want.reverse();
+ if(reslot(els,want))moved++}
+function footers(){var bs=document.querySelectorAll(BTN),ps=[];
+ for(var i=0;i<bs.length;i++){var p=bs[i].parentNode;if(p&&ps.indexOf(p)<0&&!inPop(bs[i]))ps.push(p)}
+ ps.forEach(function(p){if(p.closest&&p.closest('[data-nobp]'))return;var kids=Array.prototype.filter.call(p.children,function(c){return c.nodeType===1&&getComputedStyle(c).display!=='none'&&!/^(SCRIPT|STYLE|BR)$/.test(c.tagName)});
+  if(kids.length<2||kids.length>8)return;if(!kids.every(function(c){return c.matches(BTN)}))return;
+  var sv=kids.filter(isSave),cl=kids.filter(isClose);if(!sv.length||!cl.length)return;
+  sv.forEach(function(b){tip(b,'save')});cl.forEach(function(b){tip(b,'close')});
+  var all=Array.prototype.filter.call(p.children,function(c){return c.nodeType===1&&c.matches(BTN)});
+  function rank(b){return isDanger(b)?0:isSave(b)?2:isClose(b)?3:1}
+  var want=all.map(function(b,i){return {b:b,i:i}}).sort(function(a,c){return rank(a.b)-rank(c.b)||a.i-c.i}).map(function(o){return o.b});
+  if(reslot(all,want))moved++})}
+/* 멈춤 단추(지금 하는 일 줄 오른쪽 끝): [⏸ 잠깐 멈춤 / ▶ 이어 하기] 다음 맨 오른쪽 [■ 그만하기] */
+function isPause(b){var t=txt(b);return t.length<=16&&/^(⏸|▶|⏯)|잠깐 멈춤|일시 정지|이어 하기|다시 시작/.test(t)}
+function isStop(b){var t=txt(b);return t.length<=16&&!isPause(b)&&/^(■|⏹|⛔)|그만|멈추기|중지|취소하고 멈춤/.test(t)}
+TIP.pause='[⏸ 잠깐 멈춤] 하던 일을 그 자리에서 잠깐 멈춥니다. 다시 누르면(▶ 이어 하기) 멈춘 곳부터 이어 합니다. 모든 대표님 프로그램에서 "지금 하는 일" 줄 오른쪽 끝, [■ 그만하기] 바로 왼쪽에 있습니다.';
+TIP.stop='[■ 그만하기] 하던 일을 끝까지 하지 않고 멈춥니다. 이미 끝낸 것은 그대로 남습니다. 모든 대표님 프로그램에서 "지금 하는 일" 줄 맨 오른쪽 끝에 빨강으로 있습니다.';
+function jobRows(){var bs=document.querySelectorAll(BTN),ps=[];for(var i=0;i<bs.length;i++){var p=bs[i].parentNode;if(p&&ps.indexOf(p)<0&&!inPop(bs[i]))ps.push(p)}
+ ps.forEach(function(p){if(p.closest&&p.closest('[data-nobp]'))return;var all=Array.prototype.filter.call(p.children,function(c){return c.nodeType===1&&c.matches(BTN)});
+  var pa=all.filter(isPause),st=all.filter(isStop);if(!pa.length||!st.length)return;pa.forEach(function(b){tip(b,'pause')});st.forEach(function(b){tip(b,'stop')});
+  var want=all.map(function(b,i){return {b:b,i:i}}).sort(function(a,c){var r=function(b){return isStop(b)?2:isPause(b)?1:0};return r(a.b)-r(c.b)||a.i-c.i}).map(function(o){return o.b});
+  if(reslot(all,want))moved++})}
+var moved=0,busy=false,qd=0;
+function run(){if(busy)return;busy=true;try{topRow();footers();jobRows()}catch(e){}finally{busy=false}}
+function later(){if(qd)return;qd=setTimeout(function(){qd=0;run()},500)}
+function start(){run();try{new MutationObserver(function(ms){if(busy)return;for(var i=0;i<ms.length;i++){if(ms[i].addedNodes.length||ms[i].type==='attributes'){later();return}}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class','hidden','open']})}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+/* 맨 위에 떠 있는 창 찾기 */
+function pops(){var out=[],a=document.querySelectorAll('dialog[open],[role=dialog],[role=alertdialog],body *');
+ for(var i=0;i<a.length;i++){var e=a[i];if(e.tagName==='SCRIPT'||e.tagName==='STYLE')continue;var s=getComputedStyle(e);
+  if((e.tagName==='DIALOG'&&e.open)||((s.position==='fixed')&&e.querySelector(BTN)&&e.offsetWidth>120&&e.offsetHeight>80))if(vis(e)&&!e.closest('.sw-bg'))out.push(e)}
+ out.sort(function(x,y){var zx=+getComputedStyle(x).zIndex||0,zy=+getComputedStyle(y).zIndex||0;return zx-zy||(x.compareDocumentPosition(y)&4?-1:1)});
+ return out}
+function find(root,f){var bs=root.querySelectorAll(BTN),r=null;for(var i=0;i<bs.length;i++)if(vis(bs[i])&&f(bs[i]))r=bs[i];return r}
+window.addEventListener('keydown',function(e){if(e.defaultPrevented)return;if(document.querySelector('.sw-bg'))return;
+ if(e.key==='Escape'){var p=pops();for(var i=p.length-1;i>=0;i--){var c=find(p[i],isClose);if(c){e.preventDefault();c.click();return}}}
+ else if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==='s'||e.key==='S'||e.key==='ㄴ')){var q=pops(),b=null;for(var j=q.length-1;j>=0&&!b;j--)b=find(q[j],isSave);
+  if(!b){var all=Array.prototype.filter.call(document.querySelectorAll(BTN),function(x){return vis(x)&&isSave(x)&&!inPop(x)});if(all.length===1)b=all[0]}
+  if(b){e.preventDefault();b.click()}}},false);
+window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
+})();
+</script>
 </head>
 <body>
-<header><img src="icon-192.png?v=22" alt=""><span id="ver">Ver 0.25</span><h1>세무기장함</h1><button id="bInst" type="button" title="바탕화면(모바일 폰 홈 화면)에 세무기장함 아이콘을 만듭니다. 다음부터는 아이콘을 누르고 지문만 대면 바로 열립니다">📌 바탕화면 바로가기</button><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header><div id="updBand"><span id="updT"></span><div class="prog"><i id="updP"></i></div></div>
+<header><img src="icon-192.png?v=22" alt=""><span id="ver">Ver 0.25</span><h1>세무기장함</h1><span id="hSync" class="hSync"></span><button id="bInst" type="button" title="바탕화면(모바일 폰 홈 화면)에 세무기장함 아이콘을 만듭니다. 다음부터는 아이콘을 누르고 지문만 대면 바로 열립니다">📌 바탕화면 바로가기</button><button id="bUpd" type="button" title="새 판이 있으면 받습니다. 지문을 다시 묻지 않습니다">⟳ 업데이트</button></header><div id="updBand"><span id="updT"></span><div class="prog"><i id="updP"></i></div></div>
 <main class="wrap" id="app"><div class="empty">여는 중…</div></main>
 <nav id="dock" hidden>
   <button type="button" id="dPhoto" title="사진을 찍거나 골라 지금 폴더에 올립니다"><b>📷</b>＋사진</button>
@@ -429,7 +529,7 @@ root.ADMLOCK=A;
    - 깃허브에는 이 화면(프로그램)만 있고 자료는 없다. 자료는 잠긴 채로만 오가며 열쇠는 각 기기 안에만 있다.
    - 폰에서 고친 것은 PC 화면이 켜져 있을 때 폴더에 그대로 반영한다 (지운 것은 폴더 안 _세무기장함_휴지통 으로 옮김, 바로 지우지 않음).
    - 함께 쓰기: 주소(한 번만 쓰임, 3일 안) + 숫자 6자리. 들어올 때 그 폰 지문을 등록하고, 열 때마다(5분 넘게 떠나 있었으면) 지문을 묻는다. 업데이트로 다시 열 때는 묻지 않는다. */
-const VER='0.27'; /* 0.27 대표님 지시 (모든 프로그램): 저장하지 않고 닫으려 하면 "⚠ 저장하지 않고 닫으려고 합니다" + 고친 것 N가지 + [돌아가기][저장하지 않고 그냥 닫기][💾 저장하고 닫기] (공통 savewarn.js) */ /* 0.26 대표님 지시: 세무기장함 비밀번호 — PC·모바일 폰 모든 기기가 같은 비밀번호로 열기 (다른 프로그램과는 다른 비밀번호). 처음 정할 때 [하나로 통일(추천)]/[기기마다 따로]를 뜻과 함께 묻기. 지문으로 열기는 그대로 */ /* 0.25 대표님 지시: 엑셀을 원본 그대로 받아 보여 주기 — 셀마다 색·글꼴·테두리·병합·칸 너비 */ /* 0.24 대표님 지시: 함께 쓰기에서 주소를 간단히 — [📤 주소 바로 보내기] 카카오톡·플로우·문자·QR·다른 앱·주소 복사 단추 하나로 주소 만들고 복사하고 그 앱 열기 */ /* 0.23 대표님 지시: 모바일 폰 앱에서 들어가지지 않음 → 처음 화면에 [📋 복사한 주소로 들어가기]·주소 붙여넣기 칸 */ /* 0.22 대표님 지시: 바탕화면·앱 아이콘에 영문 띠 TAX BOX, 이미 만든 바로가기도 새 아이콘으로 바꾸기 */ /* 0.21 대표님 지시: 고친 이력(누가·언제 초까지·무엇·전→후), 이력 지우기, [◀ 뒤로 되돌리기 (리와인드)]·[앞으로 되돌리기 (포워드) ▶] (지침 50~53) */ /* 0.20 대표님 지시: 새 판이 있으면 묻지 않고 저절로 업데이트 — 켤 때·2분마다 확인, [⟳ 업데이트] 깜빡임, "새 판 받기 N% → 설치 N%" 띠, 고르는 중·올리는 중이면 끝난 뒤 */ /* 0.19 대표님 지시: 실장님 폰에도 주소를 나눠 주기 — 숫자 6자리를 주소에 넣어 주소만 누르고 지문이면 들어감, 카카오톡·문자·플로우·QR·다른 앱·복사, 들어오면 바로 바탕화면 바로가기 묻기 */ /* 0.18 대표님 지시: 바탕화면에서 들어갈 때 지문으로 — 모바일 폰은 열 때마다 지문(그대로), 본체 PC도 Windows Hello(지문·얼굴·PIN)로 잠금 */ /* 0.17 대표님 지시: 바탕화면(홈 화면) 바로가기 단추 — 오른쪽 위 [⟳ 업데이트] 옆 [📌 바탕화면 바로가기] (지침 14·19·21·37), 앱 설치 창·체크로 고르기 */ /* 0.16 대표님 지시: 엑셀 등 파일을 모바일 폰에서 누르면 바로 열어 보기(+/−/원래 크기), PC 폴더가 없으면 'PC 반영 기다림' 안 보임 */ /* 0.15 대표님 지시: 첫 화면에서 폴더와 더불어 파일(여러 개)로도 골라 시작 */ /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
+const VER='0.28'; /* 0.27 대표님 지시 (모든 프로그램): 저장하지 않고 닫으려 하면 "⚠ 저장하지 않고 닫으려고 합니다" + 고친 것 N가지 + [돌아가기][저장하지 않고 그냥 닫기][💾 저장하고 닫기] (공통 savewarn.js) */ /* 0.26 대표님 지시: 세무기장함 비밀번호 — PC·모바일 폰 모든 기기가 같은 비밀번호로 열기 (다른 프로그램과는 다른 비밀번호). 처음 정할 때 [하나로 통일(추천)]/[기기마다 따로]를 뜻과 함께 묻기. 지문으로 열기는 그대로 */ /* 0.25 대표님 지시: 엑셀을 원본 그대로 받아 보여 주기 — 셀마다 색·글꼴·테두리·병합·칸 너비 */ /* 0.24 대표님 지시: 함께 쓰기에서 주소를 간단히 — [📤 주소 바로 보내기] 카카오톡·플로우·문자·QR·다른 앱·주소 복사 단추 하나로 주소 만들고 복사하고 그 앱 열기 */ /* 0.23 대표님 지시: 모바일 폰 앱에서 들어가지지 않음 → 처음 화면에 [📋 복사한 주소로 들어가기]·주소 붙여넣기 칸 */ /* 0.22 대표님 지시: 바탕화면·앱 아이콘에 영문 띠 TAX BOX, 이미 만든 바로가기도 새 아이콘으로 바꾸기 */ /* 0.21 대표님 지시: 고친 이력(누가·언제 초까지·무엇·전→후), 이력 지우기, [◀ 뒤로 되돌리기 (리와인드)]·[앞으로 되돌리기 (포워드) ▶] (지침 50~53) */ /* 0.20 대표님 지시: 새 판이 있으면 묻지 않고 저절로 업데이트 — 켤 때·2분마다 확인, [⟳ 업데이트] 깜빡임, "새 판 받기 N% → 설치 N%" 띠, 고르는 중·올리는 중이면 끝난 뒤 */ /* 0.19 대표님 지시: 실장님 폰에도 주소를 나눠 주기 — 숫자 6자리를 주소에 넣어 주소만 누르고 지문이면 들어감, 카카오톡·문자·플로우·QR·다른 앱·복사, 들어오면 바로 바탕화면 바로가기 묻기 */ /* 0.18 대표님 지시: 바탕화면에서 들어갈 때 지문으로 — 모바일 폰은 열 때마다 지문(그대로), 본체 PC도 Windows Hello(지문·얼굴·PIN)로 잠금 */ /* 0.17 대표님 지시: 바탕화면(홈 화면) 바로가기 단추 — 오른쪽 위 [⟳ 업데이트] 옆 [📌 바탕화면 바로가기] (지침 14·19·21·37), 앱 설치 창·체크로 고르기 */ /* 0.16 대표님 지시: 엑셀 등 파일을 모바일 폰에서 누르면 바로 열어 보기(+/−/원래 크기), PC 폴더가 없으면 'PC 반영 기다림' 안 보임 */ /* 0.15 대표님 지시: 첫 화면에서 폴더와 더불어 파일(여러 개)로도 골라 시작 */ /* 0.14 대표님 지시 ("이 단계에서 넘어갈 수가 없어"): [폴더 지정해서 시작]이 조용히 끝나지 않게 — 폴더 창을 닫거나 크롬이 막은 폴더면 까닭과 고르는 법을 크게 보여 줌 */
 const PICK_HELP='폴더를 고르지 못했습니다. 아래를 확인해 주세요.\n① 폴더 고르는 창에서 [취소]를 누르셨으면 다시 눌러 주세요.\n② 크롬은 D:\\ 같은 드라이브 맨 위, 바탕화면·문서·다운로드 폴더 자체, Windows·Program Files 폴더는 막습니다. D:\\serogochim\\08 서류처럼 그 안쪽 폴더를 골라 주세요.\n③ 폴더를 고른 뒤 "이 사이트에서 파일을 보도록 허용할까요?"가 뜨면 [보기 허용] 또는 [업로드]를, "변경사항을 저장할까요?"가 뜨면 [변경사항 저장] 또는 [허용]을 눌러 주세요. [취소]를 누르면 넘어가지 않습니다.'; /* Ver 0.13 (2026-12-16 대표님 지시): 판 이름은 늘 'Ver 0.13'처럼 */
 /* 0.12 대표님 지시: 판 이름을 다른 프로그램처럼 Ver 0.xx로 (1.0=0.10, 1.1=0.11, 1.2=0.12). version.json의 ver는 예전 1.x 판이 새 판을 찾도록 남긴 비교값(1.13…), 보여 주는 판은 show */
 /* 1.2 대표님 지시: 세무기장함은 연차유급휴가와 무관한 따로 프로그램 → 모바일 폰 앱판(APK)·PC판을 따로 내려받게 함.
@@ -687,6 +787,13 @@ async function pcBioOffer(manual,n){if(!C||C.role!=='pc'||C.cred||C.noBio&&Date.
   if(!can){if(manual)toast('이 PC에서는 지문·Windows Hello를 쓸 수 없습니다. 윈도우 [설정] → [계정] → [로그인 옵션]에서 Windows Hello PIN이나 지문을 먼저 켠 뒤 다시 눌러 주세요',14000);return}
   if(!await ask('👆 이 PC도 지문으로 잠글까요?','바탕화면 아이콘으로 세무기장함을 열 때마다 지문(또는 Windows Hello 얼굴·PIN)을 묻게 합니다.\n직원이 이 PC를 써도 세무 서류를 열지 못합니다.\n이 화면이 열려 있는 동안 폴더 맞추기는 그대로 돌아갑니다.','지문으로 잠그기')){C.noBio=Date.now();cSave();toast('7일 뒤에 다시 여쭙니다. 위쪽 노란 칸 [👆 지문 잠금 켜기]로 언제든 켤 수 있습니다',8000);return}
   try{const id=await BIO.reg(C.dev.n||'PC');C.cred=id;delete C.noBio;cSave();ulMark();await commit(m=>{if(m.mem[C.dev.id])m.mem[C.dev.id].bio=1},{a:'PC 지문 잠금 켬',p:C.dev.n||'PC'});toast('이 PC도 이제 열 때 지문을 묻습니다',8000)}catch(e){toast(bioErr(e),9000)}}
+/* Ver 0.28 단추 자리 통일 (대표님 모든 프로그램): 윗줄 오른쪽 [✔ 동기화 완료 · 시각(초까지) + ⟳ 지금 다시 동기화] [📌 바탕화면 바로가기] [⟳ 업데이트] */
+let SYT=0,SYE='';function hmsK(t){const d=new Date(t),h=d.getHours();return (h<12?'오전 ':'오후 ')+p2(h%12||12)+'시 '+p2(d.getMinutes())+'분 '+p2(d.getSeconds())+'초'}
+function syncChip(){const b=$('#hSync');if(!b)return;if(!C||!UNLOCKED){b.innerHTML='';return}
+  b.innerHTML='<span class="hsT" title="다른 기기(PC·모바일 폰)와 세무기장함 목록을 맞춘 때입니다. 30초쯤마다 저절로 맞추고, 옆 단추를 누르면 바로 맞춥니다.">'+(SYE?'✖ 동기화 안 됨':SYT?'✔ 동기화 완료 · '+hmsK(SYT):'⟳ 동기화 중')+'</span><button type="button" id="bSyncNow">⟳ 지금 다시 동기화</button>';
+  $('#bSyncNow').onclick=async()=>{const k=$('#bSyncNow');k.disabled=true;k.textContent='⟳ 맞추는 중…';try{if(await pull()){if(gone())return;render()}if(C.role==='pc')await pcSync()}catch(e){SYE=String(e&&e.message||e);toast('동기화하지 못했습니다: '+SYE,8000)}syncChip()}}
+{const _pull0=pull;pull=async function(){try{const r=await _pull0.apply(this,arguments);SYT=Date.now();SYE='';syncChip();return r}catch(e){SYE=String(e&&e.message||e);syncChip();throw e}}}
+setInterval(()=>{const b=$('#hSync');if(b&&(!C||!UNLOCKED)&&b.innerHTML)syncChip()},3000);
 async function tick(){if(!UNLOCKED||document.visibilityState==='hidden'&&C.role!=='pc')return;if(C.role!=='pc')ulMark();try{if(await pull()){if(gone())return;render()}}catch(e){}if(C.role==='pc')pcSync()}
 function gone(){const me=M&&M.mem&&M.mem[C.dev.id];if(!me||!me.rv)return false;wipe('이 기기는 세무기장함 함께 쓰기에서 빠졌습니다. 다시 쓰려면 대표님께 새 주소를 받아 주세요');return true}
 async function wipe(msg){clearInterval(POLL);try{await IDB.del('key_'+C.V);await IDB.del('dir_'+C.V)}catch(e){}localStorage.removeItem(LS);try{sessionStorage.removeItem(SS)}catch(e){}C=null;M=null;KEY=null;UNLOCKED=false;setupScreen(msg)}
