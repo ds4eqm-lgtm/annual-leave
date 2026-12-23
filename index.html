@@ -30,8 +30,9 @@ select{max-width:100%;text-overflow:ellipsis}
 input.tgl{appearance:none;-webkit-appearance:none;width:42px!important;height:24px!important;min-width:42px;border-radius:12px;background:#bdbdbd;position:relative;cursor:pointer;margin:0;padding:0;border:0;transition:background .15s;flex:none}
 input.tgl::before{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:left .15s}
 input.tgl:checked{background:#1e7d4f}input.tgl:checked::before{left:21px}
-.tgBox{margin-top:4px;border:1px solid var(--line);border-radius:8px;background:#fafcfb;max-height:9.6em;overflow-y:scroll;scrollbar-width:auto;scrollbar-color:#8aa89a #e6eee9}
-.tgBox::-webkit-scrollbar{width:14px}.tgBox::-webkit-scrollbar-track{background:#e6eee9;border-radius:7px}.tgBox::-webkit-scrollbar-thumb{background:#8aa89a;border-radius:7px;border:2px solid #e6eee9}
+.tgBox{margin-top:4px;border:1px solid var(--line);border-radius:8px;background:#fafcfb}
+/* 0.363 목록이 많을 때만 스크롤바 (PC 10개, 모바일 폰 5개 넘으면) */
+[data-cap]{overflow-y:auto;scrollbar-width:auto;scrollbar-color:#8aa89a #e6eee9}[data-cap]::-webkit-scrollbar{width:14px}[data-cap]::-webkit-scrollbar-track{background:#e6eee9;border-radius:7px}[data-cap]::-webkit-scrollbar-thumb{background:#8aa89a;border-radius:7px;border:2px solid #e6eee9}
 .tgR{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;text-align:left;font-weight:400;align-items:center;gap:8px;padding:5px 8px;border-bottom:1px dashed var(--line);cursor:pointer}.tgR.off span{color:#999;text-decoration:line-through}.tgR.cur span{font-weight:700;color:#1e7d4f}#sbox.ruBig label{font-size:17px}
 .wrap{max-width:1680px;margin:0 auto;padding:0 12px 40px}
 header{position:sticky;top:0;z-index:50;background:var(--g);color:#fff;padding:8px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -221,7 +222,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.362</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.363</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -292,7 +293,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=320"></script>
 <script>
 'use strict';
-const VER='0.362',ICON_V='1';
+const VER='0.363',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -3020,6 +3021,12 @@ function runLbl(n,L){n=+n;const c=(L||(rules().runL)||{})[n];const d=n<=1?'공�
 function onceLbl(n,L){n=+n;const c=(L||(rules().onceL)||{})[n];return (c&&c.t||'1년에 '+n+'번')+(c&&c.w?' ('+c.w+')':'')}
 function runLbl0(n){n=+n;return n<=1?'공휴일 하루만 쉬어도 다음 날 막음':n===2?'연휴(공휴일 끼어 2일 이상) 뒤 첫 영업일만 막음':'공휴일 끼어 '+n+'일 이상 쉰 뒤만 막음'}
 /* 0.360 대표님 지시: 항목 앞 체크로 켠 것만 드롭다운에, 끈 것은 지우지 않고 남김 */
+/* 0.363 대표님 지시: 목록이 PC 10개·모바일 폰 5개를 넘을 때만 그 높이에서 잘라 오른쪽 스크롤바로 위아래 (적으면 스크롤바 없음) */
+function capN(){return matchMedia('(max-width:760px),(pointer:coarse)').matches?5:10}
+function capList(box,sel){if(!box)return;box.setAttribute('data-cap',sel);const it=[...box.querySelectorAll(sel)],N=capN();if(it.length<=N){box.style.maxHeight='';return}if(!box.offsetParent){if(!box._capT)box._capT=setTimeout(()=>{box._capT=0;if(box.isConnected&&box.offsetParent)capList(box,sel)},150);return}
+  box.style.maxHeight='';const t=box.getBoundingClientRect().top,bt=it[N-1].getBoundingClientRect().bottom;box.style.maxHeight=Math.ceil(bt-t+(it[N]&&it[N].getBoundingClientRect().top>bt-2?(it[N].getBoundingClientRect().height*0.45):4))+'px'}
+function capAll(){document.querySelectorAll('[data-cap]').forEach(b=>capList(b,b.getAttribute('data-cap')))}
+addEventListener('resize',()=>{clearTimeout(capAll.t);capAll.t=setTimeout(capAll,150)});
 function optHtml(A,X,keep,lab){X=X||[];const on=A.filter(n=>!X.includes(n)),off=A.length-on.length;return on.map(n=>'<option value="'+n+'"'+(String(n)===String(keep)?' selected':'')+'>'+esc(lab(n))+'</option>').join('')+'<option value="add">＋ 직접 더하기</option><option value="edit">✏ 항목 고치기·지우기'+(off?' (꺼 둔 항목 '+off+'개 켜기)':'')+'</option>'}
 function runOpts(R){const a=(R.runO||[1,2,3]).slice();if(!R.runO&&!a.includes(2))a.push(2);if(!a.includes(+R.run))a.push(+R.run);return a.sort((x,y)=>x-y)}
 function onceOpts(R){const a=(R.onceO||[0,1,2,3]).slice();if(!a.includes(+R.once))a.push(+R.once);return a.sort((x,y)=>x-y)}
@@ -3053,7 +3060,7 @@ function openRules(){const R=rules();const t=today();const up=[];let d=t,g=0;whi
     /* 0.361 대표님 지시: 드롭다운 바로 아래 항목 목록에 왼쪽 토글 스위치, 켠 것만 드롭다운에. 많으면 오른쪽 스크롤바로 위아래 */
     const tgDraw=(sel)=>{const arr=sel==='#ruRun'?'runO':'onceO',xk=sel==='#ruRun'?'runX':'onceX',lab=sel==='#ruRun'?(n=>runLbl(n,ST.runL)):(n=>onceLbl(n,ST.onceL));let box=$(sel+'Tg');if(!box){box=document.createElement('div');box.id=sel.slice(1)+'Tg';box.className='tgBox';box.dataset.tip='스위치를 켠 항목만 위 드롭다운에 나옵니다. 끈 항목은 지워지지 않고 남아 있다가 다시 켜면 바로 쓸 수 있습니다. 항목이 많으면 오른쪽 스크롤바를 위아래로 끌어 봅니다';$(sel).insertAdjacentElement('afterend',box)}
       const cur=+$(sel).value;box.innerHTML=ST[arr].map(n=>{const on=!ST[xk].includes(n);return '<div class="tgR'+(on?'':' off')+(on&&n===cur?' cur':'')+'"><input type="checkbox" class="tgl" data-tgn="'+n+'"'+(on?' checked':'')+'><span style="flex:1">'+esc(lab(n))+'</span></div>'}).join('');
-      box.querySelectorAll('.tgR').forEach(rw=>rw.onclick=ev=>{if(ev.target.classList.contains('tgl'))return;ev.preventDefault();const c=rw.querySelector('.tgl');c.checked=!c.checked;c.onchange()});
+      capList(box,'.tgR');box.querySelectorAll('.tgR').forEach(rw=>rw.onclick=ev=>{if(ev.target.classList.contains('tgl'))return;ev.preventDefault();const c=rw.querySelector('.tgl');c.checked=!c.checked;c.onchange()});
       box.querySelectorAll('[data-tgn]').forEach(c=>c.onchange=()=>{const n=+c.dataset.tgn;if(!c.checked&&ST[arr].filter(x=>!ST[xk].includes(x)).length<=1){c.checked=true;toast('하나 이상은 켜 두어야 합니다',6000);return}
         if(c.checked)ST[xk]=ST[xk].filter(x=>x!==n);else ST[xk].push(n);const ON=ST[arr].filter(x=>!ST[xk].includes(x));const old=+$(sel).value;const keep=ON.includes(old)?old:ON.reduce((b,x)=>Math.abs(x-old)<=Math.abs(b-old)?x:b,ON[0]);
         $(sel).innerHTML=optHtml(ST[arr],ST[xk],keep,lab);$(sel).dataset.pv=String(keep);tgDraw(sel);if($(sel==='#ruRun'?'#ruRunEd':'#ruOnceEd').innerHTML)$(sel==='#ruRun'?'#ruRunEd':'#ruOnceEd').innerHTML='';
@@ -3081,7 +3088,7 @@ function openRules(){const R=rules();const t=today();const up=[];let d=t,g=0;whi
     /* 0.296 짝 짓기·풀기 ([저장]을 눌러야 적용) */
     ST.pairs=(R.pairs||[]).filter(g=>g&&Array.isArray(g.m)).map(g=>({id:g.id||('p'+uid()),m:g.m.slice()}));
     ST.cx=cxAll().map(x=>Object.assign({},x));
-    {const bb=$('#ruBigB'),set=on=>{$('#sbox').classList.toggle('ruBig',on);bb.textContent=on?'↙ 원래 크기로':'⛶ 크게 보기';try{localStorage.setItem('al_ruBig',on?'1':'')}catch(x){}};let o0=false;try{o0=localStorage.getItem('al_ruBig')==='1'}catch(x){}set(o0);bb.onclick=()=>{set(!$('#sbox').classList.contains('ruBig'));$('#sheet').scrollTop=0}}
+    {const bb=$('#ruBigB'),set=on=>{$('#sbox').classList.toggle('ruBig',on);bb.textContent=on?'↙ 원래 크기로':'⛶ 크게 보기';try{localStorage.setItem('al_ruBig',on?'1':'')}catch(x){}setTimeout(capAll,60);};let o0=false;try{o0=localStorage.getItem('al_ruBig')==='1'}catch(x){}set(o0);bb.onclick=()=>{set(!$('#sbox').classList.contains('ruBig'));$('#sheet').scrollTop=0}}
     const cxT=()=>{const t=$('#ruCxT').value;$('#ruCxW').style.display=t==='wd'?'':'none';$('#ruCxRg').style.display=t==='rng'?'':'none';$('#ruCxNw').style.display=t==='rng'?'none':'';$('#ruCxU').textContent=t==='mo'?'일':'번'};
     const cxDraw=()=>{const CXN=3,cxRow=x=>'<div style="display:flex;gap:6px;align-items:center;background:'+(x.off?'#eee':'#fff4e5')+';border-radius:10px;padding:4px 9px;margin:3px 0'+(x.off?';opacity:.6':'')+'"><label style="display:inline-flex;align-items:center;gap:3px;font-weight:700;white-space:nowrap" data-tip="체크한 규칙만 적용됩니다. 체크를 끄면 지우지 않고 남겨 두었다가 나중에 다시 켤 수 있습니다"><input type="checkbox" class="tgl" data-cxo="'+x.id+'"'+(x.off?'':' checked')+'> 씀</label><span style="flex:1;cursor:pointer'+(x.off?';text-decoration:line-through':'')+'" data-cxe2="'+x.id+'" data-tip="누르면 이 규칙을 고칠 수 있게 위 칸에 불러옵니다">'+esc(AL.cxTxt(x))+'</span><button type="button" class="btn gray sm" data-cxe="'+x.id+'" style="padding:0 6px" data-tip="이 규칙을 위 칸에 불러와 고칩니다 (까닭 지우기 포함)">✏ 고치기</button><button type="button" class="btn gray sm" data-cxx="'+x.id+'" style="padding:0 6px">✕</button></div>';const more=ST.cx.length-CXN;
       $('#ruCxL').innerHTML=ST.cx.length?ST.cx.slice(0,more>0&&!ST.cxOpen?CXN:ST.cx.length).map(cxRow).join('')+(more>0?'<div style="text-align:right"><button type="button" class="btn gray sm" id="ruCxMore" data-tip="더한 규칙이 많아 나머지를 접어 두었습니다. 누르면 펼치거나 접습니다">'+(ST.cxOpen?'▲ 접기':'▼ 나머지 '+more+'개 펼치기')+'</button></div>':''):'<span class="note">아직 없습니다</span>';
@@ -3104,7 +3111,7 @@ function openRules(){const R=rules();const t=today();const up=[];let d=t,g=0;whi
       const cnt={};ST.pairs.forEach(g=>g.m.forEach(id=>cnt[id]=(cnt[id]||0)+1));const act=db.emps.filter(x=>x.name&&!(x.leave&&x.leave<today())).sort((p,q)=>String(p.dept||'힣').localeCompare(String(q.dept||'힣'))||String(p.name).localeCompare(String(q.name)));
       const opt=ph=>'<option value="">'+ph+'</option>'+act.map(x=>'<option value="'+x.id+'">'+esc((x.dept?x.dept+' · ':'')+x.name+(x.pos?' '+x.pos:'')+' ('+((comp(x.cid)||{}).name||'')+')'+(cnt[x.id]?' · 짝 '+cnt[x.id]+'개':''))+'</option>').join('');
       $('#ruPa').innerHTML=opt('첫째 사람');$('#ruPb').innerHTML=opt('둘째 사람');$('#ruPc').innerHTML=opt('셋째 (없으면 비움)');
-      $('#ruPairL').innerHTML=ST.pairs.length?ST.pairs.map(g=>'<span style="display:inline-flex;gap:4px;align-items:center;background:#eef0fb;border-radius:14px;padding:3px 9px;margin:2px">👥 '+esc(g.m.map(pName).join(' · '))+' <button type="button" class="btn gray sm" data-px="'+g.id+'" style="padding:0 6px">✕</button></span>').join(''):'<span class="note">아직 없습니다 (짝이 없으면 같은 날 쉬어도 막지 않음)</span>';
+      $('#ruPairL').innerHTML=ST.pairs.length?ST.pairs.map(g=>'<span style="display:inline-flex;gap:4px;align-items:center;background:#eef0fb;border-radius:14px;padding:3px 9px;margin:2px">👥 '+esc(g.m.map(pName).join(' · '))+' <button type="button" class="btn gray sm" data-px="'+g.id+'" style="padding:0 6px">✕</button></span>').join(''):'<span class="note">아직 없습니다 (짝이 없으면 같은 날 쉬어도 막지 않음)</span>';capList($('#ruPairL'),':scope>span');
       $('#sbox').querySelectorAll('[data-px]').forEach(b=>b.onclick=()=>{const g=ST.pairs.find(x=>x.id===b.dataset.px);ST.pairs=ST.pairs.filter(x=>x!==g);drawP();toast((g?g.m.map(pName).join('·'):'')+' 짝을 풀었습니다. [저장]을 눌러야 적용됩니다',7000)})};
     drawP();
     $('#ruPairGo').onclick=()=>{const ids=[...new Set(['#ruPa','#ruPb','#ruPc'].map(k=>$(k).value).filter(Boolean))];if(ids.length<2){toast('짝을 지을 사람을 두 명 이상 골라 주세요');return}{const key=ids.slice().sort().join('|');if(ST.pairs.some(g=>g.m.slice().sort().join('|')===key)){toast(ids.map(pName).join('·')+' 짝은 이미 있습니다',6000);return}}
