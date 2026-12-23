@@ -133,6 +133,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 #rqBan{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9000;background:#fff8e6;border:3px solid #c46a12;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:94vw;font-size:16px}#rqBan b{color:#8a4a00;font-size:17px}#rqBan span{flex:1 1 240px}
 @keyframes ctb{50%{background:#c0392b;color:#fff}}#bCt.blink{animation:ctb 1s step-end infinite}
 @keyframes syb{50%{background:#f39c12;color:#000}}#bSync.blink{animation:syb 1.2s step-end infinite}
+.hSync{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.hSync:empty{display:none}.hSync .chip{font-size:13px;padding:3px 8px;border-radius:12px}@media(max-width:760px){.hSync{max-width:100%;justify-content:flex-end}.hSync .chip{white-space:normal;max-width:100%;font-size:12px}.hSync .btn{font-size:13px!important}}
 #bLaw.blink,#bRuleBook.blink{animation:ctb 1s step-end infinite}#blinkWhy{background:#fff8e1;border:2px solid #c0392b;border-radius:10px;margin:6px 10px;padding:6px 10px;font-size:15px;line-height:1.5}#blinkWhy .bwR{margin:3px 0}#blinkWhy .bwR .btn{padding:1px 8px;margin-right:4px}
 @keyframes fill{to{background-size:100% 100%}}
 #menu{position:fixed;z-index:350;display:none;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);overflow:hidden;min-width:260px}
@@ -218,18 +219,94 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 })(typeof window!=='undefined'?window:this);
 
 </script>
+<script>/*BTNPLACE 공통 단추 자리 (2026-12-24, 대표님 모든 프로그램, 단추 자리 통일 기준 1판)
+  [윗줄 오른쪽] 프로그램마다 다른 단추 … | [✕ 앱 닫기] [동기화 표시 + ⟳ 지금 다시 동기화] [📌 바탕화면 바로가기] [⟳ 업데이트](맨 오른쪽 모서리)
+  [창 아래 줄] [🗑 지우기 등 위험한 단추](맨 왼쪽) … 다른 단추 … [💾 저장] [닫기 ✕](맨 오른쪽 모서리)
+  [물음 창(예: 저장 안 함 경고)]은 그대로 둡니다: [돌아가기] … [권하는 단추](맨 오른쪽).
+  이 부품이 하는 일 (원래 단추를 지우거나 새로 만들지 않고, 같은 줄 안에서 자리만 바꿉니다. 누를 때 하는 일은 그대로):
+   1) 윗줄: 업데이트·바탕화면 바로가기·동기화·앱 닫기 단추가 같은 줄에 있으면 위 순서로 맞춥니다.
+   2) 창 아래 줄: 단추만 늘어선 줄에 [저장]과 [닫기]가 함께 있으면 지우기 → 그 밖 → 저장 → 닫기 순서로 맞춥니다.
+   3) 키보드(PC): Esc = 맨 위 창의 [닫기], Ctrl+S = 맨 위 창의 [저장] (저장 안 함 경고 부품과 함께 동작).
+   4) 설명(지침 32)이 없는 공통 단추에 자세한 설명(data-tip)을 붙입니다.
+  끼워 넣기: head 닫는 태그 바로 앞에 이 <script> 한 덩어리 (같은 폴더 inject.py 파일경로). 줄에 data-nobp를 붙이면 그 줄은 손대지 않습니다. */
+(function(){if(window.BTNPLACE)return;
+function txt(b){return (b.innerText||b.textContent||b.value||'').replace(/\s+/g,' ').trim()}
+function vis(e){if(!e||!e.isConnected)return false;var r=e.getClientRects();if(!r.length)return false;var s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none'}
+var BTN='button,input[type=button],input[type=submit],[role=button],a.btn';
+var K={
+ upd:function(t){return t.length<=24&&/업데이트|새 판/.test(t)&&!/엔진|기록|내역|확인 안|끄기/.test(t)},
+ sc:function(t){return t.length<=24&&/바탕화면\s*바로가기|바로가기 고르기/.test(t)&&!/이 분류|구역/.test(t)},
+ sync:function(t){return t.length<=20&&(/지금 다시 동기화/.test(t)||/^⟳?\s*동기화(하기)?$/.test(t))},
+ exit:function(t){return t.length<=14&&/^(✕|×)?\s*(앱 닫기|프로그램 닫기|프로그램 끝내기)$/.test(t)}};
+var TOP=['exit','sync','sc','upd'];
+var TIP={upd:'[⟳ 업데이트] 누르면 지금 바로 새 판이 있는지 확인합니다. 새 판이 있으면 묻지 않고 받기 N% → 설치 N%로 바꾸고, 쓰던 기록은 그대로 남습니다. 최신이면 "최신판입니다"라고 알려 줍니다. 새 판이 나왔는데 아직 설치하지 못했으면 이 단추가 깜빡입니다. 모든 대표님 프로그램에서 이 단추는 윗줄 맨 오른쪽 모서리에 있습니다.',
+ sc:'[📌 바탕화면 바로가기] 누르면 컴퓨터(모바일 폰) 켤 때 같이 시작, 시작 화면 고정, 작업 표시줄(홈 화면) 고정, 바탕화면 바로가기 가운데 원하는 것을 체크해 고릅니다. 모든 대표님 프로그램에서 [⟳ 업데이트] 바로 왼쪽에 있습니다.',
+ sync:'[⟳ 지금 다시 동기화] 다른 기기(PC·모바일 폰)에서 고친 내용을 지금 바로 받아 오고, 이 기기에서 고친 것을 올립니다. 누를 때마다 옆의 동기화 시각이 초 단위로 바뀝니다. 모든 대표님 프로그램에서 [📌 바탕화면 바로가기] 바로 왼쪽에 있습니다.',
+ exit:'[✕ 앱 닫기] 하던 일을 저장하고 프로그램을 닫습니다. 저장하지 않은 것이 있으면 먼저 물어봅니다.',
+ save:'[💾 저장] 이 창에서 고친 것을 저장합니다. 모든 대표님 프로그램에서 창 아래 줄 [닫기] 바로 왼쪽에 있습니다. PC에서는 Ctrl+S로도 저장됩니다.',
+ close:'[닫기] 이 창을 닫습니다. 저장하지 않은 것이 있으면 먼저 물어봅니다. 모든 대표님 프로그램에서 창의 오른쪽 위·오른쪽 아래 모서리에 있습니다. PC에서는 Esc로도 닫힙니다.'};
+function kind(b){var t=txt(b);for(var i=0;i<TOP.length;i++)if(K[TOP[i]](t))return TOP[i];return null}
+var SAVE=/저장|^\s*💾|^\s*(적용|확인하고 저장)\s*$/,NOTSAVE=/들은 말|PDF|내려받|다운로드|사진 저장|모바일 폰에 저장|저장소|저장할 곳|백업|되돌리|저장하지 않고|저장 안|저장하고 닫기/;
+var CLOSE=/^\s*(✕|×|✖)?\s*(닫기|창 닫기|취소|돌아가기|그만두기)\s*(✕|×|✖)?\s*$|^\s*(✕|×|✖)\s*$/;
+var DANGER=/지우기|삭제|버리기|없애기|🗑/;
+function isSave(b){var t=txt(b);return t.length<=24&&SAVE.test(t)&&!NOTSAVE.test(t)}
+function isClose(b){var t=txt(b);return t.length<=14&&CLOSE.test(t)}
+function isDanger(b){var t=txt(b);return t.length<=24&&DANGER.test(t)&&!isSave(b)}
+/* 같은 부모 안에서 els가 차지한 자리들에 want 순서대로 다시 넣기 (다른 것은 그대로) */
+function reslot(els,want){var same=true;for(var i=0;i<els.length;i++)if(els[i]!==want[i]){same=false;break}if(same)return false;
+ var marks=els.map(function(e){var m=document.createComment('bp');e.parentNode.insertBefore(m,e);return m});
+ want.forEach(function(e,i){marks[i].parentNode.replaceChild(e,marks[i])});return true}
+function inPop(e){return !!(e.closest&&e.closest('.sw-bg,[data-nobp]'))}
+function tip(b,k){if(!b.hasAttribute('data-tip')&&!b.hasAttribute('title'))b.setAttribute('data-tip',TIP[k])}
+function topRow(){var all=document.querySelectorAll(BTN),by=new Map();
+ for(var i=0;i<all.length;i++){var b=all[i];if(inPop(b))continue;var k=kind(b);if(!k)continue;tip(b,k);
+  var p=b.parentNode;if(!by.has(p))by.set(p,[]);by.get(p).push({b:b,k:k})}
+ by.forEach(function(list,p){if(list.length<2)return;var seen={};list=list.filter(function(o){if(seen[o.k])return false;seen[o.k]=1;return true});
+  var els=list.map(function(o){return o.b});var want=list.slice().sort(function(a,b){return TOP.indexOf(a.k)-TOP.indexOf(b.k)}).map(function(o){return o.b});
+  if(reslot(els,want))moved++})}
+function footers(){var bs=document.querySelectorAll(BTN),ps=[];
+ for(var i=0;i<bs.length;i++){var p=bs[i].parentNode;if(p&&ps.indexOf(p)<0&&!inPop(bs[i]))ps.push(p)}
+ ps.forEach(function(p){if(p.closest&&p.closest('[data-nobp]'))return;var kids=Array.prototype.filter.call(p.children,function(c){return c.nodeType===1&&getComputedStyle(c).display!=='none'&&!/^(SCRIPT|STYLE|BR)$/.test(c.tagName)});
+  if(kids.length<2||kids.length>8)return;if(!kids.every(function(c){return c.matches(BTN)}))return;
+  var sv=kids.filter(isSave),cl=kids.filter(isClose);if(!sv.length||!cl.length)return;
+  sv.forEach(function(b){tip(b,'save')});cl.forEach(function(b){tip(b,'close')});
+  var all=Array.prototype.filter.call(p.children,function(c){return c.nodeType===1&&c.matches(BTN)});
+  function rank(b){return isDanger(b)?0:isSave(b)?2:isClose(b)?3:1}
+  var want=all.map(function(b,i){return {b:b,i:i}}).sort(function(a,c){return rank(a.b)-rank(c.b)||a.i-c.i}).map(function(o){return o.b});
+  if(reslot(all,want))moved++})}
+var moved=0,busy=false,qd=0;
+function run(){if(busy)return;busy=true;try{topRow();footers()}catch(e){}finally{busy=false}}
+function later(){if(qd)return;qd=setTimeout(function(){qd=0;run()},500)}
+function start(){run();try{new MutationObserver(function(ms){if(busy)return;for(var i=0;i<ms.length;i++){if(ms[i].addedNodes.length||ms[i].type==='attributes'){later();return}}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class','hidden','open']})}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+/* 맨 위에 떠 있는 창 찾기 */
+function pops(){var out=[],a=document.querySelectorAll('dialog[open],[role=dialog],[role=alertdialog],body *');
+ for(var i=0;i<a.length;i++){var e=a[i];if(e.tagName==='SCRIPT'||e.tagName==='STYLE')continue;var s=getComputedStyle(e);
+  if((e.tagName==='DIALOG'&&e.open)||((s.position==='fixed')&&e.querySelector(BTN)&&e.offsetWidth>120&&e.offsetHeight>80))if(vis(e)&&!e.closest('.sw-bg'))out.push(e)}
+ out.sort(function(x,y){var zx=+getComputedStyle(x).zIndex||0,zy=+getComputedStyle(y).zIndex||0;return zx-zy||(x.compareDocumentPosition(y)&4?-1:1)});
+ return out}
+function find(root,f){var bs=root.querySelectorAll(BTN),r=null;for(var i=0;i<bs.length;i++)if(vis(bs[i])&&f(bs[i]))r=bs[i];return r}
+window.addEventListener('keydown',function(e){if(e.defaultPrevented)return;if(document.querySelector('.sw-bg'))return;
+ if(e.key==='Escape'){var p=pops();for(var i=p.length-1;i>=0;i--){var c=find(p[i],isClose);if(c){e.preventDefault();c.click();return}}}
+ else if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==='s'||e.key==='S'||e.key==='ㄴ')){var q=pops(),b=null;for(var j=q.length-1;j>=0&&!b;j--)b=find(q[j],isSave);
+  if(!b){var all=Array.prototype.filter.call(document.querySelectorAll(BTN),function(x){return vis(x)&&isSave(x)&&!inPop(x)});if(all.length===1)b=all[0]}
+  if(b){e.preventDefault();b.click()}}},false);
+window.BTNPLACE={run:run,moved:function(){return moved},ver:1};
+})();
+</script>
 </head>
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.364</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.365</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
     <button id="bRuleBook" data-tip="[📘 연차유급휴가 규정집] 대표님이 정한 연차유급휴가 규칙(신청하는 법, 관리자 허가가 필요한 날, 반차, 사용촉진과 남은 연차유급휴가 수당 등)을 한곳에 모았습니다.&#10;직원 신청서 화면 맨 아래 [📘 연차유급휴가 규정집]과 같은 글입니다.">📘 규정집</button>
     <button id="bCt" style="display:none" data-tip="[재계약 때 고칠 직원] 불러온 근로계약서를 살펴보고, 재계약 때 고쳐야 할 점이 있는 직원을 모아 보여 줍니다.&#10;살펴보는 것: 올해·내년 최저임금 미달 위험(기본급+직책수당+식대+피복비+출산보육수당), 약정 연장근로 시간이 실제 근무 시간보다 적은지, 연장근로수당 계산, 5조 ④항 연장근로 1.5배 문구, 전적 문구, 연장근무 동의 칸.&#10;아직 출력하지 않은 직원이 있으면 깜빡입니다. 직원마다 A4 한 장 메모를 출력해 직원 파일에 넣어 두었다가 재계약 때 참고하십시오.">📋 재계약 때 고칠 직원</button>
-    <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;누르면 단추와 위쪽 띠에 &quot;확인 중 N%&quot;가 나오고, 새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;지금 Ver 0.xx이 가장 새 판입니다&quot;라고 띠와 아래 알림에 9초 동안 보여 드립니다.&#10;직원 기록은 그대로 남습니다.">⟳ 업데이트</button>
+    <span id="syncChip" class="hSync"></span>
     <button id="bInst">📌 바탕화면 바로가기</button>
+    <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;누르면 단추와 위쪽 띠에 &quot;확인 중 N%&quot;가 나오고, 새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;지금 Ver 0.xx이 가장 새 판입니다&quot;라고 띠와 아래 알림에 9초 동안 보여 드립니다.&#10;직원 기록은 그대로 남습니다.">⟳ 업데이트</button>
   </div>
 </header>
 <div id="upd"><span id="updT"></span><div class="bar"><div id="updB"></div></div></div>
@@ -293,7 +370,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=320"></script>
 <script>
 'use strict';
-const VER='0.364',ICON_V='1';
+const VER='0.365',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -663,7 +740,7 @@ function fmtRrn(r){r=String(r||'').replace(/[^0-9]/g,'');return r.length>6?r.sli
 /* ---------- 지금 접속 ---------- */
 function online(){const n=db.set.user||'이 기기';let h='지금 접속: <span class="chip" data-tip="지금 이 기기를 쓰는 사람입니다. [⚙ 설정]에서 이름을 바꿀 수 있습니다.">🟢 '+esc(n)+' (이 기기)</span>';
   if(window.SY&&SY.on()){const W=SY.who||{},now=Date.now();Object.keys(W).filter(k=>k!==SY.devId).sort((a,b)=>W[b].t-W[a].t).forEach(k=>{const w=W[k];const m=Math.round((now-w.t)/60000);h+=' <span class="chip" data-tip="같은 비밀번호로 함께 쓰는 다른 기기입니다. 마지막으로 기록을 맞춘 때를 보여 줍니다.">'+(m<10?'🟢 ':'⚪ ')+esc(w.n||'다른 기기')+' ('+esc(w.k||'')+', '+(m<1?'방금':m<60?m+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전')+')</span>'})}
-  h+=' <span id="syncChip"></span>';$('#online').innerHTML=h;syncDraw()}
+  $('#online').innerHTML=h;syncDraw()}
 /* 지시 12 (Ver 0.40): 관리자 PC에 전송하기 (비밀번호로 잠근 암호문만 올림) */
 function syncDraw(){if(typeof syncNudge==='function')syncNudge();const c=$('#syncChip');if(!c||!window.SY)return;if(!SY.ready()){c.innerHTML='';return}
   if(!SY.on()){c.innerHTML='<span class="chip" style="background:#eee" data-tip="아직 이 기기 기록만 씁니다. [☁ 관리자 PC에 전송하기]를 누르면 PC와 모바일 폰이 같은 기록을 씁니다.">✖ 동기화 꺼짐 (관리자 PC 전송 꺼짐)</span>';return}
