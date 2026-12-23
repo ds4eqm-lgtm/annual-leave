@@ -25,7 +25,14 @@ select{max-width:100%;text-overflow:ellipsis}
 /* 0.356 대표님 지시: 연차유급휴가 규칙 창 [⛶ 크게 보기] — 화면 가득, 글씨·칸 크게 */
 #sbox.ruBig{max-width:none!important;width:calc(100vw - 16px);min-height:calc(100vh - 32px);font-size:19px}
 #sbox.ruBig h3{font-size:26px}#sbox.ruBig .note{font-size:17px}#sbox.ruBig select,#sbox.ruBig input,#sbox.ruBig .btn{font-size:18px}#sbox.ruBig .btn.sm{font-size:16px;padding:6px 12px}
-#ruBigB{margin-left:8px;vertical-align:middle}#sbox.ruBig label{font-size:17px}
+#ruBigB{margin-left:8px;vertical-align:middle}
+/* 0.361 켜고 끄는 토글 스위치 + 늘 보이는 스크롤바 */
+input.tgl{appearance:none;-webkit-appearance:none;width:42px!important;height:24px!important;min-width:42px;border-radius:12px;background:#bdbdbd;position:relative;cursor:pointer;margin:0;padding:0;border:0;transition:background .15s;flex:none}
+input.tgl::before{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:left .15s}
+input.tgl:checked{background:#1e7d4f}input.tgl:checked::before{left:21px}
+.tgBox{margin-top:4px;border:1px solid var(--line);border-radius:8px;background:#fafcfb;max-height:9.6em;overflow-y:scroll;scrollbar-width:auto;scrollbar-color:#8aa89a #e6eee9}
+.tgBox::-webkit-scrollbar{width:14px}.tgBox::-webkit-scrollbar-track{background:#e6eee9;border-radius:7px}.tgBox::-webkit-scrollbar-thumb{background:#8aa89a;border-radius:7px;border:2px solid #e6eee9}
+.tgR{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;text-align:left;font-weight:400;align-items:center;gap:8px;padding:5px 8px;border-bottom:1px dashed var(--line);cursor:pointer}.tgR.off span{color:#999;text-decoration:line-through}.tgR.cur span{font-weight:700;color:#1e7d4f}#sbox.ruBig label{font-size:17px}
 .wrap{max-width:1680px;margin:0 auto;padding:0 12px 40px}
 header{position:sticky;top:0;z-index:50;background:var(--g);color:#fff;padding:8px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 header img{width:34px;height:34px;border-radius:8px}
@@ -213,7 +220,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.360</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.361</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -284,7 +291,7 @@ tr.gone td{color:#999}tr.soon td{color:var(--blue)}
 <script src="lawcheck.js?v=320"></script>
 <script>
 'use strict';
-const VER='0.360',ICON_V='1';
+const VER='0.361',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -3041,13 +3048,22 @@ function openRules(){const R=rules();const t=today();const up=[];let d=t,g=0;whi
     const addSel=(sel,box,inp,go,arr,lab)=>{$(sel).dataset.pv=$(sel).value;$(sel).onfocus=()=>{if($(sel).value!=='edit'&&$(sel).value!=='add')$(sel).dataset.pv=$(sel).value};
       $(sel).onchange=()=>{if($(sel).value==='edit'){$(sel).value=$(sel).dataset.pv||'';$(box).style.display='none';const eb=$(sel==='#ruRun'?'#ruRunE':'#ruOnceE'),ed=$(sel==='#ruRun'?'#ruRunEd':'#ruOnceEd');if(ed&&!ed.innerHTML&&eb)eb.click();return}if($(sel).value!=='add')$(sel).dataset.pv=$(sel).value;$(box).style.display=$(sel).value==='add'?'flex':'none';if($(sel).value==='add')$(inp).focus()};
       $(go).onclick=()=>{const n=Math.round(+$(inp).value);if(!(n>=0)||$(inp).value===''){toast('숫자를 넣어 주세요');return}if(!ST[arr].includes(n))ST[arr].push(n);ST[arr].sort((a,b)=>a-b);const xk=arr==='runO'?'runX':'onceX';ST[xk]=ST[xk].filter(x=>x!==n);
-        $(sel).innerHTML=optHtml(ST[arr],ST[xk],n,lab);$(sel).dataset.pv=String(n);$(box).style.display='none';toast(lab(n)+' 항목을 더하고 골랐습니다. [저장]을 눌러야 적용됩니다',7000)}};
+        $(sel).innerHTML=optHtml(ST[arr],ST[xk],n,lab);$(sel).dataset.pv=String(n);tgDraw(sel);$(box).style.display='none';toast(lab(n)+' 항목을 더하고 골랐습니다. [저장]을 눌러야 적용됩니다',7000)}};
+    /* 0.361 대표님 지시: 드롭다운 바로 아래 항목 목록에 왼쪽 토글 스위치, 켠 것만 드롭다운에. 많으면 오른쪽 스크롤바로 위아래 */
+    const tgDraw=(sel)=>{const arr=sel==='#ruRun'?'runO':'onceO',xk=sel==='#ruRun'?'runX':'onceX',lab=sel==='#ruRun'?(n=>runLbl(n,ST.runL)):(n=>onceLbl(n,ST.onceL));let box=$(sel+'Tg');if(!box){box=document.createElement('div');box.id=sel.slice(1)+'Tg';box.className='tgBox';box.dataset.tip='스위치를 켠 항목만 위 드롭다운에 나옵니다. 끈 항목은 지워지지 않고 남아 있다가 다시 켜면 바로 쓸 수 있습니다. 항목이 많으면 오른쪽 스크롤바를 위아래로 끌어 봅니다';$(sel).insertAdjacentElement('afterend',box)}
+      const cur=+$(sel).value;box.innerHTML=ST[arr].map(n=>{const on=!ST[xk].includes(n);return '<div class="tgR'+(on?'':' off')+(on&&n===cur?' cur':'')+'"><input type="checkbox" class="tgl" data-tgn="'+n+'"'+(on?' checked':'')+'><span style="flex:1">'+esc(lab(n))+'</span></div>'}).join('');
+      box.querySelectorAll('.tgR').forEach(rw=>rw.onclick=ev=>{if(ev.target.classList.contains('tgl'))return;ev.preventDefault();const c=rw.querySelector('.tgl');c.checked=!c.checked;c.onchange()});
+      box.querySelectorAll('[data-tgn]').forEach(c=>c.onchange=()=>{const n=+c.dataset.tgn;if(!c.checked&&ST[arr].filter(x=>!ST[xk].includes(x)).length<=1){c.checked=true;toast('하나 이상은 켜 두어야 합니다',6000);return}
+        if(c.checked)ST[xk]=ST[xk].filter(x=>x!==n);else ST[xk].push(n);const ON=ST[arr].filter(x=>!ST[xk].includes(x));const old=+$(sel).value;const keep=ON.includes(old)?old:ON.reduce((b,x)=>Math.abs(x-old)<=Math.abs(b-old)?x:b,ON[0]);
+        $(sel).innerHTML=optHtml(ST[arr],ST[xk],keep,lab);$(sel).dataset.pv=String(keep);tgDraw(sel);if($(sel==='#ruRun'?'#ruRunEd':'#ruOnceEd').innerHTML)$(sel==='#ruRun'?'#ruRunEd':'#ruOnceEd').innerHTML='';
+        toast((c.checked?'켰습니다: ':'껐습니다 (지우지 않고 남겨 둠): ')+lab(n)+(keep!==old?'. 고르던 항목이 꺼져 「'+lab(keep)+'」을(를) 골랐습니다':'')+'. [저장]을 눌러야 적용됩니다',8000);try{txDraw()}catch(e){}})};
+    ['#ruRun','#ruOnce'].forEach(sl=>{tgDraw(sl);$(sl).addEventListener('change',()=>{if($(sl).value!=='add'&&$(sl).value!=='edit')tgDraw(sl)})});
     addSel('#ruRun','#ruRunAdd','#ruRunN','#ruRunGo','runO',n=>runLbl(n,ST.runL));
     addSel('#ruOnce','#ruOnceAdd','#ruOnceN','#ruOnceGo','onceO',n=>onceLbl(n,ST.onceL));
     /* 0.358 대표님 지시: 휴일 뒤 첫 영업일·월요일 휴무 드롭다운 항목도 고치고 지우기 (숫자·이름·까닭, 까닭 지우기). [＋ 직접 더하기]는 그대로 */
-    const optEd=(sel,ed,btn,arr,lk,lab,unit,def)=>{const xk=arr==='runO'?'runX':'onceX';const fill=keep=>{$(sel).innerHTML=optHtml(ST[arr],ST[xk],keep,lab);$(sel).dataset.pv=String(keep)};
+    const optEd=(sel,ed,btn,arr,lk,lab,unit,def)=>{const xk=arr==='runO'?'runX':'onceX';const fill=keep=>{$(sel).innerHTML=optHtml(ST[arr],ST[xk],keep,lab);$(sel).dataset.pv=String(keep);tgDraw(sel)};
       $(btn).onclick=ev=>{ev.preventDefault();const box=$(ed);if(box.innerHTML){box.innerHTML='';return}
-        const row=n=>{const c=ST[lk][n]||{};const on=!ST[xk].includes(n);return '<div class="optEdR" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;border-bottom:1px dashed var(--line);padding:4px 0'+(on?'':';opacity:.55')+'"><label style="display:inline-flex;align-items:center;gap:3px;font-weight:700;white-space:nowrap" data-tip="체크한 항목만 드롭다운에 나와 고를 수 있습니다. 체크를 끄면 지우지 않고 남겨 두었다가 나중에 다시 켤 수 있습니다"><input type="checkbox" class="oeOn"'+(on?' checked':'')+' style="width:20px;height:20px"> 씀</label><input type="number" class="oeN" min="0" max="60" value="'+n+'" style="width:4.5em"> '+unit+' <input class="oeT" value="'+esc(c.t||def(n))+'" placeholder="'+esc(def(n))+'" style="flex:1;min-width:10em" data-tip="드롭다운에 보일 이름입니다. 비우면 기본 이름"><input class="oeW" value="'+esc(c.w||'')+'" placeholder="까닭 (없어도 됨)" style="width:9em" data-tip="까닭입니다. 지우려면 칸을 비웁니다"><button type="button" class="btn gray sm oeX">✕ 지우기</button></div>'};
+        const row=n=>{const c=ST[lk][n]||{};const on=!ST[xk].includes(n);return '<div class="optEdR" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;border-bottom:1px dashed var(--line);padding:4px 0'+(on?'':';opacity:.55')+'"><label style="display:inline-flex;align-items:center;gap:3px;font-weight:700;white-space:nowrap" data-tip="체크한 항목만 드롭다운에 나와 고를 수 있습니다. 체크를 끄면 지우지 않고 남겨 두었다가 나중에 다시 켤 수 있습니다"><input type="checkbox" class="oeOn tgl"'+(on?' checked':'')+'> 씀</label><input type="number" class="oeN" min="0" max="60" value="'+n+'" style="width:4.5em"> '+unit+' <input class="oeT" value="'+esc(c.t||def(n))+'" placeholder="'+esc(def(n))+'" style="flex:1;min-width:10em" data-tip="드롭다운에 보일 이름입니다. 비우면 기본 이름"><input class="oeW" value="'+esc(c.w||'')+'" placeholder="까닭 (없어도 됨)" style="width:9em" data-tip="까닭입니다. 지우려면 칸을 비웁니다"><button type="button" class="btn gray sm oeX">✕ 지우기</button></div>'};
         box.innerHTML='<div style="border:1px solid var(--line);border-radius:8px;padding:6px;margin-top:4px;background:#fafcfb"><div class="note" style="margin-bottom:4px">앞의 [씀]을 체크한 항목만 드롭다운에 나옵니다. 지금 쓰지 않는 항목은 체크만 끄면 지워지지 않고 남습니다.</div><div style="max-height:46vh;overflow:auto">'+ST[arr].map(row).join('')+'</div><div style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px"><button type="button" class="btn gray sm oeC">닫기</button><button type="button" class="btn sm oeOk">✔ 고친 것 적용</button></div></div>';
         box.querySelectorAll('.oeOn').forEach(c=>c.onchange=()=>{c.closest('.optEdR').style.opacity=c.checked?'':'.55'});box.querySelectorAll('.oeX').forEach(b=>b.onclick=e2=>{e2.preventDefault();if(box.querySelectorAll('.optEdR').length<=1){toast('항목은 하나 이상 남아 있어야 합니다',6000);return}b.closest('.optEdR').remove()});
         box.querySelector('.oeC').onclick=e2=>{e2.preventDefault();box.innerHTML=''};
@@ -3066,7 +3082,7 @@ function openRules(){const R=rules();const t=today();const up=[];let d=t,g=0;whi
     ST.cx=cxAll().map(x=>Object.assign({},x));
     {const bb=$('#ruBigB'),set=on=>{$('#sbox').classList.toggle('ruBig',on);bb.textContent=on?'↙ 원래 크기로':'⛶ 크게 보기';try{localStorage.setItem('al_ruBig',on?'1':'')}catch(x){}};let o0=false;try{o0=localStorage.getItem('al_ruBig')==='1'}catch(x){}set(o0);bb.onclick=()=>{set(!$('#sbox').classList.contains('ruBig'));$('#sheet').scrollTop=0}}
     const cxT=()=>{const t=$('#ruCxT').value;$('#ruCxW').style.display=t==='wd'?'':'none';$('#ruCxRg').style.display=t==='rng'?'':'none';$('#ruCxNw').style.display=t==='rng'?'none':'';$('#ruCxU').textContent=t==='mo'?'일':'번'};
-    const cxDraw=()=>{const CXN=3,cxRow=x=>'<div style="display:flex;gap:6px;align-items:center;background:'+(x.off?'#eee':'#fff4e5')+';border-radius:10px;padding:4px 9px;margin:3px 0'+(x.off?';opacity:.6':'')+'"><label style="display:inline-flex;align-items:center;gap:3px;font-weight:700;white-space:nowrap" data-tip="체크한 규칙만 적용됩니다. 체크를 끄면 지우지 않고 남겨 두었다가 나중에 다시 켤 수 있습니다"><input type="checkbox" data-cxo="'+x.id+'"'+(x.off?'':' checked')+' style="width:20px;height:20px"> 씀</label><span style="flex:1;cursor:pointer'+(x.off?';text-decoration:line-through':'')+'" data-cxe2="'+x.id+'" data-tip="누르면 이 규칙을 고칠 수 있게 위 칸에 불러옵니다">'+esc(AL.cxTxt(x))+'</span><button type="button" class="btn gray sm" data-cxe="'+x.id+'" style="padding:0 6px" data-tip="이 규칙을 위 칸에 불러와 고칩니다 (까닭 지우기 포함)">✏ 고치기</button><button type="button" class="btn gray sm" data-cxx="'+x.id+'" style="padding:0 6px">✕</button></div>';const more=ST.cx.length-CXN;
+    const cxDraw=()=>{const CXN=3,cxRow=x=>'<div style="display:flex;gap:6px;align-items:center;background:'+(x.off?'#eee':'#fff4e5')+';border-radius:10px;padding:4px 9px;margin:3px 0'+(x.off?';opacity:.6':'')+'"><label style="display:inline-flex;align-items:center;gap:3px;font-weight:700;white-space:nowrap" data-tip="체크한 규칙만 적용됩니다. 체크를 끄면 지우지 않고 남겨 두었다가 나중에 다시 켤 수 있습니다"><input type="checkbox" class="tgl" data-cxo="'+x.id+'"'+(x.off?'':' checked')+'> 씀</label><span style="flex:1;cursor:pointer'+(x.off?';text-decoration:line-through':'')+'" data-cxe2="'+x.id+'" data-tip="누르면 이 규칙을 고칠 수 있게 위 칸에 불러옵니다">'+esc(AL.cxTxt(x))+'</span><button type="button" class="btn gray sm" data-cxe="'+x.id+'" style="padding:0 6px" data-tip="이 규칙을 위 칸에 불러와 고칩니다 (까닭 지우기 포함)">✏ 고치기</button><button type="button" class="btn gray sm" data-cxx="'+x.id+'" style="padding:0 6px">✕</button></div>';const more=ST.cx.length-CXN;
       $('#ruCxL').innerHTML=ST.cx.length?ST.cx.slice(0,more>0&&!ST.cxOpen?CXN:ST.cx.length).map(cxRow).join('')+(more>0?'<div style="text-align:right"><button type="button" class="btn gray sm" id="ruCxMore" data-tip="더한 규칙이 많아 나머지를 접어 두었습니다. 누르면 펼치거나 접습니다">'+(ST.cxOpen?'▲ 접기':'▼ 나머지 '+more+'개 펼치기')+'</button></div>':''):'<span class="note">아직 없습니다</span>';
       if($('#ruCxMore'))$('#ruCxMore').onclick=()=>{ST.cxOpen=!ST.cxOpen;cxDraw()};
       $('#sbox').querySelectorAll('[data-cxo]').forEach(c=>c.onchange=()=>{const x=ST.cx.find(y=>y.id===c.dataset.cxo);if(!x)return;if(c.checked)delete x.off;else x.off=true;cxDraw();toast((c.checked?'규칙을 켰습니다: ':'규칙을 껐습니다 (지우지 않고 남겨 둠): ')+AL.cxTxt(x)+'. [저장]을 눌러야 적용됩니다',8000);try{txDraw()}catch(e){}});
