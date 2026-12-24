@@ -161,10 +161,14 @@ body.rupOn .wrap{filter:grayscale(.6);opacity:.55}body.rupOn{padding-top:var(--r
 #alarm .b b{display:block;font-size:18px;color:#c0392b;margin-bottom:8px}#alarm .b div{font-size:16px;line-height:1.5;white-space:pre-line}
 #alarm .b button{margin-top:14px;width:100%;border:0;border-radius:10px;background:var(--g);color:#fff;font-size:17px;padding:11px}
 #cardLd{text-align:center;font-size:17px;color:var(--mu)}
+
+/* 0.367 아이폰·아이패드(사파리): 글자가 16px보다 작은 입력 칸을 누르면 화면이 저절로 확대되므로, 아이폰·아이패드에서만 입력 칸 글자를 16px 이상으로 */
+@supports (-webkit-touch-callout:none){input,select,textarea{font-size:max(16px,1em)!important}}
 </style>
-<script>/*BTNPLACE 공통 단추 자리 (2026-12-24, 대표님 모든 프로그램, 단추 자리 통일 기준 3판(오른쪽부터 쌓는 줄도 맞춤, 짧은 [📌 바로가기]도 알아봄, 공통 단추 사이에 낀 프로그램 단추는 왼쪽으로))
+<script>/*BTNPLACE 공통 단추 자리 (2026-12-24, 대표님 모든 프로그램, 단추 자리 통일 기준 4판(멈춤 단추 순서 추가, 오른쪽부터 쌓는 줄도 맞춤, 짧은 [📌 바로가기]도 알아봄, 공통 단추 사이에 낀 프로그램 단추는 왼쪽으로))
   [윗줄 오른쪽] 프로그램마다 다른 단추 … | [✕ 앱 닫기] [동기화 표시 + ⟳ 지금 다시 동기화] [📌 바탕화면 바로가기] [⟳ 업데이트](맨 오른쪽 모서리)
   [창 아래 줄] [🗑 지우기 등 위험한 단추](맨 왼쪽) … 다른 단추 … [💾 저장] [닫기 ✕](맨 오른쪽 모서리)
+  [지금 하는 일 줄 오른쪽 끝] … [⏸ 잠깐 멈춤 / ▶ 이어 하기] [■ 그만하기](맨 오른쪽, 빨강)
   [물음 창(예: 저장 안 함 경고)]은 그대로 둡니다: [돌아가기] … [권하는 단추](맨 오른쪽).
   이 부품이 하는 일 (원래 단추를 지우거나 새로 만들지 않고, 같은 줄 안에서 자리만 바꿉니다. 누를 때 하는 일은 그대로):
    1) 윗줄: 업데이트·바탕화면 바로가기·동기화·앱 닫기 단추가 같은 줄에 있으면 위 순서로 맞춥니다.
@@ -231,8 +235,18 @@ function footers(){var bs=document.querySelectorAll(BTN),ps=[];
   function rank(b){return isDanger(b)?0:isSave(b)?2:isClose(b)?3:1}
   var want=all.map(function(b,i){return {b:b,i:i}}).sort(function(a,c){return rank(a.b)-rank(c.b)||a.i-c.i}).map(function(o){return o.b});
   if(reslot(all,want))moved++})}
+/* 멈춤 단추(지금 하는 일 줄 오른쪽 끝): [⏸ 잠깐 멈춤 / ▶ 이어 하기] 다음 맨 오른쪽 [■ 그만하기] */
+function isPause(b){var t=txt(b);return t.length<=16&&/^(⏸|▶|⏯)|잠깐 멈춤|일시 정지|이어 하기|다시 시작/.test(t)}
+function isStop(b){var t=txt(b);return t.length<=16&&!isPause(b)&&/^(■|⏹|⛔)|그만|멈추기|중지|취소하고 멈춤/.test(t)}
+TIP.pause='[⏸ 잠깐 멈춤] 하던 일을 그 자리에서 잠깐 멈춥니다. 다시 누르면(▶ 이어 하기) 멈춘 곳부터 이어 합니다. 모든 대표님 프로그램에서 "지금 하는 일" 줄 오른쪽 끝, [■ 그만하기] 바로 왼쪽에 있습니다.';
+TIP.stop='[■ 그만하기] 하던 일을 끝까지 하지 않고 멈춥니다. 이미 끝낸 것은 그대로 남습니다. 모든 대표님 프로그램에서 "지금 하는 일" 줄 맨 오른쪽 끝에 빨강으로 있습니다.';
+function jobRows(){var bs=document.querySelectorAll(BTN),ps=[];for(var i=0;i<bs.length;i++){var p=bs[i].parentNode;if(p&&ps.indexOf(p)<0&&!inPop(bs[i]))ps.push(p)}
+ ps.forEach(function(p){if(p.closest&&p.closest('[data-nobp]'))return;var all=Array.prototype.filter.call(p.children,function(c){return c.nodeType===1&&c.matches(BTN)});
+  var pa=all.filter(isPause),st=all.filter(isStop);if(!pa.length||!st.length)return;pa.forEach(function(b){tip(b,'pause')});st.forEach(function(b){tip(b,'stop')});
+  var want=all.map(function(b,i){return {b:b,i:i}}).sort(function(a,c){var r=function(b){return isStop(b)?2:isPause(b)?1:0};return r(a.b)-r(c.b)||a.i-c.i}).map(function(o){return o.b});
+  if(reslot(all,want))moved++})}
 var moved=0,busy=false,qd=0;
-function run(){if(busy)return;busy=true;try{topRow();footers()}catch(e){}finally{busy=false}}
+function run(){if(busy)return;busy=true;try{topRow();footers();jobRows()}catch(e){}finally{busy=false}}
 function later(){if(qd)return;qd=setTimeout(function(){qd=0;run()},500)}
 function start(){run();try{new MutationObserver(function(ms){if(busy)return;for(var i=0;i<ms.length;i++){if(ms[i].addedNodes.length||ms[i].type==='attributes'){later();return}}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class','hidden','open']})}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
@@ -248,14 +262,14 @@ window.addEventListener('keydown',function(e){if(e.defaultPrevented)return;if(do
  else if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==='s'||e.key==='S'||e.key==='ㄴ')){var q=pops(),b=null;for(var j=q.length-1;j>=0&&!b;j--)b=find(q[j],isSave);
   if(!b){var all=Array.prototype.filter.call(document.querySelectorAll(BTN),function(x){return vis(x)&&isSave(x)&&!inPop(x)});if(all.length===1)b=all[0]}
   if(b){e.preventDefault();b.click()}}},false);
-window.BTNPLACE={run:run,moved:function(){return moved},ver:3};
+window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 })();
 </script>
 </head>
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.366</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.367</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bInst" data-tip="이 신청서를 모바일 폰 홈 화면이나 PC 바탕화면에 바로가기로 만듭니다.&#10;켤 때 같이 시작, 시작 화면 고정, 작업 표시줄(홈 화면) 고정, 바탕화면 바로가기 가운데 골라 체크합니다.">📌 바탕화면 바로가기</button>
@@ -337,7 +351,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:3};
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.366',ICON_V='1';
+const VER='0.367',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
