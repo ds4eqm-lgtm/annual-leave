@@ -111,7 +111,7 @@ function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Da
   ev.forEach(x=>{if(x.g){if(ahead>0){const t=Math.min(ahead,x.g.left);x.g.left-=t;x.g.usedHere+=t;ahead-=t}return}
     const u=x.u;if(!u.cut){other+=u.days;otherBy[u.kind]=(otherBy[u.kind]||0)+u.days;return}
     let need=u.days;u.from=[];
-    grants.filter(g=>g.got&&g.at<=u.dd&&g.exp>=u.dd&&g.left>0).sort((a,b)=>a.exp-b.exp||a.at-b.at).forEach(g=>{if(need<=0)return;const t=Math.min(need,g.left);g.left-=t;g.usedHere+=t;need-=t;u.from.push(g.label+' '+t)});
+    grants.filter(g=>g.got&&g.at<=u.dd&&g.exp>=u.dd&&g.left>0).sort((a,b)=>a.exp-b.exp||a.at-b.at).forEach(g=>{if(need<=0)return;const t=Math.min(need,g.left);g.left-=t;g.usedHere+=t;need-=t;(g.ul=g.ul||[]).push([u.dd,t,u.am||'']);u.from.push(g.label+' '+t)});
     if(need>0){ahead+=need;u.from.push('앞당겨 사용함 '+need)}cutUses.push(u)});
   const sum=a=>Math.round(a.reduce((p,c)=>p+c,0)*100)/100;
   const got=sum(grants.filter(g=>g.got).map(g=>g.days));
@@ -131,7 +131,7 @@ function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Da
   const curG=grants.filter(g=>g.got&&g.at<=until&&g.exp>=until&&!(lastDay&&g.exp<lastDay));
   r.cur=curG;r.curGot=sum(curG.map(g=>g.days));r.curUsed=sum(curG.map(g=>g.usedHere));
   r.curEnd=curG.length?curG.reduce((m,g)=>g.exp>m?g.exp:m,curG[0].exp):null;
-  r.promo=curG.filter(g=>g.days>0).map(g=>({label:g.label,type:g.type,exp:g.exp,p1:g.p1,p2:g.p2,w:g.w||10,left:Math.round(g.left*100)/100,
+  r.promo=curG.filter(g=>g.days>0).map(g=>({label:g.label,type:g.type,exp:g.exp,p1:g.p1,p2:g.p2,w:g.w||10,left:Math.round(g.left*100)/100,got:g.days,used:Math.round(g.usedHere*100)/100,dl:(g.ul||[]).map(z=>[ymd(z[0]),z[1],z[2]]),
     st:until>g.exp?'끝':until>=g.p2?'2차':until>=g.p1?'1차':'전'}));
   if(opt.daily){r.dailyWage=+opt.daily;r.money=Math.round((L?r.pay:r.gone)*opt.daily)}
   return r}
@@ -218,13 +218,21 @@ function promoBox(q,I,E,left){const P=(I&&I.pm)||[];if(!P.length)return '';const
    '<br><span style="font-size:10px">※ 회사 방침: 사용촉진을 했더라도 사용 기한까지 사용하지 못하고 남은 날은 연말에 정산하여 수당으로 지급합니다. 이 알림은 연차유급휴가를 사용하도록 권하는 것입니다.</span>'+
    '<div style="text-align:right;margin-top:3px">위 알림을 받았습니다. 받은 날: &nbsp;&nbsp;&nbsp;&nbsp;년 &nbsp;&nbsp;월 &nbsp;&nbsp;일 &nbsp;&nbsp; 근로자: '+E(q.n||'')+' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(서명)</div></div>'}
 /* 0.345 대표님 지시: 신청서를 출력하는 날이 사용촉진 1차·2차 기간이면 신청서 뒤에 사용촉진 통보서(촉구서·시기 지정 통보서)를 한 장 더 붙여 함께 인쇄. 직원은 신청서와 통보서에 따로따로 서명 */
+/* Ver 0.368 (대표님 지시) 촉구서·지정통보서에 "생긴 날 / 사용한 날 / 남은 날" 표 + 그동안 쉰 날짜. 직원이 이 숫자를 보고 서명함 */
+function promoTbl(g,L,E){if(!g||g.got==null)return '';const r=x=>Math.round((+x||0)*100)/100,got=r(g.got),used=r(g.used),now=r(Math.max(0,r(g.left)-r(L))),left=r(L);
+  const td='border:1px solid #333;padding:6px 8px;text-align:center',th=td+';background:#f2f2f2;font-weight:700';
+  const dl=(g.dl||[]).map(z=>{const d=pd(z[0]),t=+z[1];return (d.getMonth()+1)+'/'+d.getDate()+(t>0&&t<1?(t==0.5?(/오후/.test(z[2]||'')?' 오후반차':/오전/.test(z[2]||'')?' 오전반차':' 반차'):' 반반차'):'')});
+  return '<table style="border-collapse:collapse;width:100%;margin:12px 0 4px;font-size:14px"><tr><th style="'+th+'">생긴 날</th><th style="'+th+'">이미 사용한 날</th>'+(now>0?'<th style="'+th+'">이번 신청</th>':'')+'<th style="'+th+';background:#fff3cd">남은 날</th></tr>'+
+   '<tr><td style="'+td+';font-size:17px"><b>'+got+'일</b></td><td style="'+td+';font-size:17px"><b>'+used+'일</b></td>'+(now>0?'<td style="'+td+';font-size:17px"><b>'+now+'일</b></td>':'')+'<td style="'+td+';font-size:19px;background:#fff8e1"><b>'+left+'일</b></td></tr></table>'+
+   '<div style="font-size:12px;color:#333;margin:0 0 2px">계산: 생긴 날 '+got+'일 − 이미 사용한 날 '+used+'일'+(now>0?' − 이번 신청 '+now+'일':'')+' = 남은 날 '+left+'일'+(g.label?' ('+E(g.label)+')':'')+'</div>'+
+   '<div style="font-size:12.5px;border:1px solid #bbb;padding:6px 9px;margin:4px 0 12px;line-height:1.6"><b>이미 사용한 날짜'+(dl.length?' ('+dl.length+'번)':'')+'</b>: '+(dl.length?E(dl.join(', ')):'아직 없음')+'</div>'}
 function promoPage(q,I,E,left){const P=(I&&I.pm)||[];if(!P.length)return '';const t0=new Date(),now=pd(t0.getFullYear()+'-'+String(t0.getMonth()+1).padStart(2,'0')+'-'+String(t0.getDate()).padStart(2,'0'));const D=x=>{const d=pd(x);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')};
   let ph=0,g=null;for(const x of P){const p1=pd(x.p1),p2=pd(x.p2),e1=addD(p1,(x.w||10)-1),s2=addD(e1,11);if(now>=p1&&now<=e1){ph=1;g=x;break}if(now>=s2&&now<=p2){ph=2;g=x}}
   if(!ph)return '';const L=Math.max(0,Math.round(left*100)/100),dt=t0.getFullYear()+'년 '+(t0.getMonth()+1)+'월 '+t0.getDate()+'일',c=E(q.c||'회사'),n=E(q.n||''),ttl=ph===1?'연차유급휴가 사용 촉구서':'연차유급휴가 사용 시기 지정 통보서';
   const body=ph===1?n+' 님의 남은 연차유급휴가는 <b>'+L+'일</b>(이번 신청을 뺀 날)이며, 사용 기한은 <b>'+D(g.exp)+'</b>까지입니다.<br>근로기준법 제61조 제1항 제1호에 따라 알려 드리니, 이 통보를 받은 날부터 10일 안에 남은 연차유급휴가를 사용할 날을 정해 회사에 서면으로 알려 주십시오. 알려 주지 않으면 회사가 사용할 날을 정해 알려 드립니다.<br><br>사용할 날 (근로자가 적음): ______________________________________________':n+' 님이 1차 촉구를 받은 뒤 남은 연차유급휴가의 사용 날을 정하지 않아, 근로기준법 제61조 제1항 제2호에 따라 회사가 사용 날을 아래와 같이 정해 알려 드립니다.<br>남은 연차유급휴가: <b>'+L+'일</b> (이번 신청을 뺀 날) · 사용 기한: <b>'+D(g.exp)+'</b>까지<br><br>회사가 정한 사용 날: ______________________________________________';
   return '<div class="pg pp" style="page-break-before:always;break-before:page;padding-top:6mm;font-size:14px;line-height:1.75"><h1 style="text-align:center;letter-spacing:4px;font-size:24px;margin:0 0 2px">'+ttl+'</h1><div style="text-align:center;color:#444;font-size:12px;margin-bottom:14px">(근로기준법 제61조 · '+ph+'차 · 연차유급휴가신청서와 함께 드림)</div>'+
    '<table style="border-collapse:collapse;width:100%"><tr><td style="border:1px solid #333;padding:6px 10px;background:#f2f2f2;font-weight:700;width:20%;text-align:center">회 사</td><td style="border:1px solid #333;padding:6px 10px">'+c+'</td><td style="border:1px solid #333;padding:6px 10px;background:#f2f2f2;font-weight:700;width:20%;text-align:center">받는 사람</td><td style="border:1px solid #333;padding:6px 10px">'+n+(q.p?' '+E(q.p):'')+'</td></tr></table>'+
-   '<div style="border:1px solid #333;padding:14px 16px;margin:14px 0 10px">'+body+'</div>'+
+   '<div style="border:1px solid #333;padding:14px 16px;margin:14px 0 10px">'+body+promoTbl(g,L,E)+'</div>'+
    '<div style="font-size:12.5px;border:1px dashed #888;padding:7px 11px;margin:0 0 18px">※ 회사 방침: 사용촉진을 했더라도 사용 기한까지 사용하지 못하고 남은 연차유급휴가는 연말에 정산하여 수당으로 지급합니다.</div>'+
    '<div style="text-align:center;font-size:15px;letter-spacing:2px;margin:14px 0 18px">'+dt+'</div>'+
    '<div style="text-align:right;font-size:15px">통보한 회사: '+c+' 대표 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(인)</div>'+
@@ -350,6 +358,6 @@ if(typeof document!=='undefined'&&!document.__fwOn){document.__fwOn=1;const RX=/
   document.addEventListener('compositionstart',ev=>{if(want(ev.target))ev.target._fwc=true},true);
   document.addEventListener('compositionend',ev=>{const t=ev.target;if(!want(t))return;t._fwc=false;setTimeout(()=>{if(!t._fwc){fix(t);t.dispatchEvent(new Event('input',{bubbles:true}))}},0)},true);
   document.addEventListener('input',ev=>{const t=ev.target;if(!want(t)||ev.isComposing||t._fwc)return;fix(t)},true)}
-const api={cxTxt,cxRun,cxIn,rate,fwHalf,ctDate,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,promoBox,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept,dsList,dsTxt,dsBlocks,dkUnit,dkList,dkShort,dkTxt,dkSum,dkKinds,ruleBook};
+const api={promoTbl,cxTxt,cxRun,cxIn,rate,fwHalf,ctDate,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,promoBox,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept,dsList,dsTxt,dsBlocks,dkUnit,dkList,dkShort,dkTxt,dkSum,dkKinds,ruleBook};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;
 })(this);
