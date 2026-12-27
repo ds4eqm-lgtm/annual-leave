@@ -323,7 +323,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.368</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.369</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -388,7 +388,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.odt,.rtf,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,.jpg,.jpeg,.jfif,.png,.heic,.heif,.tif,.tiff,.webp,.bmp,.gif,.avif,.psd,.psb,.ai,.eps,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" tabindex="-1" aria-hidden="true" style="position:fixed;left:4px;top:4px;width:40px;height:2px;opacity:0;pointer-events:none;border:0;padding:0">
-<script src="calc.js?v=368"></script>
+<script src="calc.js?v=369"></script>
 <script src="hol.js?v=366"></script>
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=253"></script>
@@ -396,7 +396,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="lawcheck.js?v=320"></script>
 <script>
 'use strict';
-const VER='0.368',ICON_V='1';
+const VER='0.369',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -3012,12 +3012,14 @@ function halfOf(e,am){const h=halfInfo(e);if(!h)return '';if(/오전/.test(am||'
 function formInfo(e){let r;try{r=calcE(e)}catch(x){return {}}if(!r||r.err)return {};const G=r.cur||[];const R=rules();
   const base=G.reduce((a,g)=>a+Math.min(15,g.days),0),ext=G.reduce((a,g)=>a+Math.max(0,g.days-15),0),used=r.curUsed||0;
   const st=G.length?G.reduce((m,g)=>g.at<m?g.at:m,G[0].at):null;const s0=st?AL.ymd(st):'9999',e0=r.curEnd?AL.ymd(r.curEnd):'0000';
-  const cells=[];(e.uses||[]).filter(u=>cutK(u.kind)&&String(u.d)>=s0&&String(u.d)<=e0).forEach(u=>{const L=AL.workList(String(u.d),String(u.to||u.d),R);(L.length?L:[String(u.d)]).forEach(d=>{const x=AL.pd(d);cells.push({l:(x.getMonth()+1)+'/'+x.getDate()+((+u.days||1)<1?(u.days==0.5?' 반':' 반반'):''),y:x.getDay()===1?1:0,h:(+u.days||1)<1?(/오전/.test(u.am||'')?'a':/오후/.test(u.am||'')?'p':''):''})})});
+  const cells=[];(e.uses||[]).filter(u=>cutK(u.kind)&&String(u.d)>=s0&&String(u.d)<=e0).forEach(u=>{const L=AL.workList(String(u.d),String(u.to||u.d),R);const LL=L.length?L:[String(u.d)],tt=Math.round(((+u.days||1)<1?+u.days:(+u.days||1)/LL.length)*100)/100;LL.forEach(d=>{const x=AL.pd(d);cells.push({d,t:tt,l:(x.getMonth()+1)+'/'+x.getDate()+((+u.days||1)<1?(u.days==0.5?' 반':' 반반'):''),y:x.getDay()===1?1:0,h:(+u.days||1)<1?(/오전/.test(u.am||'')?'a':/오후/.test(u.am||'')?'p':''):''})})});
+  /* Ver 0.369 (대표님 지시) 기본/근속 칸을 칸 수가 아니라 날수로 나눔: 반차(0.5)도 한 칸을 쓰므로, 생긴 기본 날수(최대 15일)를 다 쓸 때까지는 기본 줄에 적고 넘는 것만 근속 줄로 */
+  cells.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);const bD=[],xD=[];let cum=0;cells.forEach(c=>{cum=Math.round((cum+c.t)*100)/100;(cum<=base+1e-9?bD:xD).push(c)});
   const bc=Math.ceil(base);const yr=String(today()).slice(0,4);const sub={w:[[],[],[],[]],d:[[],[],[],[]]};
   (e.uses||[]).filter(u=>/대체/.test(u.kind||'')&&String(u.d).slice(0,4)===yr).forEach(u=>{const x=AL.pd(u.d);sub.d[Math.floor(x.getMonth()/3)].push((x.getMonth()+1)+'/'+x.getDate())});
   (e.subWork||[]).filter(d=>String(d).slice(0,4)===yr).sort().forEach(d=>{const x=AL.pd(d);sub.w[Math.floor(x.getMonth()/3)].push((x.getMonth()+1)+'/'+x.getDate())});
   const pm=(r.promo||[]).filter(x=>x.left>0&&x.p1&&x.p2).map(x=>({exp:AL.ymd(x.exp),p1:AL.ymd(x.p1),p2:AL.ymd(x.p2),w:x.w||10,got:x.got,used:x.used,left:x.left,label:x.label,dl:x.dl}));
-  return {pm,R:{run:R.run,wk:R.wk,off:R.off,work:R.work},base:{left:n2(Math.max(0,base-used)),got:bc,dates:cells.slice(0,bc)},ext:{left:ext?n2(Math.max(0,ext-Math.max(0,used-base))):'0',got:Math.ceil(ext),dates:cells.slice(bc)},sub}}
+  return {pm,R:{run:R.run,wk:R.wk,off:R.off,work:R.work},base:{left:n2(Math.max(0,base-used)),got:bc,cap:base,dates:bD},ext:{left:ext?n2(Math.max(0,ext-Math.max(0,used-base))):'0',got:Math.ceil(ext),cap:ext,dates:xD},sub}}
 /* 0.158 대표이사 서명: 관리자가 한 번 올려 두면 흰 바탕을 투명하게 다듬어 비밀번호로 잠가 이 기기(IndexedDB)에만 보관. 승인한 신청서를 출력하면 결재란 대표이사 칸에 찍힘. 직원 화면·주소로는 보내지 않음 */
 let SIGN=null;const SIGNC={};async function signGet(id){id=id||'sign_ceo';if(id==='sign_ceo'&&SIGN)return SIGN;if(SIGNC[id])return SIGNC[id];const pw=dkPw();if(!pw)return null;let r;try{r=await dkTx('readonly',s=>s.get(id))}catch(x){r=null}if(!r)return null;try{const b=await dkDec(pw,r.f);const u=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(new Blob([b],{type:'image/png'}))});if(id==='sign_ceo')SIGN=u;else SIGNC[id]=u;return u}catch(x){return null}}
 /* 0.159 회사 도장: 회사마다 따로 (stamp_회사id). 승인한 신청서에는 그 직원 회사 도장이 있으면 도장, 없으면 대표이사 서명 */
