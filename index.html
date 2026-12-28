@@ -323,7 +323,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.372</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.373</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -396,7 +396,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="lawcheck.js?v=320"></script>
 <script>
 'use strict';
-const VER='0.372',ICON_V='1';
+const VER='0.373',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -762,9 +762,13 @@ function normDate(s){s=dHalf(s).trim().replace(/\s+/g,'');if(!s)return '';s=s.re
   return null}
 /* Ver 0.371 (대표님 지시) 직원마다 생년월일 보이기: 주민번호가 있으면 앞 6자리 + 뒷자리 첫 숫자만 (900101-1●●●●●●), 계약서에 생년월일만 있으면 앞 6자리만. 지어내지 않음 */
 function birthD(e){if(e.birth&&AL.pd(e.birth))return AL.ymd(AL.pd(e.birth));const m=String(e.memo||'').match(/생년월일\s*(\d{4})[.\-](\d{1,2})[.\-](\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');const h=e.hireRd&&(e.hireRd.dates||[]).find(y=>y.k==='birth'&&y.why==='생년월일');return h?h.d:''}
-function birthTx(e){const r=String(e.rrn||'').replace(/[^0-9]/g,'');if(r.length>=7)return r.slice(0,6)+'-'+r[6]+'●●●●●●';if(r.length===6)return r;const d=birthD(e);return d?d.slice(2,4)+d.slice(5,7)+d.slice(8,10):''}
-function birthHtml(e){const t=birthTx(e);return t?'<span class="bdx" data-tip="생년월일 (주민등록번호 앞 6자리'+(t.length>6?' + 뒷자리 첫 숫자. 나머지 6자리는 가림':', 계약서에 적힌 생년월일')+')">'+esc(t)+'</span>':'<span class="tag" style="background:#fff3e0;color:#b85c00;border:1px solid #f0b46b" data-tip="주민등록번호도 생년월일도 없습니다. 이름을 눌러 직원 창에서 넣거나 근로계약서를 다시 끌어다 놓으세요.">생년월일 없음</span>'}
-function maskRrn(r){r=String(r||'').replace(/[^0-9]/g,'');if(!r)return '';if(r.length<=6)return r;return r.slice(0,6)+'-'+r.slice(6,7)+'******'}
+function birthTx(e){const r=String(e.rrn||'').replace(/[^0-9]/g,'');if(r.length>=7)return r.slice(0,6)+'-'+r[6]+'●●●●●●';const g=String(e.bg||'');const d0=birthD(e);if(d0&&/^[1-8]$/.test(g))return d0.slice(2,4)+d0.slice(5,7)+d0.slice(8,10)+'-'+g+'●●●●●●';if(r.length===6)return r;const d=birthD(e);return d?d.slice(2,4)+d.slice(5,7)+d.slice(8,10):''}
+/* Ver 0.373 생년월일을 끝내 못 채운 까닭 */
+function birthWhy(e){const n=(e.docs||[]).length;if(!n)return ['계약서 원본 없음','이 직원은 프로그램에 보관된 근로계약서 원본이 없습니다. 근로계약서를 끌어다 놓거나 이름을 눌러 직원 창 생년월일 칸에 넣으세요.'];
+  if(e.birthChk>=2)return ['계약서에 없음','보관된 근로계약서 '+n+'개를 모두 읽었지만 생년월일·주민등록번호를 찾지 못했습니다 (사진으로 찍은 계약서라 글자를 못 읽었거나, 계약서에 적혀 있지 않음). 직원 창 생년월일 칸에 넣어 주세요.'];
+  return ['계약서 읽는 중','보관된 근로계약서 '+n+'개를 아직 다 읽지 못했습니다. 동기화로 원본을 다 받으면 저절로 채웁니다.']}
+function birthHtml(e){const t=birthTx(e);return t?'<span class="bdx" data-tip="생년월일 (주민등록번호 앞 6자리'+(t.length>6?' + 뒷자리 첫 숫자. 나머지 6자리는 가림':', 계약서에 적힌 생년월일')+')">'+esc(t)+'</span>':(()=>{const w=birthWhy(e);return '<span class="tag" style="background:#fff3e0;color:#b85c00;border:1px solid #f0b46b" data-tip="'+esc(w[1])+'">생년월일 없음 · '+esc(w[0])+'</span>'})()}
+function maskRrn(r){r=String(r||'').replace(/[^0-9]/g,'');if(!r)return '';if(r.length<=6)return r;return r.slice(0,6)+'-'+r.slice(6,7)+'●●●●●●'}
 function fmtRrn(r){r=String(r||'').replace(/[^0-9]/g,'');return r.length>6?r.slice(0,6)+'-'+r.slice(6,13):r}
 
 /* ---------- 지금 접속 ---------- */
@@ -1029,7 +1033,7 @@ function ymOfName(n){n=String(n||'');let m=n.match(/((?:19|20)\d{2})\s*년\s*(\d
 function yearOfName(n){const m=String(n||'').match(/((?:19|20)\d{2})\s*년/)||String(n||'').match(/(?:^|[^\d])((?:19|20)\d{2})(?:[^\d]|$)/);return m?m[1]+'-01-01':''}
 function cdOf(t,n){const a=AL.ctDate(t),ym=ymOfName(n),y=ym||yearOfName(n);if(!a)return y;if(ym&&a.slice(0,7)<ym.slice(0,7))return ym;if(y&&a.slice(0,4)<y.slice(0,4))return y;return a}
 /* 0.184 다른 기기에서 넣고 동기화로 받은 원본도 다시 읽음 (전에는 이 기기에서 넣은 것만 읽어, 다른 PC에서 넣은 계약서는 입사일 견주기를 하지 않았음) */
-function ctNeedRe(e){const L=e.docs||[];return L.length>0&&!!dkPw()&&((!e.birthChk&&!birthTx(e))||!e.ctDoc||!e.hireRd||(e.hireRd.ver||0)<202||L.some(d=>(d.chk||0)<10))}
+function ctNeedRe(e){const L=e.docs||[];return L.length>0&&!!dkPw()&&(((e.birthChk||0)<2&&!/-/.test(birthTx(e)))||!e.ctDoc||!e.hireRd||(e.hireRd.ver||0)<202||L.some(d=>(d.chk||0)<10))}
 async function ctRecheck(e,quiet){const pw=dkPw();const L=(e.docs||[]).slice();if(!L.length||!pw)return false;
   try{await loadDR()}catch(x){return false}const C=[];const lay0=DR.lay;DR.lay=()=>null;
   let miss=0;try{for(const d of L){let r;try{r=await dkTx('readonly',s=>s.get(d.id))}catch(x){r=null}if(!r){miss++;continue}let txt='';try{txt=new TextDecoder().decode(await dkDec(pw,r.t))}catch(x){continue}
@@ -1037,7 +1041,12 @@ async function ctRecheck(e,quiet){const pw=dkPw();const L=(e.docs||[]).slice();i
     const cd=cdOf(txt,r.name);if(pp.ct){if(pp.addr)pp.ct.addr=pp.addr;else delete pp.ct.addr;if(pp.company)pp.ct.comp=pp.company;else delete pp.ct.comp;pp.ct.cdate=cd;pp.ct.doc=d.id;pp.ct.file=r.path||r.name;pp.ct.at=d.at||pp.ct.at}C.push({d,p:pp,cd})}}finally{DR.lay=lay0}
   L.forEach(d=>{const c=C.find(x=>x.d===d);if(!c)return;if(c.cd)d.cdate=c.cd;d.chk=10});
   /* Ver 0.371 보관된 근로계약서에서 생년월일을 다시 읽어 빈 생년월일을 채움 (주민번호·생년월일이 이미 있으면 건드리지 않음) */
-  if(!birthTx(e)){const bd=C.map(x=>x.p.birth||x.p.birthD||'').find(v=>v&&AL.pd(v));if(bd){e.birth=AL.ymd(AL.pd(bd));save(e.name+' 계약서에서 생년월일 채움')}if(!miss){e.birthChk=1;save()}}
+  /* Ver 0.373 회사 상관없이 모든 직원: 주민번호(가린 것 포함 앞 7자리)·생년월일 이름표·두 자리 해 생년월일까지 읽어 채움 */
+  {const t7=birthTx(e);if(!t7||!/-/.test(t7)){const fr=C.map(x=>x.p.rrn).find(v=>/^\d{13}$/.test(String(v||'')));
+    if(fr&&!e.rrn){e.rrn=fr;save(e.name+' 계약서에서 주민번호 채움')}
+    else{const bd=C.map(x=>x.p.birth||x.p.birthD||'').find(v=>v&&AL.pd(v));const g=(C.map(x=>x.p.rrn7||'').find(Boolean)||'')[6]||'';
+      if(bd&&!e.birth){e.birth=AL.ymd(AL.pd(bd));save(e.name+' 계약서에서 생년월일 채움')}if(g&&!e.bg&&(!bd||C.some(x=>x.p.rrn7&&x.p.birthD===AL.ymd(AL.pd(e.birth||bd))))){e.bg=g;save()}}
+    if(!miss){e.birthChk=2;save()}}}
   const W=C.filter(x=>x.p.ct&&x.p.ct.pay).sort((a,b)=>(a.cd&&b.cd?String(b.cd).localeCompare(String(a.cd)):ctAmt(b.p.ct)-ctAmt(a.p.ct))||String(b.d.at||'').localeCompare(String(a.d.at||'')));
   if(miss){/* 아직 동기화로 받지 못한 원본이 있으면 다 받은 뒤에 견줌 (일부만 보고 기준 계약서를 바꾸지 않음) */save();return false}
   /* 0.184 입사일은 입사일이 적힌 계약서 가운데 가장 새 것과 견줌 (가장 새 계약서에 입사일 칸이 없으면 그 전 계약서의 입사일로) */
@@ -2296,7 +2305,7 @@ function docOpen(R,defC){const P=R.people;
     box.querySelectorAll('[data-pk]').forEach(el=>el.onchange=()=>{const p=P[+el.dataset.pi],k=el.dataset.pk;let v=el.value.trim();
       if(k==='hire'){const n=normDate(v);if(v&&n===null){toast('날짜를 2025.03.05 처럼 넣어 주세요');return}p.hire=n||'';el.value=p.hire?AL.dot(AL.pd(p.hire)):''}else if(k==='tel'||k==='tel2'){p[k]=normTel(v);el.value=p[k]}else p[k]=v;
       if(k==='cid'||k==='name'){p.same=sameFind(p)}});
-    box.querySelectorAll('[data-raw]').forEach(b=>b.onclick=()=>{const p=P[+b.dataset.raw];$('#rawBox').innerHTML='<h4 style="margin:12px 0 4px">'+esc(p.name||'')+' 원문</h4><pre style="white-space:pre-wrap;max-height:320px;overflow:auto;background:#f6f6f6;padding:8px;font-size:13px">'+esc(p.raw.join('\n\n────────\n\n').replace(/\d{6}\s*-\s*[1-8]\d{6}/g,m=>m.slice(0,8)+'******'))+'</pre>';$('#rawBox').scrollIntoView({behavior:'smooth'})});
+    box.querySelectorAll('[data-raw]').forEach(b=>b.onclick=()=>{const p=P[+b.dataset.raw];$('#rawBox').innerHTML='<h4 style="margin:12px 0 4px">'+esc(p.name||'')+' 원문</h4><pre style="white-space:pre-wrap;max-height:320px;overflow:auto;background:#f6f6f6;padding:8px;font-size:13px">'+esc(p.raw.join('\n\n────────\n\n').replace(/\d{6}\s*-\s*[1-8]\d{6}/g,m=>m.slice(0,8)+'●●●●●●'))+'</pre>';$('#rawBox').scrollIntoView({behavior:'smooth'})});
     $('#dNo').onclick=closeAsk;
     $('#dGo').onclick=()=>{const pick=[...box.querySelectorAll('[data-ci]')].filter(c=>c.checked).map(c=>P[+c.dataset.ci]);
       if(!pick.length){toast('넣을 직원을 체크해 주세요');return}

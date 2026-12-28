@@ -143,6 +143,8 @@ function parse(raw){
   out.ceo=cleanName(pick(val(employer,'ceo')));
   /* 주민번호 */
   const rr=(worker.match(/\d{6}\s*-\s*[1-8]\d{6}/)||t.match(/\d{6}\s*-\s*[1-8]\d{6}/)||[])[0];if(rr)out.rrn=rr.replace(/\D/g,'');
+  /* Ver 0.373 뒷자리를 가린 주민번호(900101-1******)도 앞 7자리로 생년월일을 셈 */
+  if(!out.rrn){const m7=(worker.match(/(\d{6})\s*-\s*([1-8])\s*[*●○xX＊•·]{3,6}/)||t.match(/(\d{6})\s*-\s*([1-8])\s*[*●○xX＊•·]{3,6}/));if(m7)out.rrn7=m7[1]+m7[2]}
   /* 연락처: 근로자 쪽 번호 (휴대폰 먼저) */
   const wt=phones(val(worker,'tel').join(' '));const wAll=wt.length?wt:phones(wIdx>=0?worker:'');
   const mob=wAll.filter(x=>/^01/.test(x)),land=wAll.filter(x=>!/^01/.test(x));
@@ -160,7 +162,9 @@ function parse(raw){
   if(!out.hire){m=t.match(new RegExp('(?:입\\s*사\\s*(?:년\\s*월\\s*일|일\\s*자|날\\s*짜)|근\\s*무\\s*개\\s*시\\s*일|근\\s*로\\s*시\\s*작\\s*일|취\\s*업\\s*일|근\\s*무\\s*시\\s*작|입\\s*사)[\\s:：|)]*'+DATE_RE));if(m){out.hire=dateOf(m[1]);out.hireLab='입사일'}}
   if(!out.hire){m=t.match(new RegExp(DATE_RE+'\\s*부\\s*터'));if(m){out.hire=dateOf(m[1]);out.hireLab='…부터'}}
   /* 직위·업무·근무장소 */
-  out.birth=dateOf(pick(val(worker,'birth'))||pick(val(t,'birth')));out.dept=pick(val(worker,'dept')).slice(0,20);
+  {const bv=pick(val(worker,'birth'))||pick(val(t,'birth'));out.birth=dateOf(bv);if(out.birth&&+out.birth.slice(0,4)>new Date().getFullYear()-14)out.birth=(+out.birth.slice(0,4)-100)+out.birth.slice(4);
+   /* Ver 0.373 생년월일이 68.07.11, 680711, 68년 7월 11일처럼 두 자리 해로 적혀 있어도 읽음 */
+   if(!out.birth&&bv){const m=String(bv).match(/(?:^|\D)(\d{2})\s*[년.\-\/]?\s*(\d{1,2})\s*[월.\-\/]?\s*(\d{1,2})(?!\d)/);if(m&&+m[2]>=1&&+m[2]<=12&&+m[3]>=1&&+m[3]<=31){const yy=+m[1],cy=yy>+String(new Date().getFullYear()).slice(2)-14?'19':'20';out.birth=cy+m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0')}}}out.dept=pick(val(worker,'dept')).slice(0,20);
   out.pos=pick(val(t,'pos')).slice(0,20);out.job=(val(t,'job').map(v=>v.replace(/^[:：\s]+/,'')).find(v=>/[가-힣]{2}/.test(v))||'').replace(/^[:：\s]+/,'').slice(0,40);out.place=pick(val(t,'place')).slice(0,40);
   /* 월 임금 */
   m=t.match(/(?:월\s*(?:\(\s*일\s*,?\s*시간\s*\)\s*)?급|월\s*급\s*여|기\s*본\s*급|월\s*임\s*금|월\s*급)\s*[:：]?\s*(?:금\s*)?([\d,]{5,})\s*원/);
@@ -181,7 +185,7 @@ function parse(raw){
   /* 0.93: 직위·부서가 숫자뿐이면 잘못 읽은 것 (엑셀 다른 칸 번호) */if(/^[\d\s.,\-]*$/.test(out.pos))out.pos='';if(/^[\d\s.,\-]*$/.test(out.dept))out.dept='';
   /* 0.93: 고용승계 메모 */{const g=t.match(/[^\n|]*고\s*용\s*승\s*계[^\n|]*/);if(g)out.succ=g[0].replace(/\s+/g,' ').trim().slice(0,60)}
   /* 0.199 계약서에 적힌 날짜를 모두 줄과 함께 모음 (입사일 줄이 없을 때 관리자가 골라 고칠 수 있게). 0.202 윗줄(prev)도 함께, 생년월일은 k='birth' */
-  {const seen=new Set();out.dates=[];const LN=String(t).split(/\n/);let bd='';if(out.rrn&&out.rrn.length>=7){const c=+out.rrn[6];const cy=c===1||c===2||c===5||c===6?'19':c===9||c===0?'18':'20';bd=cy+out.rrn.slice(0,2)+'-'+out.rrn.slice(2,4)+'-'+out.rrn.slice(4,6)}out.birthD=bd;
+  {const seen=new Set();out.dates=[];const LN=String(t).split(/\n/);let bd='';const r7=out.rrn&&out.rrn.length>=7?out.rrn:out.rrn7||'';if(r7){const c=+r7[6];const cy=c===1||c===2||c===5||c===6?'19':c===9||c===0?'18':'20';bd=cy+r7.slice(0,2)+'-'+r7.slice(2,4)+'-'+r7.slice(4,6)}out.birthD=bd;
    let prev='';LN.forEach(ln=>{const re=new RegExp(DATE_RE,'g');let k;while((k=re.exec(ln))){const d=dateOf(k[1]);const y=+d.slice(0,4);if(!d||y<1900||y>new Date().getFullYear()+2)continue;const line=ln.replace(/\s+/g,' ').trim().slice(0,90);const key=d+'|'+line;if(seen.has(key))continue;seen.add(key);
      const it={d,line,prev:prev.slice(0,90)};if(d===bd||/생\s*년\s*월\s*일|출\s*생|성\s*명|생\s*일/.test(line.replace(k[1],''))&&!/입\s*사|개\s*시|계\s*약\s*기\s*간|시\s*작/.test(line))it.k='birth';if(out.dates.length<30)out.dates.push(it)}
      if(ln.trim())prev=ln.replace(/\s+/g,' ').trim()});
