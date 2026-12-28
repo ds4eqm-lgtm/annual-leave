@@ -323,7 +323,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.386</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.387</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -388,7 +388,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.odt,.rtf,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,.jpg,.jpeg,.jfif,.png,.heic,.heif,.tif,.tiff,.webp,.bmp,.gif,.avif,.psd,.psb,.ai,.eps,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" tabindex="-1" aria-hidden="true" style="position:fixed;left:4px;top:4px;width:40px;height:2px;opacity:0;pointer-events:none;border:0;padding:0">
-<script src="calc.js?v=384"></script>
+<script src="calc.js?v=387"></script>
 <script src="hol.js?v=366"></script>
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=253"></script>
@@ -396,7 +396,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="lawcheck.js?v=320"></script>
 <script>
 'use strict';
-const VER='0.386',ICON_V='1';
+const VER='0.387',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1832,7 +1832,7 @@ function wgDocOpen(eid,id){const e=emp(eid);if(!e)return;const d=(e.docs||[]).fi
 function wgOkSet(eid,k){const e=emp(eid);if(!e)return;change(e.name+' 계약서 급여 확인 ('+k.replace('|',' · 시급 ')+'원)',()=>{e.wgOk=e.wgOk||{};e.wgOk[k]=today()});toast(e.name+': 계약서에서 읽은 급여를 맞다고 확인했습니다',6000);if(curEmp)openEmp(curEmp);else openPromo()}
 WG.why=(e,x)=>{const H=WG.hrs(e),dd=AL.fd(x.D);const R=WG.rows(e).filter(r=>r.h>0&&r.d&&r.d<=dd).sort((a,b)=>a.d.localeCompare(b.d));if(!R.length)return '<div class="note neg">사용 기한 '+AL.dot(x.D)+'에 받던 급여 기록이 없어 금액을 셀 수 없습니다. 근로계약서를 넣거나 직원 창 [💰 급여 기록]에 그 날 전부터 받던 급여를 넣어 주세요.</div>';
   const amt=r=>Math.round((r.hx||r.h)*H.day*x.left),src=r=>r.src==='ct'?'근로계약서'+(r.file?' '+esc(r.file):'')+' (계약일 '+AL.dot(AL.pd(r.d))+')':'급여 기록'+(r.memo?' ('+esc(r.memo)+')':''),
-    mo=r=>r.mo?WG.won(r.mo):r.hr?'시급 '+WG.won(r.hr):'-';const okB=r=>r.src!=='ct'?'':(r.doc?' <button type="button" class="btn gray sm" onclick="wgDocOpen(\''+e.id+'\',\''+esc(r.doc)+'\')" data-tip="이 금액을 읽은 근로계약서 원본을 엽니다">📄 원본</button>':'')+(r.ok?' <span class="tag ok">✔ 확인함</span>':' <span class="tag q" data-tip="스캔한 계약서는 숫자를 잘못 읽을 수 있습니다. 원본과 견주어 금액·날짜가 맞으면 눌러 주세요">확인 전</span> <button type="button" class="btn sm" onclick="wgOkSet(\''+e.id+'\',\''+r.d+'|'+r.h+'\')">✔ 맞음</button>');
+    mo=r=>r.mo?WG.won(r.mo):r.hr?'시급 '+WG.won(r.hr):'-';const okB=r=>r.src!=='ct'?'':(r.doc?' <button type="button" class="btn gray sm" onclick="wgDocOpen(\''+e.id+'\',\''+esc(r.doc)+'\')" data-tip="이 금액을 읽은 근로계약서 원본(스캔·PDF·엑셀)을 크게 엽니다.&#10;[+]·[−]·[원래 크기]로 확대하고 끌어서 옮겨 볼 수 있습니다.&#10;이 기기에 원본이 아직 없으면 동기화로 받는 중이라고 알려 줍니다.">📄 원본</button>':'')+(r.ok?' <span class="tag ok">✔ 확인함</span>':' <span class="tag q" data-tip="스캔한 계약서는 숫자를 잘못 읽을 수 있습니다. 원본과 견주어 금액·날짜가 맞으면 눌러 주세요">확인 전</span> <button type="button" class="btn sm" onclick="wgOkSet(\''+e.id+'\',\''+r.d+'|'+r.h+'\')" data-tip="스캔한 계약서에서 읽은 날짜와 급여가 원본과 맞으면 한 번 누르세요.&#10;누르면 &quot;확인 전&quot; 표시가 &quot;✔ 확인함&quot;으로 바뀝니다. 계산은 누르기 전에도 이 금액으로 합니다.&#10;틀리게 읽었으면 누르지 말고 [📄 원본]을 보고 급여 기록에서 고치세요. 누른 것은 고친 기록에 남고 ◀ 뒤로 되돌리기로 되돌립니다.">✔ 맞음</button>');
   const tr=R.map((r,i)=>{const last=i===R.length-1,nx=R[i+1],st=last?'':'text-decoration:line-through;color:#888';
     return '<tr style="'+(last?'background:#eef7f3;font-weight:700':'')+'"><td style="'+st+'">'+AL.dot(AL.pd(r.d))+' ~ '+(nx?AL.dot(AL.pd(AL.addDay(nx.d,-1))):AL.dot(x.D))+'</td><td class="num" style="'+st+'">'+mo(r)+'</td><td class="num" style="'+st+'">'+WG.won((r.hx||r.h)*H.day)+'</td><td class="num" style="'+st+'">'+WG.won(amt(r))+'</td><td>'+(last?'✔ 지금 기준':'옛 계산')+'</td><td style="font-weight:400;font-size:12px">'+src(r)+okB(r)+'</td></tr>'}).join('');
   const L=R[R.length-1],P=R.length>1?R[R.length-2]:null,diff=P?amt(L)-amt(P):0;
@@ -2608,6 +2608,57 @@ $('#tipCopy').onclick=()=>{cp($('#tipB').textContent,'설명을 복사했습니�
 (function(){const h=$('#tip .h');let d=null;const mv=e=>{if(!d)return;const p=e.touches?e.touches[0]:e;const b=$('#tip');b.style.left=(p.clientX-d.x)+'px';b.style.top=(p.clientY-d.y)+'px'};
   const st=e=>{const p=e.touches?e.touches[0]:e,r=$('#tip').getBoundingClientRect();d={x:p.clientX-r.left,y:p.clientY-r.top};tipPinned=true;$('#tipPin').textContent='📌 고정됨'};
   h.addEventListener('mousedown',st);h.addEventListener('touchstart',st,{passive:true});addEventListener('mousemove',mv);addEventListener('touchmove',mv,{passive:true});addEventListener('mouseup',()=>d=null);addEventListener('touchend',()=>d=null)})();
+/* Ver 0.387 대표님 지시 (2026-12-28): 설명이 없던 단추에 설명을 붙임. 단추 글자로 찾아, data-tip이 없는 단추에만 넣음 (화면이 바뀔 때마다) */
+const AUTO_TIP={
+ '📅':'달력을 열어 날짜를 눌러 고릅니다. 손으로 쳐 넣어도 됩니다.',
+ '더하기':'이 칸에 적은 것을 목록에 더합니다. 더한 것은 고친 기록에 남고 ◀ 뒤로 되돌리기로 되돌립니다.',
+ '＋ 더하기':'이 칸에 적은 것을 목록에 더합니다. 더한 것은 고친 기록에 남고 ◀ 뒤로 되돌리기로 되돌립니다.',
+ '저장':'이 창에서 고친 것을 이 기기에 저장하고, 관리자 PC 전송이 켜져 있으면 다른 관리자 기기에도 보냅니다.',
+ '💾 저장':'이 창에서 고친 것을 이 기기에 저장하고, 관리자 PC 전송이 켜져 있으면 다른 관리자 기기에도 보냅니다. (PC: Ctrl+S)',
+ '지우기':'이 줄을 지웁니다. 지운 것은 고친 기록에 남고 ◀ 뒤로 되돌리기로 살릴 수 있습니다.',
+ '🗑 지우기':'이 줄을 지웁니다. 지운 것은 고친 기록에 남고 ◀ 뒤로 되돌리기로 살릴 수 있습니다.',
+ '✕ 지우기':'이 줄을 지웁니다. 지운 것은 고친 기록에 남고 ◀ 뒤로 되돌리기로 살릴 수 있습니다.',
+ '복사':'글을 복사합니다. 카카오톡·문자 등에 붙여 넣을 수 있습니다.',
+ '📋 복사':'글을 복사합니다. 카카오톡·문자 등에 붙여 넣을 수 있습니다.',
+ '🔓 급여 보기':'급여 비밀번호(또는 지문)를 넣으면 금액이 보입니다. 직원 신청서에는 금액이 나오지 않습니다.',
+ '👆 지문으로 열기':'비밀번호 대신 이 기기에 등록한 지문(얼굴, Windows Hello)으로 엽니다.',
+ '← 직원 창으로':'보던 직원 창으로 돌아갑니다.',
+ '전체 보기·찾기':'고친 기록을 모두 보고 이름·날짜·글자로 찾습니다. 줄마다 그때로 되돌릴 수 있습니다.',
+ '☁ 불러오기':'다른 관리자 기기에서 보낸 기록을 지금 받아 옵니다.',
+ '📱 연결 QR 보기':'다른 관리자 기기(모바일 폰)의 카메라로 찍으면 이 기록과 연결됩니다. 직원에게는 보여 주지 마세요.',
+ '📋 연결 주소 복사':'다른 관리자 기기에서 열면 이 기록과 연결되는 주소를 복사합니다. 직원에게는 보내지 마세요.',
+ '승인하기':'직원이 낸 신청을 허가합니다. 사용 내역에 들어가고, 직원에게 보낼 답장 주소가 만들어집니다.',
+ '↶ 승인 취소':'허가한 신청을 되돌립니다. 사용 내역에서 빠집니다.',
+ '이 직원 지우기':'이 직원을 지웁니다. 이름이 같은 다른 직원은 지우지 않습니다. ◀ 뒤로 되돌리기로 살릴 수 있습니다.',
+ '🖨 인쇄 (연차유급휴가 관리대장)':'이 직원의 연차유급휴가 관리대장을 A4로 인쇄하거나 PDF로 저장합니다.',
+ '🖨 인쇄·PDF':'A4로 인쇄하거나, 프린터 고르기에서 PDF로 저장을 골라 파일로 받습니다.',
+ '옮기기':'고른 것을 다른 곳(회사·날짜)으로 옮깁니다. 고친 기록에 남습니다.',
+ '✏ 고치기':'이 줄의 내용을 고칩니다. 고친 것은 고친 기록에 남습니다.',
+ '✔ 고친 것 적용':'이 창에서 고친 규칙을 적용합니다. 직원 신청서에도 저절로 바뀝니다.',
+ '✔ 고친 것 저장':'이 창에서 고친 글을 저장합니다.',
+ '기본 글로 되돌리기':'처음에 들어 있던 글로 되돌립니다. 저장하기 전까지는 바뀌지 않습니다.',
+ '문자 보내기 허용':'모바일 폰 앱이 사용촉진 문자를 보낼 수 있게 권한을 켭니다 (처음 한 번).',
+ '⚙ 앱 설정 열기':'모바일 폰의 이 앱 설정 화면을 엽니다. 권한을 켤 때 씁니다.',
+ '🔗 하나로 합치기':'같은 사람으로 보이는 두 기록을 하나로 합칩니다. 합친 것은 고친 기록에 남고 되돌릴 수 있습니다.',
+ '다른 사람(동명이인)으로 두기':'이름만 같은 다른 사람으로 보고 따로 둡니다. 다시 묻지 않습니다.',
+ '⟳ 지금 다시 동기화하고 점검':'다른 관리자 기기의 기록을 지금 받아 맞추고, 빠진 것이 없는지 점검합니다.',
+ '🧹 저장된 비밀번호를 엉터리로 바꾸기':'브라우저가 예전에 저장해 둔 이 프로그램 비밀번호를 엉터리 글자로 바꿔, 저장된 것으로는 열리지 않게 합니다.',
+ '👁 비밀번호 보기 (지문)':'지문을 대면 지금 관리자 비밀번호를 잠깐 보여 줍니다.',
+ '👆 지문으로 비밀번호 바꾸기':'지문을 대고 관리자 비밀번호를 새로 정합니다. 다른 관리자 기기도 동기화되면 새 비밀번호를 씁니다.',
+ '🔓 들어가기':'두 칸에 넣은 관리자 비밀번호로 들어갑니다. 정해 둔 횟수만큼 틀리면 정한 시간 동안 막힙니다.',
+ '⟳ 모바일 폰으로 다시 보내기':'새 숫자로 대표님 모바일 폰에 확인 요청을 다시 보냅니다. 3분이 지났거나 모바일 폰에 뜨지 않을 때 누르세요.',
+ '🆘 비상 번호로 열기':'모바일 폰이 없을 때, 2차 확인을 켤 때 적어 둔 8자리 비상 번호 하나로 엽니다. 쓴 번호는 다시 못 씁니다.',
+ '처음으로 (비밀번호부터 다시)':'이 확인을 그만두고 관리자 비밀번호 넣기부터 다시 합니다.',
+ '✕ 거절':'대표님이 연 것이 아니면 누르세요. 그 컴퓨터는 열리지 않습니다.',
+ '✔ 확인 (지문)':'컴퓨터 화면의 숫자와 같을 때만 누르고 지문을 대세요. 그러면 그 컴퓨터의 관리자 화면이 열립니다.',
+ '모두 체크/풀기':'목록의 모든 줄을 한꺼번에 체크하거나 풉니다.',
+ '열어 보기':'이 파일(원본)을 크게 엽니다. [+]·[−]·[원래 크기]로 확대해 볼 수 있습니다.',
+ '📌 바탕화면에 바로가기 만들기 (이 회사)':'이 회사 직원만 보이는 화면을 바탕화면(모바일 폰은 홈 화면) 바로가기로 만듭니다.',
+ '🔗 주소 복사 (이 회사)':'이 회사 직원만 보이는 관리자 화면 주소를 복사합니다. 직원에게는 보내지 마세요.',
+ '✏ 회사 이름 고치기':'회사 이름(짧은 이름과 정식 이름)을 고칩니다. 고친 기록에 남습니다.'
+};
+function autoTips(root){try{(root||document).querySelectorAll('button:not([data-tip]):not([title])').forEach(b=>{const t=(b.textContent||'').trim();const v=AUTO_TIP[t];if(v)b.setAttribute('data-tip',v)})}catch(e){}}
+let autoTipT=null;new MutationObserver(()=>{clearTimeout(autoTipT);autoTipT=setTimeout(()=>autoTips(),150)}).observe(document.documentElement,{childList:true,subtree:true});setTimeout(()=>autoTips(),500);
 let hoverEl=null;
 document.addEventListener('mouseover',e=>{if(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents)return;const el=e.target.closest('[data-tip]');if(el===hoverEl)return;hoverEl=el;clearTimeout(tipT);if(!tipPinned)hideTip();
   if(el){const x=e.clientX,y=e.clientY;tipT=setTimeout(()=>showTip(el,x,y),+el.dataset.tipms||2000)}});
@@ -2708,8 +2759,8 @@ function runUpd(v){if(typeof UPASS!=='undefined')UPASS.set();lsS('al_upd_done',v
 if(window.ALApp){$('#bInst').onclick=ev=>{ev.stopImmediatePropagation();ALApp.shortcut()};window.alAppUpd=(t,p)=>updShow(t,p)}
 /* 0.319 대표님 지시: 연차유급휴가 규정집 (직원 화면과 같은 글) */
 /* Ver 0.381 관리자 규정집: 줄마다 [관리자]·[직원] 체크. 직원에 체크한 줄만 직원 신청서의 규정집에 나옴 (새 주소 없이 규칙과 함께 직원 화면에 전해짐) */
-function openRuleBook(){const R=rules();openS('<h3>📘 연차유급휴가 규정집 (관리자용)</h3><div class="note" style="margin:0 0 6px">줄마다 <b>[관리자만 보기]</b>를 체크하면 관리자만 보고, 풀면 직원 신청서의 규정집에도 나옵니다. 관리자는 늘 전부 봅니다. 수당·사용촉진 결과에 관한 줄은 처음에 체크되어 있습니다.<br><b>[적용]</b>을 끄면 그 줄은 직원에게 보이지 않고 여기 흐리게 남습니다. [적용]은 규정집 글에만 쓰이고 계산은 바꾸지 않습니다. 줄 앞 노란 <b>프로그램 계산과 같음</b>은 프로그램이 이미 그렇게 계산하는 줄, 회색 <b>글로만</b>은 안내 글입니다. 바꾸면 직원 화면에도 저절로 바뀝니다 (새 주소를 보내지 않아도 됨).<br><span class="sub">※ 프로그램이 공개 주소에 있어 관리자용 글도 프로그램 파일 안에는 들어 있습니다. 직원 화면에는 보이지 않습니다.</span></div><div style="margin:0 0 8px"><button type="button" class="btn gray sm" id="rbStaff">👀 직원에게 보이는 규정집 미리 보기</button></div>'+AL.ruleBook({once:R.once,run:R.run,cx:cxList(),who:'a',vis:R.rbv,app:R.rba,edit:true}));
-  $('#rbStaff').onclick=()=>{const R=rules();openS('<h3>📘 직원에게 보이는 규정집 (미리 보기)</h3><div style="margin:0 0 8px"><button type="button" class="btn gray sm" id="rbBack">← 관리자 규정집으로</button></div>'+AL.ruleBook({once:R.once,run:R.run,cx:cxList(),who:'s',vis:R.rbv,app:R.rba}));$('#rbBack').onclick=openRuleBook};
+function openRuleBook(){const R=rules();openS('<h3>📘 연차유급휴가 규정집 (관리자용)</h3><div class="note" style="margin:0 0 6px">줄마다 <b>[관리자만 보기]</b>를 체크하면 관리자만 보고, 풀면 직원 신청서의 규정집에도 나옵니다. 관리자는 늘 전부 봅니다. 수당·사용촉진 결과에 관한 줄은 처음에 체크되어 있습니다.<br><b>[적용]</b>을 끄면 그 줄은 직원에게 보이지 않고 여기 흐리게 남습니다. [적용]은 규정집 글에만 쓰이고 계산은 바꾸지 않습니다. 줄 앞 노란 <b>프로그램 계산과 같음</b>은 프로그램이 이미 그렇게 계산하는 줄, 회색 <b>글로만</b>은 안내 글입니다. 바꾸면 직원 화면에도 저절로 바뀝니다 (새 주소를 보내지 않아도 됨).<br><span class="sub">※ 프로그램이 공개 주소에 있어 관리자용 글도 프로그램 파일 안에는 들어 있습니다. 직원 화면에는 보이지 않습니다.</span></div><div style="margin:0 0 8px"><button type="button" class="btn gray sm" id="rbStaff" data-tip="직원 신청서 맨 아래 [📘 연차유급휴가 규정집]에 지금 실제로 보이는 모양 그대로 미리 봅니다.&#10;[관리자만 보기]를 체크한 줄과 [적용]을 끈 줄은 빠져 있습니다.">👀 직원에게 보이는 규정집 미리 보기</button></div>'+AL.ruleBook({once:R.once,run:R.run,cx:cxList(),who:'a',vis:R.rbv,app:R.rba,edit:true}));
+  $('#rbStaff').onclick=()=>{const R=rules();openS('<h3>📘 직원에게 보이는 규정집 (미리 보기)</h3><div style="margin:0 0 8px"><button type="button" class="btn gray sm" id="rbBack" data-tip="체크를 바꿀 수 있는 관리자용 규정집으로 돌아갑니다 (비밀번호를 다시 묻지 않음).">← 관리자 규정집으로</button></div>'+AL.ruleBook({once:R.once,run:R.run,cx:cxList(),who:'s',vis:R.rbv,app:R.rba}));$('#rbBack').onclick=openRuleBook};
   document.querySelectorAll('[data-rba]').forEach(c=>c.onchange=()=>{const id=c.dataset.rba;change('규정집 '+id+'번 줄: '+(c.checked?'적용':'적용 안 함'),()=>{const r=rules();r.rba=Object.assign({},r.rba||{});r.rba[id]=c.checked?1:0});
     toast(c.checked?'✔ 규정집 '+id+'번 줄을 적용합니다.'+(document.querySelector('[data-rbv="'+id+'"]').checked?' (관리자만 보기라 직원은 못 봅니다)':' 직원도 봅니다.'):'규정집 '+id+'번 줄을 적용하지 않습니다. 직원에게 보이지 않고, 관리자 화면에 흐리게 남습니다.',9000);const y=$('#sheet')?$('#sheet').scrollTop:0;openRuleBook();if($('#sheet'))$('#sheet').scrollTop=y});
   document.querySelectorAll('[data-rbv]').forEach(c=>c.onchange=()=>{const id=c.dataset.rbv,nv=c.checked?'a':'as';
@@ -3935,9 +3986,9 @@ setInterval(()=>{TFA.tick()},5000);document.addEventListener('visibilitychange',
 TFA.why=()=>{if(!ADM.cfg())return '관리자 비밀번호를 먼저 정해 주세요';if(!isPhone())return '켜기는 확인에 쓸 대표님 모바일 폰(연차유급휴가계산기 앱)에서 합니다';if(!ADM.bioOn())return '이 모바일 폰에서 먼저 [👆 지문으로 열기]를 켜 주세요';if(!window.SY||!SY.on())return '이 모바일 폰에서 먼저 관리자 PC 전송(동기화)을 켜 주세요';return ''};
 TFA.secHtml=function(){const t=db.set.tfa||{},on=!!t.on,why=on?'':TFA.why();const H=(db.hist||[]).filter(x=>/^2차 확인/.test(x.m||'')).slice(-5).reverse();
   return '<div class="sec" style="margin-top:10px;background:#f3fbf4" id="adTfaSec"><b style="font-size:16px">📱 2차 확인 (컴퓨터는 모바일 폰 지문으로 한 번 더)</b><div class="note">켜면 등록한 모바일 폰이 아닌 기기(컴퓨터 등)는 관리자 비밀번호를 넣은 뒤, 대표님 모바일 폰에 뜬 같은 숫자를 보고 [✔ 확인]과 지문을 대야 열립니다. 직원이 비밀번호를 알아도 대표님 지문 없이는 들어오지 못합니다. 직원 신청서에는 쓰지 않습니다.<br>모바일 폰과 컴퓨터 모두 인터넷에 연결되어 있어야 하고, 모바일 폰을 잃었을 때를 위해 비상 번호를 적어 두셔야 합니다.<br><b>되돌리기:</b> 체크를 풀면 바로 예전처럼 비밀번호(또는 지문)만으로 열립니다.</div>'+
-   '<label style="font-size:17px;display:inline-flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" id="adTfa"'+(on?' checked':'')+(why?' disabled':'')+' style="width:22px;height:22px"> <b>2차 확인 켜기</b></label> 지금: <b style="color:'+(on?'#2e7d32':'#777')+'">'+(on?'켜짐':'꺼짐')+'</b>'+
+   '<label style="font-size:17px;display:inline-flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" id="adTfa" data-tip="체크: 2차 확인 켜기. 컴퓨터는 비밀번호 뒤에 대표님 모바일 폰에서 [✔ 확인]과 지문을 대야 열립니다.&#10;처음 켜기는 확인에 쓸 모바일 폰에서만 됩니다 (지문 열기와 관리자 PC 전송이 켜져 있어야 함). 켤 때 비상 번호 8개를 한 번 보여 드립니다.&#10;체크 풀기: 바로 예전처럼 비밀번호(또는 지문)만으로 열립니다. 켜고 끈 것은 고친 기록에 초까지 남습니다."'+(on?' checked':'')+(why?' disabled':'')+' style="width:22px;height:22px"> <b>2차 확인 켜기</b></label> 지금: <b style="color:'+(on?'#2e7d32':'#777')+'">'+(on?'켜짐':'꺼짐')+'</b>'+
    (why?'<div class="note" style="color:#a15c00">⚠ '+esc(why)+'</div>':'')+
-   (on?'<div class="note">확인하는 모바일 폰: '+(t.ph||[]).map(p=>esc(p.n)+(p.id===TFA.dev()?' (이 기기)':'')).join(', ')+' · 남은 비상 번호 '+(t.rc||[]).length+'개</div>'+(isPhone()&&TFA.me()?'<button type="button" class="btn gray sm" id="adTfaRc">🆘 비상 번호 새로 만들기 (예전 번호는 못 씀)</button>':''):'')+
+   (on?'<div class="note">확인하는 모바일 폰: '+(t.ph||[]).map(p=>esc(p.n)+(p.id===TFA.dev()?' (이 기기)':'')).join(', ')+' · 남은 비상 번호 '+(t.rc||[]).length+'개</div>'+(isPhone()&&TFA.me()?'<button type="button" class="btn gray sm" id="adTfaRc" data-tip="비상 번호를 잃었거나 다 썼을 때 새 번호 8개를 만듭니다. 지문을 대야 만들어지고, 예전 번호는 그때부터 못 씁니다.">🆘 비상 번호 새로 만들기 (예전 번호는 못 씀)</button>':''):'')+
    (H.length?'<div class="note" style="margin-top:4px">최근 바꾼 기록: '+H.map(x=>esc(tsK(x.t))+' '+esc(x.m)).join(' / ')+'</div>':'')+'</div>'};
 TFA.codes=async function(title){const L=[],s=ADM.b64(crypto.getRandomValues(new Uint8Array(16)));for(let i=0;i<8;i++)L.push(TFA.dig(8));const rc=[];for(const v of L)rc.push(await TFA.sha(s+'|'+v));
   const txt=L.map((v,i)=>(i+1)+'. '+v.slice(0,4)+'-'+v.slice(4)).join('\n');window.__tfaOk=false;
