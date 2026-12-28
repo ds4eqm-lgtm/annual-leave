@@ -37,6 +37,7 @@ function items(R){const np=(R&&Array.isArray(R.pairs)?R.pairs.filter(g=>g&&Array
  {t:'회사가 정한 날을 연차유급휴가로 (회사 지정 연차유급휴가)',w:'내규 5-① · 계산기 🚚 회사 전체 연차유급휴가',law:'근로기준법 62조',lk:L(62),r:'warn',m:'근로자대표와 서면 합의가 있어야만 특정한 날을 연차유급휴가로 대신할 수 있습니다. 내규 5-①에 "근로자대표와 서면 합의하여"를 넣고, 합의서를 받아 두셔야 합니다.\n고칠 문장 예: "① 회사는 근로자대표와 서면 합의하여 특정한 근로일을 연차유급휴가로 대신할 수 있다."',q:'연차유급휴가 대체 근로자대표 서면합의 62조'},
  {t:'공휴일 근무 수당·대체휴무',w:'내규 5-②',law:'근로기준법 55조 2항, 56조 2항',lk:L(56),r:'ok',m:'법과 같습니다. Ver 0.70에서 내규 5-②를 "8시간까지는 통상임금의 1.5배, 8시간을 넘는 부분은 2배"로 고쳤습니다.\n공휴일을 다른 날로 바꾸는 대체휴일은 근로자대표와 서면 합의가 있어야 해서(55조 2항) 그 문구도 함께 넣었습니다. 근로자의 날(5월 1일)은 다른 날로 바꿀 수 없습니다.',q:'휴일근로 가산수당 8시간 초과 2배'},
  {t:'주민등록번호 받기',w:'계산기 · 연차유급휴가신청서',law:'개인정보 보호법 24조의2',lk:'https://www.law.go.kr/법령/개인정보보호법/제24조의2',r:'warn',m:'주민등록번호는 법에 근거가 있을 때만 받을 수 있습니다. 4대 보험·원천징수 같은 노무 처리에는 근거가 있지만, 연차유급휴가신청서 자체에 꼭 필요한지는 따로 보아야 합니다. 신청서에서는 생년월일이나 사번으로 바꾸는 것을 권해 드립니다. 이 프로그램은 기록을 기기 안에만 둡니다.',q:'주민등록번호 수집 근거 개인정보보호법 24조의2'},
+ {t:'4시간 근무자 휴게 선택 (2026.12 개정)',w:'내규 3-⑦⑧ · 규정집 5.2',law:'근로기준법 54조 개정 (2026년 12월 시행으로 알려짐)',lk:L(54),r:'info',m:'개정으로, 근로시간이 4시간인 근로자가 스스로 원하면 30분 휴게 없이 일하고 일찍 마칠 수 있게 되었다고 알려져 있습니다. 지금처럼 30분을 쉬게 하는 것은 그대로 맞습니다.\n반차로 4시간만 일하는 날에 직원이 원하면 휴게 없이 마치게 할지는 정하실 일입니다. 공포본은 국가법령정보센터에서 확인하세요 (확인일 2026-12-28, 블로그·정보 사이트 기준).',q:'근로기준법 4시간 휴게시간 선택'},
  {t:'상시 5명 미만 사업장',w:'참고',law:'근로기준법 11조, 시행령 별표1',lk:L(11),r:'info',m:'상시 근로자가 5명 미만이면 연차유급휴가·사용촉진·휴일근로 가산 규정이 법으로 강제되지 않습니다. 오늘까세·새로고침·현대상사 인더스트리가 각각 5명 이상인지 확인해 두십시오.'}]}
 /* Ver 0.303 (관리자 지시) 연차유급휴가 정산 동의서 법 규정 검토: 동의서를 열거나 출력·내려받을 때마다 실제 문장과 직원 기록을 그 자리에서 다시 검사 */
 const STLR=[
@@ -48,7 +49,7 @@ const STLR=[
  {t:'수당 1일분 = 통상시급 × 소정근로시간',law:'근로기준법 60조 5항, 시행령 33조',lk:L(60),re:[/통상시급/,/소정근로시간/],m:'연차유급휴가 수당은 통상임금(또는 평균임금)으로 계산합니다. 1일 소정근로시간이 8시간보다 짧은 사람은 그 시간으로 셉니다.'},
  {t:'퇴사 14일 안에 지급',law:'근로기준법 36조',lk:L(36),re:[/14일/],m:'퇴사한 근로자의 임금·수당은 14일 안에 줘야 합니다.'},
  {t:'회계연도 관리 + 퇴사 때 유리한 쪽 정산',law:'고용노동부 행정해석 (회계연도 기준 운영)',lk:L(60),re:[/회계연도/,/유리한 쪽/],m:'회계연도로 관리해도 퇴사할 때 입사일 기준보다 적게 주면 안 됩니다. 두 기준 중 근로자에게 유리한 쪽으로 정산한다는 문구를 봅니다.',q:'회계연도 기준 연차 퇴사 정산 유리'},
- {t:'사용촉진을 해도 남은 날은 연말 지급 (회사 방침)',law:'근로기준법 61조',lk:L(61),re:[/사용촉진/,/연말에 정산/,/서명/],m:'법보다 근로자에게 유리한 방침이라 문제없습니다. 촉진 알림은 종이 통보서나 신청서 출력본에 근로자 서명으로 남깁니다.'},
+ {t:'사용촉진과 남은 날 (회사 방침 / 촉진 적용 직원)',law:'근로기준법 61조',lk:L(61),re:[/사용촉진/,/서명/],m:'기본 동의서의 "남은 날은 연말에 수당으로 지급"은 법보다 근로자에게 유리해 문제없습니다.\n[촉진 적용] 직원의 동의서에서는 이 문장이 빠지고, 1차·2차 서면 통보를 법정 시기에 모두 한 회차만 0원입니다 (61조). 통보가 빠졌거나 늦었거나 기한 전에 퇴사하면 수당을 줍니다. 그런 직원은 [⚖ 법 규정 검토]에 따로 나옵니다 (Ver 0.389).\n촉진 알림은 종이 통보서나 신청서 출력본에 근로자 서명으로 남깁니다.'},
  {t:'법보다 불리한 부분은 효력 없음',law:'근로기준법 15조',lk:L(15),re:[/효력이 없/],m:'동의서 내용이 법보다 불리하면 그 부분은 무효이고 법을 따른다는 문구가 있어야 합니다.'},
  {t:'2부 작성 · 회사 3년 보관',law:'근로기준법 42조',lk:L(42),re:[/2부/,/3년/],m:'근로계약에 관한 서류는 3년 동안 보관해야 합니다.'}];
 function stlCheck(text,ctx){ctx=ctx||{};const R=STLR.map(x=>{const miss=x.re.filter(r=>!r.test(text));return Object.assign({},x,{w:'정산 동의서',r:miss.length?'bad':'ok',m:miss.length?'동의서 문장에서 이 내용을 찾지 못했습니다. 동의서를 고쳐야 합니다.\n'+x.m:x.m})});
@@ -57,19 +58,48 @@ function stlCheck(text,ctx){ctx=ctx||{};const R=STLR.map(x=>{const miss=x.re.fil
  (ctx.small||[]).forEach(n=>R.push({t:n+' 상시 5명 미만일 수 있음',w:'정산 동의서 · 회사',law:'근로기준법 11조',lk:L(11),r:'info',m:'이 계산기에 든 직원이 5명 미만입니다. 상시 5명 미만이면 연차유급휴가 규정이 법으로 강제되지는 않지만, 동의서대로 주는 것은 근로자에게 유리해 문제없습니다. (세 회사가 실질적으로 한 사업이면 합쳐 셉니다.)'}));
  if(ctx.noBirth)R.push({t:'생년월일이 비는 직원 '+ctx.noBirth+'명',w:'정산 동의서 · 직원 기록',law:'참고',lk:L(17),r:'info',m:'주민등록번호가 없어 생년월일 칸이 빈 채 나옵니다. 직원이 손으로 적어도 됩니다.'});
  return R}
-const ICO={ok:['✅','맞음','#e8f5e9','#2e7d32'],warn:['⚠️','고칠 점','#fff8e1','#b26a00'],bad:['❌','빠짐','#fdecea','#c62828'],info:['ℹ️','알아 둘 점','#eef3f8','#1f5fa8']};
-function stlCards(I){const e=window.esc||(s=>String(s));const ord={bad:0,warn:1,info:2,ok:3};return I.slice().sort((a,b)=>ord[a.r]-ord[b.r]).map(x=>{const c=ICO[x.r];return '<div style="border:1px solid '+c[3]+';background:'+c[2]+';border-radius:8px;padding:6px 9px;margin:5px 0"><b style="color:'+c[3]+'">'+c[0]+' '+c[1]+'</b> · <b>'+e(x.t)+'</b> <span class="note">('+e(x.law)+')</span><div style="white-space:pre-line;font-size:13.5px">'+e(x.m)+'</div><a class="btn gray sm" target="_blank" rel="noopener" href="'+x.lk+'" style="margin-top:3px">📜 법 조문</a>'+(x.q?' <a class="btn gray sm" target="_blank" rel="noopener" href="'+NAV+encodeURIComponent(x.q)+'">🔎 네이버</a>':'')+'</div>'}).join('')}
-const LC={checked:'2026-12-15',stl:stlCheck,stlCards,open(){
+const ICO={lab:['🧑‍⚖️','노무사 확인','#f3edfa','#6a3fa0'],ok:['✅','맞음','#e8f5e9','#2e7d32'],warn:['⚠️','고칠 점','#fff8e1','#b26a00'],bad:['❌','빠짐','#fdecea','#c62828'],info:['ℹ️','알아 둘 점','#eef3f8','#1f5fa8']};
+function stlCards(I){const e=window.esc||(s=>String(s));const ord={bad:0,warn:1,lab:2,info:3,ok:4};return I.slice().sort((a,b)=>ord[a.r]-ord[b.r]).map(x=>{const c=ICO[x.r];return '<div style="border:1px solid '+c[3]+';background:'+c[2]+';border-radius:8px;padding:6px 9px;margin:5px 0"><b style="color:'+c[3]+'">'+c[0]+' '+c[1]+'</b> · <b>'+e(x.t)+'</b> <span class="note">('+e(x.law)+')</span><div style="white-space:pre-line;font-size:13.5px">'+e(x.m)+'</div><a class="btn gray sm" target="_blank" rel="noopener" href="'+x.lk+'" style="margin-top:3px">📜 법 조문</a>'+(x.q?' <a class="btn gray sm" target="_blank" rel="noopener" href="'+NAV+encodeURIComponent(x.q)+'">🔎 네이버</a>':'')+'</div>'}).join('')}
+const LC={checked:'2026-12-28',stl:stlCheck,stlCards,open(){
  const T=window.job||function(){},R=(typeof rules==='function')?rules():{};T('법 규정 검토',30,'내규·프로그램 규칙 읽기');
- const I=items(R).concat(typeof window.stlLawNow==='function'?window.stlLawNow().I:[]);T('법 규정 검토',70,'근로기준법·고용노동부 기준과 비교');
- const ic={ok:['✅','맞음','#e8f5e9','#2e7d32'],warn:['⚠️','고칠 점 (조건부)','#fff8e1','#b26a00'],bad:['❌','법과 다름','#fdecea','#c62828'],info:['ℹ️','알아 둘 점','#eef3f8','#1f5fa8']};
+ const I=items(R).concat(typeof window.stlLawNow==='function'?window.stlLawNow().I:[]).concat(typeof window.bookLawNow==='function'?window.bookLawNow():[]).concat(typeof window.rulesLawNow==='function'?window.rulesLawNow():[]);T('법 규정 검토',70,'근로기준법·고용노동부 기준과 비교');
+ const ic={lab:['🧑‍⚖️','노무사 확인','#f3edfa','#6a3fa0'],ok:['✅','맞음','#e8f5e9','#2e7d32'],warn:['⚠️','고칠 점 (조건부)','#fff8e1','#b26a00'],bad:['❌','법과 다름','#fdecea','#c62828'],info:['ℹ️','알아 둘 점','#eef3f8','#1f5fa8']};
  const n=k=>I.filter(x=>x.r===k).length;const e=window.esc||(s=>String(s));
  const card=x=>{const c=ic[x.r];const reg=Object.keys(REG).filter(k=>x.w.includes('내규 '+k)||(x.k||[]).includes(k)).map(k=>'내규 '+k+': '+REG[k]).join('\n');
   return '<div style="border:1px solid '+c[3]+';background:'+c[2]+';border-radius:10px;padding:8px 10px;margin:8px 0"><b style="color:'+c[3]+'">'+c[0]+' '+c[1]+'</b> · <b>'+e(x.t)+'</b><div class="note" style="margin:2px 0">어디: '+e(x.w)+' · 법: '+e(x.law)+'</div>'+(reg?'<div class="note" style="white-space:pre-line;margin:2px 0;color:#555">'+e(reg)+'</div>':'')+'<div style="white-space:pre-line;font-size:14px">'+e(x.m)+'</div>'+
   '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><a class="btn gray sm" target="_blank" rel="noopener" href="'+x.lk+'" data-tip="국가법령정보센터에서 이 법 조문 원문을 엽니다.">📜 법 조문</a>'+(x.q?'<a class="btn gray sm" target="_blank" rel="noopener" href="'+MOEL+encodeURIComponent(x.q)+'" data-tip="고용노동부 누리집에서 이 내용을 찾아봅니다.">🏛 고용노동부</a><a class="btn gray sm" target="_blank" rel="noopener" href="'+NAV+encodeURIComponent(x.q)+'" data-tip="네이버에서 이 내용을 찾아봅니다.">🔎 네이버</a>':'')+'</div></div>'};
- const ord={bad:0,warn:1,info:2,ok:3};const S=I.slice().sort((a,b)=>ord[a.r]-ord[b.r]);
+ const ord={bad:0,warn:1,lab:2,info:3,ok:4};const S=I.slice().sort((a,b)=>ord[a.r]-ord[b.r]);
  const html='<h3>⚖ 법 규정 검토</h3><div class="note">회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙을 근로기준법·고용노동부 기준과 비교했습니다. 법 기준 확인일: '+LC.checked+' (판마다 최신 법 자료를 찾아 고칩니다).<br>프로그램이 포털·고용노동부 화면을 직접 읽을 수는 없어서(브라우저 보안), 항목마다 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추로 원문을 바로 열어 확인하실 수 있게 했습니다.</div>'+
-  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;font-weight:700"><span style="color:#c62828">❌ 법과 다름 '+n('bad')+'</span><span style="color:#b26a00">⚠️ 고칠 점 '+n('warn')+'</span><span style="color:#1f5fa8">ℹ️ 알아 둘 점 '+n('info')+'</span><span style="color:#2e7d32">✅ 맞음 '+n('ok')+'</span></div>'+S.map(card).join('')+
+  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;font-weight:700"><span style="color:#c62828">❌ 법과 다름 '+n('bad')+'</span><span style="color:#b26a00">⚠️ 고칠 점 '+n('warn')+'</span><span style="color:#6a3fa0">🧑‍⚖️ 노무사 확인 '+n('lab')+'</span><span style="color:#1f5fa8">ℹ️ 알아 둘 점 '+n('info')+'</span><span style="color:#2e7d32">✅ 맞음 '+n('ok')+'</span></div>'+S.map(card).join('')+
   '<div class="note">이 검토는 법률 자문이 아니라 참고용입니다. 내규를 바꿀 때는 근로자 과반수의 의견을 듣고(불리하게 바꾸면 동의), 상시 10명 이상이면 고용노동부에 신고합니다 (근로기준법 93조, 94조).</div>';
  (window.openS||function(h){document.body.insertAdjacentHTML('beforeend',h)})(html);T('법 규정 검토',100,'끝');return I}};
-LC.items=items;LC.REG=REG;window.LC=LC})();
+LC.items=items;LC.REG=REG;window.LC=LC;
+/* Ver 0.388 대표님 지시 (2026-12-28): 규정집을 줄마다 법과 비교. 줄 글을 읽어 법과 다르면 ❌ 법과 다름, 조건에 따라 문제가 되면 ⚠️ 고칠 점,
+   법으로 단정할 수 없으면 🧑‍⚖️ 노무사 확인. [적용]을 켠 줄만 알람(⚖ 법 규정 검토 깜빡임)으로 셉니다. 관리자 화면에만 나옴 */
+const n1=(x,re)=>{const m=x.match(re);return m?+m[1]:null};
+const BK=[
+ {t:'수습 기간도 연차유급휴가가 생김',law:'근로기준법 60조 2항',lk:L(60),f:x=>/수습/.test(x)&&/(제외|빼고|생기지 않|없습니다)/.test(x)?{r:'bad',m:'수습 기간도 근로기간이라 1개월 개근하면 1일이 생깁니다. 수습을 빼는 글은 법과 다릅니다.'}:null},
+ {t:'1년 미만 최대 11일',law:'근로기준법 60조 2항',lk:L(60),f:x=>{const n=/1년 미만/.test(x)&&/개근/.test(x)?n1(x,/최대 (\d+)일/):null;return n!=null&&n!==11?{r:'bad',m:'입사 1년 미만은 1개월 개근마다 1일, 최대 11일입니다. 지금 글은 '+n+'일입니다.'}:null}},
+ {t:'1년 80% 출근 시 15일',law:'근로기준법 60조 1항',lk:L(60),f:x=>{const n=/80%/.test(x)?n1(x,/(\d+)일이 생기/):null;return n!=null&&n<15?{r:'bad',m:'1년 80% 이상 출근하면 15일입니다. 지금 글은 '+n+'일입니다.'}:null}},
+ {t:'2년마다 1일 가산, 최대 25일',law:'근로기준법 60조 4항',lk:L(60),f:x=>{if(!/(가산|더해|더합)/.test(x))return null;const y=n1(x,/(\d+)년마다/),n=n1(x,/최대 (\d+)일까지/);if(y!=null&&y>2)return {r:'bad',m:'가산은 최초 1년을 넘은 뒤 2년마다 1일입니다. 지금 글은 '+y+'년마다입니다.'};return n!=null&&n<25?{r:'bad',m:'가산을 더한 최대는 25일입니다. 지금 글은 '+n+'일입니다.'}:null}},
+ {t:'회계연도로 관리하면 퇴사 때 유리한 쪽으로',law:'고용노동부 행정해석 (회계연도 기준)',lk:L(60),f:x=>/회계연도/.test(x)&&/(퇴사|정산)/.test(x)&&!/유리/.test(x)?{r:'bad',m:'회계연도로 관리해도 퇴사할 때 입사일 기준보다 적게 주면 안 됩니다. "근로자에게 유리한 쪽으로 정산"이 들어가야 합니다.'}:null},
+ {t:'신청 기한',law:'근로기준법 60조 5항',lk:L(60),f:x=>{const n=n1(x,/(\d+)일 전까지 신청/);return n!=null&&n>=15?{r:'warn',m:n+'일 전까지 신청은 너무 길어 근로자의 시기 지정권을 막는다는 다툼이 될 수 있습니다. 보통 3~7일입니다.'}:null}},
+ {t:'자동 거절은 안 됨 (시기변경권)',law:'근로기준법 60조 5항 단서',lk:L(60),f:x=>/(자동으로|무조건) 거절/.test(x)&&!/(아닙니다|않습니다|하지 않|아니)/.test(x)?{r:'bad',m:'회사는 사업 운영에 막대한 지장이 있을 때만 날짜를 바꿀 수 있습니다. 자동·무조건 거절은 법과 다릅니다.'}:null},
+ {t:'날을 아예 막기',law:'근로기준법 60조 5항 단서',lk:L(60),f:x=>/(쓸 수 없습니다|사용할 수 없습니다|금지)/.test(x)&&/(월요일|연휴|짝|부서)/.test(x)&&!/허가/.test(x)?{r:'bad',m:'근로자가 고른 날을 규칙으로 아예 막을 수는 없습니다. 관리자 허가(막대한 지장이 있을 때만 바꿈)로 해야 합니다.'}:null},
+ {t:'4시간에 30분 휴게',law:'근로기준법 54조',lk:L(54),f:x=>{const n=/4시간/.test(x)&&/쉽|휴게/.test(x)?n1(x,/(\d+)분/):null;return n!=null&&n<30?{r:'bad',m:'4시간 일하면 30분 이상 쉬어야 합니다. 지금 글은 '+n+'분입니다.'}:null}},
+ {t:'회사가 정한 날을 연차유급휴가로',law:'근로기준법 62조',lk:L(62),f:x=>/(회사 사정|회사가 정한 날|회사 지정)/.test(x)&&/연차유급휴가로/.test(x)&&!/근로자대표/.test(x)?{r:'bad',m:'특정한 날을 연차유급휴가로 대신하려면 근로자대표와 서면 합의가 있어야 합니다. "근로자대표와 서면 합의"를 넣어 주세요.'}:null},
+ {t:'사용촉진 1차 시기',law:'근로기준법 61조 1항',lk:L(61),f:x=>{if(!/1차/.test(x)||/1년 미만/.test(x)||/2차:/.test(x.slice(0,4)))return null;if(/(매년 말|연말에)/.test(x)&&!/정산/.test(x))return {r:'bad',m:'1차 촉구는 끝나기 6개월 전을 기준으로 10일 안입니다. 연말 통보는 법과 다릅니다.'};const n=/1차:/.test(x)?n1(x,/(\d+)개월 전/):null,d=/1차:/.test(x)?n1(x,/(\d+)일 안/):null;
+   if(n!=null&&n!==6)return {r:'bad',m:'1차는 끝나기 6개월 전 기준입니다. 지금 글은 '+n+'개월입니다.'};if(d!=null&&d>10)return {r:'bad',m:'1차는 10일 안입니다. 지금 글은 '+d+'일입니다.'};return null}},
+ {t:'사용촉진 2차 시기',law:'근로기준법 61조 1항',lk:L(61),f:x=>{if(!/^2차:/.test(x))return null;const n=n1(x,/끝나기 (\d+)개월 전까지/);return n!=null&&n!==2?{r:'bad',m:'2차는 끝나기 2개월 전까지입니다. 지금 글은 '+n+'개월입니다.'}:null}},
+ {t:'1년 미만 사용촉진 시기',law:'근로기준법 61조 2항',lk:L(61),f:x=>{if(!(/1년 미만/.test(x)&&/1차/.test(x)))return null;const a=n1(x,/1차가 (\d+)개월 전/),b=n1(x,/2차가 (\d+)개월 전/);if(a!=null&&a!==3)return {r:'bad',m:'입사 1년 미만 1차는 3개월 전 기준 10일 안입니다.'};return b!=null&&b!==1?{r:'bad',m:'입사 1년 미만 2차는 1개월 전까지입니다.'}:null}},
+ {t:'남은 날 수당',law:'근로기준법 60조, 61조',lk:L(60),f:x=>/수당/.test(x)&&/(주지 않|지급하지 않|안 줍)/.test(x)&&!/촉진/.test(x)?{r:'bad',m:'사용촉진을 법대로 하지 않았으면 쓰지 못한 날은 수당으로 줘야 합니다.'}:null},
+ {t:'촉진 뒤 남은 날 0원',law:'근로기준법 61조',lk:L(61),f:x=>/촉진/.test(x)&&/(사라|소멸|0원)/.test(x)?{r:'lab',m:'1차·2차 서면 통보를 법정 시기에 모두 했을 때만 수당 의무가 없습니다. 퇴사로 못 쓴 날은 촉진을 했어도 수당을 줘야 한다는 해석이 있습니다.'}:null},
+ {t:'급여에서 빼기',law:'근로기준법 43조',lk:L(43),f:x=>/급여에서 (빼|공제|차감)/.test(x)&&!/동의/.test(x)?{r:'bad',m:'임금은 전액 지급이 원칙이라, 급여에서 빼려면 근로자 동의가 있어야 합니다.'}:null},
+ {t:'주민등록번호',law:'개인정보 보호법 24조의2',lk:'https://www.law.go.kr/법령/개인정보보호법/제24조의2',f:x=>/주민등록번호/.test(x)?{r:'warn',m:'주민등록번호는 법에 근거가 있을 때만 받습니다. 규정집·신청서에는 생년월일을 쓰는 것을 권합니다.'}:null},
+ {t:'시간 단위 연차유급휴가',law:'근로기준법 개정 (시행 전)',lk:L(60),f:x=>/시간 단위/.test(x)&&!/(쓰지 않|사용하지 않|아직 정하지 않)/.test(x)?{r:'lab',m:'시간 단위 연차유급휴가는 개정 법 시행일과 대통령령 기준이 나온 뒤 노무사와 확인해 넣으세요.'}:null},
+ {t:'아직 정하지 않은 것',law:'노무사 확인',lk:L(60),f:x=>/아직 정하지 않음/.test(x)?{r:'lab',m:'아직 정하지 않은 내용입니다. 정하실 때 노무사와 확인하세요. [적용]을 켜도 법과 다르다는 알람은 나오지 않습니다.'}:null}];
+function book(lines){const out=[];(lines||[]).forEach(z=>{const x=String(z.x||'').replace(/<[^>]+>/g,'');BK.forEach(k=>{let v=null;try{v=k.f(x)}catch(e){}if(v)out.push({id:z.id,ap:z.ap!==false,a:!!z.a,r:v.r,t:'규정집 '+z.id+': '+k.t,w:'규정집 '+z.id+(z.ap===false?' (적용 안 함)':''),law:k.law,lk:k.lk,m:v.m+'\n줄 글: '+x})})});return out}
+const BT={bad:['❌ 법과 다름','#c62828','#fdecea'],warn:['⚠️ 고칠 점','#b26a00','#fff8e1'],lab:['🧑‍⚖️ 노무사 확인','#6a3fa0','#f3edfa']};
+function bookTag(x,id,ap){const e=window.esc||(s=>String(s));return book([{id,x,ap}]).map(f=>{const c=BT[f.r]||BT.warn;return ' <span class="tag noprint" style="background:'+c[2]+';color:'+c[1]+';border:1px solid '+c[1]+';font-size:11px;white-space:nowrap" data-tip="⚖ '+e(f.law)+'&#10;'+e(f.m.split('\n')[0])+(ap===false?'&#10;([적용]이 꺼져 있어 알람은 울리지 않습니다)':'')+'">⚖ '+c[0]+'</span>'}).join('')}
+LC.book=book;LC.bookTag=bookTag;LC.BK=BK;
+})();
