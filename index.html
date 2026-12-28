@@ -323,7 +323,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.374</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.375</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -396,7 +396,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="lawcheck.js?v=320"></script>
 <script>
 'use strict';
-const VER='0.374',ICON_V='1';
+const VER='0.375',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1386,12 +1386,15 @@ function mergeDb(d,tag){let add=0,mix=0,uN=0;const cmap={};
 function promoBox(t,r){const P=(r.promo||[]).filter(p=>p.left>0||(t.promoDone||{})[p.label]);if(!P.length||r.leave)return '';const done=t.promoDone||{};
   return '<div class="sec" id="prBox"><h4 data-tip="근로기준법 61조: 연차유급휴가가 사라지기 전에 회사가 두 번 알려 쓰게 하면, 안 쓰고 사라진 연차유급휴가는 수당을 주지 않아도 됩니다.&#10;1차: 기한 6개월 전부터 10일 안에 남은 일수를 알리고 직원이 사용할 날을 정해 내게 함 (첫해 월 연차유급휴가는 3개월 전).&#10;2차: 직원이 안 정하면 기한 2개월 전까지 회사가 사용할 날을 정해 알림 (첫해는 1개월 전).">연차유급휴가 사용촉진 (61조)</h4>'+
    P.map(p=>{const d=done[p.label]||{};const due=(x,k)=>x?'<span class="tag ok">알림 '+AL.dot(AL.pd(x))+(d['m'+k]?' · '+esc(d['m'+k]):'')+'</span>'+(d['a'+k]?'<span class="tag ok" data-tip="직원이 문자·카톡의 확인 주소를 눌러 받았다고 알려 온 시각입니다. 통보했다는 증거가 됩니다.">직원 확인 '+AL.dot(AL.pd(String(d['a'+k]).slice(0,10)))+'</span>':''):'';const sb=k=>' <button class="btn gray sm noprint" data-ps="'+esc(p.label)+'|'+k+'" data-tip="이 직원에게 사용촉진 '+k+'차 통보를 문자·카카오톡·인쇄로 보냅니다.&#10;모바일 폰 앱에서는 문자가 바로 나갑니다.">📨 보내기</button>';
-     return '<div class="facts"><div><b>'+esc(p.label)+'</b> · 남은 '+n2(p.left)+'일 · 기한 '+AL.dot(p.exp)+'</div>'+
+     return '<div class="facts"><div><b>'+esc(p.label)+'</b> · 남은 '+n2(p.left)+'일 · 기한 '+AL.dot(p.exp)+'</div>'+prPayLine(t,p)+
       '<div>1차 통보: '+AL.dot(p.p1)+' ~ '+AL.dot(new Date(+p.p1+((p.w||10)-1)*864e5))+' '+(d.p1?due(d.p1,1):p.st==='1차'||p.st==='2차'?'<span class="tag q">할 때입니다</span>':'')+' <label class="noprint" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" data-pr="'+esc(p.label)+'|p1"'+(d.p1?' checked':'')+'>알렸음</label>'+sgL(p,d,1)+sb(1)+'</div>'+
       '<div>2차 통보: '+AL.dot(new Date(+p.p1+((p.w||10)+10)*864e5))+' ~ '+AL.dot(p.p2)+' '+(d.p2?due(d.p2,2):p.st==='2차'?'<span class="tag q">할 때입니다</span>':'')+' <label class="noprint" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" data-pr="'+esc(p.label)+'|p2"'+(d.p2?' checked':'')+'>알렸음</label>'+sgL(p,d,2)+sb(2)+'</div>'+
       '<div class="note">'+PR_POL+(d.g1&&(d.g2||!prNeed(t,r).some(x=>x.k===2&&x.p.label===p.label))?' 이 회차는 직원 서명까지 받아 두었습니다.':' 통보서(또는 촉진 칸이 있는 연차유급휴가신청서 출력본)에 직원 서명을 받으면 [✍ 서명 받음]에 표시해 주세요.')+'</div></div>'}).join('')+'</div>'}
 /* Ver 0.300 (관리자 지시) 사용촉진 = 연말 정산 지급이 원칙, 통보·서명은 다툼에 대비한 기록. 서명 받음 기록 + 서명 아직 목록 */
 const PR_POL='회사 방침: 사용촉진을 했더라도 사용 기한까지 사용하지 못하고 남은 연차유급휴가는 연말에 정산해 수당으로 지급합니다. 촉진 통보와 직원 서명은 나중에 다툼이 생길 때를 대비한 기록입니다.';
+function prPayLine(t,p){if(!(p.left>0))return '';if(!PAY.on)return '<div class="noprint">💰 돈으로 줄 때: <span class="tag q" data-tip="급여 비밀번호를 넣으면 금액이 보입니다">🔒 급여 비밀번호</span> <button type="button" class="btn sm" data-payopen="emp:'+t.id+'">🔓 급여 보기</button></div>';
+  const w=WG.at(t,p.exp),H=WG.hrs(t);if(!w)return '<div class="noprint">💰 돈으로 줄 때: <span class="neg">통상시급 모름</span> (사용 기한 '+AL.dot(p.exp)+'에 받던 급여 기록이 없습니다. 근로계약서를 넣거나 아래 [💰 급여 기록]에 넣어 주세요)</div>';
+  return '<div class="noprint">💰 돈으로 줄 때: 남은 '+n2(p.left)+'일 × 하루 '+WG.won(w.day)+' (통상시급 '+WG.won(w.h)+' × '+n2(H.day)+'시간, '+AL.dot(p.exp)+' 기준) = <b>'+WG.won(Math.round(w.day*p.left))+'</b></div>'}
 function prWin(p){const e1=new Date(+p.p1+((p.w||10)-1)*864e5),s2=new Date(+e1+11*864e5);return {e1,s2}}
 /* 0.344 대표님 지시: 사용촉진은 2027-01-01(promoFrom)부터 함. 그 전에 기간이 끝난 1차·2차는 '서명 아직' 목록에서 뺌 */
 function promoFrom(){return (db&&db.set&&db.set.promoFrom)||'2027-01-01'}
@@ -3356,6 +3359,20 @@ function smsGuide(){const has=!!ALApp.openAppSettings;
    ()=>{if($('#smsSet'))$('#smsSet').onclick=()=>{smsWait=Date.now();ALApp.openAppSettings()}})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&smsWait&&window.ALApp&&ALApp.smsPerm&&Date.now()-smsWait<15*60000){if(ALApp.smsPerm()){smsWait=0;toast('✔ 문자 보내기가 허용되었습니다. 이제 날짜에 맞춰 저절로 보냅니다',9000);try{openPromo()}catch(x){}}}});
 /* 사용촉진 문자 한눈에 보기 + 회사별 글 + 저절로 보내기 켜기 */
+/* Ver 0.375 (대표님 지시) 사용촉진을 해도 쓰지 않은 연차유급휴가는 돈으로 줌 → 직원마다 얼마인지 계산 칸.
+   금액 = 그 연차유급휴가를 쓸 수 있는 마지막 날(사용 기한, 퇴사하면 퇴사일)에 받던 통상시급 × 하루 소정시간(8시간까지) × 남은 일수 (WG.years와 같은 기준).
+   해 중간에 급여가 바뀌어도 나누거나 평균 내지 않고 기한 날의 급여로 셈. 통상시급을 모르면 짐작하지 않고 까닭을 보임. 급여 비밀번호로 잠김 */
+function prPayRows(){const R=[];db.emps.filter(e=>!(e.leave&&e.leave<today())).forEach(e=>{let Y;try{Y=WG.years(e,e)}catch(x){return}if(!Y||Y.err)return;const y0=AL.pd((+today().slice(0,4)-1)+'-01-01');Y.rows.filter(x=>x.st==='live'||x.exp>=y0).forEach(x=>R.push({e,x}))});
+  return R.sort((a,b)=>compSortKey(a.e)-compSortKey(b.e)||String(a.e.name).localeCompare(String(b.e.name),'ko')||a.x.exp-b.x.exp)}
+function compSortKey(e){const i=db.companies.findIndex(c=>c.id===e.cid);return i<0?99:i}
+function prPayHtml(){const t='<h4 data-tip="사용촉진을 했어도 회사 방침으로 쓰지 못한 날을 돈으로 줄 때의 금액입니다.&#10;금액 = 통상시급 × 하루 소정시간(8시간까지) × 남은 일수.&#10;통상시급은 그 연차유급휴가를 쓸 수 있는 마지막 날(사용 기한)에 받던 급여로 셉니다. 해 중간에 급여가 바뀌어도 나누거나 평균 내지 않습니다.&#10;아직 쓸 수 있는 날은 지금 넣은 급여로 미리 셈한 것이라, 기한 전에 급여가 바뀌면 금액도 바뀝니다.">💰 쓰지 않은 연차유급휴가를 돈으로 줄 때 (재직 직원 모두)</h4>';
+  if(!PAY.on)return t+PAY.box('직원마다 남은 연차유급휴가 수당','promo');
+  const R=prPayRows();if(!R.length)return t+'<div class="note">남은 연차유급휴가가 있는 재직 직원이 없습니다.</div>';/* 기한이 지난 것은 지난해 1월 1일 뒤에 끝난 것만 (그 전 것은 직원 창 급여 기록에서) */
+  let sum=0,unk=0;const tr=R.map(({e,x})=>{if(x.amt==null)unk++;else sum+=x.amt;const H=WG.hrs(e);
+    return '<tr><td>'+esc(cName(e.cid)||'')+'</td><td><b>'+esc(e.name)+'</b></td><td>'+esc(x.label)+'</td><td class="num">'+n2(x.left)+'일</td><td>'+AL.dot(x.D)+'</td><td class="num">'+(x.w?WG.won(x.w.h)+(x.w.r&&x.w.r.est?' <span class="tag q" data-tip="계약서에 통상시급이 적혀 있지 않아 (기본급 + 직책수당) ÷ 월 소정시간으로 셈">추정</span>':''):'<span class="neg" data-tip="이 날에 받던 급여를 모릅니다. 근로계약서를 넣거나 직원 창 [💰 급여 기록]에 그 날 전부터 받던 급여를 넣어 주세요. 금액은 짐작하지 않습니다.">통상시급 모름</span>')+'</td><td class="num">'+(x.w?WG.won(x.w.day)+' ('+n2(H.day)+'시간)':'-')+'</td><td class="num"><b>'+(x.amt!=null?WG.won(x.amt):'-')+'</b></td><td>'+(x.st==='live'?'<span class="tag" style="background:#2b5fa8;color:#fff">기한 전 (미리 셈)</span>':'<span class="tag" style="background:#c0392b;color:#fff">기한 지남 · 줄 돈</span>')+'</td></tr>'}).join('');
+  return t+'<div style="overflow:auto"><table class="ptb"><tr><th>회사</th><th>이름</th><th>연차유급휴가</th><th class="num">남은 날</th><th data-tip="그 연차유급휴가를 쓸 수 있는 마지막 날. 이날 받던 급여로 셉니다.">시급 기준일</th><th class="num">통상시급</th><th class="num">하루</th><th class="num">돈으로 줄 금액</th><th>지금</th></tr>'+tr+
+   '<tr style="background:#fff8e1"><td colspan="7"><b>모두</b>'+(unk?' <span class="neg">(통상시급 모름 '+unk+'줄은 빠짐)</span>':'')+'</td><td class="num"><b>'+WG.won(sum)+'</b></td><td></td></tr></table></div>'+
+   '<div class="note" style="margin:4px 0 10px">금액 = 통상시급 × 하루 소정시간 × 남은 일수. 통상시급은 사용 기한 날에 받던 급여 기준입니다 (해 중간에 급여가 바뀌어도 나누지 않음). 기한 다음 날 수당이 생겨 그 뒤 첫 급여날에 줍니다. 기한이 지난 것은 지난해부터 끝난 것만 보입니다 (그 전 해와 정산 끝낸 것은 직원 창 [💰 급여 기록]에서 해마다 볼 수 있습니다).</div>'}
 function openPromo(){const app=!!(window.ALApp&&ALApp.setPromoQueue);const perm=app&&ALApp.smsPerm();const on=db.set.promoAuto!==false;const t=today();
   const Q=promoQueue(1);const sent=[];db.emps.forEach(e=>Object.keys(e.promoDone||{}).forEach(lb=>{const d=e.promoDone[lb];[1,2].forEach(k=>{if(d['p'+k])sent.push({e,lb,k,at:d['p'+k],m:d['m'+k]||'',a:d['a'+k]||''})})}));sent.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   const st=q=>q.need?'1차 보낸 뒤':q.at>t?'기다림':q.until<t?'<span class="neg">기한 지남</span>':'<b class="neg">오늘 보낼 것</b>';
@@ -3370,11 +3387,12 @@ function openPromo(){const app=!!(window.ALApp&&ALApp.setPromoQueue);const perm=
    '<div class="sec"><div class="facts"><div>📱 문자로 저절로 보내기: <b>'+(on?'켜짐':'꺼짐')+'</b> <button class="btn sm '+(on?'gray':'')+'" id="poOn">'+(on?'끄기':'켜기')+'</button></div>'+
    '<div>'+(app?(perm?'✔ 이 모바일 폰 앱은 문자 보내기가 허용되어 있습니다. 매일 오전 9시쯤 보낼 날이 된 통보를 저절로 보냅니다.':'<b class="neg">문자 보내기 허용이 필요합니다.</b> <button class="btn sm" id="poPerm">문자 보내기 허용</button>'):'<b class="neg">지금은 브라우저(PC)입니다.</b> 저절로 보내기는 관리자 모바일 폰의 연차유급휴가계산기 앱에서만 됩니다 (직원 기록이 그 앱에 있어야 합니다). 여기서는 아래 [보내기]로 한 명씩 보냅니다.')+'</div>'+
    '<div class="note">1차는 기한 6개월 전(첫해는 3개월 전)부터 10일 안에, 2차는 1차 뒤 10일이 지나고 기한 2개월 전(첫해 1개월 전)까지 보냅니다. 1차를 못 보낸 사람은 2차도 보내지 않습니다. 보낸 통보는 [알렸음]에 저절로 체크되고 방법·시각이 남습니다.</div></div></div>'+
+   prPayHtml()+
    '<h4>보낼 예정 ('+Q.length+')</h4><div style="overflow:auto"><table class="ptb"><tr><th>보낼 날</th><th>회사</th><th>이름</th><th>차수</th><th>회차</th><th>번호</th><th>상태</th><th></th></tr>'+(Q.map((q,i)=>{const e=emp(q.eid);return '<tr><td>'+AL.dot(AL.pd(q.at))+' ~ '+AL.dot(AL.pd(q.until))+'</td><td>'+esc((comp(e.cid)||{}).name||'')+'</td><td>'+esc(q.who)+'</td><td>'+q.k+'차</td><td>'+esc(q.lb)+'</td><td>'+esc(q.tel||'-')+(emp(q.eid).flowId?' · 🤖 플로우':'')+'</td><td>'+st(q)+'</td><td><button class="btn sm" data-qs="'+i+'">보내기</button></td></tr>'}).join('')||'<tr><td colspan="8">보낼 통보가 없습니다 (재직 직원 기준)</td></tr>')+'</table></div>'+
    '<h4>보낸 기록 ('+sent.length+')</h4><div style="overflow:auto;max-height:260px"><table class="ptb"><tr><th>날짜</th><th>이름</th><th>차수</th><th>회차</th><th>방법</th><th>직원 확인</th></tr>'+(sent.map(x=>'<tr><td>'+AL.dot(AL.pd(String(x.at).slice(0,10)))+'</td><td>'+esc(x.e.name)+'</td><td>'+x.k+'차</td><td>'+esc(x.lb)+'</td><td>'+esc(x.m||'체크만')+'</td><td>'+(x.a?'✔ '+AL.dot(AL.pd(String(x.a).slice(0,10))):'-')+'</td></tr>').join('')||'<tr><td colspan="6">아직 없습니다</td></tr>')+'</table></div>'+
    '<h4>회사별 통보 글</h4><div class="note">{회사} 정식 이름, {짧은회사}, {이름}, {남은}, {회차}, {기한}, {지정일} (2차: 기한 전 평일을 남은 일수만큼), {확인주소} 를 넣으면 사람마다 바꿔 넣습니다. 비워 두면 기본 글을 씁니다.</div>'+
    db.companies.map(c=>'<div class="sec"><div><b>'+esc(cFull(c))+'</b> <label style="margin-left:8px"><input type="checkbox" data-poff="'+c.id+'"'+(c.promoOff?'':' checked')+'> 이 회사 저절로 보내기</label></div><label>1차 글<textarea data-pt="'+c.id+'|1" style="width:100%;min-height:150px;font-size:14px">'+esc(c.pt1||PT1)+'</textarea></label><label>2차 글<textarea data-pt="'+c.id+'|2" style="width:100%;min-height:150px;font-size:14px">'+esc(c.pt2||PT2)+'</textarea></label><button class="btn gray sm" data-pr0="'+c.id+'">기본 글로 되돌리기</button></div>').join(''),
-   ()=>{$('#poOn').onclick=()=>{change('사용촉진 문자 저절로 보내기 '+(on?'끔':'켬'),()=>{db.set.promoAuto=!on});openPromo()};
+   ()=>{PAY.wire(()=>openPromo());$('#poOn').onclick=()=>{change('사용촉진 문자 저절로 보내기 '+(on?'끔':'켬'),()=>{db.set.promoAuto=!on});openPromo()};
     $('#poFl').onclick=()=>{change('사용촉진 플로우 저절로 보내기 '+(fon?'끔':'켬'),()=>{db.set.promoFlow=!fon});openPromo()};
     $('#poFrom').onchange=()=>{const v=$('#poFrom').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return;change('사용촉진 시작하는 날 '+v,()=>{db.set.promoFrom=v});openPromo()};
     $('#poFlNow').onclick=async()=>{if(!promoFlowList().length){toast('오늘 보낼 통보가 없습니다 (시작하는 날 '+AL.dot(AL.pd(promoFrom()))+')',8000);return}await promoFlowRun(true);openPromo()};
