@@ -323,7 +323,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.382</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.383</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -388,7 +388,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.odt,.rtf,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,.jpg,.jpeg,.jfif,.png,.heic,.heif,.tif,.tiff,.webp,.bmp,.gif,.avif,.psd,.psb,.ai,.eps,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" tabindex="-1" aria-hidden="true" style="position:fixed;left:4px;top:4px;width:40px;height:2px;opacity:0;pointer-events:none;border:0;padding:0">
-<script src="calc.js?v=381"></script>
+<script src="calc.js?v=383"></script>
 <script src="hol.js?v=366"></script>
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=253"></script>
@@ -396,7 +396,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="lawcheck.js?v=320"></script>
 <script>
 'use strict';
-const VER='0.382',ICON_V='1';
+const VER='0.383',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -2708,8 +2708,10 @@ function runUpd(v){if(typeof UPASS!=='undefined')UPASS.set();lsS('al_upd_done',v
 if(window.ALApp){$('#bInst').onclick=ev=>{ev.stopImmediatePropagation();ALApp.shortcut()};window.alAppUpd=(t,p)=>updShow(t,p)}
 /* 0.319 대표님 지시: 연차유급휴가 규정집 (직원 화면과 같은 글) */
 /* Ver 0.381 관리자 규정집: 줄마다 [관리자]·[직원] 체크. 직원에 체크한 줄만 직원 신청서의 규정집에 나옴 (새 주소 없이 규칙과 함께 직원 화면에 전해짐) */
-function openRuleBook(){const R=rules();openS('<h3>📘 연차유급휴가 규정집 (관리자용)</h3><div class="note" style="margin:0 0 6px">줄마다 <b>[관리자만 보기]</b>를 체크하면 관리자만 보고, 풀면 직원 신청서의 규정집에도 나옵니다. 관리자는 늘 전부 봅니다. 수당·사용촉진 결과에 관한 줄은 처음에 체크되어 있습니다. 바꾸면 직원 화면에도 저절로 바뀝니다 (새 주소를 보내지 않아도 됨).<br><span class="sub">※ 프로그램이 공개 주소에 있어 관리자용 글도 프로그램 파일 안에는 들어 있습니다. 직원 화면에는 보이지 않습니다.</span></div><div style="margin:0 0 8px"><button type="button" class="btn gray sm" id="rbStaff">👀 직원에게 보이는 규정집 미리 보기</button></div>'+AL.ruleBook({once:R.once,run:R.run,cx:cxList(),who:'a',vis:R.rbv,edit:true}));
-  $('#rbStaff').onclick=()=>{const R=rules();openS('<h3>📘 직원에게 보이는 규정집 (미리 보기)</h3><div style="margin:0 0 8px"><button type="button" class="btn gray sm" id="rbBack">← 관리자 규정집으로</button></div>'+AL.ruleBook({once:R.once,run:R.run,cx:cxList(),who:'s',vis:R.rbv}));$('#rbBack').onclick=openRuleBook};
+function openRuleBook(){const R=rules();openS('<h3>📘 연차유급휴가 규정집 (관리자용)</h3><div class="note" style="margin:0 0 6px">줄마다 <b>[관리자만 보기]</b>를 체크하면 관리자만 보고, 풀면 직원 신청서의 규정집에도 나옵니다. 관리자는 늘 전부 봅니다. 수당·사용촉진 결과에 관한 줄은 처음에 체크되어 있습니다.<br><b>[적용]</b>을 끄면 그 줄은 직원에게 보이지 않고 여기 흐리게 남습니다. [적용]은 규정집 글에만 쓰이고 계산은 바꾸지 않습니다. 줄 앞 노란 <b>프로그램 계산과 같음</b>은 프로그램이 이미 그렇게 계산하는 줄, 회색 <b>글로만</b>은 안내 글입니다. 바꾸면 직원 화면에도 저절로 바뀝니다 (새 주소를 보내지 않아도 됨).<br><span class="sub">※ 프로그램이 공개 주소에 있어 관리자용 글도 프로그램 파일 안에는 들어 있습니다. 직원 화면에는 보이지 않습니다.</span></div><div style="margin:0 0 8px"><button type="button" class="btn gray sm" id="rbStaff">👀 직원에게 보이는 규정집 미리 보기</button></div>'+AL.ruleBook({once:R.once,run:R.run,cx:cxList(),who:'a',vis:R.rbv,app:R.rba,edit:true}));
+  $('#rbStaff').onclick=()=>{const R=rules();openS('<h3>📘 직원에게 보이는 규정집 (미리 보기)</h3><div style="margin:0 0 8px"><button type="button" class="btn gray sm" id="rbBack">← 관리자 규정집으로</button></div>'+AL.ruleBook({once:R.once,run:R.run,cx:cxList(),who:'s',vis:R.rbv,app:R.rba}));$('#rbBack').onclick=openRuleBook};
+  document.querySelectorAll('[data-rba]').forEach(c=>c.onchange=()=>{const id=c.dataset.rba;change('규정집 '+id+'번 줄: '+(c.checked?'적용':'적용 안 함'),()=>{const r=rules();r.rba=Object.assign({},r.rba||{});r.rba[id]=c.checked?1:0});
+    toast(c.checked?'✔ 규정집 '+id+'번 줄을 적용합니다.'+(document.querySelector('[data-rbv="'+id+'"]').checked?' (관리자만 보기라 직원은 못 봅니다)':' 직원도 봅니다.'):'규정집 '+id+'번 줄을 적용하지 않습니다. 직원에게 보이지 않고, 관리자 화면에 흐리게 남습니다.',9000);const y=$('#sheet')?$('#sheet').scrollTop:0;openRuleBook();if($('#sheet'))$('#sheet').scrollTop=y});
   document.querySelectorAll('[data-rbv]').forEach(c=>c.onchange=()=>{const id=c.dataset.rbv,nv=c.checked?'a':'as';
     change('규정집 '+id+'번 줄: '+(c.checked?'관리자만 보기':'직원에게도 보임'),()=>{const r=rules();r.rbv=Object.assign({},r.rbv||{});r.rbv[id]=nv});/* Ver 0.382 (대표님 지시) 체크하거나 풀 때마다 설명 */toast(c.checked?'🔒 규정집 '+id+'번 줄: 이제 관리자만 보고, 직원은 못 봅니다.':'👀 규정집 '+id+'번 줄: 이제 직원도 봅니다. 직원 신청서의 규정집에 나옵니다 (새 주소를 보내지 않아도 바뀜).',9000);const y=$('#sheet')?$('#sheet').scrollTop:0;openRuleBook();if($('#sheet'))$('#sheet').scrollTop=y})}
 $('#bRuleBook').onclick=openRuleBook;
@@ -3185,7 +3187,7 @@ function offNames(e){const R=rules(),out={},t0=AL.addDay(today(),-1),t1=AL.addDa
   (db.reqs||[]).forEach(q=>{if(q.st!=='wait')return;const D=reqCutDays(q,R);if(!D.length)return;const x=q.eid?emp(q.eid):reqFind(q);if(!peer(x))return;D.forEach(d=>add(d,x.name+'(신청 중)'))});
   return Object.keys(out).sort().slice(0,400).map(d=>d.slice(2).replace(/-/g,'')+':'+out[d].join('/').replace(/[,:]/g,' ')).join(',')}
 function ruleLink(e){const R=rules();const B=deptBusy(e);const b=Object.keys(B).sort().slice(0,300).map(d=>d.slice(2).replace(/-/g,'')).join(',');
-  const h=halfInfo(e);const C=abUsed(e);const rd=String(e.rrn||'').replace(/\D/g,'');return {rf:rd.length===13?rd.slice(0,6)+'-'+rd[6]:'',rh:rrnH(e),sm:empSum(e),tl:AL.telFix(e.tel||e.tel2||''),nd:e.dept||'',ps:e.pos||'',hd:e.hire||'',yt:formInfo(e),ab:Object.keys(C).map(y=>y+':'+C[y]).join(','),hf:h?{a:tmS(h.S)+'~'+tmS(h.amIn),a2:h.brk?tmS(h.brk[0])+'~'+tmS(h.brk[1]):'',p:tmS(h.mid),p2:h.skip!=null&&h.skip<h.mid?tmS(h.skip):'',q1:tmS(h.q1),q3:tmS(h.q3),w:tmS(h.S)+'~'+tmS(h.E)}:null,lg:Object.keys(legalSet()).join(','),kx:db.set.kinds||[],ph:e.apw?{h:e.apw.h,s:e.apw.s,t:+e.apw.t||0}:null,pr:e.apwR||'',dp:pairOf(e.id)?(e.dept||'')+' 짝':(AL.oneDept(e.dept,R)?e.dept:''),pg:pairOf(e.id)?1:0,ud:udList(e),rr:{run:R.run,wk:R.wk?1:0,once:R.once,off:R.off.map(d=>d.slice(2).replace(/-/g,'')).join(','),work:R.work.map(d=>d.slice(2).replace(/-/g,'')).join(','),cx:cxList(),rbv:R.rbv||{}},b,bn:offNames(e),bt:today()}}
+  const h=halfInfo(e);const C=abUsed(e);const rd=String(e.rrn||'').replace(/\D/g,'');return {rf:rd.length===13?rd.slice(0,6)+'-'+rd[6]:'',rh:rrnH(e),sm:empSum(e),tl:AL.telFix(e.tel||e.tel2||''),nd:e.dept||'',ps:e.pos||'',hd:e.hire||'',yt:formInfo(e),ab:Object.keys(C).map(y=>y+':'+C[y]).join(','),hf:h?{a:tmS(h.S)+'~'+tmS(h.amIn),a2:h.brk?tmS(h.brk[0])+'~'+tmS(h.brk[1]):'',p:tmS(h.mid),p2:h.skip!=null&&h.skip<h.mid?tmS(h.skip):'',q1:tmS(h.q1),q3:tmS(h.q3),w:tmS(h.S)+'~'+tmS(h.E)}:null,lg:Object.keys(legalSet()).join(','),kx:db.set.kinds||[],ph:e.apw?{h:e.apw.h,s:e.apw.s,t:+e.apw.t||0}:null,pr:e.apwR||'',dp:pairOf(e.id)?(e.dept||'')+' 짝':(AL.oneDept(e.dept,R)?e.dept:''),pg:pairOf(e.id)?1:0,ud:udList(e),rr:{run:R.run,wk:R.wk?1:0,once:R.once,off:R.off.map(d=>d.slice(2).replace(/-/g,'')).join(','),work:R.work.map(d=>d.slice(2).replace(/-/g,'')).join(','),cx:cxList(),rbv:R.rbv||{},rba:R.rba||{}},b,bn:offNames(e),bt:today()}}
 function runLbl(n,L){n=+n;const c=(L||(rules().runL)||{})[n];const d=n<=1?'공휴일 하루만 쉬어도 다음 날 막음':n===2?'연휴(공휴일 끼어 2일 이상) 뒤 첫 영업일만 막음':'공휴일 끼어 '+n+'일 이상 쉰 뒤만 막음';return (c&&c.t||d)+(c&&c.w?' ('+c.w+')':'')}
 function onceLbl(n,L){n=+n;const c=(L||(rules().onceL)||{})[n];return (c&&c.t||'1년에 '+n+'번')+(c&&c.w?' ('+c.w+')':'')}
 function runLbl0(n){n=+n;return n<=1?'공휴일 하루만 쉬어도 다음 날 막음':n===2?'연휴(공휴일 끼어 2일 이상) 뒤 첫 영업일만 막음':'공휴일 끼어 '+n+'일 이상 쉰 뒤만 막음'}
