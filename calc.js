@@ -182,7 +182,13 @@ function cxRun(cx,L,prior){const out={},add=(d,m)=>(out[d]=out[d]||[]).push(m),d
       N.forEach(o=>{const k=o.d.slice(0,7),now=(M[k]||0)+o.v;if(now>n+1e-9)add(o.d,k.slice(0,4)+'년 '+(+k.slice(5))+'월은 한 달에 '+n+'일까지인데 이 날을 넣으면 '+now+'일이 됩니다'+(x.why?' ('+x.why+')':''));M[k]=now});}});
   return out}
 function ruleBook(o){o=o||{};const once=o.once==null?1:+o.once,run=+o.run||2;
-  const S=(t,L)=>'<h3 style="margin:14px 0 6px;font-size:17px;color:#7a4a12">'+t+'</h3><ul style="margin:0;padding-left:18px">'+L.map(x=>'<li style="margin:4px 0">'+x+'</li>').join('')+'</ul>';
+  /* Ver 0.380·0.381 (대표님 지시) 규정집을 관리자용·직원용으로 나눔: 줄마다 [관리자만 보기] 체크 하나. 체크 = 관리자만, 풀면 직원에게도 보임. 관리자는 늘 전부 봄.
+     o.vis = {줄번호:'a'(관리자만)|'as'(모두)}. 수당·촉진 결과 줄은 처음에 관리자만. o.who 'a' = 관리자 화면, 's' = 직원 화면(기본). o.edit = 체크 단추 보임 */
+  const who=o.who==='a'?'a':'s',V=o.vis||{},DEF={'7.5':'a','7.6':'a','7.7':'a','7.8':'a','7.9':'a','8.1':'a'};let sn=0;
+  const ao=id=>(V[id]!=null?String(V[id]):(DEF[id]||'as'))==='a';
+  const S=(t,L)=>{sn++;const n=sn;const it=L.map((x,i)=>({id:n+'.'+(i+1),x})).filter(z=>who==='a'||!ao(z.id));if(!it.length)return '';
+    const t2=who==='s'&&n===7&&!it.some(z=>/수당/.test(z.x))?t.replace('과 남은 연차유급휴가 수당',''):t;
+    return '<h3 style="margin:14px 0 6px;font-size:17px;color:#7a4a12">'+t2+'</h3><ul style="margin:0;padding-left:18px">'+it.map(z=>{const a=ao(z.id);return '<li style="margin:4px 0'+(who==='a'&&a?';background:#eef4ff;border-radius:4px':'')+'">'+(o.edit?'<label class="noprint" style="display:inline-flex;gap:3px;align-items:center;margin-right:6px;font-size:12px;white-space:nowrap;background:'+(a?'#2b5fa8':'#eee')+';color:'+(a?'#fff':'#444')+';border-radius:5px;padding:0 5px;vertical-align:middle" data-tip="체크하면 관리자만 봅니다. 풀면 직원 신청서의 규정집에도 나옵니다."><input type="checkbox" data-rbv="'+z.id+'"'+(a?' checked':'')+'>관리자만 보기</label>':(who==='a'&&a?'<span class="tag" style="background:#2b5fa8;color:#fff;font-size:11px">관리자만</span> ':''))+z.x+'</li>'}).join('')+'</ul>'};
   return '<div class="rbook" style="font-size:15px;line-height:1.65;color:#222">'+
   S('1. 연차유급휴가가 생기는 날',['입사 1년 미만은 한 달 개근할 때마다 1일씩 생깁니다 (최대 11일). 수습 기간도 들어갑니다.','1년 동안 80% 이상 출근하면 15일이 생기고, 그 뒤 2년마다 1일씩 더해 최대 25일까지 생깁니다.','회사는 회계연도(1월 1일부터 12월 31일)로 관리합니다. 퇴사할 때는 입사일 기준과 견줘 근로자에게 유리한 쪽으로 정산합니다.'])+
   S('2. 신청하는 법',['미리 협의하고, 쉬는 날보다 5일 전까지 신청합니다.','달력에서 쉬는 날을 하나씩 누릅니다. 다시 누르면 빠지고, 떨어진 날도 함께 고를 수 있습니다.','달력 위 종류 단추(종일, 오전 반차, 오후 반차, 무급, 회사 지정)를 먼저 누르고 날을 누르면 그 종류로 골라집니다. 종류를 바꿔 가며 날마다 섞어 고를 수 있고, 종류 단추를 눌러도 이미 고른 날은 바뀌지 않습니다.','고른 날을 다른 종류로 바꾸려면 그 종류 단추를 누른 뒤 그날을 다시 누릅니다. 같은 종류로 다시 누르면 빠집니다.','[💾 저장하기]를 누른 뒤 카카오톡·문자·플로우로 보내거나, [출력해서 직접 서명하기]로 종이에 서명해 냅니다.','관리자가 승인하거나 반려하면 답장이 오고, 승인한 날은 달력에 쓴 날로 바뀝니다.'])+

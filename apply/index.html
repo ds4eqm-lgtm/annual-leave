@@ -269,7 +269,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.379</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.381</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bInst" data-tip="이 신청서를 모바일 폰 홈 화면이나 PC 바탕화면에 바로가기로 만듭니다.&#10;켤 때 같이 시작, 시작 화면 고정, 작업 표시줄(홈 화면) 고정, 바탕화면 바로가기 가운데 골라 체크합니다.">📌 바탕화면 바로가기</button>
@@ -346,12 +346,12 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 </div>
 <div id="toast"><span id="toastT"></span><button id="toastX">닫기</button></div>
 <div id="tip"><div class="b" id="tipB"></div><div class="f"><button id="tipCopy">복사</button><button id="tipNo">오늘 더 이상 보지 않기</button><button id="tipX">닫기</button></div></div>
-<script src="calc.js?v=378"></script>
+<script src="calc.js?v=381"></script>
 <script src="hol.js?v=366"></script>
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.379',ICON_V='1';
+const VER='0.381',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
@@ -429,7 +429,7 @@ const d6=x=>x&&/^\d{6}$/.test(x)?'20'+x.slice(0,2)+'-'+x.slice(2,4)+'-'+x.slice(
 let RS=(()=>{let o=null;try{o=JSON.parse(lsG('ap_rule')||'null')}catch(e){}const k=KEY&&KEY.bt?KEY:null;if(k&&(!o||String(k.bt)>=String(o.bt||'')))o={bt:k.bt,rr:k.rr,b:k.b,bn:k.bn,dp:k.dp,pg:k.pg,hf:k.hf,ab:k.ab,yt:k.yt,rh:k.rh,sm:k.sm,lg:k.lg,kx:k.kx,ph:k.ph,pr:k.pr,ud:k.ud};return o||{}})();
 AL.addKinds((KEY&&KEY.kx)||RS.kx||[]);const KIND_L=AL.PICK; /* 0.97 구분 넷만 */
 $('#fK').innerHTML=KIND_L.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('');
-function ruleR(){const r=RS.rr||{};return {once:r.once==null?1:+r.once,run:r.run||2,wk:false,off:String(r.off||'').split(',').map(d6).filter(Boolean),work:String(r.work||'').split(',').map(d6).filter(Boolean),cx:Array.isArray(r.cx)?r.cx:[]}}
+function ruleR(){const r=RS.rr||{};return {once:r.once==null?1:+r.once,run:r.run||2,wk:false,off:String(r.off||'').split(',').map(d6).filter(Boolean),work:String(r.work||'').split(',').map(d6).filter(Boolean),cx:Array.isArray(r.cx)?r.cx:[],rbv:r.rbv&&typeof r.rbv==='object'?r.rbv:{}}}
 function busyD(){return String(RS.b||'').split(',').map(d6).filter(Boolean)}
 /* 0.319 같은 부서·짝 사람이 쉬는 날과 이름 (휴가는 공개) */
 function offMap(){const M={};String(RS.bn||'').split(',').forEach(x=>{const i=x.indexOf(':');if(i<0)return;const d=d6(x.slice(0,i));if(d)M[d]=x.slice(i+1).split('/').filter(Boolean)});return M}
@@ -766,7 +766,7 @@ async function rqSend(q,quiet){job('관리자에게 신청 보내기',40,'저장
 function go(app){if(!KEY){toast('관리자에게 받은 본인 전용 주소로 열어 주세요',8000);return}const q=rqStable(req());if(!check(q))return;job('신청서 보내기',60,app);keep(q);rqSend(q,true);if(app==='box'){rqSend(q);return}sendText(reqText(q),app,'연차유급휴가신청서');lastJob='신청서 보냄 ('+dot(q.f)+')';setTimeout(jobIdle,1500)}
 /* 0.319 대표님 지시: 직원 화면에서 뺀 설명·규칙은 [📘 연차유급휴가 규정집]에서 봄 */
 function ruleBookOpen(){let w=$('#rbW');if(w)w.remove();w=document.createElement('div');w.id='rbW';w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center';const R=ruleR();
-  w.innerHTML='<div style="background:#fff;border-radius:14px;max-width:640px;width:94%;max-height:88vh;display:flex;flex-direction:column"><div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #eee"><b style="font-size:18px">📘 연차유급휴가 규정집</b><button type="button" class="btn gray sm" id="rbX">닫기 ✕</button></div><div style="overflow:auto;padding:4px 16px 16px">'+AL.ruleBook({once:R.once,run:R.run,cx:R.cx||[]})+'</div></div>';
+  w.innerHTML='<div style="background:#fff;border-radius:14px;max-width:640px;width:94%;max-height:88vh;display:flex;flex-direction:column"><div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #eee"><b style="font-size:18px">📘 연차유급휴가 규정집</b><button type="button" class="btn gray sm" id="rbX">닫기 ✕</button></div><div style="overflow:auto;padding:4px 16px 16px">'+AL.ruleBook({once:R.once,run:R.run,cx:R.cx||[],who:'s',vis:R.rbv||{}})+'</div></div>';
   document.body.appendChild(w);w.querySelector('#rbX').onclick=()=>w.remove();w.onclick=e=>{if(e.target===w)w.remove()}}
 $('#bRuleBook').onclick=ruleBookOpen;
 $('#bBox').onclick=()=>go('box');$('#bKakao').onclick=()=>go('kakao');$('#bSms').onclick=()=>go('sms');$('#bFlow').onclick=()=>go('flow');$('#bOther').onclick=()=>go('other');$('#bCopy').onclick=()=>go('copy');
