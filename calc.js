@@ -215,7 +215,7 @@ function promoBox(q,I,E,left){const P=(I&&I.pm)||[];if(!P.length)return '';const
    (ph===1?'회사는 '+E(q.n||'근로자')+' 님에게 아래와 같이 남은 연차유급휴가를 알립니다. 이 알림을 받은 날부터 10일 안에 사용할 날을 정해 회사에 알려 주십시오.':'회사는 '+E(q.n||'근로자')+' 님이 1차 알림 뒤 사용할 날을 정하지 않아, 남은 연차유급휴가의 사용 날을 아래와 같이 정해 알립니다.')+
    '<br>· 남은 연차유급휴가: <b>'+L+'일</b> (이번 신청을 뺀 날) · 사용 기한: <b>'+D(g.exp)+'</b>까지'+
    '<br>· '+(ph===1?'사용할 날 (근로자가 적음)':'회사가 정한 사용 날')+': ________________________________________'+
-   '<br><span style="font-size:10px">※ 회사 방침: 사용촉진을 했더라도 사용 기한까지 사용하지 못하고 남은 날은 연말에 정산하여 수당으로 지급합니다. 이 알림은 연차유급휴가를 사용하도록 권하는 것입니다.</span>'+
+   (I&&I.pa?'':'<br><span style="font-size:10px">※ 회사 방침: 사용촉진을 했더라도 사용 기한까지 사용하지 못하고 남은 날은 연말에 정산하여 수당으로 지급합니다. 이 알림은 연차유급휴가를 사용하도록 권하는 것입니다.</span>')+
    '<div style="text-align:right;margin-top:3px">위 알림을 받았습니다. 받은 날: &nbsp;&nbsp;&nbsp;&nbsp;년 &nbsp;&nbsp;월 &nbsp;&nbsp;일 &nbsp;&nbsp; 근로자: '+E(q.n||'')+' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(서명)</div></div>'}
 /* 0.345 대표님 지시: 신청서를 출력하는 날이 사용촉진 1차·2차 기간이면 신청서 뒤에 사용촉진 통보서(촉구서·시기 지정 통보서)를 한 장 더 붙여 함께 인쇄. 직원은 신청서와 통보서에 따로따로 서명 */
 /* Ver 0.368 (대표님 지시) 촉구서·지정통보서에 "생긴 날 / 사용한 날 / 남은 날" 표 + 그동안 쉰 날짜. 직원이 이 숫자를 보고 서명함 */
@@ -233,7 +233,7 @@ function promoPage(q,I,E,left){const P=(I&&I.pm)||[];if(!P.length)return '';cons
   return '<div class="pg pp" style="page-break-before:always;break-before:page;padding-top:6mm;font-size:14px;line-height:1.75"><h1 style="text-align:center;letter-spacing:4px;font-size:24px;margin:0 0 2px">'+ttl+'</h1><div style="text-align:center;color:#444;font-size:12px;margin-bottom:14px">(근로기준법 제61조 · '+ph+'차 · 연차유급휴가신청서와 함께 드림)</div>'+
    '<table style="border-collapse:collapse;width:100%"><tr><td style="border:1px solid #333;padding:6px 10px;background:#f2f2f2;font-weight:700;width:20%;text-align:center">회 사</td><td style="border:1px solid #333;padding:6px 10px">'+c+'</td><td style="border:1px solid #333;padding:6px 10px;background:#f2f2f2;font-weight:700;width:20%;text-align:center">받는 사람</td><td style="border:1px solid #333;padding:6px 10px">'+n+(q.p?' '+E(q.p):'')+'</td></tr></table>'+
    '<div style="border:1px solid #333;padding:14px 16px;margin:14px 0 10px">'+body+promoTbl(g,L,E)+'</div>'+
-   '<div style="font-size:12.5px;border:1px dashed #888;padding:7px 11px;margin:0 0 18px">※ 회사 방침: 사용촉진을 했더라도 사용 기한까지 사용하지 못하고 남은 연차유급휴가는 연말에 정산하여 수당으로 지급합니다.</div>'+
+   (I&&I.pa?'':'<div style="font-size:12.5px;border:1px dashed #888;padding:7px 11px;margin:0 0 18px">※ 회사 방침: 사용촉진을 했더라도 사용 기한까지 사용하지 못하고 남은 연차유급휴가는 연말에 정산하여 수당으로 지급합니다.</div>')+
    '<div style="text-align:center;font-size:15px;letter-spacing:2px;margin:14px 0 18px">'+dt+'</div>'+
    '<div style="text-align:right;font-size:15px">통보한 회사: '+c+' 대표 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(인)</div>'+
    '<div style="margin-top:22px;border-top:2px solid #333;padding-top:12px"><b>받은 확인</b><br>위 통보를 받았습니다.<div style="text-align:right;margin-top:10px;font-size:15px">받은 날: '+dt+' &nbsp;&nbsp;&nbsp; 받은 사람: '+n+' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(서명)</div></div></div>'}

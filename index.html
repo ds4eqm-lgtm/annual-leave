@@ -323,7 +323,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.377</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.378</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -388,7 +388,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.odt,.rtf,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,.jpg,.jpeg,.jfif,.png,.heic,.heif,.tif,.tiff,.webp,.bmp,.gif,.avif,.psd,.psb,.ai,.eps,image/*" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" tabindex="-1" aria-hidden="true" style="position:fixed;left:4px;top:4px;width:40px;height:2px;opacity:0;pointer-events:none;border:0;padding:0">
-<script src="calc.js?v=376"></script>
+<script src="calc.js?v=378"></script>
 <script src="hol.js?v=366"></script>
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=253"></script>
@@ -396,7 +396,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="lawcheck.js?v=320"></script>
 <script>
 'use strict';
-const VER='0.377',ICON_V='1';
+const VER='0.378',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -879,12 +879,14 @@ const STL_ART=[
 ['제4조 (넘게 사용한 연차유급휴가의 공제 · 차인 지급)',['① 근로자가 생긴 날보다 넘게 사용한 연차유급휴가는 "1일분 금액 × 넘게 사용한 일수"를 정산할 때의 급여에서 빼고(차인) 나머지를 지급합니다. 정산 시기는 회계연도가 끝날 때 또는 퇴사할 때입니다.','② 회사는 빼기 전에 넘게 사용한 날짜·일수·금액을 근로자에게 서면(급여명세서 포함)으로 알립니다.','③ 한 달에 빼는 금액은 그 달 임금(세금 등을 빼기 전)의 2분의 1을 넘지 않게 하고, 남는 금액은 다음 달 급여에서 뺍니다. 퇴사할 때 남는 금액은 퇴직할 때 받는 금품에서 빼되, 퇴직금에서는 2분의 1을 넘지 않게 뺍니다.','④ 근로자가 원하고 회사가 받아들이면, 급여에서 빼는 대신 다음에 생기는 연차유급휴가에서 넘게 사용한 일수만큼 미리 빼는 방법으로 정산할 수 있습니다.']],
 ['제5조 (근로자의 동의)',['① 근로자는 이 동의서의 내용을 충분히 설명 듣고 이해했으며, 스스로의 뜻에 따라 동의합니다.','② 동의하지 않아도 근로자에게 어떤 불이익도 없습니다.','③ 근로자는 언제든 서면으로 동의를 거두어들일 수 있으며, 그 뒤의 정산은 법령과 회사 규정에 따릅니다.']],
 ['제6조 (그 밖의 사항)',['① 이 동의서의 내용 가운데 근로기준법 등 법령보다 근로자에게 불리한 부분은 효력이 없고, 그 부분은 법령에 따릅니다.','② 이 동의서는 2부를 만들어 회사와 근로자가 1부씩 보관하며, 회사는 3년 동안 보관합니다(근로기준법 제42조).']]];
+/* Ver 0.378 [촉진 적용] 직원의 정산 동의서에서는 제3조③(촉진해도 수당 지급)을 뺌. 대신 넣을 글은 대표님이 정할 때까지 넣지 않음 */
+function stlArt(e){if(!e||!e.prApply)return STL_ART;return STL_ART.map(([h,L])=>[h,L.filter(x=>!/^③ 회사가 근로기준법 제61조의 사용촉진을 하더라도/.test(x))])}
 function stlPage(e){const c=comp(e.cid)||{};const full=cFull(c)||c.name||'';const ceo=stlCeo(c);const dp=[e.dept,e.pos].filter(Boolean).join(' · ');
   const td='style="border:1px solid #000;padding:4px 7px;height:24px"',th='style="border:1px solid #000;padding:4px 7px;font-weight:700;background:#f2f2f2;width:22mm;white-space:nowrap"';
   return '<div class="pg"><h1>연차유급휴가 정산 동의서</h1><div class="sub">(넘게 사용한 날의 차인 지급 · 남은 날의 수당 지급)</div>'+
    '<table style="border-collapse:collapse;width:100%;margin:0 0 8px"><tr><td '+th+'>회 사</td><td '+td+' colspan="3">'+esc(full)+'  ('+esc(ceo.t)+' '+esc(ceo.n)+')</td></tr><tr><td '+th+'>성 명</td><td '+td+'>'+esc(e.name||'')+'</td><td '+th+'>부서 · 직위</td><td '+td+'>'+esc(dp)+'</td></tr><tr><td '+th+'>입 사 일</td><td '+td+'>'+(e.hire?AL.dot(AL.pd(e.hire)):'')+'</td><td '+th+'>생년월일</td><td '+td+'>'+esc(stlBirth(e))+'</td></tr></table>'+
    '<p>'+esc(full)+'(이하 "회사")와 위 근로자(이하 "근로자")는 연차유급휴가 정산에 대하여 다음과 같이 정하고, 근로자는 이에 동의합니다.</p>'+
-   STL_ART.map(([h,L])=>'<h4>'+h+'</h4>'+L.map(x=>'<div class="'+(/^[①②③④]/.test(x)?'it':'tx')+'">'+esc(x)+'</div>').join('')).join('')+
+   stlArt(e).map(([h,L])=>'<h4>'+h+'</h4>'+L.map(x=>'<div class="'+(/^[①②③④]/.test(x)?'it':'tx')+'">'+esc(x)+'</div>').join('')).join('')+
    '<p class="ck">□ 위 내용을 설명 듣고 이해했으며, 스스로의 뜻에 따라 동의합니다.</p><div class="sg">작성일 :          년          월          일</div><div class="sg">근로자 :  '+esc(e.name||'')+'                    (서명 또는 인)</div><div class="sg">회  사 :  '+esc(full)+'</div><div class="sg">'+esc(ceo.t)+' :  '+esc(ceo.n)+'                    (인)</div></div>'}
 /* Ver 0.303 (관리자 지시) 정산 동의서 법 규정 검토를 실시간으로: 동의서 창을 열 때, 대표 이름·체크를 바꿀 때, 출력·내려받기 직전마다 다시 검사 */
 function stlText(){return STL_ART.map(([h,L])=>h+'\n'+L.join('\n')).join('\n')+'\n'+'□ 위 내용을 설명 듣고 이해했으며, 스스로의 뜻에 따라 동의합니다. 이 동의서는 2부를 만들어'}
@@ -923,7 +925,7 @@ function stlDocx(e){const c=comp(e.cid)||{};const full=cFull(c)||c.name||'';cons
   const tb='<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>'<w:'+k+' w:val="single" w:sz="6" w:space="0" w:color="000000"/>').join('')+'</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+W.map(w=>'<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid>'+
    row(cell('회 사',W[0],1)+cell(full+'  ('+ceo.t+' '+ceo.n+')',W[1]+W[2]+W[3],0,3))+row(cell('성 명',W[0],1)+cell(e.name||'',W[1])+cell('부서 · 직위',W[2],1)+cell(dp,W[3]))+row(cell('입 사 일',W[0],1)+cell(e.hire?AL.dot(AL.pd(e.hire)):'',W[1])+cell('생년월일',W[2],1)+cell(stlBirth(e),W[3]))+'</w:tbl>';
   let b=par('연차유급휴가 정산 동의서',{sz:18,b:1,al:'center',sp:4})+par('(넘게 사용한 날의 차인 지급 · 남은 날의 수당 지급)',{al:'center',sp:8})+tb+par('',{sp:4})+par(full+'(이하 "회사")와 위 근로자(이하 "근로자")는 연차유급휴가 정산에 대하여 다음과 같이 정하고, 근로자는 이에 동의합니다.',{sp:6});
-  STL_ART.forEach(([h,L])=>{b+=par(h,{b:1,sp:1});L.forEach(x=>b+=par(x,{sz:9.5,sp:1,ind:/^[①②③④]/.test(x)}))});
+  stlArt(e).forEach(([h,L])=>{b+=par(h,{b:1,sp:1});L.forEach(x=>b+=par(x,{sz:9.5,sp:1,ind:/^[①②③④]/.test(x)}))});
   b+=par('',{sp:2})+par('□ 위 내용을 설명 듣고 이해했으며, 스스로의 뜻에 따라 동의합니다.',{b:1,sp:8})+par('작성일 :         년        월        일',{sz:11,al:'right',sp:7})+par('근로자 :  '+(e.name||'')+'                    (서명 또는 인)',{sz:11,al:'right',sp:7})+par('회  사 :  '+full,{sz:11,al:'right',sp:4})+par(ceo.t+' :  '+ceo.n+'                    (인)',{sz:11,al:'right',sp:4});
   const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+b+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="737" w:right="1134" w:bottom="624" w:left="1134" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>';
   return zipStore([['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
@@ -1392,7 +1394,8 @@ function promoBox(t,r){const P=(r.promo||[]).filter(p=>p.left>0||(t.promoDone||{
       '<div class="note">'+PR_POL+(d.g1&&(d.g2||!prNeed(t,r).some(x=>x.k===2&&x.p.label===p.label))?' 이 회차는 직원 서명까지 받아 두었습니다.':' 통보서(또는 촉진 칸이 있는 연차유급휴가신청서 출력본)에 직원 서명을 받으면 [✍ 서명 받음]에 표시해 주세요.')+'</div></div>'}).join('')+'</div>'}
 /* Ver 0.300 (관리자 지시) 사용촉진 = 연말 정산 지급이 원칙, 통보·서명은 다툼에 대비한 기록. 서명 받음 기록 + 서명 아직 목록 */
 const PR_POL='회사 방침: 사용촉진을 했더라도 사용 기한까지 사용하지 못하고 남은 연차유급휴가는 연말에 정산해 수당으로 지급합니다. 촉진 통보와 직원 서명은 나중에 다툼이 생길 때를 대비한 기록입니다.';
-function prPayLine(t,p){if(!(p.left>0))return '';if(!PAY.on)return '<div class="noprint">💰 돈으로 줄 때: <span class="tag q" data-tip="급여 비밀번호를 넣으면 금액이 보입니다">🔒 급여 비밀번호</span> <button type="button" class="btn sm" data-payopen="emp:'+t.id+'">🔓 급여 보기</button></div>';
+function prPayLine(t,p){if(!(p.left>0))return '';return '<div class="noprint">'+prApplyHtml(t)+'</div>'+prPayLine0(t,p)}
+function prPayLine0(t,p){if(t.prApply){const d=(t.promoDone||{})[p.label]||{};const W=WG.warn(t,d,false,p.exp);const w0=WG.at(t,p.exp);return '<div class="noprint">💰 돈으로 줄 때: <b>0원</b> ([촉진 적용] 체크: 기한까지 쓰지 않은 날은 사라짐)'+(PAY.on&&w0?' <span class="sub">체크를 빼면 '+WG.won(Math.round(w0.dayx*p.left))+'</span>':'')+W.map(w=>'<div style="color:#c0392b;font-weight:700">⚠ '+esc(w)+'</div>').join('')+'</div>'}if(!PAY.on)return '<div class="noprint">💰 돈으로 줄 때: <span class="tag q" data-tip="급여 비밀번호를 넣으면 금액이 보입니다">🔒 급여 비밀번호</span> <button type="button" class="btn sm" data-payopen="emp:'+t.id+'">🔓 급여 보기</button></div>';
   const w=WG.at(t,p.exp),H=WG.hrs(t);if(!w)return '<div class="noprint">💰 돈으로 줄 때: <span class="neg">통상시급 모름</span> (사용 기한 '+AL.dot(p.exp)+'에 받던 급여 기록이 없습니다. 근로계약서를 넣거나 아래 [💰 급여 기록]에 넣어 주세요)</div>';
   return '<div class="noprint">💰 돈으로 줄 때: 남은 '+n2(p.left)+'일 × 하루 '+WG.won(w.day)+' (통상시급 '+WG.won(w.h)+' × '+n2(H.day)+'시간, '+AL.dot(p.exp)+' 기준) = <b>'+WG.won(Math.round(w.dayx*p.left))+'</b></div>'}
 function prWin(p){const e1=new Date(+p.p1+((p.w||10)-1)*864e5),s2=new Date(+e1+11*864e5);return {e1,s2}}
@@ -1805,6 +1808,20 @@ WG.rows=e=>{const R=[],seen=new Set(),H=WG.hrs(e);
 WG.at=(e,D)=>{const dd=D instanceof Date?AL.fd(D):normDate(D);if(!dd)return null;const H=WG.hrs(e);let hit=null;WG.rows(e).forEach(r=>{if(r.h>0&&r.d&&r.d<=dd)hit=r});
   /* Ver 0.377 중간 반올림 없이: 월 통상임금 ÷ 월 소정시간 × 하루 시간 × 남은 날을 마지막에만 원 단위 반올림 */
   return hit?{h:hit.h,hx:hit.hx||hit.h,day:Math.round((hit.hx||hit.h)*H.day),dayx:(hit.hx||hit.h)*H.day,hrs:H.day,r:hit}:null};
+/* Ver 0.378 (대표님 지시, 2026-12-28 결정) 직원마다 [촉진 적용] 체크. 체크 = 사용촉진을 한 것으로 보고 남은 날 수당 0원 (퇴사 정산도 0원).
+   체크 없음 = 남은 날 모두 돈으로 줌 (퇴사 정산도). 0원을 막지는 않되, 줘야 할 수 있는 경우는 경고 + 체크를 뺐을 때의 금액을 함께 보임:
+   ① 1차·2차 서면 통보 기록이 빠짐 ② 사용 기한이 끝나기 전에 퇴사 ③ [적용]으로 바꾸기 전에 "수당으로 지급" 글이 찍힌 통보로 알림 */
+WG.warn=(t,d,quit,exp)=>{const W=[],at=t.prApplyAt||'';const miss=[!d.p1?'1차':'',!d.p2?'2차':''].filter(Boolean);
+  if(miss.length)W.push('사용촉진 '+miss.join('·')+' 서면 통보 기록이 없습니다. 통보를 다 하지 않았으면 법으로는 수당을 줘야 합니다 (근로기준법 61조)');
+  if(quit)W.push('사용 기한'+(exp?'('+AL.dot(exp)+')':'')+'이 끝나기 전에 퇴사했습니다. 퇴사로 쓰지 못한 날은 촉진을 했어도 수당을 줘야 한다는 것이 고용노동부 해석입니다');
+  if(at&&((d.p1&&d.p1<at)||(d.p2&&d.p2<at)))W.push('[촉진 적용]으로 바꾼 '+AL.dot(AL.pd(at))+'보다 먼저 "남은 날은 수당으로 지급합니다"라는 글이 찍힌 통보로 알렸습니다. 이 글로 서명받았으면 수당을 줘야 할 수 있습니다');
+  return W};
+WG.pa=(t,x)=>{if(!t.prApply)return {on:false};const d=x.pdn||{};const W=WG.warn(t,d,x.st==='quit',x.exp);
+  const why=(d.p1||d.p2?'촉진 '+(d.p1?'1차 '+AL.dot(AL.pd(d.p1)):'')+(d.p2?' · 2차 '+AL.dot(AL.pd(d.p2)):'')+' 통보. ':'')+'[촉진 적용] 체크라 '+(x.st==='live'?'기한('+AL.dot(x.exp)+')까지 쓰지 않은 날은 사라집니다 (0원)':'남은 날은 사라졌습니다 (0원)');
+  return {on:true,zero:true,why,warn:W}};
+function prApplySet(e,on){change(e.name+' 사용촉진 '+(on?'적용 (촉진하면 남은 날 사라짐)':'미적용 (남은 날 돈으로 줌)'),()=>{e.prApply=!!on;e.prApplyAt=on?today():''})}
+function prApplyHtml(e){return '<label class="noprint" style="display:inline-flex;gap:4px;align-items:center;white-space:nowrap;font-weight:400;font-size:13px" data-tip="[미적용] (기본, 체크 없음): 촉진을 해도 쓰지 못한 날은 모두 돈으로 줍니다.&#10;[적용] (체크): 61조 1차·2차 통보를 모두 했으면 기한이 지난 남은 날은 사라져 0원입니다.&#10;적용으로 바꾸기 전에 &quot;수당으로 준다&quot;는 통보를 한 회차, 퇴사 정산, 통보 기록이 빠진 회차는 0원으로 하지 않습니다."><input type="checkbox" data-pra="'+e.id+'"'+(e.prApply?' checked':'')+'> 촉진 적용</label>'}
+document.addEventListener('change',ev=>{const c=ev.target.closest&&ev.target.closest('[data-pra]');if(!c)return;const e=emp(c.dataset.pra);if(!e)return;prApplySet(e,c.checked);toast(e.name+': 사용촉진 '+(c.checked?'[적용] — 1차·2차 통보를 다 하고 기한이 지나면 남은 날은 0원':'[미적용] — 남은 날 모두 돈으로 줌')+'. ◀ 뒤로 되돌리기로 되돌릴 수 있습니다',9000);if(curEmp)openEmp(curEmp);else openPromo()});
 /* Ver 0.377 (대표님 지시) "왜 이 금액인가요?" 근거 칸: 사용 기한까지 급여가 바뀐 기록마다 남은 날 금액, 옛 계산은 줄 긋기, 늘어난 금액, 계산식, 근거 계약서·급여 기록, 회사 규칙 */
 WG.why=(e,x)=>{const H=WG.hrs(e),dd=AL.fd(x.D);const R=WG.rows(e).filter(r=>r.h>0&&r.d&&r.d<=dd).sort((a,b)=>a.d.localeCompare(b.d));if(!R.length)return '<div class="note neg">사용 기한 '+AL.dot(x.D)+'에 받던 급여 기록이 없어 금액을 셀 수 없습니다. 근로계약서를 넣거나 직원 창 [💰 급여 기록]에 그 날 전부터 받던 급여를 넣어 주세요.</div>';
   const amt=r=>Math.round((r.hx||r.h)*H.day*x.left),src=r=>r.src==='ct'?'근로계약서'+(r.file?' '+esc(r.file):'')+' (계약일 '+AL.dot(AL.pd(r.d))+')':'급여 기록'+(r.memo?' ('+esc(r.memo)+')':''),
@@ -1812,6 +1829,7 @@ WG.why=(e,x)=>{const H=WG.hrs(e),dd=AL.fd(x.D);const R=WG.rows(e).filter(r=>r.h>
   const tr=R.map((r,i)=>{const last=i===R.length-1,nx=R[i+1],st=last?'':'text-decoration:line-through;color:#888';
     return '<tr style="'+(last?'background:#eef7f3;font-weight:700':'')+'"><td style="'+st+'">'+AL.dot(AL.pd(r.d))+' ~ '+(nx?AL.dot(AL.pd(AL.addDay(nx.d,-1))):AL.dot(x.D))+'</td><td class="num" style="'+st+'">'+mo(r)+'</td><td class="num" style="'+st+'">'+WG.won((r.hx||r.h)*H.day)+'</td><td class="num" style="'+st+'">'+WG.won(amt(r))+'</td><td>'+(last?'✔ 지금 기준':'옛 계산')+'</td><td style="font-weight:400;font-size:12px">'+src(r)+'</td></tr>'}).join('');
   const L=R[R.length-1],P=R.length>1?R[R.length-2]:null,diff=P?amt(L)-amt(P):0;
+  if(x.pa&&x.pa.zero)return '<div style="border:1.5px solid #555;border-radius:8px;padding:8px 10px;margin:4px 0;background:#fff;position:sticky;left:0;max-width:min(980px,calc(100vw - 90px));box-sizing:border-box;white-space:normal"><div style="font-size:16px">지금 줄 금액: <b style="font-size:18px">0원</b> (사용촉진 적용)</div><div>근거: '+esc(x.pa.why)+'</div>'+(x.pa.warn||[]).map(w=>'<div style="color:#c0392b;font-weight:700">⚠ '+esc(w)+'</div>').join('')+'<div class="sub">촉진을 하지 않았다면: '+WG.won(amt(L))+' ('+(L.mo&&!L.hr?WG.won(L.mo)+' ÷ '+L.hrs+'시간':'시급 '+WG.won(L.hx||L.h))+' × '+n2(H.day)+'시간 × '+n2(x.left)+'일). [촉진 적용]을 끄면 이 금액을 줍니다.</div></div>';
   const f=L.mo&&!L.hr?WG.won(L.mo)+' ÷ '+L.hrs+'시간 × '+n2(H.day)+'시간 × '+n2(x.left)+'일':'시급 '+WG.won(L.hx||L.h)+' × '+n2(H.day)+'시간 × '+n2(x.left)+'일';
   return '<div style="border:1.5px solid #2b5fa8;border-radius:8px;padding:8px 10px;margin:4px 0;background:#fff;position:sticky;left:0;max-width:min(980px,calc(100vw - 90px));box-sizing:border-box;white-space:normal">'+
    '<div style="font-size:16px">지금 줄 금액: <b style="font-size:18px">'+WG.won(amt(L))+'</b></div><div style="margin:2px 0 6px">계산식: '+f+' = '+WG.won(amt(L))+' <span class="sub">(중간에 반올림하지 않고 마지막에만 원 단위 반올림)</span></div>'+
@@ -1825,8 +1843,8 @@ WG.years=(e,t)=>{const r=calcE(t);if(r.err)return {err:r.err,rows:[]};const td=A
     const mon=A.filter(g=>g.type==='월'),oth=A.filter(g=>g.type!=='월');
     const label=oth.map(g=>g.label).join(', ')+(mon.length?(oth.length?' + ':'')+'첫해 월 단위 '+mon.length+'개':'');
     const D=L&&L<exp?L:exp,st=L?(exp<L?'gone':'quit'):(exp<td?'gone':'live'),w=WG.at(t,D);
-    const pr=A.some(g=>{const p=(t.promoDone||{})[g.label]||{};return p.p1&&p.p2});
-    return {label,exp,left,D,st,w,pr,amt:w?Math.round(w.dayx*left):null}});
+    const pr=A.some(g=>{const p=(t.promoDone||{})[g.label]||{};return p.p1&&p.p2});const pdn=A.map(g=>(t.promoDone||{})[g.label]||{}).find(p=>p.p1||p.p2)||{};
+    const x={label,exp,left,D,st,w,pr,pdn,amt:w?Math.round(w.dayx*left):null};x.pa=WG.pa(t,x);if(x.pa.zero){x.amt0=x.amt;x.amt=0}return x});
   return {r,rows}};
 WG.fHtml=t=>{const H=WG.hrs(t),tm=v=>esc(String(v||''));
   const hr=H.auto?'하루 일하는 시간 '+n2(H.raw)+'시간 (출근 '+tm(t.ws)+' 퇴근 '+tm(t.we)+(t.ls&&t.le?', 점심 '+tm(t.ls)+'~'+tm(t.le)+' 뺌':'')+')'+(H.raw>8?' → 소정근로 <b>8시간</b>으로 셈 (넘는 '+n2(H.raw-8)+'시간은 연장근로라 수당에 넣지 않음)':' → 소정근로 <b>'+n2(H.day)+'시간</b>'):'근무 시간을 넣지 않아 하루 소정근로 <b>8시간</b>으로 셈';
@@ -2034,9 +2052,10 @@ function settleMoney(t,B,r){if(!r||!r.leave||!B||B.pay==null)return null;const L
   /* 0.292 퇴사일에 받던 급여 (급여 기록·통상시급, 없으면 가장 새 근로계약서) */const w0=WG.at(t,L),d=w0?{h:w0.h,day:w0.day,est:!!w0.r.est}:ctDaily(t.ct),mo=ctAmt(t.ct),dim=new Date(L.getFullYear(),L.getMonth()+1,0).getDate();
   const h=AL.pd(t.hire);const from=h&&h.getFullYear()===L.getFullYear()&&h.getMonth()===L.getMonth()?h.getDate():1;const wd=L.getDate()-from+1;
   const day2=mo?Math.round(mo/dim):0;
-  return {pay:B.pay,day:d?d.day:0,h:d?d.h:0,est:d?d.est:false,amt:d?Math.round(d.day*B.pay):0,hrs:w0?w0.hrs:8,from:w0?w0.r.d:'',src:w0?w0.r.src:'',mo,dim,day2,wd,month:(L.getMonth()+1),y:L.getFullYear(),last:day2*wd}}
+  return {pay:B.pay,day:d?d.day:0,h:d?d.h:0,est:d?d.est:false,amt:d?Math.round((w0?w0.dayx:d.day)*B.pay):0,hrs:w0?w0.hrs:8,from:w0?w0.r.d:'',src:w0?w0.r.src:'',mo,dim,day2,wd,month:(L.getMonth()+1),y:L.getFullYear(),last:day2*wd,pz:!!t.prApply}}
 function settleHtml(t,B,r){const m=settleMoney(t,B,r);if(!m)return '';if(!PAY.on)return PAY.box('퇴사 정산 금액','emp:'+(t.id||''));const w=v=>Number(v).toLocaleString('ko-KR')+'원';
   return '<div class="note" style="margin:6px 0 0;background:#fff8e6;border-radius:8px;padding:6px 8px;line-height:1.7" data-tip="내규 3-⑥ (Ver 0.182).&#10;① 퇴사 때 남은 연차유급휴가 수당 = 통상시급 × 8시간 × 남은 일수.&#10;② 남은 연차유급휴가를 모두 사용하고 퇴사하면, 퇴사하는 달 급여의 하루치 = 통상 월급(받는 급여) ÷ 그 달의 날수 (30일인 달은 30, 31일인 달은 31, 2월은 28·29). 연차유급휴가를 사용한 날도 유급이라 일수에 넣습니다.&#10;① 금액은 퇴사일에 받던 급여로 셉니다 (직원 창 위쪽 [💰 급여 기록 · 통상시급], 없으면 가장 새 근로계약서).">'+
+   (m.pz?'<div style="border:1.5px solid #c0392b;border-radius:6px;padding:4px 8px;margin:0 0 4px;background:#fff"><b>[촉진 적용] 체크: 퇴사 정산 남은 날 수당 0원</b>'+(()=>{const W=WG.warn(t,Object.values(t.promoDone||{}).find(d=>d.p1||d.p2)||{},true,null);return W.map(w=>'<div style="color:#c0392b;font-weight:700">⚠ '+esc(w)+'</div>').join('')})()+'<div class="sub">아래 ①은 체크를 뺐을 때의 금액입니다.</div></div>':'')+
    '<b>① 남은 연차유급휴가 수당으로 받으면</b>: '+(m.day?'통상시급 '+w(m.h)+(m.est?' (추정)':'')+(m.from?' ('+AL.dot(AL.pd(m.from))+'부터 '+(m.src==='me'?'급여 기록':'근로계약서')+')':'')+' × '+n2(m.hrs||8)+'시간 = 하루 '+w(m.day)+' × '+n2(m.pay)+'일 = <b>'+w(m.amt)+'</b>':'위쪽 [💰 급여 기록 · 통상시급]에 급여를 넣거나 근로계약서를 넣으면 통상시급 × 8시간 × '+n2(m.pay)+'일로 금액을 셉니다')+
    '<br><b>② 남은 연차유급휴가를 모두 사용하고 퇴사하면</b>: '+(m.mo?m.y+'년 '+m.month+'월은 '+m.dim+'일인 달이라 하루치 = 통상 월급 '+w(m.mo)+' ÷ '+m.dim+'일 = <b>'+w(m.day2)+'</b> · 그 달 급여 '+w(m.day2)+' × '+m.wd+'일 = '+w(m.last):'근로계약서를 넣으면 통상 월급 ÷ 퇴사하는 달의 날수('+m.dim+'일)로 하루치를 셉니다')+'</div>'}
 function drawRes(t){const r=calcE(t),el=$('#res');if(!el)return;if(r.err){el.innerHTML='<div class="warn">'+esc(r.err)+'</div>';return}
@@ -3052,7 +3071,7 @@ function formInfo(e){let r;try{r=calcE(e)}catch(x){return {}}if(!r||r.err)return
   (e.uses||[]).filter(u=>/대체/.test(u.kind||'')&&String(u.d).slice(0,4)===yr).forEach(u=>{const x=AL.pd(u.d);sub.d[Math.floor(x.getMonth()/3)].push((x.getMonth()+1)+'/'+x.getDate())});
   (e.subWork||[]).filter(d=>String(d).slice(0,4)===yr).sort().forEach(d=>{const x=AL.pd(d);sub.w[Math.floor(x.getMonth()/3)].push((x.getMonth()+1)+'/'+x.getDate())});
   const pm=(r.promo||[]).filter(x=>x.left>0&&x.p1&&x.p2).map(x=>({exp:AL.ymd(x.exp),p1:AL.ymd(x.p1),p2:AL.ymd(x.p2),w:x.w||10,got:x.got,used:x.used,left:x.left,label:x.label,dl:x.dl}));
-  return {pm,R:{run:R.run,wk:R.wk,off:R.off,work:R.work},base:{left:n2(Math.max(0,base-used)),got:bc,cap:base,dates:bD},ext:{left:ext?n2(Math.max(0,ext-Math.max(0,used-base))):'0',got:Math.ceil(ext),cap:ext,dates:xD},sub}}
+  return {pm,pa:e.prApply?1:0,R:{run:R.run,wk:R.wk,off:R.off,work:R.work},base:{left:n2(Math.max(0,base-used)),got:bc,cap:base,dates:bD},ext:{left:ext?n2(Math.max(0,ext-Math.max(0,used-base))):'0',got:Math.ceil(ext),cap:ext,dates:xD},sub}}
 /* 0.158 대표이사 서명: 관리자가 한 번 올려 두면 흰 바탕을 투명하게 다듬어 비밀번호로 잠가 이 기기(IndexedDB)에만 보관. 승인한 신청서를 출력하면 결재란 대표이사 칸에 찍힘. 직원 화면·주소로는 보내지 않음 */
 let SIGN=null;const SIGNC={};async function signGet(id){id=id||'sign_ceo';if(id==='sign_ceo'&&SIGN)return SIGN;if(SIGNC[id])return SIGNC[id];const pw=dkPw();if(!pw)return null;let r;try{r=await dkTx('readonly',s=>s.get(id))}catch(x){r=null}if(!r)return null;try{const b=await dkDec(pw,r.f);const u=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(new Blob([b],{type:'image/png'}))});if(id==='sign_ceo')SIGN=u;else SIGNC[id]=u;return u}catch(x){return null}}
 /* 0.159 회사 도장: 회사마다 따로 (stamp_회사id). 승인한 신청서에는 그 직원 회사 도장이 있으면 도장, 없으면 대표이사 서명 */
@@ -3305,8 +3324,10 @@ function promoDays(p){const n=Math.ceil(p.left||0);if(n<=0)return '';const W='�
   while(out.length<n&&g++<400){const w=d.getDay();if(w&&w!==6)out.unshift(new Date(+d));d=addD(d,-1)}
   return out.map(x=>(x.getMonth()+1)+'.'+x.getDate()+'('+W[x.getDay()]+')').join(', ')+((p.left%1)?' (마지막 날은 반나절)':'')}
 function promoAck(e,p,k){return APPLY+'?pn='+b64e({i:e.id,l:p.label,k,kc:e.share&&e.share.on&&e.share.code||'',n:e.name,c:cFull(comp(e.cid)),x:n2(p.left),e:ymdD(p.exp),d:k===2?promoDays(p):''})}
-function promoText(e,p,k){const c=comp(e.cid)||{};const t=(k===1?c.pt1:c.pt2)||(k===1?PT1:PT2);
+function promoText0(e,p,k){const c=comp(e.cid)||{};const t=(k===1?c.pt1:c.pt2)||(k===1?PT1:PT2);
   return t.replace(/\{회사\}/g,cFull(c)).replace(/\{짧은회사\}/g,c.name||'').replace(/\{이름\}/g,e.name||'').replace(/\{남은\}/g,n2(p.left)).replace(/\{회차\}/g,p.label).replace(/\{기한\}/g,AL.dot(p.exp)).replace(/\{지정일\}/g,promoDays(p)).replace(/\{확인주소\}/g,promoAck(e,p,k))}
+/* Ver 0.378 [촉진 적용] 직원의 통보(문자·촉구서)에서는 "남은 날은 연말에 수당으로 지급" 글을 뺌 (대신 넣을 글은 대표님이 정할 때까지 넣지 않음) */
+function promoText(e,p,k){const t=promoText0(e,p,k);return e&&e.prApply?String(t).replace(/ ?회사 방침에 따라[^\n.]*수당으로 지급합니다\.?/g,''):t}
 function promoMark(e,lb,k,how,at){e.promoDone=e.promoDone||{};const d=e.promoDone[lb]=e.promoDone[lb]||{};if(!d['p'+k])d['p'+k]=(at||today()).slice(0,10);d['m'+k]=how}
 function promoQueue(any){const Q=[];const t0=today();
   db.emps.forEach(e=>{if(e.leave&&e.leave<=t0)return;const c=comp(e.cid);if(!c||c.promoOff)return;const tel=empTel(e);if(!tel&&!any)return;let r;try{r=calcE(e)}catch(x){return}if(!r||r.err||!r.promo)return;
@@ -3341,7 +3362,7 @@ function promoPrint(e,p,k,txt){const w=window.ALApp?{document:{write(h){appPrint
   w.document.write('<!doctype html><meta charset="utf-8"><title>'+esc(ttl)+' '+esc(e.name)+'</title><style>@page{size:A4;margin:22mm 22mm 18mm}body{font-family:"Malgun Gothic","맑은 고딕",sans-serif;margin:0;color:#111;line-height:1.75;font-size:14.5px}h1{text-align:center;letter-spacing:6px;font-size:26px;margin:0 0 2px}.sub{text-align:center;color:#444;font-size:13px;margin-bottom:20px}table{border-collapse:collapse;width:100%}.info td{border:1px solid #333;padding:7px 10px}.info td.h{background:#f2f2f2;font-weight:700;width:21%;text-align:center;white-space:nowrap;letter-spacing:1px}.bd{border:1px solid #333;padding:16px 18px;margin:16px 0 10px;white-space:pre-wrap}.pol{font-size:13px;color:#333;border:1px dashed #888;padding:8px 12px;margin:0 0 22px}.dt{text-align:center;font-size:16px;letter-spacing:2px;margin:18px 0 22px}.sg td{padding:10px 6px;font-size:15.5px;white-space:nowrap;vertical-align:bottom}.sg{width:auto;margin-left:auto}.sg .l{font-weight:700;letter-spacing:2px;padding-right:18px}.sg .n{padding-right:14px}.sg .ln{border-bottom:1px solid #333;width:150px}.sg .m{color:#444;padding-left:6px}.rc .sg{margin-left:auto}.rc{margin-top:26px;border-top:2px solid #333;padding-top:14px}.rc .t{font-weight:700;margin-bottom:6px}</style>'+
    '<h1>'+esc(ttl)+'</h1><div class="sub">'+esc(sub)+'</div>'+
    '<table class="info"><tr><td class="h">회 사</td><td>'+esc(full)+'</td><td class="h">받는 사람</td><td>'+esc(e.name||'')+(e.pos?' '+esc(e.pos):'')+'</td></tr><tr><td class="h">남은 연차유급휴가</td><td>'+n2(p.left)+'일 ('+esc(p.label)+')</td><td class="h">사용 기한</td><td>'+AL.dot(p.exp)+'까지</td></tr></table>'+
-   '<div class="bd">'+esc(body.trim())+'</div>'+(AL.promoTbl?AL.promoTbl(p,p.left,esc):'')+'<div class="pol">'+esc(PR_POL.replace(' 촉진 통보와 직원 서명은 나중에 다툼이 생길 때를 대비한 기록입니다.',''))+'</div>'+
+   '<div class="bd">'+esc(body.trim())+'</div>'+(AL.promoTbl?AL.promoTbl(p,p.left,esc):'')+(e.prApply?'':'<div class="pol">'+esc(PR_POL.replace(' 촉진 통보와 직원 서명은 나중에 다툼이 생길 때를 대비한 기록입니다.',''))+'</div>')+
    '<div class="dt">'+dt+'</div>'+
    '<table class="sg"><tr><td class="l">통보한 회사</td><td class="n">'+esc(full)+' '+esc(ceo.t)+' '+esc(ceo.n)+'</td><td class="ln"></td><td class="m">(인)</td></tr></table>'+
    '<div class="rc"><div class="t">받은 확인</div>위 통보를 받았습니다.<table class="sg" style="margin-top:6px"><tr><td class="l">받은 날</td><td class="n" colspan="3">'+dt+' <span style="font-size:12px;color:#666">(통보일과 같은 날 직접 받음)</span></td></tr><tr><td class="l">받은 사람</td><td class="n">'+esc(e.name||'')+(e.pos?' '+esc(e.pos):'')+'</td><td class="ln"></td><td class="m">(서명)</td></tr></table></div>'+
@@ -3383,7 +3404,7 @@ function prPayHtml(){const t='<h4 data-tip="사용촉진을 했어도 회사 방
   if(!PAY.on)return t+PAY.box('직원마다 남은 연차유급휴가 수당','promo');
   const R=prPayRows();if(!R.length)return t+'<div class="note">남은 연차유급휴가가 있는 재직 직원이 없습니다.</div>';/* 기한이 지난 것은 지난해 1월 1일 뒤에 끝난 것만 (그 전 것은 직원 창 급여 기록에서) */
   let sum=0,unk=0;const tr=R.map(({e,x})=>{if(x.amt==null)unk++;else sum+=x.amt;const H=WG.hrs(e);
-    return '<tr><td>'+esc(cName(e.cid)||'')+'</td><td><b>'+esc(e.name)+'</b></td><td>'+esc(x.label)+'</td><td class="num">'+n2(x.left)+'일</td><td>'+AL.dot(x.D)+'</td><td class="num">'+(x.w?WG.won(x.w.h)+(x.w.r&&x.w.r.est?' <span class="tag q" data-tip="계약서에 통상시급이 적혀 있지 않아 (기본급 + 직책수당) ÷ 월 소정시간으로 셈">추정</span>':''):'<span class="neg" data-tip="이 날에 받던 급여를 모릅니다. 근로계약서를 넣거나 직원 창 [💰 급여 기록]에 그 날 전부터 받던 급여를 넣어 주세요. 금액은 짐작하지 않습니다.">통상시급 모름</span>')+'</td><td class="num">'+(x.w?WG.won(x.w.day)+' ('+n2(H.day)+'시간)':'-')+'</td><td class="num"><b>'+(x.amt!=null?WG.won(x.amt):'-')+'</b></td><td>'+(x.st==='live'?'<span class="tag" style="background:#2b5fa8;color:#fff">기한 전 (미리 셈)</span>':'<span class="tag" style="background:#c0392b;color:#fff">기한 지남 · 줄 돈</span>')+' <button type="button" class="btn sm" onclick="const r=this.closest(\'tr\').nextElementSibling;r.hidden=!r.hidden" data-tip="계산식, 급여가 바뀐 기록, 근거 계약서를 보여 줍니다">🧾 근거</button></td></tr><tr hidden><td colspan="9">'+WG.why(e,x)+'</td></tr>'}).join('');
+    return '<tr><td>'+esc(cName(e.cid)||'')+'</td><td><b>'+esc(e.name)+'</b><br>'+prApplyHtml(e)+'</td><td>'+esc(x.label)+(x.pa&&x.pa.on?'<div class="sub" style="max-width:280px;white-space:normal;color:#555">🚫 '+esc(x.pa.why)+'</div>'+(x.pa.warn||[]).map(w=>'<div class="sub" style="max-width:280px;white-space:normal;color:#c0392b;font-weight:700">⚠ '+esc(w)+(x.amt0!=null?' → 체크를 빼면 '+WG.won(x.amt0):'')+'</div>').join(''):'')+'</td><td class="num">'+n2(x.left)+'일</td><td>'+AL.dot(x.D)+'</td><td class="num">'+(x.w?WG.won(x.w.h)+(x.w.r&&x.w.r.est?' <span class="tag q" data-tip="계약서에 통상시급이 적혀 있지 않아 (기본급 + 직책수당) ÷ 월 소정시간으로 셈">추정</span>':''):'<span class="neg" data-tip="이 날에 받던 급여를 모릅니다. 근로계약서를 넣거나 직원 창 [💰 급여 기록]에 그 날 전부터 받던 급여를 넣어 주세요. 금액은 짐작하지 않습니다.">통상시급 모름</span>')+'</td><td class="num">'+(x.w?WG.won(x.w.day)+' ('+n2(H.day)+'시간)':'-')+'</td><td class="num"><b>'+(x.amt!=null?WG.won(x.amt):'-')+'</b></td><td>'+(x.st==='live'?'<span class="tag" style="background:#2b5fa8;color:#fff">기한 전 (미리 셈)</span>':(x.pa&&x.pa.zero?'<span class="tag" style="background:#555;color:#fff">촉진 적용 · 사라짐</span>':'<span class="tag" style="background:#c0392b;color:#fff">기한 지남 · 줄 돈</span>'))+' <button type="button" class="btn sm" onclick="const r=this.closest(\'tr\').nextElementSibling;r.hidden=!r.hidden" data-tip="계산식, 급여가 바뀐 기록, 근거 계약서를 보여 줍니다">🧾 근거</button></td></tr><tr hidden><td colspan="9">'+WG.why(e,x)+'</td></tr>'}).join('');
   return t+'<div style="overflow:auto"><table class="ptb"><tr><th>회사</th><th>이름</th><th>연차유급휴가</th><th class="num">남은 날</th><th data-tip="그 연차유급휴가를 쓸 수 있는 마지막 날. 이날 받던 급여로 셉니다.">시급 기준일</th><th class="num">통상시급</th><th class="num">하루</th><th class="num">돈으로 줄 금액</th><th>지금</th></tr>'+tr+
    '<tr style="background:#fff8e1"><td colspan="7"><b>모두</b>'+(unk?' <span class="neg">(통상시급 모름 '+unk+'줄은 빠짐)</span>':'')+'</td><td class="num"><b>'+WG.won(sum)+'</b></td><td></td></tr></table></div>'+
    '<div class="note" style="margin:4px 0 10px">금액 = 통상시급 × 하루 소정시간 × 남은 일수. 통상시급은 사용 기한 날에 받던 급여 기준입니다 (해 중간에 급여가 바뀌어도 나누지 않음). 기한 다음 날 수당이 생겨 그 뒤 첫 급여날에 줍니다. 기한이 지난 것은 지난해부터 끝난 것만 보입니다 (그 전 해와 정산 끝낸 것은 직원 창 [💰 급여 기록]에서 해마다 볼 수 있습니다).</div>'}
