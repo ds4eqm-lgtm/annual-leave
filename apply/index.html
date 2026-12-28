@@ -269,7 +269,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.385</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.386</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <button id="bInst" data-tip="이 신청서를 모바일 폰 홈 화면이나 PC 바탕화면에 바로가기로 만듭니다.&#10;켤 때 같이 시작, 시작 화면 고정, 작업 표시줄(홈 화면) 고정, 바탕화면 바로가기 가운데 골라 체크합니다.">📌 바탕화면 바로가기</button>
@@ -351,7 +351,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.385',ICON_V='1';
+const VER='0.386',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
@@ -816,10 +816,10 @@ drawMine();autoDays();
 const SU=OFFICIAL;$('#shareUrl').textContent=SU;const ST='연차유급휴가신청서 '+SU;
 $('#sCopy').onclick=()=>cp(SU,'주소를 복사했습니다');$('#sKakao').onclick=()=>sendText(ST,'kakao','연차유급휴가신청서');$('#sFlow').onclick=()=>sendText(ST,'flow','연차유급휴가신청서');$('#sSms').onclick=()=>sendText(ST,'sms');$('#sOther').onclick=()=>sendText(ST,'other','연차유급휴가신청서');
 $('#sQr').onclick=()=>{const q=$('#qr');if(q.innerHTML){q.innerHTML='';return}const run=()=>new QRCode(q,{text:SU,width:240,height:240});if(window.QRCode)run();else{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=run;document.head.appendChild(s)}};
-/* 설명: PC는 3초 머무르면, 모바일 폰은 1초 길게 누르면 */
+/* 설명: PC는 2초 머무르면 (Ver 0.386, 전에는 3초), 모바일 폰은 1초 길게 누르면 */
 let tipT=null,hov=null;function showTip(el,x,y){if(lsG('ap_tip_off')===today())return;const t=$('#tip');$('#tipB').textContent=el.dataset.tip;t.style.display='block';const w=Math.min(340,innerWidth-20);t.style.left=Math.max(10,Math.min(x+12,innerWidth-w-10))+'px';t.style.top=Math.max(10,Math.min(y+14,innerHeight-t.offsetHeight-10))+'px'}
 $('#tipX').onclick=()=>$('#tip').style.display='none';$('#tipNo').onclick=()=>{lsS('ap_tip_off',today());$('#tip').style.display='none';toast('오늘은 설명을 더 이상 띄우지 않습니다. 내일 다시 나옵니다')};$('#tipCopy').onclick=()=>cp($('#tipB').textContent,'설명을 복사했습니다');
-document.addEventListener('mouseover',e=>{if(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents)return;let el=e.target.closest('[data-tip]');if(el&&el.closest('#formBox')&&!el.closest('[data-tipok]'))el=null;if(el===hov)return;hov=el;clearTimeout(tipT);if(el){const x=e.clientX,y=e.clientY;tipT=setTimeout(()=>showTip(el,x,y),+el.dataset.tipms||3000)}});
+document.addEventListener('mouseover',e=>{if(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents)return;let el=e.target.closest('[data-tip]');if(el&&el.closest('#formBox')&&!el.closest('[data-tipok]'))el=null;if(el===hov)return;hov=el;clearTimeout(tipT);if(el){const x=e.clientX,y=e.clientY;tipT=setTimeout(()=>showTip(el,x,y),+el.dataset.tipms||2000)}});
 let lp=null;document.addEventListener('touchstart',e=>{const el=e.target.closest('[data-tip]');if(!el||el.closest('#formBox')&&!el.closest('[data-tipok]'))return;const p=e.touches[0];lp={el,x:p.clientX,y:p.clientY,did:false};lp.t=setTimeout(()=>{if(lp){lp.did=true;showTip(el,lp.x,lp.y)}},1000)},{passive:true});
 document.addEventListener('touchmove',e=>{if(lp){const p=e.touches[0];if(Math.abs(p.clientX-lp.x)>12||Math.abs(p.clientY-lp.y)>12){clearTimeout(lp.t);lp=null}}},{passive:true});
 document.addEventListener('touchend',e=>{if(!lp)return;clearTimeout(lp.t);if(lp.did&&e.cancelable)e.preventDefault();lp=null});
