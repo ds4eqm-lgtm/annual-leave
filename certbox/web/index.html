@@ -663,6 +663,7 @@ window.cbScanDone = (json, dirs, pfx) => {
   CERTS.sort((a, b) => (a.info ? a.info.name : '~').localeCompare(b.info ? b.info.name : '~'));
   const v = CERTS.filter(c => c.st === 'ok' || c.st === 'soon').length;
   cbJob('① 인증서 찾기 끝 · 찾은 것 ' + CERTS.length + '개 (쓸 수 있는 것 ' + v + '개) · ' + fdt(Date.now()), 100); log('찾기: ' + CERTS.length + '개 (쓸 수 있는 것 ' + v + '개)'); draw();
+  if (v && window.CB && CB.calAuto && (CB.kvGet('calAuto') === '1' || CB.kvGet('calAsked') !== '1')) setTimeout(() => calAll(true), 800);
 };
 function draw() {
   const all = $('showDead').checked; let h = '';
@@ -879,6 +880,24 @@ $('bShare').onclick = () => {
 };
 
 /* 📅 만료일·갱신 권장일 → 구글 캘린더 (Ver 0.14). 캘린더 앱의 넣기 화면이 열려 [저장]만 누르면 됨, 권한 필요 없음. 이름·은행·날짜만 */
+
+/* ---------- Ver 0.32: 만료일을 구글 캘린더에 저절로 넣기 (모바일 폰: 처음 한 번 캘린더 허용만, 그 뒤로는 찾을 때마다 새 것만 저절로) ---------- */
+function calItems() { let hand = []; try { hand = JSON.parse(CB.kvGet('calHand') || '[]'); } catch (e) { }
+  return CERTS.filter(c => c.info && (c.st === 'ok' || c.st === 'soon')).map(c => { const k = CERT.kind(c.info); return CAL.events({ name: c.info.name, who: k.who, bank: CERT.bank(c.info) || CERT.caName(c.ca), na: c.info.na }); }).concat(hand.map(o => CAL.events(o))); }
+function calAll(quiet) {
+  if (!window.CB || !CB.calAuto) return false;
+  const out = []; calItems().forEach(e => { if (e.left < 0) return; const p = e.plan;
+    out.push({ k: e.tag + '|renew|' + CAL.ymd(p.renew), t: '인증서 갱신 권장: ' + e.tag, ymd: CAL.ymd(p.renew), d: e.list[0].details, r: [900] });
+    if (p.expOff) out.push({ k: e.tag + '|last|' + CAL.ymd(p.lastWork), t: '인증서 만료 전 마지막 근무일: ' + e.tag, ymd: CAL.ymd(p.lastWork), d: e.list[1].details, r: [900, 3780] });
+    out.push({ k: e.tag + '|exp|' + CAL.ymd(p.exp), t: '인증서 만료: ' + e.tag, ymd: CAL.ymd(p.exp), d: e.list[1].details, r: [900, 3780] }); });
+  if (!out.length) { if (!quiet) toast('캘린더에 넣을 인증서(기한 남은 것)가 없습니다'); return false; }
+  CALQ = quiet; cbJob('📅 구글 캘린더에 만료일 넣는 중 · ' + out.length + '개', 50); CB.kvSet('calAsked', '1'); CB.calAuto(JSON.stringify(out)); return true; }
+let CALQ = false;
+window.cbCalDone = (n, skip, acc) => {
+  if (n < 0) { cbJob('📅 캘린더에 넣지 못함 · ' + acc, 0); if (!CALQ) toast('📅 ' + acc + '. [📅 만료일 구글 캘린더에 넣기]에서 다시 누르면 허용 창이 다시 뜹니다', 10000); return; }
+  CB.kvSet('calAuto', '1'); cbJob('📅 구글 캘린더(' + acc + ')에 새로 ' + n + '개 넣음 · 이미 넣은 것 ' + skip + '개 · ' + fdt(Date.now()), 100); log('캘린더 저절로 넣기: 새로 ' + n + ', 이미 ' + skip);
+  if (n > 0 || !CALQ) toast('📅 구글 캘린더(' + acc + ')에 새로 ' + n + '개 넣었습니다 (이미 넣은 것 ' + skip + '개). 갱신 권장일 전날 오전 9시, 만료 3일 전·전날 오전 9시에 알림이 옵니다. 만료일이 휴일이면 그 전 마지막 근무일도 넣습니다.', 12000); };
+
 function calBox() {
   let hand = []; try { hand = JSON.parse(CB.kvGet('calHand') || '[]'); } catch (e) { }
   const picked = CERTS.filter((c, i) => SEL[i]), src = picked.length ? picked : CERTS;
@@ -891,7 +910,9 @@ function calBox() {
     '<button class="big" data-g="' + i + ':0" style="background:#0b8043">📅 갱신 권장일 넣기</button><button class="big" data-g="' + i + ':1" style="background:#0b8043">📅 만료일 넣기</button></div>'; });
   h += '<div class="card" style="margin:6px 0;padding:8px"><b>✍ 직접 넣기 (은행 앱 인증서 등)</b><input id="chN" placeholder="이름 (예: 홍길동)"><input id="chB" placeholder="은행 (예: 광주은행)"><select id="chW"><option>개인</option><option>법인</option></select><input id="chD" type="date"><button class="big blue" id="chAdd">➕ 목록에 더하기</button>' +
     (hand.length ? '<button class="big gray" id="chClr">🗑 직접 넣은 것 ' + hand.length + '개 지우기</button>' : '') + '</div>';
+  if (window.CB && CB.calAuto) h = '<button class="big" id="calAllB" style="background:#0b8043;font-size:18px">📅 모두 저절로 넣기 (처음 한 번만 [허용])</button><div class="note">한 번 허용하면 그 뒤로는 인증서를 찾을 때마다 새 만료일만 저절로 들어갑니다. 이미 넣은 것은 다시 넣지 않습니다.</div>' + h;
   const w = sheet('📅 인증서 만료일 구글 캘린더에 넣기', h);
+  const ab = w.querySelector('#calAllB'); if (ab) ab.onclick = () => { if (calAll(false)) w.remove(); };
   w.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const g = b.dataset.g.split(':'), e = L[+g[0]].list[+g[1]]; CB.calInsert(e.title, CAL.ymd(e.d), e.details, CAL.gcal(e)); b.textContent = '✔ 캘린더 화면을 열었습니다 → [저장]'; log('캘린더 일정 열기: ' + e.title); });
   w.querySelector('#chAdd').onclick = () => { const n = w.querySelector('#chN').value.trim(), d = w.querySelector('#chD').value; if (!n || !/^\d{4}-\d\d-\d\d$/.test(d)) { toast('이름과 만료일을 넣어 주세요'); return; }
     const a = d.split('-'); hand.push({ name: n, bank: w.querySelector('#chB').value.trim(), who: w.querySelector('#chW').value, na: new Date(+a[0], +a[1] - 1, +a[2], 23, 59).getTime() }); CB.kvSet('calHand', JSON.stringify(hand)); log('캘린더 직접 넣기: ' + n + ' ' + d); w.remove(); calBox(); };
