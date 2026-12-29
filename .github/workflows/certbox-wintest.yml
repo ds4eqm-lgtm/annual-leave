@@ -5,6 +5,9 @@ on:
       ref:
         description: zip ref
         default: main
+      drives:
+        description: test drives
+        default: ''
 jobs:
   t:
     strategy:
@@ -12,7 +15,7 @@ jobs:
       matrix:
         os: [windows-2022]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 70
+    timeout-minutes: 90
     steps:
       - name: run hta and screenshot
         shell: powershell
@@ -52,6 +55,7 @@ jobs:
           $za.Dispose()
           "G bat $G" | Out-File -Append -Encoding utf8 "$o\log.txt"
           $t0 = Get-Date
+          if ('${{ github.event.inputs.drives }}') { $env:CB_TEST_DRIVES = '${{ github.event.inputs.drives }}' }
           Start-Process "$env:SystemRoot\System32\cmd.exe" -ArgumentList ('/c "' + $G + '"')
           Start-Sleep 20; Shot 'G_020s'
           for ($i = 0; $i -lt 330; $i++) { Start-Sleep 10; if (Get-Process msedge,chrome -ErrorAction SilentlyContinue) { break } }
