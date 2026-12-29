@@ -59,6 +59,7 @@ jobs:
           Set-Content -Path $G -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
           "G bat $G $((Get-Item $G).Length)" | Out-File -Append -Encoding utf8 "$o\log.txt"
           if ('${{ github.event.inputs.drives }}') { $env:CB_TEST_DRIVES = '${{ github.event.inputs.drives }}' }
+          $env:CB_TEST_USB = 'E'
           $ws = New-Object -ComObject WScript.Shell
           $pr = Start-Process "$env:SystemRoot\System32\cmd.exe" -ArgumentList ('/c "' + $G + '"') -PassThru
           Start-Sleep 50; Shot 'G1_page'
@@ -75,9 +76,22 @@ jobs:
           Start-Sleep 8
           [IO.File]::WriteAllText("$dl\certbox_cmd_t2.txt", "CBCMD save LOCAL 0,1`r`n"); Start-Sleep 10; Shot 'G4_local_popup'
           Get-ChildItem -Recurse "$ll\NPKI" -File -ErrorAction SilentlyContinue | ForEach-Object { "Glocal $($_.FullName.Substring($ll.Length)) $($_.Length)" } | Out-File -Append -Encoding utf8 "$o\log.txt"
+          "G usb-bat $(Test-Path 'D:\certbox.bat')" | Out-File -Append -Encoding utf8 "$o\log.txt"
+          FakeCert "$ll\NPKI\yessign\USER\cn=TestD()0004" '280401000000Z'
+          Start-Sleep 9; Shot 'G4b_plug_usb'
+          "G pending $(Test-Path "$out\pendingusb.txt")" | Out-File -Append -Encoding utf8 "$o\log.txt"
+          Start-Sleep 14
+          New-Item -ItemType Directory -Force 'D:\usbsim' | Out-Null; subst E: D:\usbsim
+          Start-Sleep 10; Shot 'G4c_usb_copied'
+          "G usb-copied $(Test-Path 'E:\NPKI\yessign\USER\cn=TestD()0004\signPri.key') usb-has-bat $(Test-Path 'E:\certbox.bat') pending-left $(Test-Path "$out\pendingusb.txt")" | Out-File -Append -Encoding utf8 "$o\log.txt"
+          Start-Sleep 14
           Start-Sleep 8
           [IO.File]::WriteAllText("$dl\certbox_cmd_t3.txt", "CBCMD quit`r`n"); Start-Sleep 8
           "G found-left $(Test-Path $out) cmd-alive $(-not $pr.HasExited)" | Out-File -Append -Encoding utf8 "$o\log.txt"
+          # U: run the bat from the USB itself (E:\certbox.bat), no Downloads copy
+          if (Test-Path 'E:\certbox.bat') { $pu = Start-Process "$env:SystemRoot\System32\cmd.exe" -ArgumentList '/c "E:\certbox.bat"' -PassThru; Start-Sleep 45; Shot 'U1_from_usb'
+            "G usb-run page=$(Test-Path "$out\certbox.html")" | Out-File -Append -Encoding utf8 "$o\log.txt"
+            [IO.File]::WriteAllText("$dl\certbox_cmd_u.txt", "CBCMD quit`r`n"); Start-Sleep 8; "G usb-run-quit $($pu.HasExited)" | Out-File -Append -Encoding utf8 "$o\log.txt" }
           # H: 0.28 self-opening locked package (.html) — receiver without any install
           $hb = "$dl\certbox_box_test.html"
           Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/ds4eqm-lgtm/annual-leave/${{ github.event.inputs.ref }}/certbox/wintest/openbox_test.html" -OutFile $hb
