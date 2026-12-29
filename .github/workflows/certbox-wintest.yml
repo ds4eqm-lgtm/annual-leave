@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2022]
+        os: [windows-2022, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
@@ -54,6 +54,7 @@ jobs:
           foreach ($e in $za.Entries) { if ($e.Name -like '*.bat' -and $e.Length -gt 2500) { $p = Join-Path "$env:TEMP\Temp1_certbox-pc (3).zip" $e.FullName; New-Item -ItemType Directory -Force (Split-Path $p) | Out-Null; [System.IO.Compression.ZipFileExtensions]::ExtractToFile($e, $p, $true); $G = $p } }
           $za.Dispose()
           "G bat $G" | Out-File -Append -Encoding utf8 "$o\log.txt"
+          cmd /c "reg add HKLM\SOFTWARE\Policies\Microsoft\Edge /v HideFirstRunExperience /t REG_DWORD /d 1 /f" | Out-Null
           $t0 = Get-Date
           if ('${{ github.event.inputs.drives }}') { $env:CB_TEST_DRIVES = '${{ github.event.inputs.drives }}' }
           Start-Process "$env:SystemRoot\System32\cmd.exe" -ArgumentList ('/c "' + $G + '"')
