@@ -192,6 +192,9 @@ function saveSome(srcOut, base, idx) { var dst = fso.BuildPath(base, 'NPKI'), L 
 if (mode === 'save') { say('  ' + saveSome(A(1), A(2), null)); WScript.Quit(0); }
 function usbs() { var r = [], e, d, t = new ActiveXObject('WScript.Shell').ExpandEnvironmentStrings('%CB_TEST_USB%');
   for (e = new Enumerator(fso.Drives); !e.atEnd(); e.moveNext()) { d = e.item(); try { if (d.IsReady && (d.DriveType === 1 || (t.indexOf('%') < 0 && t.toUpperCase().indexOf(d.DriveLetter) >= 0)) && d.DriveLetter !== 'A') r.push(d.DriveLetter); } catch (x) {} } return r; }
+function pop(m) { try { var sh9 = new ActiveXObject('WScript.Shell'), f9 = fso.BuildPath(fso.GetSpecialFolder(2), 'certbox_msg_' + stamp() + '_' + Math.floor(Math.random() * 1e6) + '.txt'), w9 = fso.CreateTextFile(f9, true, true); w9.Write(m); w9.Close();
+  sh9.Run('wscript //nologo //e:jscript "' + WScript.ScriptFullName + '" msg "' + f9 + '"', 1, false); } catch (x) { try { new ActiveXObject('WScript.Shell').Popup(m, 20, '\uc778\uc99d\uc11c \ubcf4\uad00\ud568', 64); } catch (y) {} } }
+if (mode === 'msg') { var mf = fso.OpenTextFile(A(1), 1, false, -1), mt = mf.ReadAll(); mf.Close(); try { fso.DeleteFile(A(1), true); } catch (x) {} new ActiveXObject('WScript.Shell').Popup(mt, 60, '\uc778\uc99d\uc11c \ubcf4\uad00\ud568', 64); WScript.Quit(0); }
 function makePage(out) {
   var L = certs(out + '\\NPKI'), js = 'window.CBPRE={out:' + q(out) + ',certs:[', i, e, f, d;
   for (i = 0; i < L.length; i++) { var c = L[i]; js += (i ? ',' : '') + '{dir:' + q('NPKI/' + c.ca + '/USER/' + c.cn) + ',folder:' + q(c.cn) + ',ca:' + q(c.ca) + ',files:{';
@@ -226,11 +229,11 @@ if (mode === 'poll') {
       var msg = fso.FolderExists(base) ? saveSome(out, base, idx) : '\u2716 ' + base + ' \ub4dc\ub77c\uc774\ube0c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4';
       say('  ' + msg); done++;
       if (fso.FolderExists(base + '\\NPKI')) sh.Run('explorer "' + fso.BuildPath(base, 'NPKI') + '"', 1, false);
-      sh.Popup(msg + '\n\n(\ubc1b\ub294 PC\ub294 USB\ub97c \uaf42\uae30\ub9cc \ud558\uba74 \uc740\ud589\u00b7\ud648\ud0dd\uc2a4\uc5d0\uc11c \ubcf4\uc785\ub2c8\ub2e4)', 15, '\uc778\uc99d\uc11c \ubcf4\uad00\ud568', 64); } } }
+      pop(msg + '\n\n(\ubc1b\ub294 PC\ub294 USB\ub97c \uaf42\uae30\ub9cc \ud558\uba74 \uc740\ud589\u00b7\ud648\ud0dd\uc2a4\uc5d0\uc11c \ubcf4\uc785\ub2c8\ub2e4)'); } } }
   /* Ver 0.33: waiting for a USB stick after a new cert arrived */
   if (fso.FileExists(out + '\\pendingusb.txt')) { var ub2 = usbs(); if (ub2.length) { try { fso.DeleteFile(out + '\\pendingusb.txt', true); } catch (x) {}
     var m3 = 'USB(' + ub2[0] + ':)\uc5d0 \ubcf5\uc0ac\ud588\uc2b5\ub2c8\ub2e4.\n' + saveSome(out, ub2[0] + ':\\', null) + '\n\n\uc774 USB\uc5d0 certbox.bat\ub3c4 \ud568\uaed8 \ub123\uc5c8\uc2b5\ub2c8\ub2e4.'; say(''); say('  ' + m3.replace(/\n/g, '\n  ')); done++;
-    try { sh.Run('explorer "' + ub2[0] + ':\\NPKI"', 1, false); } catch (x) {} sh.Popup(m3, 20, '\uc778\uc99d\uc11c \ubcf4\uad00\ud568', 64); } }
+    try { sh.Run('explorer "' + ub2[0] + ':\\NPKI"', 1, false); } catch (x) {} pop(m3); } }
   /* Ver 0.32: watch LocalLow\NPKI for new certs (bank app export to PC), collect, auto-save to last chosen place */
   try { var ll = sh.ExpandEnvironmentStrings('%USERPROFILE%\\AppData\\Local') + 'Low\\NPKI', have = {}, O = certs(out + '\\NPKI'), N = certs(ll), got = [], k;
     for (k = 0; k < O.length; k++) try { have[rd(O[k].path + '\\signCert.der')] = 1; } catch (x) {}
@@ -247,7 +250,7 @@ if (mode === 'poll') {
       else { try { var pf = fso.CreateTextFile(out + '\\pendingusb.txt', true); pf.Write('1'); pf.Close(); } catch (x) {} m2 += '\n\n\ud83d\udd0c USB\ub97c \uaf42\uc544 \uc8fc\uc138\uc694. \uaf42\uc73c\uba74 \uc800\uc808\ub85c USB\ub85c \ubcf5\uc0ac\ud569\ub2c8\ub2e4.'; }
       say(''); say('  ' + m2.replace(/\n/g, '\n  ')); done++;
       if (makePage(out)) sh.Run('"' + out + '\\certbox.html"', 1, false);
-      sh.Popup(m2, 20, '\uc778\uc99d\uc11c \ubcf4\uad00\ud568', 64); } } catch (x) {}
+      pop(m2); } } catch (x) {}
   WScript.Quit(done ? 1 : 0);
 }
 /*CB_PAGE_B64
