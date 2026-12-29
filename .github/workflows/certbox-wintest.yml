@@ -38,6 +38,17 @@ jobs:
           Start-Sleep 6; Shot 'A_06s'; Titles 'A6'
           Start-Sleep 12; Shot 'A_18s'; Titles 'A18'
           Get-Process mshta -ErrorAction SilentlyContinue | Stop-Process -Force
+          # E: Explorer double-click style with MOTW (association = htafile, security warning auto)
+          cmd /c "reg query HKCR\.hta /s" | Out-File -Append -Encoding utf8 "$o\log.txt"
+          cmd /c "reg delete HKLM\SOFTWARE\Classes\.hta\OpenWithProgids /f" | Out-Null
+          cmd /c "reg delete HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.hta /f" | Out-Null
+          cmd /c "assoc .hta" | Out-File -Append -Encoding utf8 "$o\log.txt"
+          cmd /c "ftype htafile" | Out-File -Append -Encoding utf8 "$o\log.txt"
+          Start-Process explorer.exe -ArgumentList ('"' + $A + '"')
+          Start-Sleep 6; Shot 'E_06s'; Titles 'E6'
+          Start-Sleep 12; Shot 'E_18s'; Titles 'E18'
+          Get-Process mshta -ErrorAction SilentlyContinue | ForEach-Object { "E cmd: " + (Get-CimInstance Win32_Process -Filter "ProcessId=$($_.Id)").CommandLine } | Out-File -Append -Encoding utf8 "$o\log.txt"
+          Get-Process mshta -ErrorAction SilentlyContinue | Stop-Process -Force
           # D: open.bat double-clicked inside the unopened zip (only the bat is taken out to Temp1_<zip>)
           Copy-Item $z "$env:USERPROFILE\Downloads\certbox-pc (2).zip"
           $za = [System.IO.Compression.ZipFile]::OpenRead($z)
