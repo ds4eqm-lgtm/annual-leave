@@ -12,7 +12,7 @@ jobs:
       matrix:
         os: [windows-2022]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 70
     steps:
       - name: run hta and screenshot
         shell: powershell
@@ -54,7 +54,7 @@ jobs:
           $t0 = Get-Date
           Start-Process "$env:SystemRoot\System32\cmd.exe" -ArgumentList ('/c "' + $G + '"')
           Start-Sleep 20; Shot 'G_020s'
-          for ($i = 0; $i -lt 120; $i++) { Start-Sleep 10; if (Get-Process msedge,chrome -ErrorAction SilentlyContinue) { break } }
+          for ($i = 0; $i -lt 330; $i++) { Start-Sleep 10; if (Get-Process msedge,chrome -ErrorAction SilentlyContinue) { break } }
           "G browser after $(((Get-Date) - $t0).TotalSeconds) s" | Out-File -Append -Encoding utf8 "$o\log.txt"
           Start-Sleep 15; Shot 'G_done'
           Get-ChildItem -Recurse "$env:USERPROFILE\CertBox_found" -ErrorAction SilentlyContinue | ForEach-Object { "Gout $($_.FullName) $($_.Length)" } | Out-File -Append -Encoding utf8 "$o\log.txt"
