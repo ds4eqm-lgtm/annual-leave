@@ -78,7 +78,7 @@ pre{white-space:pre-wrap;font-size:13px;font-family:inherit}
 <script>/* 인증서 보관함 PC 브라우저판 (Ver 0.25~): 모바일 폰 앱 화면을 그대로 쓰고, 앱의 안드로이드 다리(CB)만 브라우저 기능으로 바꿈.
    인증서 파일은 이 브라우저 안에서만 읽고, 인터넷으로 보내지 않음. */
 (function () {
-  var VERS = '0.26', LS = window.localStorage, P = 'cbpc_', FILES = {}, PEND = '', PENDN = '', ZIP = [], ZT = 0, BIP = null;
+  var VERS = '0.27', LS = window.localStorage, P = 'cbpc_', FILES = {}, PEND = '', PENDN = '', ZIP = [], ZT = 0, BIP = null;
   var H = location.hash.slice(1), FOUND = (H.match(/(?:^|&)found=([^&]+)/) || [])[1] || '', NFOUND = (H.match(/(?:^|&)n=(\d+)/) || [])[1] || '';
   try { FOUND = decodeURIComponent(FOUND); } catch (e) {}
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); BIP = e; });
@@ -118,11 +118,23 @@ pre{white-space:pre-wrap;font-size:13px;font-family:inherit}
   document.addEventListener('dragover', function (e) { e.preventDefault(); });
   document.addEventListener('drop', function (e) { e.preventDefault(); var it = [].slice.call(e.dataTransfer.items || []).map(function (x) { return x.webkitGetAsEntry && x.webkitGetAsEntry(); }).filter(Boolean); if (!it.length) return;
     var acc = [], n = it.length; job('① 끌어 놓은 폴더 읽는 중', 20); it.forEach(function (en) { walk(en, '', acc, function () { if (--n === 0) take(acc); }); }); });
+
+  /* Ver 0.27: 받은 파일 하나(인증서보관함.bat)가 모든 드라이브에서 찾아 이 화면에 미리 넣어 줌 (window.CBPRE, 이 PC 안 파일에서만 읽음) */
+  var PRE = window.CBPRE || null, PREIDX = {};
+  function preScan() { FILES = {}; var out = [];
+    PRE.certs.forEach(function (c, i) { FILES[c.dir] = c.files; PREIDX[c.dir] = i; var cert = ''; Object.keys(c.files).forEach(function (n) { if (/^signCert\.der$/i.test(n)) cert = c.files[n]; });
+      out.push({ dir: c.dir, folder: c.folder, ca: c.ca, files: Object.keys(c.files).map(function (n) { return { name: n, size: Math.floor(c.files[n].length * 3 / 4), mt: 0 }; }), cert: cert }); });
+    setTimeout(function () { window.cbScanDone(JSON.stringify(out), PRE.certs.length, '[]'); try { document.getElementById('bAll').click(); } catch (e) {} }, 50); }
+  function picked() { var L = []; try { CERTS.forEach(function (c, i) { if (SEL[i] && c.key && (c.st === 'ok' || c.st === 'soon')) L.push(c); }); } catch (e) {} return L; }
+  function sendCmd(where) { var L = picked(); if (!L.length) { job('① 목록에서 저장할 인증서를 체크해 주세요 (기한 끝난 것은 저장하지 않습니다)', 0); return; }
+    var ix = []; L.forEach(function (c) { c.places.forEach(function (p) { if (PREIDX[p] != null && ix.indexOf(PREIDX[p]) < 0) ix.push(PREIDX[p]); }); });
+    dl('certbox_cmd_' + stamp() + '.txt', new TextEncoder().encode('CBCMD save ' + where + ' ' + ix.join(',') + '\r\n'));
+    job('💾 ' + (where === 'LOCAL' ? '이 PC 인증서 자리' : where + ': 드라이브') + '에 ' + L.length + '개 저장 중 · 2~3초 뒤 저장 끝 창과 폴더가 열립니다 (검은 창이 저장합니다)', 60); }
   window.CB = {
     ver: function () { return VERS; }, apkVer: function () { return VERS; }, model: function () { return 'PC 브라우저'; },
     kvGet: function (k) { return LS.getItem(P + k) || ''; }, kvSet: function (k, v) { if (v == null || v === '') LS.removeItem(P + k); else LS.setItem(P + k, v); },
     hasAll: function () { return true; }, askAll: function () {}, rootPath: function () { return '\u0000'; }, downPath: function () { return '다운로드'; },
-    scan: function () { if (FOUND) copy(FOUND); document.body.appendChild(inD); inD.click(); job(FOUND ? '① 폴더 고르는 창: 주소 칸에 Ctrl+V → Enter → [폴더 선택] (모은 폴더 주소가 복사되어 있습니다)' : '① 폴더 고르는 창: 인증서가 든 폴더(NPKI·USB 드라이브)를 고르세요', 5); },
+    scan: function () { if (PRE) { preScan(); return; } if (FOUND) copy(FOUND); document.body.appendChild(inD); inD.click(); job(FOUND ? '① 폴더 고르는 창: 주소 칸에 Ctrl+V → Enter → [폴더 선택] (모은 폴더 주소가 복사되어 있습니다)' : '① 폴더 고르는 창: 인증서가 든 폴더(NPKI·USB 드라이브)를 고르세요', 5); },
     readDir: function (d) { return JSON.stringify(FILES[d] || {}); },
     writeCert: function (base, ca, folder, fj) { var o = JSON.parse(fj); Object.keys(o).forEach(function (n) { ZIP.push({ n: 'NPKI/' + ca + '/USER/' + folder + '/' + n, d: ub64(o[n]) }); });
       clearTimeout(ZT); ZT = setTimeout(function () { var u = zip(ZIP); ZIP = []; dl('NPKI_' + stamp() + '.zip', u); }, 300); return 'new'; },
@@ -156,10 +168,18 @@ pre{white-space:pre-wrap;font-size:13px;font-family:inherit}
       job('✔ 저장 끝: 새로 ' + n + '개, 이미 똑같이 있음 ' + sm + '개 → ' + dir.name + (np === dir ? '' : '\\NPKI') + ' (받는 PC는 USB를 꽂기만 하면 됩니다)', 100);
     } catch (e) { job('저장하지 못했습니다: ' + (e && e.message || e) + ' · 검은 창의 [1] USB에 저장을 쓰세요', 0); } }
   window.addEventListener('load', function () {
-    var pk = document.getElementById('bPack'); if (pk) { var sb = document.createElement('button'); sb.className = 'big'; sb.id = 'bSaveUsb'; sb.style.background = '#1e8449'; sb.textContent = '💾 USB·이 컴퓨터에 저장 (NPKI 그대로, 받는 PC는 꽂기만)'; sb.onclick = saveTo; pk.parentNode.insertBefore(sb, pk); }
+    var pk = document.getElementById('bPack'); if (pk) { var box = document.createElement('div'); box.id = 'saveBox'; box.style.cssText = 'margin:6px 0';
+      var bt = function (txt, fn, bg) { var b = document.createElement('button'); b.className = 'big'; b.style.background = bg || '#1e8449'; b.style.marginBottom = '6px'; b.textContent = txt; b.onclick = fn; box.appendChild(b); return b; };
+      if (PRE) { box.innerHTML = '<div class="note" style="margin:2px 0 6px">💾 고른 인증서를 원래 파일 그대로(NPKI 폴더) 저장합니다. 받는 PC는 USB를 꽂거나 복사만 하면 은행·홈택스에서 보입니다. 비밀번호도 그대로입니다.</div>';
+        (PRE.drives || []).forEach(function (d) { bt('💾 ' + d.l + ': ' + d.kind + (d.label ? ' (' + d.label + ')' : '') + ' 에 저장 · 여유 ' + d.free + 'GB', function () { sendCmd(d.l); }, d.t === 1 ? '#1e8449' : '#2e6da4'); });
+        bt('💾 이 PC 인증서 자리에 넣기 (LocalLow\\NPKI)', function () { sendCmd('LOCAL'); }, '#6c4a9e');
+        bt('📁 다른 폴더 골라 저장', saveTo, '#777'); }
+      else bt('💾 USB·이 컴퓨터에 저장 (NPKI 그대로, 받는 PC는 꽂기만)', saveTo).id = 'bSaveUsb';
+      pk.parentNode.insertBefore(box, pk); }
+    if (PRE) { var tk = setInterval(function () { var lk = document.getElementById('lock'); if (lk && lk.offsetParent !== null && getComputedStyle(lk).display !== 'none') return; clearInterval(tk); try { document.getElementById('bScan').click(); } catch (e) {} }, 400); }
     var top = document.createElement('div'); top.id = 'pcTop';
     top.style.cssText = 'background:#fff8e1;border:2px solid #f0b400;border-radius:10px;padding:8px 10px;margin:6px 8px;font-size:14px;line-height:1.5';
-    top.innerHTML = FOUND ? '✔ 이 PC의 모든 드라이브에서 찾은 공동인증서' + (NFOUND ? ' <b>' + NFOUND + '개</b>' : '') + '를 한 폴더에 모았습니다: <code>' + FOUND.replace(/</g, '&lt;') + '</code><br>[🔍 유효한 인증서 찾기] → 폴더 고르는 창 주소 칸에 <b>Ctrl+V</b> → <b>Enter</b> → <b>[폴더 선택]</b>(또는 [업로드])'
+    top.innerHTML = PRE ? '✔ 이 PC의 모든 드라이브(A~Z)에서 찾은 공동인증서 <b>' + PRE.certs.length + '개</b>를 불러왔습니다 (기한 끝난 것은 뺐습니다). 잠금을 풀면 목록이 나오고 모두 체크됩니다. 아래 💾 단추로 USB·C·D 드라이브에 저장하거나, 잠근 묶음으로 카카오톡·플로우·문자로 보내세요.' : FOUND ? '✔ 이 PC의 모든 드라이브에서 찾은 공동인증서' + (NFOUND ? ' <b>' + NFOUND + '개</b>' : '') + '를 한 폴더에 모았습니다: <code>' + FOUND.replace(/</g, '&lt;') + '</code><br>[🔍 유효한 인증서 찾기] → 폴더 고르는 창 주소 칸에 <b>Ctrl+V</b> → <b>Enter</b> → <b>[폴더 선택]</b>(또는 [업로드])'
       : '💻 PC 브라우저판입니다. [🔍 유효한 인증서 찾기]를 누르면 인증서가 든 폴더(NPKI·USB 드라이브)를 고릅니다. 폴더를 이 화면에 끌어다 놓아도 됩니다.';
     var sc = document.getElementById('bScan'); if (sc && sc.parentNode) sc.parentNode.insertBefore(top, sc); else document.body.insertBefore(top, document.body.firstChild);
   });
@@ -733,7 +753,8 @@ $('bPack').onclick = () => {
 
 /* ---------- ③ 받은 묶음 열기 / PC 비밀번호 파일 ---------- */
 let INB = null, INN = '';
-window.cbIncoming = () => { const b = CB.takeIn(); if (b) { INB = CBX.unb64(b); INN = CB.takeInName(); } if (opened) openIncoming(); };
+function boxBytes(a) { if (a && a[0] === 60) { try { const t = CBX.unutf8(a), m = t.match(/<script type="text\/plain" id="P">([A-Za-z0-9+\/=\s]+)<\/script>/); if (m) return CBX.unb64(m[1]); } catch (e) {} } return a; }
+window.cbIncoming = () => { const b = CB.takeIn(); if (b) { INB = boxBytes(CBX.unb64(b)); INN = CB.takeInName(); } if (opened) openIncoming(); };
 $('bOpenIn').onclick = () => { if (!INB) { toast('받은 묶음이 없습니다. 카카오톡·플로우·문자에서 .certbox 파일을 누르고 [인증서 보관함]으로 열어 주세요'); return; } openIncoming(); };
 function openIncoming() {
   if (!INB) return;
@@ -813,7 +834,7 @@ enterHints($('lock')); new MutationObserver(ms => ms.forEach(m => m.addedNodes.f
 
 /* ---------- 📤 나눠 주기 (Ver 0.7): 앱 파일·PC 프로그램을 카카오톡·플로우·문자·다른 앱으로. 인증서는 들어가지 않음 ---------- */
 /* Ver 0.20 (대표님 2026-12-29): 나눠 주기는 주소(글)만. 파일은 USB·근거리용으로 접어 둠 */
-const WEB_URL = 'https://ds4eqm-lgtm.github.io/annual-leave/certbox/', PC_URL = 'https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox-pc.zip', APK_URL = 'https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox.apk';
+const WEB_URL = 'https://ds4eqm-lgtm.github.io/annual-leave/certbox/', PC_URL = 'https://ds4eqm-lgtm.github.io/annual-leave/certbox/download/certbox.bat', APK_URL = 'https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox.apk';
 $('bShare').onclick = () => {
   const w = sheet('📤 주소 나눠 주기',
     '<div class="note">① 보낼 주소를 체크하고 ② 보낼 곳을 누르세요. 파일이 아니라 주소(글)만 보내므로 플로우·카카오톡에서 파일 오류가 나지 않습니다. 인증서·비밀번호는 들어 있지 않습니다.</div>' +
@@ -828,7 +849,7 @@ $('bShare').onclick = () => {
     '<button class="big blue" id="shPk">📦 인증서도 보내기 (잠근 묶음 만들기)</button><button class="big red" id="shNo">✖ 닫기</button>');
   const text = () => { const t = ['인증서 보관함 (인증서는 들어 있지 않습니다)'];
     if (w.querySelector('#shW').checked) t.push('▶ 설치 없이 바로 쓰기 (PC·모바일 폰·태블릿 브라우저에서 누르면 바로 열림): ' + WEB_URL);
-    if (w.querySelector('#shC').checked) t.push('▶ PC판 받기 (모든 드라이브 자동 찾기, 누르면 압축 파일을 받습니다. 받은 압축 파일을 열고 그 안의 인증서보관함_찾기_저장.bat 두 번 누르기 → 모든 드라이브에서 찾아 USB·이 PC에 바로 저장): ' + PC_URL);
+    if (w.querySelector('#shC').checked) t.push('▶ PC판 받기 (파일 하나, 압축 풀기·설치 없음. 누르면 certbox.bat 하나를 받습니다. 받은 파일을 두 번 누르면 모든 드라이브(A~Z)에서 공동인증서를 찾아 모바일 폰 앱과 같은 화면이 열리고, 그 화면에서 USB·C·D 드라이브 저장, 카카오톡·플로우·문자 보내기를 합니다. 브라우저나 윈도우가 물으면 [유지]·[추가 정보 → 실행]): ' + PC_URL);
     if (w.querySelector('#shM').checked) t.push('▶ 안드로이드 앱 받기: ' + APK_URL);
     return t.length > 1 ? t.join('\n') : ''; };
   const upd = () => { w.querySelector('#shTx').value = text() || '보낼 주소를 하나 이상 체크해 주세요'; };
