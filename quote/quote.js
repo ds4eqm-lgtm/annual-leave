@@ -1,6 +1,6 @@
 /* 계단 데코타일 시공 견적서 — 대표님 프로젝트 (Ver 0.1 · 0.11 · 0.12 · 0.13 · 0.14 · 0.15 · 0.16 · 0.17 · 0.18 · 0.19 · 0.20, 2026-12-11) */
 'use strict';
-const VER='0.25'; /* Ver 0.25 (2026-12-29 대표님 지시): 누르면 바로 설치되는 주소. 공개 주소에 올리므로 회사 정보·단가는 비우고, 처음 한 번 설정 코드(대표님께만 드림)로 넣음 */ /* Ver 0.24 (2026-12-24 대표님 지시, 모든 프로그램): 저장하지 않고 닫으려 하면 "⚠ 저장하지 않고 닫으려고 합니다" (공통 SAVEWARN) · Ver 0.23 (2026-12-21 대표님 지시, 모든 프로그램): 업데이트해도 관리자 비밀번호 다시 묻지 않기, 지문 그대로 */ /* Ver 0.22 (2026-12-16 대표님 지시, 모든 프로그램): 버전 표기를 'Ver 0.22'처럼 (V 대문자·er 소문자·한 칸 띄움) */ /* Ver 0.21 (2026-12-14 대표님 지시, 모든 프로그램): 새 판이 있으면 오른쪽 위 [⟳ 업데이트] 단추가 빨강·노랑으로 깜빡임 */
+const VER='0.26'; /* Ver 0.26 (2026-12-29 대표님 지시): 대표님 전용 판은 회사 정보·단가가 저절로 들어감 */ /* Ver 0.25 (2026-12-29 대표님 지시): 누르면 바로 설치되는 주소. 공개 주소에 올리므로 회사 정보·단가는 비우고, 처음 한 번 설정 코드(대표님께만 드림)로 넣음 */ /* Ver 0.24 (2026-12-24 대표님 지시, 모든 프로그램): 저장하지 않고 닫으려 하면 "⚠ 저장하지 않고 닫으려고 합니다" (공통 SAVEWARN) · Ver 0.23 (2026-12-21 대표님 지시, 모든 프로그램): 업데이트해도 관리자 비밀번호 다시 묻지 않기, 지문 그대로 */ /* Ver 0.22 (2026-12-16 대표님 지시, 모든 프로그램): 버전 표기를 'Ver 0.22'처럼 (V 대문자·er 소문자·한 칸 띄움) */ /* Ver 0.21 (2026-12-14 대표님 지시, 모든 프로그램): 새 판이 있으면 오른쪽 위 [⟳ 업데이트] 단추가 빨강·노랑으로 깜빡임 */
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/quote/';
 const ICON_V='2';
 const LIVE=location.protocol==='https:';
@@ -52,7 +52,12 @@ const DEF_C=[
 ];
 const clone=x=>JSON.parse(JSON.stringify(x));
 const FOOT_DEF='반품시에는 영수증(카드전표 포함) 필요합니다.';
+const PRIV=null; /*PRIV*/ /* Ver 0.26: 대표님 전용 판에만 회사 정보·단가가 들어감 (공개판은 null) */
 let db=load();
+/* Ver 0.26 (2026-12-29 대표님 지시: 설정 코드 붙여 넣기 없이 저절로) 대표님 전용 판을 한 번 열면 비어 있는 칸만 채워 이 기기에 저장. 뒤에 공개판 업데이트가 와도 저장된 값은 남음 */
+(function(){if(!PRIV||db.privDone)return;const P=PRIV.p||{};Object.keys(P).forEach(k=>{const v=db.p[k];const empty=Array.isArray(v)?(!v.length||v.every(x=>x&&typeof x==='object'?!(num(x.p)>0):!(num(x)>0))):!(num(v)>0);if(empty)db.p[k]=clone(P[k])});
+  (PRIV.comps||[]).forEach(x=>{let c=db.comps.find(c=>c.id===x.id);if(!c){c={id:x.id,name:x.name||x.id,foot:FOOT_DEF};db.comps.push(c)}['biz','ceo','addr','tel','acct'].forEach(k=>{if(!c[k]&&x[k])c[k]=x[k]})});
+  db.privDone=Date.now();store()})();
 function load(){let d=null;try{d=JSON.parse(lsG('cq_db')||'null')}catch(e){}
   if(!d||typeof d!=='object')d={};d.v=1;d.p=Object.assign(clone(DEF_P),d.p||{});d.mats=Array.isArray(d.mats)&&d.mats.length?d.mats:clone(DEF_M);
   d.comps=Array.isArray(d.comps)&&d.comps.length?d.comps:clone(DEF_C);d.quotes=Array.isArray(d.quotes)?d.quotes:[];d.adm=d.adm||null;d.comps.forEach(c=>{const df=DEF_C.find(x=>x.id===c.id)||{};['biz','ceo','addr','tel','acct'].forEach(k=>{if(!c[k]&&df[k])c[k]=df[k]});if(c.foot==null)c.foot=FOOT_DEF;if(c.acct==null)c.acct=''});d.title=(!d.title||d.title==='데코타일 시공 견적서'||d.title==='데코타일 계단 견적서')?'계단 데코타일 시공 견적서':d.title;return d}
