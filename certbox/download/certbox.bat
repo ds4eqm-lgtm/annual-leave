@@ -9,7 +9,7 @@ set /a N=0, NEW=0, SAME=0
 if exist "%OUT%" rmdir /s /q "%OUT%" >nul 2>&1
 mkdir "%OUT%\NPKI" >nul 2>&1
 echo.
-echo  인증서 보관함 Ver 0.28 - 모든 드라이브(A~Z)에서 공동인증서를 찾습니다.
+echo  인증서 보관함 Ver 0.29 - 모든 드라이브(A~Z)에서 공동인증서를 찾습니다.
 echo  드라이브가 크면 몇 분 걸립니다. 창을 닫지 말고 기다려 주세요.
 echo.
 for /d %%U in ("C:\Users\*") do call :local "%%U"
@@ -376,7 +376,7 @@ sJTsnbwg7Y+wIOyVsSDtmZTrqbTsnYQg6re464yA66GcIOyTsOqzoCwg7JWx7J2YIOyViOuTnOuh
 nOydtOuTnCDri6TrpqwoQ0Ip66eMIOu4jOudvOyasOyggCDquLDriqXsnLzroZwg67CU6r+ILgog
 ICDsnbjspp3shJwg7YyM7J287J2AIOydtCDruIzrnbzsmrDsoIAg7JWI7JeQ7ISc66eMIOydveqz
 oCwg7J247YSw64S37Jy866GcIOuztOuCtOyngCDslYrsnYwuICovCihmdW5jdGlvbiAoKSB7CiAg
-dmFyIFZFUlMgPSAnMC4yOCcsIExTID0gd2luZG93LmxvY2FsU3RvcmFnZSwgUCA9ICdjYnBjXycs
+dmFyIFZFUlMgPSAnMC4yOScsIExTID0gd2luZG93LmxvY2FsU3RvcmFnZSwgUCA9ICdjYnBjXycs
 IEZJTEVTID0ge30sIFBFTkQgPSAnJywgUEVORE4gPSAnJywgWklQID0gW10sIFpUID0gMCwgQklQ
 ID0gbnVsbDsKICB2YXIgSCA9IGxvY2F0aW9uLmhhc2guc2xpY2UoMSksIEZPVU5EID0gKEgubWF0
 Y2goLyg/Ol58Jilmb3VuZD0oW14mXSspLykgfHwgW10pWzFdIHx8ICcnLCBORk9VTkQgPSAoSC5t
