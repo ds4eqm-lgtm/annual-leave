@@ -51,25 +51,29 @@ jobs:
           FakeCert "D:\old backup\NPKI\yessign\USER\cn=TestOld()0003" '251130000000Z'
           $ll = "$env:USERPROFILE\AppData\LocalLow"; New-Item -ItemType Directory -Force "$ll\NPKI\yessign\USER" | Out-Null
           Copy-Item -Recurse "D:\old backup\NPKI\yessign\USER\cn=TestA()0001" "$ll\NPKI\yessign\USER\"
-          $za = [System.IO.Compression.ZipFile]::OpenRead($z)
-          foreach ($e in $za.Entries) { if ($e.Name -like '*.bat' -and $e.Length -gt 5000) { $p = Join-Path "$env:TEMP\Temp1_certbox-pc (3).zip" $e.FullName; New-Item -ItemType Directory -Force (Split-Path $p) | Out-Null; [System.IO.Compression.ZipFileExtensions]::ExtractToFile($e, $p, $true); $G = $p } }
-          $za.Dispose()
-          "G bat $G" | Out-File -Append -Encoding utf8 "$o\log.txt"
+          # 0.27: single file certbox.bat downloaded (MOTW), double-click → page + poll commands
+          $dl = "$env:USERPROFILE\Downloads"; New-Item -ItemType Directory -Force $dl | Out-Null
+          $G = "$dl\certbox.bat"
+          Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/ds4eqm-lgtm/annual-leave/${{ github.event.inputs.ref }}/certbox/download/certbox.bat" -OutFile $G
+          Set-Content -Path $G -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
+          "G bat $G $((Get-Item $G).Length)" | Out-File -Append -Encoding utf8 "$o\log.txt"
           if ('${{ github.event.inputs.drives }}') { $env:CB_TEST_DRIVES = '${{ github.event.inputs.drives }}' }
           $ws = New-Object -ComObject WScript.Shell
           $pr = Start-Process "$env:SystemRoot\System32\cmd.exe" -ArgumentList ('/c "' + $G + '"') -PassThru
-          Start-Sleep 45; Shot 'G1_menu'
-          $ws.AppActivate('Administrator') | Out-Null; Start-Sleep 1; $ws.SendKeys('1'); Start-Sleep 6; Shot 'G2_drives'
-          $ws.AppActivate('Administrator') | Out-Null; Start-Sleep 1; $ws.SendKeys('D{ENTER}'); Start-Sleep 10
-          $ws.AppActivate('Administrator') | Out-Null; Start-Sleep 1; Shot 'G3_saved'
+          Start-Sleep 50; Shot 'G1_page'
+          $out = "$env:USERPROFILE\CertBox_found"
+          "G page html=$(Test-Path "$out\certbox.html") $((Get-Item "$out\certbox.html" -ErrorAction SilentlyContinue).Length) data=$((Get-Item "$out\cbdata.js" -ErrorAction SilentlyContinue).Length) expired=$((Get-ChildItem -Recurse "$out\_expired" -File -ErrorAction SilentlyContinue).Count)" | Out-File -Append -Encoding utf8 "$o\log.txt"
+          $ws.AppActivate('Edge') | Out-Null; Start-Sleep 1; $ws.SendKeys('abcd1234{ENTER}'); Start-Sleep 1; $ws.SendKeys('abcd1234{ENTER}'); Start-Sleep 6; Shot 'G2_list'
+          $ws.SendKeys('{END}'); Start-Sleep 2; Shot 'G2b_buttons'
+          [IO.File]::WriteAllText("$dl\certbox_cmd_t1.txt", "CBCMD save D 0,1`r`n"); Start-Sleep 10; Shot 'G3_saved_popup'
           Get-ChildItem -Recurse "D:\NPKI" -File -ErrorAction SilentlyContinue | ForEach-Object { $rel = $_.FullName.Substring(8); $org = "D:\old backup\NPKI\" + $rel; "Gusb $rel $($_.Length) same=" + ((Get-FileHash $_.FullName).Hash -eq (Get-FileHash $org).Hash) } | Out-File -Append -Encoding utf8 "$o\log.txt"
-          $ws.AppActivate('Administrator') | Out-Null; Start-Sleep 1; $ws.SendKeys('2'); Start-Sleep 8
-          $ws.AppActivate('Administrator') | Out-Null; Start-Sleep 1; Shot 'G4_local'
+          "G cmd1-left $(Test-Path "$dl\certbox_cmd_t1.txt")" | Out-File -Append -Encoding utf8 "$o\log.txt"
+          Start-Sleep 8
+          [IO.File]::WriteAllText("$dl\certbox_cmd_t2.txt", "CBCMD save LOCAL 0,1`r`n"); Start-Sleep 10; Shot 'G4_local_popup'
           Get-ChildItem -Recurse "$ll\NPKI" -File -ErrorAction SilentlyContinue | ForEach-Object { "Glocal $($_.FullName.Substring($ll.Length)) $($_.Length)" } | Out-File -Append -Encoding utf8 "$o\log.txt"
-          $ws.AppActivate('Administrator') | Out-Null; Start-Sleep 1; $ws.SendKeys('1'); Start-Sleep 4; $ws.SendKeys('D{ENTER}'); Start-Sleep 8
-          $ws.AppActivate('Administrator') | Out-Null; Start-Sleep 1; Shot 'G5_again'
-          $ws.AppActivate('Administrator') | Out-Null; Start-Sleep 1; $ws.SendKeys('4'); Start-Sleep 4
-          "G found-left $(Test-Path "$env:USERPROFILE\CertBox_found") cmd-alive $(-not $pr.HasExited)" | Out-File -Append -Encoding utf8 "$o\log.txt"
+          Start-Sleep 8
+          [IO.File]::WriteAllText("$dl\certbox_cmd_t3.txt", "CBCMD quit`r`n"); Start-Sleep 8
+          "G found-left $(Test-Path $out) cmd-alive $(-not $pr.HasExited)" | Out-File -Append -Encoding utf8 "$o\log.txt"
           # B: fully extracted with Expand-Archive
           $e2 = "$env:RUNNER_TEMP\B"; Expand-Archive $z $e2 -Force
           Get-ChildItem -Recurse $e2 | ForEach-Object { "B $($_.FullName) $($_.Length)" } | Out-File -Append -Encoding utf8 "$o\log.txt"
