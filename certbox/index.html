@@ -43,7 +43,7 @@ pre{white-space:pre-wrap;font-size:13px;background:#f5f7f9;padding:8px;border-ra
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt=""><div><b>인증서 보관함</b><div id="ver">Ver 0.30 · 주소로 바로 쓰는 판</div></div><span class="sp"></span><button id="bInst" title="이 화면을 바탕화면(홈 화면) 아이콘으로 만듭니다">📌 바탕화면 바로가기</button></header>
+<header><img src="icon-192.png" alt=""><div><b>인증서 보관함</b><div id="ver">Ver 0.31 · 주소로 바로 쓰는 판</div></div><span class="sp"></span><button id="bInst" title="이 화면을 바탕화면(홈 화면) 아이콘으로 만듭니다">📌 바탕화면 바로가기</button></header>
 <main>
 <div id="job">지금 하는 일: 기다리는 중 <div id="bar"><i></i></div></div>
 <div class="safe">🔒 이 화면은 설치 없이 이 기기 브라우저 안에서만 돕니다. 인증서 파일은 이 기기 밖(인터넷·깃허브)으로 하나도 나가지 않습니다(이 화면은 인터넷으로 보내는 기능 자체가 막혀 있음). 남에게 보낼 때는 비밀번호로 잠근 묶음 파일만 만들어 보냅니다.</div>
@@ -88,7 +88,7 @@ pre{white-space:pre-wrap;font-size:13px;background:#f5f7f9;padding:8px;border-ra
 <details class="note"><summary>더 많이 찾는 설치판 (모든 드라이브 A~Z 자동 찾기)</summary>
 <div>PC 프로그램(윈도우): 파일 하나(certbox.bat)를 받아 두 번 누릅니다. 압축 풀기·설치 없이 모든 드라이브(A~Z)에서 공동인증서를 찾아 모바일 폰 앱과 같은 화면을 열고, USB·C·D 드라이브에 저장하거나 카카오톡·플로우·문자로 보냅니다.<br><a id="aPc" href="#">PC 프로그램 받기 (파일 하나)</a> · <a id="aApk" href="#">안드로이드 앱 받기 (apk)</a></div></details>
 </div>
-<div class="foot">인증서 보관함 <span id="ver2">Ver 0.30</span> · 주소로 바로 쓰는 판</div>
+<div class="foot">인증서 보관함 <span id="ver2">Ver 0.31</span> · 주소로 바로 쓰는 판</div>
 </main>
 <div id="toast"><span id="toastT"></span><button id="toastX">닫기</button></div>
 <script>/* 인증서 보관함 — 인증서 읽기·찾기·넣기 (밖으로 아무것도 보내지 않음) */
@@ -348,7 +348,7 @@ function swAsk(items, onSave, onDrop) {
    설치 없이 어느 PC·모바일 폰·태블릿 브라우저에서나 연다. 인증서는 이 기기 밖으로 보내지 않는다(CSP connect-src 'none').
    보낼 때는 앱·PC판과 같은 잠근 묶음(.certbox, CBX1 AES-256 + HMAC)만 만든다. */
 'use strict';
-const WVER='0.30';
+const WVER='0.31';
 const SITE = 'https://ds4eqm-lgtm.github.io/annual-leave/certbox/';
 const APK = 'https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox.apk';
 const PCZ = 'https://ds4eqm-lgtm.github.io/annual-leave/certbox/download/certbox.bat';
@@ -455,7 +455,7 @@ $('bPack').onclick = () => {
   const make = how => { const a = $('k1').value, b = $('k2').value; if (a.length < 6) { $('kmsg').textContent = '묶음 비밀번호는 6자 이상입니다'; return; } if (a !== b) { $('kmsg').textContent = '두 칸이 서로 다릅니다'; return; }
     job('③ 잠근 묶음 만드는 중', 40); $('kmsg').textContent = '만드는 중…';
     setTimeout(async () => { const items = L.map(c => { const files = {}; for (const k in c.files) files[k] = CBX.b64(Array.from(c.files[k])); return { ca: c.ca, folder: c.folder, name: c.info.name, na: +c.info.na, files }; });
-      const pk = CBX.pack(a, items, (MOBILE ? '모바일 폰' : 'PC') + ' 브라우저 (주소로 바로 쓰는 판)'), bytes = new Uint8Array(CBX.utf8(OPENBOX_TPL.replace('@@P@@', CBX.b64(pk)))), name = 'certbox_' + stamp() + '_open.html'; /* Ver 0.30: 받는 사람은 이 파일 하나를 두 번 눌러 비밀번호 넣고 엶 (설치 없음) */ /* 한글 이름은 일부 브라우저가 download 로 바꿔 영문으로 */
+      const pk = CBX.pack(a, items, (MOBILE ? '모바일 폰' : 'PC') + ' 브라우저 (주소로 바로 쓰는 판)'), bytes = new Uint8Array(CBX.utf8(OPENBOX_TPL.replace('@@P@@', CBX.b64(pk)))), name = 'certbox_' + stamp() + '_open.html'; /* Ver 0.31: 받는 사람은 이 파일 하나를 두 번 눌러 비밀번호 넣고 엶 (설치 없음) */ /* 한글 이름은 일부 브라우저가 download 로 바꿔 영문으로 */
       w.remove(); job('③ 잠근 묶음 만듦 ✔ ' + name + ' · ' + fdt(Date.now()), 100);
       if (how === 'send') { let f = null; try { f = new File([bytes], name, { type: 'text/html' }); } catch (e) { }
         if (f && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: name, text: '인증서 보관함 잠근 묶음 (비밀번호는 따로 알려 드립니다)' }); toast('✔ 보냈습니다: ' + name, 9000); return; } catch (e) { if (e && e.name === 'AbortError') { toast('보내기를 취소했습니다. 파일은 아래로 저장해 둡니다'); } } }

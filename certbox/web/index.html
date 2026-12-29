@@ -673,9 +673,11 @@ function draw() {
       '<div class="s">' + esc(c.places[0].replace(CB.rootPath(), '내장 메모리').replace(/\/USER\/.*$/i, '')) + (c.places.length > 1 ? ' 외 ' + (c.places.length - 1) + '곳' : '') + (c.key ? '' : ' · 열쇠 파일 없음') + '</div>' + (c.key ? '<button class="pwck" data-k="' + i + '" style="margin-top:4px;padding:6px 10px;font-size:14px;background:#6c4a9e;color:#fff;border:0;border-radius:6px">🔑 비밀번호 확인 (본인 인증서인지)</button>' : '') + '</div></div>'; });
   if (SCAN) { h += '<div class="note" style="padding:6px 2px">찾아본 폴더 ' + SCAN.dirs.toLocaleString() + '곳 · 모든 파일 접근 ' + (SCAN.all ? '허용됨 ✔' : '허용 안 됨 ✖ (허용해야 다 찾습니다)') + ' · ' + fdt(SCAN.at) + '</div>';
     if (SCAN.pfx.length) h += '<div class="card" style="margin:6px 0;padding:8px"><b>📄 내보낸 인증서 파일 (.pfx·.p12) ' + SCAN.pfx.length + '개</b>' + SCAN.pfx.map(x => '<div class="s">' + esc(x.p.replace(CB.rootPath(), '내장 메모리')) + ' · ' + fd(x.mt) + '</div>').join('') + '<div class="note">이 파일은 인증서 비밀번호로 잠겨 있어 이름·기한은 못 읽습니다. PC 은행·홈택스의 [인증서 가져오기 → 파일에서 찾기]로 쓸 수 있습니다.</div></div>';
-    if (!CERTS.length) h += '<div class="card" style="margin:6px 0;padding:10px;background:#fff8e1"><b>이 모바일 폰 공용 폴더에는 공동인증서 파일이 없습니다.</b><div class="note">은행 앱·손택스로 송금·세금 일을 하셔도, 그 인증서는 각 앱 안쪽 저장 공간에 들어 있습니다. 안드로이드가 다른 앱이 그곳을 읽지 못하게 막아 두어 이 앱에는 보이지 않습니다(모든 파일 접근을 허용해도 마찬가지). 은행 앱 인증서를 PC로 옮겨 보관하려면 아래 단추의 방법을 쓰세요.</div><button class="big blue" id="bBankHow">🏦 은행 앱 인증서 옮기는 법</button></div>'; }
+    if (!CERTS.length) h += '<div class="card" style="margin:6px 0;padding:10px;background:#fff8e1"><b>공용 폴더에서는 인증서 파일을 찾지 못했습니다. 모바일 폰의 송금용 인증서는 대부분 아래 은행 앱 안에 들어 있습니다.</b><div class="note">은행 앱 인증서는 그 앱만 여는 자리에 있어, 아래 목록에서 앱을 열고 그 앱의 인증센터에서 지문·비밀번호로 확인하세요. PC로 옮기려면 그 앱의 [인증서 내보내기(PC로)]를 씁니다.</div><button class="big blue" id="bBankHow">🏦 은행 앱 인증서 옮기는 법</button></div>'; }
+  h += appsCard();
   $('list').innerHTML = h || '<div class="note" style="padding:10px">' + (CERTS.length ? '기한이 남은 인증서가 없습니다' : '[🔍 유효한 인증서 찾기]를 눌러 주세요') + '</div>';
-  if ($('bBankHow')) $('bBankHow').onclick = bankHow;
+  $('list').querySelectorAll('#bBankHow').forEach(b => b.onclick = () => bankHow());
+  $('list').querySelectorAll('[data-app]').forEach(b => b.onclick = () => { log('앱 열기: ' + b.dataset.n); try { CB.openApp(b.dataset.app); } catch (e) { toast('열지 못했습니다'); } });
   $('list').querySelectorAll('input').forEach(b => b.onchange = () => SEL[b.dataset.i] = b.checked);
   $('list').querySelectorAll('.pwck').forEach(b => b.onclick = () => pwCheck(CERTS[+b.dataset.k]));
 }
@@ -692,6 +694,24 @@ $('bNone').onclick = () => { SEL = {}; draw(); };
 function sheet(title, html) { const w = document.createElement('div'); w.className = 'sheet'; w.innerHTML = '<div class="box"><button class="x">닫기</button><h3>' + esc(title) + '</h3>' + html + '<div style="overflow:hidden;margin-top:10px"><button class="x">닫기</button></div></div>'; document.body.appendChild(w); w.querySelectorAll('.x').forEach(b => b.onclick = () => w.remove()); eyes(w); return w; }
 const pwField = (id, lab) => '<label>' + lab + '<span class="pww"><input id="' + id + '" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="eye" type="button">👁 보이기</button></span></label>';
 
+
+
+/* ---------- Ver 0.31: 인증서가 들어 있을 수 있는 앱 (은행·증권·인증). 앱 안은 그 앱만 열 수 있어 [열기]로 그 앱을 엶 ---------- */
+const APPKW = /은행|뱅크|뱅킹|금고|신협|수협|우체국|증권|투자|카드|페이|pay|토스|toss|인증|pass|패스|손택스|홈택스|정부24|sol|won|원큐|스타|kb|nh|ibk|i-one|올원|im뱅크|하나|신한|우리|농협|국민|씨티|저축|보험|공동인증|금융/i;
+const APPSKIP = /kakaotalk|com\.kakao\.talk$|kr\.ds4eqm\./i;
+const APPIC = {};
+function appsCard() {
+  if (!window.CB || !CB.apps) return '';
+  let L = []; try { L = JSON.parse(CB.apps() || '[]'); } catch (e) { return ''; }
+  L = L.filter(a => APPKW.test(a.l) && !APPSKIP.test(a.p));
+  const rank = a => /은행|뱅크|뱅킹|금고|신협|수협|우체국|sol|won|원큐|스타|올원|i-one/i.test(a.l) ? 0 : /증권|투자/i.test(a.l) ? 1 : /인증|pass|패스|손택스|홈택스|정부24/i.test(a.l) ? 2 : 3;
+  L.sort((a, b) => rank(a) - rank(b) || a.l.localeCompare(b.l));
+  let h = '<div class="card" style="margin:8px 0;padding:10px;background:#eef6ff"><b>🏦 인증서가 들어 있을 수 있는 앱 ' + L.length + '개 (이 모바일 폰에 깔린 은행·증권·인증 앱)</b><div class="note">이 앱들 안의 인증서는 그 앱만 열 수 있습니다. [열기]를 누르면 그 앱이 열립니다. 앱의 인증센터(인증서 관리)에서 지문·비밀번호로 들어가 인증서가 있는지 보고, 필요하면 [인증서 내보내기(PC로)]로 PC에 옮기세요. PC에서는 인증서 보관함이 찾아서 USB에 저장하고 비밀번호도 확인합니다.</div>';
+  if (!L.length) h += '<div class="note" style="padding:6px 0">은행·증권·인증 앱을 찾지 못했습니다.</div>';
+  L.forEach(a => { let ic = APPIC[a.p]; if (ic == null) { try { ic = CB.appIcon(a.p) || ''; } catch (e) { ic = ''; } APPIC[a.p] = ic; }
+    h += '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #d6e4f5">' + (ic ? '<img src="data:image/png;base64,' + ic + '" style="width:40px;height:40px;border-radius:8px">' : '<span style="font-size:30px">🏦</span>') + '<div style="flex:1;font-size:17px">' + esc(a.l) + '</div><button class="blue" data-app="' + esc(a.p) + '" data-n="' + esc(a.l) + '" style="padding:8px 16px;font-size:16px">열기</button></div>'; });
+  return h + '<button class="big gray" id="bBankHow" style="margin-top:6px">🏦 은행 앱 인증서를 PC로 옮기는 법</button></div>';
+}
 
 /* ---------- Ver 0.30: 인증서 비밀번호 확인 (본인 인증서인지). 이 기기 안에서만 계산, 비밀번호는 저장·전송하지 않음 ---------- */
 let PWF = { n: 0, until: 0 };
