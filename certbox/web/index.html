@@ -738,7 +738,7 @@ $('bShare').onclick = () => {
     '<button class="big blue" id="shPk">📦 인증서도 보내기 (잠근 묶음 만들기)</button><button class="big red" id="shNo">✖ 닫기</button>');
   const text = () => { const t = ['인증서 보관함 (인증서는 들어 있지 않습니다)'];
     if (w.querySelector('#shW').checked) t.push('▶ 설치 없이 바로 쓰기 (PC·모바일 폰·태블릿 브라우저에서 누르면 바로 열림): ' + WEB_URL);
-    if (w.querySelector('#shC').checked) t.push('▶ PC판 받기 (모든 드라이브 자동 찾기, 누르면 압축 파일을 받습니다. 받은 압축 파일을 열고 인증서보관함_열기.bat 두 번 누르기): ' + PC_URL);
+    if (w.querySelector('#shC').checked) t.push('▶ PC판 받기 (모든 드라이브 자동 찾기, 누르면 압축 파일을 받습니다. 받은 압축 파일을 열고 그 안의 인증서보관함.hta 두 번 누르기 (압축 안 풀어도 됨)): ' + PC_URL);
     if (w.querySelector('#shM').checked) t.push('▶ 안드로이드 앱 받기: ' + APK_URL);
     return t.length > 1 ? t.join('\n') : ''; };
   const upd = () => { w.querySelector('#shTx').value = text() || '보낼 주소를 하나 이상 체크해 주세요'; };
