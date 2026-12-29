@@ -60,7 +60,9 @@ jobs:
           Start-Sleep 18; Shot 'B_18s'; Titles 'B18'
           Get-Process mshta -ErrorAction SilentlyContinue | Stop-Process -Force
           Get-ChildItem "$env:APPDATA\CertBox" -Recurse -ErrorAction SilentlyContinue | ForEach-Object { "home $($_.FullName) $($_.Length)" } | Out-File -Append -Encoding utf8 "$o\log.txt"
-      - uses: actions/upload-artifact@v4
+          exit 0
+      - if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: shots-${{ matrix.os }}
           path: ${{ runner.temp }}/out
