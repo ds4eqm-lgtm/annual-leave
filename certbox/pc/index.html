@@ -78,7 +78,7 @@ pre{white-space:pre-wrap;font-size:13px;font-family:inherit}
 <script>/* 인증서 보관함 PC 브라우저판 (Ver 0.25~): 모바일 폰 앱 화면을 그대로 쓰고, 앱의 안드로이드 다리(CB)만 브라우저 기능으로 바꿈.
    인증서 파일은 이 브라우저 안에서만 읽고, 인터넷으로 보내지 않음. */
 (function () {
-  var VERS = '0.28', LS = window.localStorage, P = 'cbpc_', FILES = {}, PEND = '', PENDN = '', ZIP = [], ZT = 0, BIP = null;
+  var VERS = '0.29', LS = window.localStorage, P = 'cbpc_', FILES = {}, PEND = '', PENDN = '', ZIP = [], ZT = 0, BIP = null;
   var H = location.hash.slice(1), FOUND = (H.match(/(?:^|&)found=([^&]+)/) || [])[1] || '', NFOUND = (H.match(/(?:^|&)n=(\d+)/) || [])[1] || '';
   try { FOUND = decodeURIComponent(FOUND); } catch (e) {}
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); BIP = e; });
