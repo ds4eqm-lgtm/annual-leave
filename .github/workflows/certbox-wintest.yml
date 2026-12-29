@@ -52,6 +52,7 @@ jobs:
           $ll = "$env:USERPROFILE\AppData\LocalLow"; New-Item -ItemType Directory -Force "$ll\NPKI\yessign\USER" | Out-Null
           Copy-Item -Recurse "D:\old backup\NPKI\yessign\USER\cn=TestA()0001" "$ll\NPKI\yessign\USER\"
           # 0.27: single file certbox.bat downloaded (MOTW), double-click → page + poll commands
+          New-Item -Force 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' | Out-Null; Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' HideFirstRunExperience 1 -Type DWord; Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' TranslateEnabled 0 -Type DWord
           $dl = "$env:USERPROFILE\Downloads"; New-Item -ItemType Directory -Force $dl | Out-Null
           $G = "$dl\certbox.bat"
           Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/ds4eqm-lgtm/annual-leave/${{ github.event.inputs.ref }}/certbox/download/certbox.bat" -OutFile $G
@@ -64,7 +65,7 @@ jobs:
           $out = "$env:USERPROFILE\CertBox_found"
           "G page html=$(Test-Path "$out\certbox.html") $((Get-Item "$out\certbox.html" -ErrorAction SilentlyContinue).Length) data=$((Get-Item "$out\cbdata.js" -ErrorAction SilentlyContinue).Length) expired=$((Get-ChildItem -Recurse "$out\_expired" -File -ErrorAction SilentlyContinue).Count)" | Out-File -Append -Encoding utf8 "$o\log.txt"
           $ws.AppActivate('Edge') | Out-Null; Start-Sleep 1; $ws.SendKeys('abcd1234{ENTER}'); Start-Sleep 1; $ws.SendKeys('abcd1234{ENTER}'); Start-Sleep 6; Shot 'G2_list'
-          $ws.SendKeys('{END}'); Start-Sleep 2; Shot 'G2b_buttons'
+          $ws.AppActivate('Edge') | Out-Null; $ws.SendKeys('{END}'); Start-Sleep 2; Shot 'G2b_buttons'
           [IO.File]::WriteAllText("$dl\certbox_cmd_t1.txt", "CBCMD save D 0,1`r`n"); Start-Sleep 10; Shot 'G3_saved_popup'
           Get-ChildItem -Recurse "D:\NPKI" -File -ErrorAction SilentlyContinue | ForEach-Object { $rel = $_.FullName.Substring(8); $org = "D:\old backup\NPKI\" + $rel; "Gusb $rel $($_.Length) same=" + ((Get-FileHash $_.FullName).Hash -eq (Get-FileHash $org).Hash) } | Out-File -Append -Encoding utf8 "$o\log.txt"
           "G cmd1-left $(Test-Path "$dl\certbox_cmd_t1.txt")" | Out-File -Append -Encoding utf8 "$o\log.txt"
@@ -74,6 +75,12 @@ jobs:
           Start-Sleep 8
           [IO.File]::WriteAllText("$dl\certbox_cmd_t3.txt", "CBCMD quit`r`n"); Start-Sleep 8
           "G found-left $(Test-Path $out) cmd-alive $(-not $pr.HasExited)" | Out-File -Append -Encoding utf8 "$o\log.txt"
+          # H: 0.28 self-opening locked package (.html) — receiver without any install
+          $hb = "$dl\certbox_box_test.html"
+          Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/ds4eqm-lgtm/annual-leave/${{ github.event.inputs.ref }}/certbox/wintest/openbox_test.html" -OutFile $hb
+          Set-Content -Path $hb -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
+          Start-Process $hb; Start-Sleep 12; Shot 'H1_open'
+          $ws.AppActivate('Edge') | Out-Null; Start-Sleep 1; $ws.SendKeys('test1234{ENTER}'); Start-Sleep 6; Shot 'H2_unlocked'
           # B: fully extracted with Expand-Archive
           $e2 = "$env:RUNNER_TEMP\B"; Expand-Archive $z $e2 -Force
           Get-ChildItem -Recurse $e2 | ForEach-Object { "B $($_.FullName) $($_.Length)" } | Out-File -Append -Encoding utf8 "$o\log.txt"
