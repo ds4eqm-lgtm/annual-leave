@@ -722,28 +722,41 @@ function enterHints(root) { const L = [...root.querySelectorAll('input')].filter
 enterHints($('lock')); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.classList.contains('sheet')) enterHints(n); }))).observe(document.body, { childList: true });
 
 /* ---------- 📤 나눠 주기 (Ver 0.7): 앱 파일·PC 프로그램을 카카오톡·플로우·문자·다른 앱으로. 인증서는 들어가지 않음 ---------- */
+/* Ver 0.20 (대표님 2026-12-29): 나눠 주기는 주소(글)만. 파일은 USB·근거리용으로 접어 둠 */
+const WEB_URL = 'https://ds4eqm-lgtm.github.io/annual-leave/certbox/', PC_URL = 'https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox-pc.zip', APK_URL = 'https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox.apk';
 $('bShare').onclick = () => {
-  const w = sheet('📤 나눠 주기',
-    '<div class="note">① 무엇을 보낼지 고르고 ② 보낼 곳을 누르세요. 보내는 파일에 인증서·비밀번호는 들어 있지 않습니다.</div>' +
-    '<label class="opt"><input type="radio" name="shW" value="apk" checked> 📱 모바일 폰·태블릿용 앱 (설치 파일 .apk)</label>' +
-    '<label class="opt"><input type="radio" name="shW" value="apkzip"> 🗜 같은 앱을 압축(.zip)으로 (카카오톡 등이 apk를 막을 때)</label>' +
-    '<label class="opt"><input type="radio" name="shW" value="pc"> 💻 PC 프로그램 (.zip)</label>' +
-    '<button class="big blue" id="shLink">🔗 설치 없이 바로 쓰는 주소 보내기 (카카오톡·문자·다른 앱)</button><div class="note" style="word-break:break-all"><b>설치 없이 바로 쓰는 주소 (아무 PC·모바일 폰·태블릿 브라우저): https://ds4eqm-lgtm.github.io/annual-leave/certbox/</b><br>앱: https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox.apk<br>PC: https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox-pc.zip</div>' +
-    '<div class="row"><button class="big" data-h="kakao">💬 카카오톡</button><button class="big" data-h="flow">🌊 플로우</button></div>' +
-    '<div class="row"><button class="big" data-h="sms">✉ 문자</button><button class="big" data-h="other">📡 다른 앱 (근거리 공유·블루투스·메일)</button></div>' +
-    '<button class="big gray" data-h="save">💾 다운로드 폴더에 저장만</button>' +
+  const w = sheet('📤 주소 나눠 주기',
+    '<div class="note">① 보낼 주소를 체크하고 ② 보낼 곳을 누르세요. 파일이 아니라 주소(글)만 보내므로 플로우·카카오톡에서 파일 오류가 나지 않습니다. 인증서·비밀번호는 들어 있지 않습니다.</div>' +
+    '<label class="opt"><input type="checkbox" id="shW" checked> 🌐 설치 없이 바로 쓰기</label><label class="opt"><input type="checkbox" id="shC" checked> 💻 PC판 받기</label><label class="opt"><input type="checkbox" id="shM"> 📱 안드로이드 앱 받기</label>' +
+    '<textarea id="shTx" readonly style="width:100%;height:110px;font-size:13px"></textarea>' +
+    '<div class="row"><button class="big" data-a="kakao" style="background:#f9e000;color:#3a1d1d">💬 카카오톡</button><button class="big" data-a="flow">🌊 플로우</button></div>' +
+    '<div class="row"><button class="big" data-a="sms">✉ 문자</button><button class="big" data-a="other">📡 SNS·다른 앱</button></div><button class="big gray" data-a="copy">📋 주소만 복사</button>' +
     '<div class="note" id="shMsg"></div>' +
-    '<div class="note">받는 모바일 폰·태블릿: 받은 apk(압축이면 풀어서)를 누르면 설치됩니다. 처음 한 번 [이 출처 허용]을 켜 주세요. 받는 PC: zip을 다운로드 폴더에 두고 풀어서 인증서보관함_열기.bat 을 누르면 됩니다. 이미 PC판이 있으면 다운로드 폴더에 두기만 해도 저절로 새 판으로 바뀝니다.</div>' +
+    '<details><summary class="note">파일로 직접 보내기 (근거리 공유·블루투스·USB용)</summary>' +
+    '<label class="opt"><input type="radio" name="shF" value="apk" checked> 📱 앱 (.apk)</label><label class="opt"><input type="radio" name="shF" value="apkzip"> 🗜 앱 압축 (.zip)</label><label class="opt"><input type="radio" name="shF" value="pc"> 💻 PC 프로그램 (.zip)</label>' +
+    '<div class="row"><button class="big gray" data-h="other">📡 파일 보내기 (앱 고르기)</button><button class="big gray" data-h="save">💾 다운로드 폴더에 저장만</button></div></details>' +
     '<button class="big blue" id="shPk">📦 인증서도 보내기 (잠근 묶음 만들기)</button><button class="big red" id="shNo">✖ 닫기</button>');
+  const text = () => { const t = ['인증서 보관함 (인증서는 들어 있지 않습니다)'];
+    if (w.querySelector('#shW').checked) t.push('▶ 설치 없이 바로 쓰기 (PC·모바일 폰·태블릿 브라우저에서 누르면 바로 열림): ' + WEB_URL);
+    if (w.querySelector('#shC').checked) t.push('▶ PC판 받기 (모든 드라이브 자동 찾기, 받아서 압축 풀고 인증서보관함_열기.bat): ' + PC_URL);
+    if (w.querySelector('#shM').checked) t.push('▶ 안드로이드 앱 받기: ' + APK_URL);
+    return t.length > 1 ? t.join('\n') : ''; };
+  const upd = () => { w.querySelector('#shTx').value = text() || '보낼 주소를 하나 이상 체크해 주세요'; };
+  ['#shW', '#shC', '#shM'].forEach(k => w.querySelector(k).onchange = upd); upd();
+  w.querySelectorAll('button[data-a]').forEach(b => b.onclick = () => { const t = text(), a = b.dataset.a; if (!t) { $('shMsg').textContent = '보낼 주소를 하나 이상 체크해 주세요'; return; }
+    if (a === 'sms') CB.openUrl('sms:?body=' + encodeURIComponent(t));
+    else if (a === 'copy') { try { navigator.clipboard.writeText(t).catch(() => { }); } catch (e) { } CB.shareText(t); }
+    else CB.shareText(t);
+    $('shMsg').style.color = '#1e7e34';
+    $('shMsg').textContent = a === 'sms' ? '✔ 문자 앱에 주소 글을 넣어 열었습니다. 받는 사람을 고르고 [보내기].' : a === 'copy' ? '✔ 주소 글을 복사했습니다(보내기 창도 열림).' : '✔ 주소 글을 복사하고 보내기 창을 열었습니다. ' + (a === 'kakao' ? '[카카오톡]을' : a === 'flow' ? '[플로우]를' : '보낼 앱을') + ' 누르고 대화방을 고른 뒤 [전송]. 글이 비어 있으면 입력 칸을 길게 눌러 [붙여넣기].';
+    cbJob('📤 주소 나눠 주기 100% ✔', 100); log('주소 나눠 주기 → ' + a); });
   w.querySelectorAll('button[data-h]').forEach(b => b.onclick = () => {
-    const what = w.querySelector('input[name=shW]:checked').value, how = b.getAttribute('data-h');
+    const what = w.querySelector('input[name=shF]:checked').value, how = b.getAttribute('data-h');
     cbJob('📤 나눠 주기 · 파일 준비 중', 40); const r = CB.selfShare(what, how);
     if (/^err:/.test(r)) { cbJob('📤 나눠 주기 멈춤', 0); $('shMsg').textContent = '보내지 못했습니다: ' + r.substring(4); return; }
     cbJob('📤 나눠 주기 · ' + (how === 'save' ? '저장' : '보낼 앱 엶') + ' 100% ✔', 100);
-    $('shMsg').style.color = '#1e7e34'; $('shMsg').textContent = (how === 'save' ? '✔ 저장했습니다: ' : '✔ 보낼 앱을 열었습니다. 파일: ') + r; log('나눠 주기 ' + what + ' → ' + how);
-  });
+    $('shMsg').style.color = '#1e7e34'; $('shMsg').textContent = (how === 'save' ? '✔ 저장했습니다: ' : '✔ 보낼 앱을 열었습니다. 올리기가 끝난 뒤 [전송]. 파일: ') + r; log('나눠 주기 파일 ' + what + ' → ' + how); });
   w.querySelector('#shNo').onclick = () => w.remove();
-  w.querySelector('#shLink').onclick = () => { CB.shareText('인증서 보관함 (누르면 설치 없이 PC·모바일 폰·태블릿 브라우저에서 바로 열림, 인증서는 들어 있지 않습니다)\nhttps://ds4eqm-lgtm.github.io/annual-leave/certbox/\n(설치판)\n모바일 폰·태블릿 앱: https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox.apk\nPC 프로그램: https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox-pc.zip'); log('나눠 주기: 받는 주소 보냄'); };
   w.querySelector('#shPk').onclick = () => { w.remove(); $('bPack').click(); };
 };
 

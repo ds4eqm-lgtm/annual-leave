@@ -43,7 +43,7 @@ pre{white-space:pre-wrap;font-size:13px;background:#f5f7f9;padding:8px;border-ra
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt=""><div><b>인증서 보관함</b><div id="ver">Ver 0.19 · 주소로 바로 쓰는 판</div></div><span class="sp"></span><button id="bInst" title="이 화면을 바탕화면(홈 화면) 아이콘으로 만듭니다">📌 바탕화면 바로가기</button></header>
+<header><img src="icon-192.png" alt=""><div><b>인증서 보관함</b><div id="ver">Ver 0.20 · 주소로 바로 쓰는 판</div></div><span class="sp"></span><button id="bInst" title="이 화면을 바탕화면(홈 화면) 아이콘으로 만듭니다">📌 바탕화면 바로가기</button></header>
 <main>
 <div id="job">지금 하는 일: 기다리는 중 <div id="bar"><i></i></div></div>
 <div class="safe">🔒 이 화면은 설치 없이 이 기기 브라우저 안에서만 돕니다. 인증서 파일은 이 기기 밖(인터넷·깃허브)으로 하나도 나가지 않습니다(이 화면은 인터넷으로 보내는 기능 자체가 막혀 있음). 남에게 보낼 때는 비밀번호로 잠근 묶음 파일만 만들어 보냅니다.</div>
@@ -88,7 +88,7 @@ pre{white-space:pre-wrap;font-size:13px;background:#f5f7f9;padding:8px;border-ra
 <details class="note"><summary>더 많이 찾는 설치판 (모든 드라이브 A~Z 자동 찾기)</summary>
 <div>PC 프로그램(윈도우): 압축을 풀고 인증서보관함.hta를 두 번 누릅니다. 모든 드라이브·USB·네트워크를 저절로 찾고, 옮길 폴더에 바로 복사합니다.<br><a id="aPc" href="#">PC 프로그램 받기 (zip)</a> · <a id="aApk" href="#">안드로이드 앱 받기 (apk)</a></div></details>
 </div>
-<div class="foot">인증서 보관함 <span id="ver2">Ver 0.19</span> · 주소로 바로 쓰는 판</div>
+<div class="foot">인증서 보관함 <span id="ver2">Ver 0.20</span> · 주소로 바로 쓰는 판</div>
 </main>
 <div id="toast"><span id="toastT"></span><button id="toastX">닫기</button></div>
 <script>/* 인증서 보관함 — 인증서 읽기·찾기·넣기 (밖으로 아무것도 보내지 않음) */
@@ -347,7 +347,7 @@ function swAsk(items, onSave, onDrop) {
    설치 없이 어느 PC·모바일 폰·태블릿 브라우저에서나 연다. 인증서는 이 기기 밖으로 보내지 않는다(CSP connect-src 'none').
    보낼 때는 앱·PC판과 같은 잠근 묶음(.certbox, CBX1 AES-256 + HMAC)만 만든다. */
 'use strict';
-const WVER = '0.19';
+const WVER = '0.20';
 const SITE = 'https://ds4eqm-lgtm.github.io/annual-leave/certbox/';
 const APK = 'https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox.apk';
 const PCZ = 'https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox-pc.zip';
