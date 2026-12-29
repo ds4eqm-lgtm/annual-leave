@@ -69,6 +69,9 @@ jobs:
           [IO.File]::WriteAllText("$dl\certbox_cmd_t1.txt", "CBCMD save D 0,1`r`n"); Start-Sleep 10; Shot 'G3_saved_popup'
           Get-ChildItem -Recurse "D:\NPKI" -File -ErrorAction SilentlyContinue | ForEach-Object { $rel = $_.FullName.Substring(8); $org = "D:\old backup\NPKI\" + $rel; "Gusb $rel $($_.Length) same=" + ((Get-FileHash $_.FullName).Hash -eq (Get-FileHash $org).Hash) } | Out-File -Append -Encoding utf8 "$o\log.txt"
           "G cmd1-left $(Test-Path "$dl\certbox_cmd_t1.txt")" | Out-File -Append -Encoding utf8 "$o\log.txt"
+          FakeCert "$ll\NPKI\KICA\USER\cn=TestC()0003" '280301000000Z'
+          Start-Sleep 14; Shot 'G3b_newcert'
+          "G watch-autosave $(Test-Path 'D:\NPKI\KICA\USER\cn=TestC()0003\signPri.key') page-certs=$((Get-Content "$out\cbdata.js" -Raw) -split 'dir:' | Measure-Object | Select-Object -ExpandProperty Count)" | Out-File -Append -Encoding utf8 "$o\log.txt"
           Start-Sleep 8
           [IO.File]::WriteAllText("$dl\certbox_cmd_t2.txt", "CBCMD save LOCAL 0,1`r`n"); Start-Sleep 10; Shot 'G4_local_popup'
           Get-ChildItem -Recurse "$ll\NPKI" -File -ErrorAction SilentlyContinue | ForEach-Object { "Glocal $($_.FullName.Substring($ll.Length)) $($_.Length)" } | Out-File -Append -Encoding utf8 "$o\log.txt"
