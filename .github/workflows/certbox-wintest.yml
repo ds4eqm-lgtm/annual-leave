@@ -1,0 +1,48 @@
+name: certbox-wintest
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: zip ref
+        default: main
+jobs:
+  t:
+    runs-on: windows-latest
+    steps:
+      - name: run hta and screenshot
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $o = "$env:RUNNER_TEMP\out"; New-Item -ItemType Directory -Force $o | Out-Null
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          function Shot($n) { $b = [System.Windows.Forms.SystemInformation]::VirtualScreen; $bm = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($bm); $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bm.Size); $bm.Save("$o\$n.png"); $g.Dispose(); $bm.Dispose() }
+          function Titles($n) { Get-Process mshta -ErrorAction SilentlyContinue | ForEach-Object { "$n pid=$($_.Id) title=[$($_.MainWindowTitle)]" } | Tee-Object -Append "$o\log.txt" }
+          "ver: $([Environment]::OSVersion.VersionString)" | Tee-Object -Append "$o\log.txt"
+          (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Internet Explorer').svcVersion | Tee-Object -Append "$o\log.txt"
+          $z = "$env:RUNNER_TEMP\certbox-pc (2).zip"
+          Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/ds4eqm-lgtm/annual-leave/${{ github.event.inputs.ref }}/certbox/download/certbox-pc.zip" -OutFile $z
+          "zip size $((Get-Item $z).Length)" | Tee-Object -Append "$o\log.txt"
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $za = [System.IO.Compression.ZipFile]::OpenRead($z)
+          # A: like Bandizip temp, only the hta, with internet mark
+          $d = "$env:TEMP\60d2000d-a682-4e75-9b23-281b7fa04c73_certbox-pc (2).zip.c73"
+          foreach ($e in $za.Entries) { "entry $($e.FullName) $($e.Length)" | Tee-Object -Append "$o\log.txt"; if ($e.Name -eq '인증서보관함.hta') { $p = Join-Path $d $e.FullName; New-Item -ItemType Directory -Force (Split-Path $p) | Out-Null; [System.IO.Compression.ZipFileExtensions]::ExtractToFile($e, $p, $true); $A = $p } }
+          $za.Dispose()
+          Set-Content -Path $A -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
+          $bytes = [System.IO.File]::ReadAllBytes($A); "A size $($bytes.Length) head $([BitConverter]::ToString($bytes[0..15]))" | Tee-Object -Append "$o\log.txt"
+          Start-Process "$env:SystemRoot\System32\mshta.exe" -ArgumentList ('"' + $A + '"')
+          Start-Sleep 6; Shot 'A_06s'; Titles 'A6'
+          Start-Sleep 12; Shot 'A_18s'; Titles 'A18'
+          Get-Process mshta -ErrorAction SilentlyContinue | Stop-Process -Force
+          # B: fully extracted with Expand-Archive
+          $e2 = "$env:RUNNER_TEMP\B"; Expand-Archive $z $e2 -Force
+          Get-ChildItem -Recurse $e2 | ForEach-Object { "B $($_.FullName) $($_.Length)" } | Tee-Object -Append "$o\log.txt"
+          $B = (Get-ChildItem -Recurse $e2 -Filter '인증서보관함.hta').FullName
+          Start-Process "$env:SystemRoot\System32\mshta.exe" -ArgumentList ('"' + $B + '"')
+          Start-Sleep 18; Shot 'B_18s'; Titles 'B18'
+          Get-Process mshta -ErrorAction SilentlyContinue | Stop-Process -Force
+          Get-ChildItem "$env:APPDATA\CertBox" -Recurse -ErrorAction SilentlyContinue | ForEach-Object { "home $($_.FullName) $($_.Length)" } | Tee-Object -Append "$o\log.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: ${{ runner.temp }}/out
