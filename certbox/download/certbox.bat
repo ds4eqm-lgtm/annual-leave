@@ -171,6 +171,22 @@ if (mode === 'drives') {
     say('   ' + d.DriveLetter + ':  ' + (T[d.DriveType] || '') + info); }
   WScript.Quit(0);
 }
+function b64file(p) { var st = new ActiveXObject('ADODB.Stream'); st.Type = 1; st.Open(); st.LoadFromFile(p); var b = st.Read(); st.Close();
+  var x = new ActiveXObject('MSXML2.DOMDocument').createElement('b'); x.dataType = 'bin.base64'; x.nodeTypedValue = b; return String(x.text).replace(/\s+/g, ''); }
+function q(s) { s = String(s); var r = '"', i, c; for (i = 0; i < s.length; i++) { c = s.charCodeAt(i);
+  if (c === 34 || c === 92) r += '\\' + s.charAt(i); else if (c < 32 || c > 126) r += '\\u' + ('000' + c.toString(16)).slice(-4); else r += s.charAt(i); } return r + '"'; }
+function downDirs() { var sh = new ActiveXObject('WScript.Shell'), L = [], p;
+  try { p = sh.ExpandEnvironmentStrings(sh.RegRead('HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders\\{374DE290-123F-4565-9164-39C4925E467B}')); if (fso.FolderExists(p)) L.push(p); } catch (e) {}
+  p = sh.ExpandEnvironmentStrings('%USERPROFILE%\\Downloads'); if (fso.FolderExists(p)) L.push(p);
+  p = sh.ExpandEnvironmentStrings('%USERPROFILE%\\Desktop'); if (fso.FolderExists(p)) L.push(p); return L; }
+function saveSome(srcOut, base, idx) { var dst = fso.BuildPath(base, 'NPKI'), L = certs(srcOut + '\\NPKI'), n = 0, s = 0, i, bad = '';
+  try { mk(dst); } catch (e) { return '\u2716 \uc800\uc7a5\ud558\uc9c0 \ubabb\ud568: ' + dst + ' (' + e.message + ')'; }
+  for (i = 0; i < L.length; i++) { if (idx && !idx[i]) continue; var c = L[i], d = dst + '\\' + c.ca + '\\USER\\' + c.cn;
+    try { if (fso.FileExists(d + '\\signCert.der') && rd(d + '\\signCert.der') === rd(c.path + '\\signCert.der') && fso.FileExists(d + '\\signPri.key') && rd(d + '\\signPri.key') === rd(c.path + '\\signPri.key')) { s++; continue; }
+      if (fso.FolderExists(d)) fso.MoveFolder(d, d + '_\ubc14\uafb8\uae30\uc804_' + stamp());
+      mk(fso.GetParentFolderName(d)); fso.CopyFolder(c.path, d, false); n++;
+    } catch (e) { bad += '\n\u2716 ' + nameOf(c.cn) + ' : ' + e.message; } }
+  return '\u2714 \uc800\uc7a5 \ub05d: \uc0c8\ub85c ' + n + '\uac1c, \uc774\ubbf8 \ub611\uac19\uc774 \uc788\uc74c ' + s + '\uac1c \u2192 ' + dst + bad; }
 if (mode === 'save') { say('  ' + saveSome(A(1), A(2), null)); WScript.Quit(0); }
 if (mode === 'page') {
   var out = A(1), L = certs(out + '\\NPKI'), js = 'window.CBPRE={out:' + q(out) + ',certs:[', i, e, f, d;
