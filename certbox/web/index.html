@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>인증서 보관함</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Malgun Gothic',sans-serif;background:#eef2f6;color:#222;font-size:16px}
+#top{position:sticky;top:0;z-index:5;background:#1a5276;color:#fff;padding:8px 10px;display:flex;align-items:center;gap:6px}
+#top img{width:30px;height:30px;border-radius:6px}#ver{background:#0e3550;border-radius:6px;padding:2px 7px;font-size:13px}#top b{font-size:15px;flex:1;white-space:nowrap;overflow:hidden}
+#top button{background:#2e86c1;color:#fff;border:0;border-radius:7px;padding:7px 9px;font-size:13px}
+.blink{animation:bl 1s infinite;background:#e67e22!important}@keyframes bl{50%{opacity:.35}}
+#job{background:#fff;padding:6px 10px;border-bottom:1px solid #ccd;font-size:13px}
+#jobBarW{height:10px;background:#dde5ec;border-radius:5px;overflow:hidden;margin-top:3px}#jobBar{height:10px;background:#2e86c1;width:0}
+.card{background:#fff;border-radius:12px;margin:10px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h3{margin:0 0 8px;font-size:17px;color:#1a5276}
+.big{display:block;width:100%;background:#1e8449;color:#fff;border:0;border-radius:10px;padding:13px;font-size:17px;font-weight:bold;margin:6px 0}
+.big.blue{background:#2b5fa8}.big.gray{background:#5d6d7e}.big.red{background:#c0392b}.big.org{background:#d35400}
+.row{display:flex;gap:6px;flex-wrap:wrap}.row .big{flex:1;min-width:40%}
+.note{font-size:13px;color:#666;line-height:1.5}
+.cert{border:1px solid #dde;border-radius:9px;padding:8px;margin:6px 0;display:flex;gap:8px;align-items:flex-start}
+.cert.soon{background:#fff6e0}.cert.dead{background:#fde2e0;color:#999}.cert input{width:24px;height:24px;margin-top:2px}
+.cert .n{font-weight:bold;font-size:16px}.cert .s{font-size:13px;color:#555;word-break:break-all}.cert>div{min-width:0}
+#lock{position:fixed;inset:0;background:#1a3b57;z-index:50;overflow:auto;display:none}
+#lock .box,.sheet .box{background:#fff;border-radius:14px;margin:30px 14px;padding:16px}
+label{display:block;margin-top:8px}.pww{position:relative;display:block}.pww input{width:100%;font-size:19px;padding:10px 100px 10px 10px;border:1px solid #aab;border-radius:9px;-webkit-text-security:disc}
+.pww input.see{-webkit-text-security:none}.eye{position:absolute;right:5px;top:5px;bottom:5px;width:90px;border:0;border-radius:7px;background:#5d6d7e;color:#fff;font-size:14px}
+.msg{color:#c0392b;font-weight:bold;min-height:22px;margin:6px 0}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;overflow:auto}
+.sheet .x{float:right;background:#777;color:#fff;border:0;border-radius:8px;padding:7px 12px}
+select{font-size:16px;padding:4px}
+#toast{position:fixed;left:10px;right:10px;bottom:14px;background:#222;color:#fff;border-radius:10px;padding:12px;z-index:60;display:none}
+#toast button{float:right;background:#777;color:#fff;border:0;border-radius:6px;padding:4px 10px;margin-left:8px}
+label.opt{display:block;padding:9px 4px;font-size:16px;border-bottom:1px solid #e3e7ee}label.opt input{transform:scale(1.4);margin-right:10px}
+pre{white-space:pre-wrap;font-size:13px;font-family:inherit}
+</style></head><body>
+<div id="top"><img src="icon.png" alt=""><span id="ver">Ver</span><b>인증서 보관함</b><button id="bSc">📌 바로가기</button><button id="bUpd">⟳ 업데이트</button></div>
+<div id="job"><span id="jobT">쉬는 중</span> <b id="jobP">0%</b><div id="jobBarW"><div id="jobBar"></div></div></div>
+
+<div class="card"><h3>① 이 모바일 폰의 인증서 찾기</h3>
+ <button class="big" id="bScan">🔍 유효한 인증서 찾기</button>
+ <label style="font-size:14px"><input type="checkbox" id="showDead"> 기한 끝난 것도 보기</label>
+ <div class="note">내장 메모리·SD 카드의 NPKI 폴더, 다운로드, 카카오톡·플로우로 받은 파일까지 찾습니다. 은행 앱 안에 든 인증서는 안드로이드가 막아 둬서 찾을 수 없습니다(은행 앱의 "인증서 내보내기"를 쓰시면 됩니다).</div>
+ <div id="list"></div><button class="big gray" id="bBankHow2">🏦 은행 앱 인증서 옮기는 법</button><button class="big" id="bCal" style="background:#0b8043">📅 만료일 구글 캘린더에 넣기</button>
+ <div class="row"><button class="big gray" id="bAll">모두 체크</button><button class="big gray" id="bNone">체크 풀기</button></div>
+</div>
+
+<div class="card"><h3>② 고른 인증서 보내기</h3>
+ <button class="big blue" id="bPack">📦 잠근 묶음 만들어 보내기 (카카오톡·플로우·문자·다른 앱)</button>
+ <div class="note">고른 인증서를 묶음 비밀번호로 잠근 파일(.certbox) 하나로 만들어 보냅니다. 받는 사람은 인증서 보관함(PC판이나 모바일 폰판)에서 묶음 비밀번호를 넣어야 풀 수 있습니다. 묶음 비밀번호는 카톡과 다른 길(전화 등)로 알려 주세요.</div>
+</div>
+
+<div class="card"><h3>③ 받은 잠근 묶음 열기</h3>
+ <button class="big org" id="bOpenIn">📥 받은 묶음 다시 열기</button>
+ <div class="note">카카오톡·플로우·문자에서 받은 .certbox 파일을 누르고 [인증서 보관함]으로 열면 여기서 풉니다. 풀린 인증서는 이 모바일 폰의 NPKI 폴더나 다운로드\인증서보관함 에 넣습니다.</div>
+</div>
+
+<div class="card"><h3>🔐 비밀번호와 지문 (모든 권한은 이 모바일 폰)</h3>
+ <button class="big" id="bChg">🔑 비밀번호 바꾸기 (지문 확인)</button>
+ <button class="big blue" id="bPcKey">💻 PC용 비밀번호 파일 만들어 보내기</button>
+ <div class="note">PC판은 비밀번호를 스스로 바꿀 수 없고, 이 모바일 폰이 만든 비밀번호 파일(.cblock)을 받으면 모든 PC가 같은 비밀번호로 바뀝니다. 받은 파일을 PC의 다운로드·바탕화면에 두기만 하면 PC판이 스스로 찾아 넣습니다.</div>
+ <label style="margin-top:10px"><input type="checkbox" id="bioOn"> 지문으로 열기</label>
+ <button class="big gray" id="bFinger">👆＋ 지문 추가 (안드로이드 설정)</button>
+ <button class="big gray" id="bLog">📜 한 일 기록 (초까지)</button>
+</div>
+<div class="card"><h3>📤 나눠 주기 (모바일 폰·태블릿·PC에 프로그램 보내기)</h3>
+ <button class="big" id="bShare">📤 나눠 주기</button>
+ <div class="note">앱 파일 자체를 카카오톡·플로우·문자·근거리 공유로 보냅니다. 다른 모바일 폰·태블릿에는 앱(apk)을, PC에는 PC 프로그램(zip)을 보내세요. 인증서는 이 단추로 나가지 않고 ② 잠근 묶음으로만 갑니다.</div>
+</div>
+<div class="note" style="padding:0 14px 20px">금융인증서·카카오·네이버·토스·PASS 인증서는 파일이 아니라 인터넷 보관소·앱 안에 있어 옮길 수 없습니다. 새 기기에서 은행 앱에 들어가 금융인증서를 고르고 6자리 비밀번호와 본인 확인을 하면 바로 쓸 수 있습니다. 이 앱은 인터넷 권한이 없어 인증서를 인터넷으로 보내지 못합니다.</div>
+
+<div id="lock"><div class="box"><h2 id="lkT">🔐 인증서 보관함</h2><div id="lkMsgTop" class="note"></div>
+ <button class="big" id="lkBio">👆 지문으로 열기</button>
+ <label>비밀번호<span class="pww"><input id="lp1" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="eye" type="button">👁 보이기</button></span></label>
+ <label>비밀번호 한 번 더<span class="pww"><input id="lp2" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="eye" type="button">👁 보이기</button></span></label>
+ <div id="lkSet" style="display:none;margin-top:8px">틀린 횟수 <select id="lN"></select> 틀리면 <select id="lM"></select> 동안 막기</div>
+ <div id="lmsg" class="msg"></div>
+ <button class="big" id="lgo">열기</button><div class="row"><button class="big gray" id="lre">↺ 지우고 다시 넣기</button><button class="big red" id="lno">✖ 취소 (앱 닫기)</button></div>
+</div></div>
+<div id="toast"><button id="toastX">닫기</button><span id="toastT"></span></div>
+<script>/* 인증서 보관함 — 인증서 읽기·찾기·넣기 (밖으로 아무것도 보내지 않음) */
+(function(root){
+'use strict';
+const C={};
+/* ---------- DER(디이알) 읽기 ---------- */
+function rd(b,p){const tag=b[p];let len=b[p+1],h=2;if(len&0x80){const n=len&0x7f;len=0;for(let i=0;i<n;i++)len=len*256+b[p+2+i];h=2+n}return{tag,s:p+h,e:p+h+len,end:p+h+len}}
+function kids(b,n){const out=[];let p=n.s;while(p<n.e){const k=rd(b,p);out.push(k);p=k.end}return out}
+const OIDN={'2.5.4.3':'CN','2.5.4.10':'O','2.5.4.11':'OU','2.5.4.6':'C','2.5.4.5':'SN','2.5.4.7':'L','2.5.4.8':'ST','1.2.840.113549.1.9.1':'E'};
+function oid(b,n){const a=b.subarray(n.s,n.e);const r=[Math.floor(a[0]/40),a[0]%40];let v=0;for(let i=1;i<a.length;i++){v=v*128+(a[i]&0x7f);if(!(a[i]&0x80)){r.push(v);v=0}}return r.join('.')}
+function str(b,n){const a=b.subarray(n.s,n.e);
+  if(n.tag===0x1e){let s='';for(let i=0;i+1<a.length;i+=2)s+=String.fromCharCode(a[i]*256+a[i+1]);return s}
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(a)}catch(e){}
+  try{return new TextDecoder('euc-kr').decode(a)}catch(e){}
+  return Array.from(a).map(c=>String.fromCharCode(c)).join('')}
+function name(b,n){const L=[];for(const set of kids(b,n))for(const atv of kids(b,set)){const k=kids(b,atv);if(k.length<2)continue;L.push([OIDN[oid(b,k[0])]||oid(b,k[0]),str(b,k[1])])}return L}
+function time(b,n){const s=str(b,n);let y,r;if(n.tag===0x17){y=+s.slice(0,2);y+=y<50?2000:1900;r=s.slice(2)}else{y=+s.slice(0,4);r=s.slice(4)}
+  return new Date(Date.UTC(y,+r.slice(0,2)-1,+r.slice(2,4),+r.slice(4,6),+r.slice(6,8),+(r.slice(8,10)||0)))}
+const CA={yessign:'금융결제원',crosscert:'한국전자인증',signkorea:'코스콤',kica:'한국정보인증',signgate:'한국정보인증',ktnet:'한국무역정보통신',tradesign:'한국무역정보통신',ncasign:'한국전산원',kisa:'한국인터넷진흥원'};
+const BANK={KJB:'광주은행',KMB:'KB국민은행',KBSTAR:'KB국민은행',NACF:'NH농협은행',NH:'NH농협',IBK:'IBK기업은행',SHB:'신한은행',SHINHAN:'신한은행',WOORI:'우리은행',WRB:'우리은행',HNB:'하나은행',HANA:'하나은행',KEB:'하나은행(옛 외환)',DGB:'iM뱅크(대구)',IMBANK:'iM뱅크',PSB:'부산은행',BNK:'부산은행',KNB:'경남은행',JBB:'전북은행',JJB:'제주은행',SC:'SC제일은행',SCFB:'SC제일은행',CITI:'한국씨티은행',KDB:'KDB산업은행',SUHYUP:'수협은행',EPOST:'우체국',KFCC:'새마을금고',CU:'신협',KBANK:'케이뱅크',KAKAO:'카카오뱅크',KFTC:'금융결제원',SAMSUNG:'삼성증권',MIRAE:'미래에셋증권',KIWOOM:'키움증권'};
+C.caName=o=>{const k=String(o||'').toLowerCase().replace(/[^a-z]/g,'');return CA[k]||o||''};
+C.bankName=u=>{const k=String(u||'').toUpperCase().replace(/[^A-Z]/g,'');return BANK[k]||''};
+/* 인증서 한 장 읽기 */
+C.parse=function(bytes){const b=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
+  const cert=rd(b,0),top=kids(b,cert),tbs=kids(b,top[0]);let i=0;if(tbs[0].tag===0xa0)i=1;
+  const serial=Array.from(b.subarray(tbs[i].s,tbs[i].e)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  const iss=name(b,tbs[i+2]),val=kids(b,tbs[i+3]),sub=name(b,tbs[i+4]);
+  const g=(L,k)=>L.filter(x=>x[0]===k).map(x=>x[1]);
+  let pol=[];const ext=tbs.find(x=>x.tag===0xa3);
+  if(ext){try{for(const e of kids(b,kids(b,ext)[0])){const k=kids(b,e);if(oid(b,k[0])==='2.5.29.32'){const os=k[k.length-1];const seq=rd(b,os.s);for(const pi of kids(b,seq))pol.push(oid(b,kids(b,pi)[0]))}}}catch(e){}}
+  const cn=(g(sub,'CN')[0]||'').trim(),ous=g(sub,'OU');
+  return{cn,name:C.person(cn),ous,o:g(sub,'O')[0]||'',issO:g(iss,'O')[0]||'',issCN:g(iss,'CN')[0]||'',nb:time(b,val[0]),na:time(b,val[1]),serial,pol}};
+C.person=cn=>{let s=String(cn||'').replace(/\(\).*$/,'').replace(/\(.*\)\s*[0-9]*$/,'').replace(/[0-9]{8,}$/,'').trim();return s||cn};
+/* 개인·법인, 쓰임 (주요 정책 번호 + OU 글자로 추정) */
+const POL={'1.2.410.200005.1.1.1':['개인','범용'],'1.2.410.200005.1.1.5':['법인','범용'],'1.2.410.200005.1.1.4':['개인','은행·보험용'],'1.2.410.200005.1.1.2':['법인','은행용'],'1.2.410.200005.1.1.6.2':['법인','은행용']};
+C.kind=function(x){for(const p of x.pol||[])if(POL[p])return{who:POL[p][0],use:POL[p][1]};
+  const all=(x.ous||[]).join(' ').toLowerCase()+' '+String(x.cn).toLowerCase();
+  let who=/corporat|법인|company|주식회사|\(주\)|유한회사/.test(all+' '+x.name)?'법인':/personal|개인/.test(all)?'개인':(/주식회사|\(주\)|회사|상사|은행/.test(x.name)?'법인':'개인');
+  let use=/4ib|4ec|bank|은행/.test(all)?'은행용':/범용|general/.test(all)?'범용':'';return{who,use}};
+C.bank=function(x){for(const u of x.ous||[]){const n=C.bankName(u);if(n)return n}for(const u of x.ous||[]){if(/은행|금고|증권|신협|우체국/.test(u))return u}return''};
+/* 남은 날 */
+C.left=(na,now)=>Math.floor((na-(now||Date.now()))/86400000);
+C.state=(x,now)=>{now=now||Date.now();if(x.nb>now)return'not';const d=C.left(x.na,now);return x.na<now?'dead':d<=30?'soon':'ok'};
+const p2=n=>String(n).padStart(2,'0');
+C.d=t=>t?t.getFullYear()+'.'+p2(t.getMonth()+1)+'.'+p2(t.getDate()):'';
+C.dt=t=>{t=new Date(t);const h=t.getHours();return C.d(t)+' '+(h<12?'오전':'오후')+' '+p2(h%12||12)+'시 '+p2(t.getMinutes())+'분 '+p2(t.getSeconds())+'초'};
+C.safe=s=>String(s||'').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').replace(/\s+$/,'').replace(/\.+$/,'').slice(0,120)||'이름없음';
+
+/* ---------- 폴더 훑기 ----------
+   root: 폴더 손잡이(FileSystemDirectoryHandle). signCert.der 가 있는 폴더 하나 = 인증서 하나.
+   반환: [{files:{이름:File}, path:[...], ca, folder, info, src}] */
+const SKIP=/^(windows|program files|program files \(x86\)|\$recycle\.bin|system volume information|appdata\/local$|node_modules)$/i;
+C.scan=async function(rootH,src,onp){const out=[],pfx=[];let seen=0;
+  async function walk(h,path,depth){if(depth>9)return;const files={},dirs=[];
+    try{for await(const [n,e] of h.entries()){if(e.kind==='file')files[n]=e;else if(!SKIP.test(n))dirs.push([n,e])}}catch(e){return}
+    seen++;if(onp)onp(seen,path.join('\\'));
+    const sc=Object.keys(files).find(n=>n.toLowerCase()==='signcert.der');
+    if(sc){const F={};for(const n in files){try{F[n]=await files[n].getFile()}catch(e){}}
+      let info=null,err='';try{info=C.parse(new Uint8Array(await F[sc].arrayBuffer()))}catch(e){err='인증서를 읽지 못했습니다'}
+      const ui=path.map(s=>s.toUpperCase()).lastIndexOf('USER');
+      out.push({files:F,path:path.slice(),ca:ui>0?path[ui-1]:(info?info.issO:'')||'기타',folder:path[path.length-1]||'인증서',info,err,src,dir:h,
+        key:Object.keys(F).some(n=>n.toLowerCase()==='signpri.key')})}
+    for(const n in files)if(/\.(pfx|p12)$/i.test(n)){try{pfx.push({file:await files[n].getFile(),path:path.concat(n),src})}catch(e){}}
+    for(const [n,e] of dirs)await walk(e,path.concat(n),depth+1)}
+  await walk(rootH,[],0);return{certs:out,pfx}};
+
+/* 같은 인증서(일련번호·발급기관·바이트 모두 같음) 찾기 */
+C.sameKey=c=>c.info?(c.info.issO+'|'+c.info.serial+'|'+(c.files['signCert.der']||Object.values(c.files)[0]).size):'x'+Math.random();
+
+/* ---------- 넣기 ----------
+   target: 고른 폴더 손잡이. 이름이 NPKI 면 그 안에, 아니면 그 안에 NPKI 를 만들고 넣는다.
+   같은 이름 파일이 있고 내용이 다르면 바꾸기 전 파일을 '인증서_바꾸기전_시각' 폴더에 먼저 남긴다. */
+async function same(fh,file){try{const o=await fh.getFile();if(o.size!==file.size)return false;const a=new Uint8Array(await o.arrayBuffer()),b=new Uint8Array(await file.arrayBuffer());for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true}catch(e){return false}}
+async function put(dir,name,file){const fh=await dir.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(file);await w.close()}
+C.install=async function(target,certs,onp,stamp){const np=target.name.toUpperCase()==='NPKI'?target:await target.getDirectoryHandle('NPKI',{create:true});
+  const res={done:0,same:0,changed:0,backup:null,list:[]};let bk=null;let i=0;
+  for(const c of certs){i++;if(onp)onp(i,certs.length,c);
+    const d=await (await (await np.getDirectoryHandle(c.ca,{create:true})).getDirectoryHandle('USER',{create:true})).getDirectoryHandle(c.folder,{create:true});
+    let allSame=true;
+    for(const n in c.files){let ex=null;try{ex=await d.getFileHandle(n)}catch(e){}
+      if(ex){if(await same(ex,c.files[n]))continue;allSame=false;
+        if(!bk){bk=await target.getDirectoryHandle('인증서_바꾸기전_'+stamp,{create:true});res.backup=bk.name}
+        const bd=await (await (await bk.getDirectoryHandle(c.ca,{create:true})).getDirectoryHandle('USER',{create:true})).getDirectoryHandle(c.folder,{create:true});
+        await put(bd,n,await ex.getFile());res.changed++}else allSame=false;
+      await put(d,n,c.files[n])}
+    if(allSame)res.same++;else res.done++;res.list.push(c.ca+'\\USER\\'+c.folder)}
+  return res};
+
+/* 보관함으로 정리: 보관함\이름\이름_법인_광주은행_2027.03.05까지\NPKI\... + 인증서정보.txt */
+C.label=c=>{const x=c.info;if(!x)return C.safe(c.folder);const k=C.kind(x),b=C.bank(x);return C.safe([x.name,k.who,b||C.caName(c.ca),C.d(x.na)+'까지'].filter(Boolean).join('_'))};
+C.infoText=(c,now)=>{const x=c.info;if(!x)return'읽지 못한 인증서: '+c.folder;const k=C.kind(x);return['이름: '+x.name,'구분: '+k.who+(k.use?' · '+k.use:''),'은행·쓰임: '+(C.bank(x)||'-'),'발급기관: '+C.caName(c.ca)+' ('+c.ca+')',
+  '유효기간: '+C.d(x.nb)+' ~ '+C.d(x.na)+' (남은 날 '+C.left(x.na,now)+'일)','받은 날(발급일): '+C.dt(x.nb),'파일 날짜: '+C.dt(Math.min(...Object.values(c.files).map(f=>f.lastModified))),'일련번호: '+x.serial,'원래 폴더: NPKI\\'+c.ca+'\\USER\\'+c.folder,'',
+  '쓰는 법: 이 폴더 안의 NPKI 폴더를 USB 맨 바깥(예: E:\\NPKI) 또는 다른 PC의 C:\\Users\\사용자이름\\AppData\\LocalLow\\ 에 복사해 넣으면 은행·홈택스에서 바로 보입니다. 비밀번호는 원래 것 그대로입니다.'].join('\r\n')};
+C.organize=async function(target,certs,onp,stamp,now){const box=await target.getDirectoryHandle('인증서보관함',{create:true});let i=0;const lines=[];
+  for(const c of certs){i++;if(onp)onp(i,certs.length,c);const x=c.info;
+    const pd=await box.getDirectoryHandle(C.safe(x?x.name:'읽지못한인증서'),{create:true});
+    const cd=await pd.getDirectoryHandle(C.label(c),{create:true});
+    await C.install(cd,[c],null,stamp);
+    await put(cd,'인증서정보.txt',new Blob(['\ufeff'+C.infoText(c,now)],{type:'text/plain'}));
+    lines.push(C.label(c))}
+  await put(box,'인증서목록_'+stamp+'.txt',new Blob(['\ufeff'+C.listText(certs,now)],{type:'text/plain'}));
+  return{n:certs.length,box:box.name}};
+C.listText=(certs,now)=>['인증서 목록 (만든 때 '+C.dt(now||Date.now())+')','',...certs.map((c,i)=>{const x=c.info;if(!x)return(i+1)+'. 읽지 못함 '+c.folder;const k=C.kind(x);
+  return(i+1)+'. '+x.name+' | '+k.who+(k.use?'·'+k.use:'')+' | '+(C.bank(x)||'-')+' | '+C.caName(c.ca)+' | '+C.d(x.nb)+' ~ '+C.d(x.na)+' | 남은 날 '+C.left(x.na,now)+'일 | 받은 날 '+C.d(new Date(Math.min(...Object.values(c.files).map(f=>f.lastModified))))})].join('\r\n');
+root.CERT=C;
+})(typeof window!=='undefined'?window:globalThis);
+
+/* 인증서 만료일·갱신 권장일 → 구글 캘린더 (이름·날짜만, 열쇠·비밀번호는 넣지 않음). ES5 (PC HTA·앱 같이 씀) */
+var CAL = (function () {
+  /* 대한민국 공휴일·대체공휴일 (월력요항 기준, 2028년은 예상) */
+  var H = {
+    '20261225': '성탄절',
+    '20270101': '새해', '20270206': '설 연휴', '20270207': '설날', '20270208': '설 연휴', '20270209': '설 대체공휴일', '20270301': '삼일절',
+    '20270501': '노동절', '20270503': '노동절 대체공휴일', '20270505': '어린이날', '20270513': '부처님오신날', '20270606': '현충일', '20270717': '제헌절', '20270719': '제헌절 대체공휴일',
+    '20270815': '광복절', '20270816': '광복절 대체공휴일', '20270914': '추석 연휴', '20270915': '추석', '20270916': '추석 연휴', '20271003': '개천절', '20271004': '개천절 대체공휴일',
+    '20271009': '한글날', '20271011': '한글날 대체공휴일', '20271225': '성탄절', '20271227': '성탄절 대체공휴일',
+    '20280101': '새해', '20280125': '설 연휴', '20280126': '설날', '20280127': '설 연휴', '20280301': '삼일절', '20280501': '노동절', '20280502': '부처님오신날', '20280505': '어린이날',
+    '20280606': '현충일', '20280717': '제헌절', '20280815': '광복절', '20281002': '추석 연휴', '20281003': '추석·개천절', '20281004': '추석 연휴', '20281005': '개천절 대체공휴일', '20281009': '한글날', '20281225': '성탄절'
+  };
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function key(d) { return d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()); }
+  function day0(t) { var d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function add(d, n) { return day0(d.getTime() + n * 86400000 + 43200000); }
+  function off(d) { var w = d.getDay(); if (H[key(d)]) return H[key(d)]; if (w === 0) return '일요일'; if (w === 6) return '토요일'; return ''; }
+  function fdw(d) { return d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate()) + '(' + WD[d.getDay()] + ')'; }
+  var BACK = 5; /* 만료일 앞으로 근무일 5일 = 갱신 권장일 */
+  function plan(na) {
+    var exp = day0(na), d = exp, n = 0, offs = [], i;
+    while (n < BACK) { d = add(d, -1); if (!off(d)) n++; }
+    for (i = add(d, 1); i < exp; i = add(i, 1)) { var o = off(i); if (o && o !== '토요일' && o !== '일요일') offs.push(fdw(i) + ' ' + o); }
+    var lastWork = add(exp, -1); while (off(lastWork)) lastWork = add(lastWork, -1);
+    return { exp: exp, renew: d, lastWork: lastWork, hol: offs, expOff: off(exp) };
+  }
+  function ymd(d) { return key(d); }
+  function ev(title, d, details) { return { title: title, d: d, details: details }; }
+  /* info: {name, who, bank, na} → 이벤트 2개 */
+  function events(c) {
+    var p = plan(c.na), tag = c.name + ' ' + (c.bank || '') + (c.who ? ' (' + c.who + ')' : ''), left = Math.floor((p.exp - day0(new Date())) / 86400000);
+    var holTxt = p.hol.length ? '갱신 권장일과 만료일 사이 공휴일: ' + p.hol.join(', ') + '. 은행·발급기관이 쉬는 날이니 미리 갱신하세요.' : '갱신 권장일과 만료일 사이에 주말 말고 공휴일은 없습니다.';
+    var base = '공동인증서 ' + tag + '\n만료일: ' + fdw(p.exp) + (p.expOff ? ' (' + p.expOff + ')' : '') + '\n만료 전 마지막 근무일: ' + fdw(p.lastWork) + '\n갱신 권장일: ' + fdw(p.renew) + ' (만료 전 근무일 ' + BACK + '일)\n' + holTxt +
+      '\n갱신은 보통 만료 30일 전부터 은행 누리집·앱에서 할 수 있습니다.\n인증서 보관함에서 넣음 (이름·날짜만, 인증서 파일·비밀번호는 넣지 않음)';
+    return { plan: p, left: left, tag: tag, list: [ev('인증서 갱신 권장: ' + tag, p.renew, base), ev('인증서 만료: ' + tag, p.exp, base)] };
+  }
+  function gcal(e) { var a = ymd(e.d), b = ymd(add(e.d, 1));
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.title) + '&dates=' + a + '/' + b + '&details=' + encodeURIComponent(e.details); }
+  function esc(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  function hash(s) { var h = 5381, i; for (i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(16); }
+  function fold(l) { var o = [], s = l; while (s.length > 24) { o.push(s.slice(0, 24)); s = " " + s.slice(24); } o.push(s); return o.join('\r\n'); }
+  function ics(evs) { var now = new Date(), st = now.getUTCFullYear() + p2(now.getUTCMonth() + 1) + p2(now.getUTCDate()) + 'T' + p2(now.getUTCHours()) + p2(now.getUTCMinutes()) + p2(now.getUTCSeconds()) + 'Z';
+    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ds4eqm//CertBox//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'], i;
+    for (i = 0; i < evs.length; i++) { var e = evs[i];
+      L.push('BEGIN:VEVENT', 'UID:certbox-' + hash(e.title + ymd(e.d)) + '@certbox', 'DTSTAMP:' + st, 'DTSTART;VALUE=DATE:' + ymd(e.d), 'DTEND;VALUE=DATE:' + ymd(add(e.d, 1)),
+        fold('SUMMARY:' + esc(e.title)), fold('DESCRIPTION:' + esc(e.details)), 'TRANSP:TRANSPARENT',
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(e.title).slice(0, 60), 'TRIGGER:-P7D', 'END:VALARM',
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(e.title).slice(0, 60), 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT'); }
+    L.push('END:VCALENDAR'); return L.join('\r\n') + '\r\n'; }
+  return { plan: plan, events: events, gcal: gcal, ics: ics, fdw: fdw, ymd: ymd, off: off, H: H };
+})();
+
+/* ---------- 저장 안 함 경고 (Ver 0.16, 2026-12-24 대표님 지시, 모든 프로그램) ----------
+   저장 단추가 있는 창에서 고친 뒤 저장하지 않고 [✖ 취소]로 닫으려 하면 연차유급휴가계산기와 같은 물음:
+   "⚠ 저장하지 않고 닫으려고 합니다" + 고친 것 N가지와 이름 + [돌아가기] [저장하지 않고 그냥 닫기] [💾 저장하고 닫기]. PC(HTA, ES5)와 앱이 함께 씀 */
+function swAsk(items, onSave, onDrop) {
+  if (!items || !items.length) { onDrop(); return; }
+  var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var w = document.createElement('div');
+  w.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;background:rgba(0,0,0,.45);z-index:99999;text-align:center;padding-top:12%';
+  var li = []; for (var i = 0; i < items.length; i++) li.push('· ' + e(items[i]));
+  w.innerHTML = '<div style="display:inline-block;text-align:left;background:#fff;color:#222;border-radius:12px;padding:18px;max-width:520px;width:90%;font-size:16px;line-height:1.6">'
+    + '<div style="margin:0 0 8px;color:#b71c1c;font-size:19px;font-weight:bold">⚠ 저장하지 않고 닫으려고 합니다</div>'
+    + '<div>이 창에서 고친 것 ' + items.length + '가지를 아직 저장하지 않았습니다.</div>'
+    + '<div style="margin:8px 0;font-size:14px;color:#555;background:#f6f6f6;padding:8px">' + li.join('<br>') + '</div>'
+    + '<div style="text-align:right;margin-top:12px"><button type="button" id="swBack" style="padding:10px 14px;border:0;background:#e0e0e0;color:#333;font-size:15px;margin:2px">돌아가기</button> '
+    + '<button type="button" id="swDrop" style="padding:10px 14px;border:0;background:#d32f2f;color:#fff;font-size:15px;margin:2px">저장하지 않고 그냥 닫기</button> '
+    + '<button type="button" id="swSave" style="padding:10px 14px;border:0;background:#2e7d32;color:#fff;font-size:15px;margin:2px">💾 저장하고 닫기</button></div></div>';
+  document.body.appendChild(w);
+  var end = function () { if (w.parentNode) w.parentNode.removeChild(w); };
+  document.getElementById('swBack').onclick = end;
+  document.getElementById('swDrop').onclick = function () { end(); onDrop(); };
+  document.getElementById('swSave').onclick = function () { end(); onSave(); };
+}
+</script>
+<script>/* 잠근 묶음(.certbox) — PC(IE11 HTA)와 모바일 폰 앱이 똑같이 쓰는 잠금 방식 (ES5)
+   PBKDF2-HMAC-SHA256(비밀번호, 소금 16바이트, 반복 N) → 64바이트 (앞 32 = AES-256 열쇠, 뒤 32 = 검사 열쇠)
+   파일 = "CBX1" + 소금16 + IV16 + 반복수(4, 큰 끝) + AES-256-CTR 암호문 + HMAC-SHA256(앞 전부) 32 */
+var CBX = (function () {
+  var X = {};
+  /* ---- SHA-256 (바이트 배열) ---- */
+  var K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+  function sha256(m) {
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19], l = m.length, n = ((l + 9 + 63) >> 6) << 6, b = new Array(n), i, j, w = new Array(64);
+    for (i = 0; i < l; i++) b[i] = m[i]; b[l] = 0x80; for (i = l + 1; i < n; i++) b[i] = 0;
+    var bits = l * 8; b[n - 1] = bits & 255; b[n - 2] = (bits >>> 8) & 255; b[n - 3] = (bits >>> 16) & 255; b[n - 4] = (bits >>> 24) & 255; b[n - 5] = Math.floor(bits / 4294967296) & 255;
+    for (var o = 0; o < n; o += 64) {
+      for (i = 0; i < 16; i++) w[i] = (b[o + i * 4] << 24) | (b[o + i * 4 + 1] << 16) | (b[o + i * 4 + 2] << 8) | b[o + i * 4 + 3];
+      for (i = 16; i < 64; i++) { var x = w[i - 15], y = w[i - 2]; w[i] = (((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3)) + w[i - 7] + (((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10)) + w[i - 16] | 0; }
+      var a = H[0], c = H[1], d = H[2], e = H[3], f = H[4], g = H[5], h = H[6], k = H[7];
+      for (i = 0; i < 64; i++) {
+        var t1 = k + (((f >>> 6) | (f << 26)) ^ ((f >>> 11) | (f << 21)) ^ ((f >>> 25) | (f << 7))) + ((f & g) ^ (~f & h)) + K[i] + w[i] | 0;
+        var t2 = (((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10))) + ((a & c) ^ (a & d) ^ (c & d)) | 0;
+        k = h; h = g; g = f; f = e + t1 | 0; e = d; d = c; c = a; a = t1 + t2 | 0;
+      }
+      H[0] = H[0] + a | 0; H[1] = H[1] + c | 0; H[2] = H[2] + d | 0; H[3] = H[3] + e | 0; H[4] = H[4] + f | 0; H[5] = H[5] + g | 0; H[6] = H[6] + h | 0; H[7] = H[7] + k | 0;
+    }
+    var out = []; for (i = 0; i < 8; i++) for (j = 3; j >= 0; j--) out.push((H[i] >>> (j * 8)) & 255); return out;
+  }
+  X.sha256 = sha256;
+  function hmac(key, msg) { if (key.length > 64) key = sha256(key); var ip = [], op = [], i; for (i = 0; i < 64; i++) { var kb = key[i] || 0; ip.push(kb ^ 0x36); op.push(kb ^ 0x5c); } return sha256(op.concat(sha256(ip.concat(msg)))); }
+  X.hmac = hmac;
+  function pbkdf2(pw, salt, iter, len) { var out = [], blk = 1; while (out.length < len) { var u = hmac(pw, salt.concat([blk >>> 24 & 255, blk >>> 16 & 255, blk >>> 8 & 255, blk & 255])), t = u.slice(0); for (var i = 1; i < iter; i++) { u = hmac(pw, u); for (var j = 0; j < 32; j++) t[j] ^= u[j]; } out = out.concat(t); blk++; } return out.slice(0, len); }
+  X.pbkdf2 = pbkdf2;
+  /* ---- AES-256 (암호화 방향만, CTR 에 씀) ---- */
+  var S = [], R = [1, 2, 4, 8, 16, 32, 64, 128, 27, 54];
+  (function () { var p = 1, q = 1; S[0] = 0x63; do { p = p ^ ((p << 1) & 255) ^ (p & 0x80 ? 0x1b : 0); q ^= q << 1; q ^= q << 2; q ^= q << 4; q &= 255; if (q & 0x80) q ^= 0x09; var x = q ^ ((q << 1) | (q >> 7)) ^ ((q << 2) | (q >> 6)) ^ ((q << 3) | (q >> 5)) ^ ((q << 4) | (q >> 4)); S[p] = (x ^ 0x63) & 255; } while (p !== 1); })();
+  function expand(key) { var w = key.slice(0), i, t; for (i = 32; i < 240; i += 4) { t = w.slice(i - 4, i); if (i % 32 === 0) { t = [S[t[1]] ^ R[i / 32 - 1], S[t[2]], S[t[3]], S[t[0]]]; } else if (i % 32 === 16) { t = [S[t[0]], S[t[1]], S[t[2]], S[t[3]]]; } for (var j = 0; j < 4; j++) w[i + j] = w[i - 32 + j] ^ t[j]; } return w; }
+  function xt(a) { return ((a << 1) ^ (a & 0x80 ? 0x1b : 0)) & 255; }
+  function encBlock(w, inp) { var s = inp.slice(0), r, i, c; for (i = 0; i < 16; i++) s[i] ^= w[i];
+    for (r = 1; r <= 14; r++) { for (i = 0; i < 16; i++) s[i] = S[s[i]];
+      var t = s.slice(0); for (c = 0; c < 4; c++) for (i = 0; i < 4; i++) s[c * 4 + i] = t[((c + i) % 4) * 4 + i];
+      if (r < 14) for (c = 0; c < 4; c++) { var a0 = s[c * 4], a1 = s[c * 4 + 1], a2 = s[c * 4 + 2], a3 = s[c * 4 + 3], all = a0 ^ a1 ^ a2 ^ a3; s[c * 4] ^= all ^ xt(a0 ^ a1); s[c * 4 + 1] ^= all ^ xt(a1 ^ a2); s[c * 4 + 2] ^= all ^ xt(a2 ^ a3); s[c * 4 + 3] ^= all ^ xt(a3 ^ a0); }
+      for (i = 0; i < 16; i++) s[i] ^= w[r * 16 + i]; }
+    return s; }
+  X.encBlock = function (key, b) { return encBlock(expand(key), b); };
+  function ctr(key, iv, data) { var w = expand(key), out = new Array(data.length), cnt = iv.slice(0), ks, i, j;
+    for (i = 0; i < data.length; i += 16) { ks = encBlock(w, cnt); for (j = 0; j < 16 && i + j < data.length; j++) out[i + j] = data[i + j] ^ ks[j]; for (j = 15; j >= 0; j--) { cnt[j] = (cnt[j] + 1) & 255; if (cnt[j]) break; } }
+    return out; }
+  X.ctr = ctr;
+  /* ---- 글 ↔ 바이트 ---- */
+  X.utf8 = function (s) { s = unescape(encodeURIComponent(s)); var a = []; for (var i = 0; i < s.length; i++) a.push(s.charCodeAt(i)); return a; };
+  X.unutf8 = function (a) { var s = '', i; for (i = 0; i < a.length; i += 4096) s += String.fromCharCode.apply(null, a.slice(i, i + 4096)); return decodeURIComponent(escape(s)); };
+  var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  X.b64 = function (a) { var s = '', i; for (i = 0; i < a.length; i += 3) { var n = (a[i] << 16) | ((a[i + 1] || 0) << 8) | (a[i + 2] || 0); s += B64.charAt(n >> 18 & 63) + B64.charAt(n >> 12 & 63) + (i + 1 < a.length ? B64.charAt(n >> 6 & 63) : '=') + (i + 2 < a.length ? B64.charAt(n & 63) : '='); } return s; };
+  X.unb64 = function (s) { s = String(s).replace(/[^A-Za-z0-9+\/]/g, ''); var a = [], i, n; for (i = 0; i < s.length; i += 4) { n = (B64.indexOf(s.charAt(i)) << 18) | (B64.indexOf(s.charAt(i + 1)) << 12) | ((B64.indexOf(s.charAt(i + 2)) & 63) << 6) | (B64.indexOf(s.charAt(i + 3)) & 63); a.push(n >> 16 & 255); if (i + 2 < s.length) a.push(n >> 8 & 255); if (i + 3 < s.length) a.push(n & 255); } return a; };
+  X.hex = function (a) { var s = ''; for (var i = 0; i < a.length; i++) s += (a[i] < 16 ? '0' : '') + a[i].toString(16); return s; };
+  X.rand = function (n) { var a = []; for (var i = 0; i < n; i++) a.push(Math.floor(Math.random() * 256)); try { var c = window.crypto || window.msCrypto; if (c && c.getRandomValues) { var u = new Uint8Array(n); c.getRandomValues(u); for (i = 0; i < n; i++) a[i] = u[i]; } } catch (e) {} return a; };
+  X.ITER = 10000;
+  function u32(n) { return [n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255]; }
+  /* 잠그기: data(바이트) → 묶음(바이트) */
+  X.lock = function (pw, data, iter) { iter = iter || X.ITER; var salt = X.rand(16), iv = X.rand(16), k = pbkdf2(X.utf8(pw), salt, iter, 64);
+    var head = [67, 66, 88, 49].concat(salt, iv, u32(iter)), body = ctr(k.slice(0, 32), iv, data), all = head.concat(body); return all.concat(hmac(k.slice(32), all)); };
+  /* 풀기: 비밀번호가 틀리면 null */
+  X.unlock = function (pw, f) { if (f.length < 88 || f[0] !== 67 || f[1] !== 66 || f[2] !== 88 || f[3] !== 49) throw new Error('인증서 보관함 잠근 묶음이 아닙니다');
+    var salt = f.slice(4, 20), iv = f.slice(20, 36), iter = ((f[36] << 24) >>> 0) + (f[37] << 16) + (f[38] << 8) + f[39], k = pbkdf2(X.utf8(pw), salt, iter, 64);
+    var all = f.slice(0, f.length - 32), mac = hmac(k.slice(32), all), want = f.slice(f.length - 32), bad = 0; for (var i = 0; i < 32; i++) bad |= mac[i] ^ want[i];
+    if (bad) return null; return ctr(k.slice(0, 32), iv, f.slice(40, f.length - 32)); };
+  /* 묶음 안 내용: {v:1, made, from, items:[{ca, folder, files:{이름:base64}}]} */
+  X.pack = function (pw, items, from) { return X.lock(pw, X.utf8(JSON.stringify({ v: 1, made: +new Date(), from: from || '', items: items }))); };
+  X.unpack = function (pw, bytes) { var d = X.unlock(pw, bytes); if (!d) return null; return JSON.parse(X.unutf8(d)); };
+  return X;
+})();
+if (typeof module !== 'undefined') module.exports = CBX;
+</script>
+<script>/* 공통 설명 띄우기 tip5.js (대표님 지침 32, 2026-12-04 바뀜)
+   PC: 마우스가 단추·칸 위에 5초 가만히 머물러야 설명이 뜬다 (지나가기만 하면 안 뜬다).
+   모바일 폰: 1초 길게 누르면 설명이 뜨고, 손을 떼도 그 단추는 실행하지 않는다 (짧게 누르면 원래 동작, 5초 누르면 고치기는 프로그램 그대로).
+   설명 창: [📋 복사] [오늘 더 이상 보지 않기] [닫기]. 위 손잡이를 끌어 옮기면 그 자리에 고정. 저절로 닫히지 않는다.
+   쓰는 법: tip5.js 를 넣은 뒤 TIP5.init({key:'pallet', tips:[['#id 또는 단추 글자', '설명'], ...], skipLong:'.sec'})
+   - data-tip="..." 이 있으면 그 글, 없으면 title="..." (브라우저 기본 말풍선은 끈다), 없으면 tips 목록, 없으면 단추 글자로 만든 설명.
+   - skipLong: 1초 길게 누르기를 프로그램이 따로 쓰는 곳(분류 메뉴 등). 그곳은 길게 눌러도 설명을 띄우지 않는다. */
+(function () {
+  'use strict';
+  if (window.TIP5) return;
+  var DWELL = 5000, LONG = 1000;
+  var cfg = { key: 'app', tips: [], skipLong: '', sel: '' };
+  var box, tTxt, tHead, tSt, onBtn, pinned = false, dwell = 0, mx = -999, my = -999, lastEl = null;
+  var lp = 0, lpFired = false, lx = 0, ly = 0, lastTouch = 0;
+  var BASE = 'button,summary,input,select,textarea,label,a[href],[role=button],[data-tip],[data-tip5t],[title],.btn,.tab,.chip';
+  function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function lsG(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsS(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function offKey() { return 'tip5off_' + cfg.key; }
+  function dayOff() { return lsG(offKey()) === today(); }
+  function clean(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+  // 브라우저 기본 말풍선(title)은 마우스를 대자마자 뜨므로, 대는 순간 data-tip으로 옮겨 끈다
+  function steal(el) {
+    for (var n = el; n && n.nodeType === 1 && n !== document.body; n = n.parentNode) {
+      if (n.hasAttribute && n.hasAttribute('title') && !(n.namespaceURI && n.namespaceURI.indexOf('svg') >= 0)) {
+        var t = n.getAttribute('title'); n.removeAttribute('title');
+        if (t && !n.hasAttribute('data-tip')) n.setAttribute('data-tip5t', t);
+      }
+    }
+  }
+  function target(el) {
+    if (!el || !el.closest || (box && box.contains(el)) || el === onBtn) return null;
+    var s = BASE + (cfg.sel ? ',' + cfg.sel : '');
+    return el.closest(s);
+  }
+  function label(el) {
+    var t = clean(el.getAttribute('aria-label') || '');
+    if (!t && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) {
+      var lb = el.id && document.querySelector('label[for="' + el.id + '"]');
+      t = clean(el.placeholder || (lb && lb.textContent) || (el.closest('label') && el.closest('label').textContent) || '');
+    }
+    if (!t && el.tagName === 'SELECT') { var o = el.options && el.options[el.selectedIndex]; t = clean((el.closest('label') && el.closest('label').textContent) || (o && o.text) || ''); }
+    if (!t) t = clean(el.textContent || el.value || '');
+    return t.slice(0, 60);
+  }
+  function text(el) {
+    var t = el.getAttribute('data-tip'); if (t) return t;
+    var i, x, lbl = label(el), tt = el.getAttribute('data-tip5t');
+    for (i = 0; i < cfg.tips.length; i++) {
+      x = cfg.tips[i];
+      try { if (/^[#.\[]|^[a-z]+[#.\[]/.test(x[0]) && el.matches(x[0])) return x[1]; } catch (e) {}
+    }
+    for (i = 0; i < cfg.tips.length; i++) { x = cfg.tips[i]; if (lbl && !/^[#.\[]/.test(x[0]) && lbl.indexOf(x[0]) === 0) return x[1]; }
+    for (i = 0; i < cfg.tips.length; i++) { x = cfg.tips[i]; if (lbl && !/^[#.\[]/.test(x[0]) && x[0].length > 1 && lbl.indexOf(x[0]) >= 0) return x[1]; }
+    if (tt) return tt;
+    if (!lbl) return null;
+    var tg = el.tagName;
+    if (tg === 'INPUT' && /checkbox|radio/.test(el.type)) return '[' + lbl + '] 체크 칸입니다. 누르면 켜지고, 다시 누르면 꺼집니다.';
+    if (tg === 'INPUT' || tg === 'TEXTAREA') return '"' + lbl + '"을(를) 적는 칸입니다. 눌러서 글자나 숫자를 넣으세요.';
+    if (tg === 'SELECT') return '"' + lbl + '" 고르기 칸입니다. 눌러서 목록에서 하나를 고르세요.';
+    if (tg === 'LABEL') return lbl;
+    if (tg === 'A') return '[' + lbl + '] 누르면 이 주소를 엽니다.';
+    return '[' + lbl + '] 단추입니다. 누르면 "' + lbl + '" 일을 합니다.';
+  }
+  function css() {
+    var s = document.createElement('style');
+    s.textContent = '#tip5{position:fixed;z-index:2147483000;display:none;width:380px;max-width:calc(100vw - 16px);background:#102a43;color:#fff;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);font:15px/1.6 system-ui,-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:left;touch-action:none}' +
+      '#tip5 .h{color:#9fb3c8;font-size:12px;text-align:center;padding:5px 8px 2px;cursor:move;user-select:none;-webkit-user-select:none}' +
+      '#tip5 .b{padding:2px 14px 4px;white-space:pre-line;user-select:text;-webkit-user-select:text;max-height:55vh;overflow:auto}' +
+      '#tip5 .s{padding:0 14px;font-size:12px;color:#cfe3ff}' +
+      '#tip5 .f{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;padding:8px 10px 10px}' +
+      '#tip5 .f button{border:0;border-radius:8px;padding:7px 11px;font-size:14px;font-weight:700;background:#334e68;color:#fff;cursor:pointer;min-height:36px}' +
+      '#tip5 .f button.x{background:#fff;color:#102a43}' +
+      '#tip5on{position:fixed;left:8px;bottom:8px;z-index:2147482999;display:none;border:0;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;background:#334e68;color:#fff;opacity:.85;cursor:pointer}';
+    document.head.appendChild(s);
+  }
+  function build() {
+    css();
+    box = document.createElement('div'); box.id = 'tip5';
+    box.innerHTML = '<div class="h">⠿ 끌어서 옮기면 그 자리에 고정됩니다</div><div class="b"></div><div class="s"></div>' +
+      '<div class="f"><button type="button" data-a="cp">📋 복사</button><button type="button" data-a="day">오늘 더 이상 보지 않기</button><button type="button" class="x" data-a="x">✕ 닫기</button></div>';
+    document.body.appendChild(box);
+    tHead = box.querySelector('.h'); tTxt = box.querySelector('.b'); tSt = box.querySelector('.s');
+    box.addEventListener('click', function (e) {
+      var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) return;
+      e.stopPropagation();
+      if (a === 'x') close();
+      else if (a === 'day') { lsS(offKey(), today()); close(); onDraw(); }
+      else if (a === 'cp') copy();
+    });
+    onBtn = document.createElement('button'); onBtn.id = 'tip5on'; onBtn.type = 'button'; onBtn.textContent = '💬 설명 다시 켜기';
+    onBtn.onclick = function () { lsS(offKey(), null); onDraw(); };
+    document.body.appendChild(onBtn); onDraw();
+    drag();
+  }
+  function onDraw() { if (onBtn) onBtn.style.display = dayOff() ? 'block' : 'none'; }
+  function copy() {
+    var t = tTxt.textContent, done = function () { tSt.textContent = '설명을 복사했습니다'; };
+    try { if (window.App && App.copyText) { App.copyText(t); done(); return; } } catch (e) {}
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fb); else fb();
+    function fb() { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch (e) {} a.remove(); }
+  }
+  function status() { tSt.textContent = pinned ? '📌 고정됨 · [닫기]를 누를 때까지 떠 있습니다' : '[닫기]를 누를 때까지 떠 있습니다'; }
+  function close() { box.style.display = 'none'; pinned = false; lastEl = null; }
+  function place(el) {
+    var r = el.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+    var y = r.bottom + 8; if (y + h > innerHeight - 4) y = r.top - h - 8; if (y < 4) y = Math.max(4, innerHeight - h - 4);
+    box.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px'; box.style.top = y + 'px';
+  }
+  function show(el) {
+    if (dayOff()) return false;
+    var t = text(el); if (!t) return false;
+    if (lastEl === el && box.style.display === 'block') return true;
+    lastEl = el; tTxt.textContent = t; box.style.display = 'block'; status();
+    if (!pinned) place(el);
+    return true;
+  }
+  function drag() {
+    var d = null, moved = false;
+    function at(x, y) {
+      if (!d) return; if (!moved && Math.abs(x - d.px) + Math.abs(y - d.py) < 6) return; moved = true;
+      box.style.left = Math.max(0, Math.min(innerWidth - 60, x - d.dx)) + 'px'; box.style.top = Math.max(0, Math.min(innerHeight - 30, y - d.dy)) + 'px';
+    }
+    function start(e, x, y) {
+      if (e.target.closest('button') || String(window.getSelection && getSelection())) return;
+      var r = box.getBoundingClientRect(); d = { px: x, py: y, dx: x - r.left, dy: y - r.top }; moved = false;
+    }
+    function end() { if (d && moved) { pinned = true; status(); } d = null; }
+    box.addEventListener('mousedown', function (e) { if (e.target === tHead) e.preventDefault(); start(e, e.clientX, e.clientY); });
+    box.addEventListener('touchstart', function (e) { start(e, e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    document.addEventListener('mousemove', function (e) { if (d) at(e.clientX, e.clientY); });
+    document.addEventListener('touchmove', function (e) { if (d) { e.preventDefault(); at(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+    document.addEventListener('mouseup', end); document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+  }
+  function hook() {
+    // PC: 마우스를 대면 기본 말풍선만 끄고, 5초 가만히 머물면 설명
+    document.addEventListener('mouseover', function (e) { if (Date.now() - lastTouch > 1500) steal(e.target); }, true);
+    document.addEventListener('mousemove', function (e) {
+      if (Date.now() - lastTouch < 1500) return; // 손가락이 만든 가짜 마우스 움직임은 무시
+      if (Math.abs(e.clientX - mx) + Math.abs(e.clientY - my) <= 6) return; // 가만히 있는 동안은 계속 센다
+      mx = e.clientX; my = e.clientY; clearTimeout(dwell);
+      if (dayOff()) return;
+      var el = target(e.target); if (!el) return;
+      dwell = setTimeout(function () { show(el); }, DWELL);
+    }, true);
+    document.addEventListener('mousedown', function (e) {
+      clearTimeout(dwell);
+      if (Date.now() - lastTouch < 1500) return; // 손가락을 뗀 뒤 따라오는 가짜 마우스 누름은 무시
+      if (box.style.display === 'block' && !box.contains(e.target) && !pinned) close();
+    }, true);
+    document.addEventListener('keydown', function (e) { clearTimeout(dwell); if (e.key === 'Escape' && box.style.display === 'block') close(); }, true);
+    addEventListener('wheel', function () { clearTimeout(dwell); }, { passive: true });
+    document.addEventListener('mouseleave', function () { clearTimeout(dwell); });
+    // 모바일 폰: 1초 길게 누르면 설명, 손을 떼도 단추는 실행하지 않음
+    document.addEventListener('touchstart', function (e) {
+      lastTouch = Date.now(); lpFired = false; clearTimeout(lp);
+      if (box.contains(e.target) || e.touches.length > 1) return;
+      if (box.style.display === 'block' && !pinned) close();
+      var el = target(e.target); if (!el) return;
+      steal(e.target);
+      if (cfg.skipLong) { try { if (e.target.closest(cfg.skipLong)) return; } catch (x) {} }
+      lx = e.touches[0].clientX; ly = e.touches[0].clientY;
+      lp = setTimeout(function () { if (show(el)) { lpFired = true; try { navigator.vibrate && navigator.vibrate(20); } catch (x) {} } }, LONG);
+    }, { passive: true, capture: true });
+    document.addEventListener('touchmove', function (e) { var p = e.touches[0]; if (Math.abs(p.clientX - lx) + Math.abs(p.clientY - ly) > 12) clearTimeout(lp); }, { passive: true, capture: true });
+    document.addEventListener('touchend', function () { lastTouch = Date.now(); clearTimeout(lp); }, true);
+    document.addEventListener('touchcancel', function () { clearTimeout(lp); }, true);
+    document.addEventListener('click', function (e) {
+      if (lpFired && !box.contains(e.target)) { e.stopPropagation(); e.preventDefault(); }
+      lpFired = false;
+    }, true);
+    document.addEventListener('contextmenu', function (e) {
+      if (lpFired && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault();
+    }, true);
+  }
+  window.TIP5 = {
+    init: function (o) {
+      o = o || {}; for (var k in o) cfg[k] = o[k];
+      var go = function () { if (!box) { build(); hook(); } };
+      if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+      return window.TIP5;
+    },
+    add: function (list) { cfg.tips = cfg.tips.concat(list || []); },
+    show: function (el) { return el && show(el); },
+    close: function () { if (box) close(); },
+    reset: function () { lsS(offKey(), null); onDraw(); },
+    DWELL: DWELL
+  };
+})();
+</script>
+<script>/* 인증서 보관함 모바일 폰판 (Ver 은 CB.ver()) */
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const p2 = n => String(n).padStart(2, '0');
+const fd = t => { t = new Date(t); return t.getFullYear() + '.' + p2(t.getMonth() + 1) + '.' + p2(t.getDate()); };
+const fdt = t => { t = new Date(t); const h = t.getHours(); return fd(t) + ' ' + (h < 12 ? '오전' : '오후') + ' ' + p2(h % 12 || 12) + '시 ' + p2(t.getMinutes()) + '분 ' + p2(t.getSeconds()) + '초'; };
+const stamp = () => { const t = new Date(); return t.getFullYear() + p2(t.getMonth() + 1) + p2(t.getDate()) + '_' + p2(t.getHours()) + p2(t.getMinutes()) + p2(t.getSeconds()); };
+const VER = window.CB ? CB.ver() : '0.0';
+const kv = { get(k, d) { try { const v = CB.kvGet(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { CB.kvSet(k, v == null ? '' : JSON.stringify(v)); } };
+let toastT = 0;
+function toast(t, ms) { $('toastT').textContent = t; $('toast').style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => $('toast').style.display = 'none', Math.max(ms || 0, 6000, t.length * 1000 / 7)); }
+$('toastX').onclick = () => $('toast').style.display = 'none';
+window.cbJob = function (t, p) { $('jobT').textContent = t; $('jobP').textContent = Math.round(p) + '%'; $('jobBar').style.width = Math.max(0, Math.min(100, p)) + '%'; };
+function log(w) { const L = kv.get('log', []); L.unshift(fdt(Date.now()) + '  ' + w); kv.set('log', L.slice(0, 500)); }
+
+/* ---------- 비밀번호 (PC판과 같은 계산) ---------- */
+const asc = s => { const a = []; for (let i = 0; i < s.length; i++) a.push(s.charCodeAt(i)); return a; };
+function pwHash(pw, salt) { let h = CBX.hex(CBX.sha256(CBX.utf8(salt + '|' + pw).concat(asc(salt)))); for (let i = 1; i < 3000; i++) h = CBX.hex(CBX.sha256(asc(h + salt))); return h; }
+const newSalt = () => CBX.hex(CBX.rand(12));
+function opts(sel, a, b, v, u) { let h = ''; for (let i = a; i <= b; i++) h += '<option value="' + i + '"' + (i === v ? ' selected' : '') + '>' + i + u + '</option>'; $(sel).innerHTML = h; }
+function eyes(root) { root.querySelectorAll('.eye').forEach(b => b.onclick = () => { const i = b.previousElementSibling, on = !i.classList.contains('see'); i.classList.toggle('see', on); b.textContent = on ? '🙈 숨기기' : '👁 보이기'; i.focus(); }); }
+let bioCb = null; window.cbBio = (ok, m) => { const f = bioCb; bioCb = null; if (f) f(ok, m); };
+function bio(title, sub, neg) { return new Promise(r => { bioCb = (ok, m) => r({ ok, m }); CB.bioAsk(title, sub, neg || '비밀번호로'); }); }
+let opened = false, fails = [];
+function lockScreen(mode) { /* mode: 'open' | 'set' | 'change' */
+  const cfg = kv.get('lock', null); if (!cfg) mode = 'set';
+  /* 2026-12-21 대표님 지시: 새 판으로 업데이트되어 다시 켜지면(업데이트 직전 10분 안에 열려 있었고, 같은 비밀번호) 비밀번호·지문을 다시 묻지 않음. 같은 판은 예전처럼 물음 */
+  if (mode === 'open' && cfg && !opened) { const L = kv.get('live', null), vn = +(String(VER).split('.')[1] || 0);
+    if (L && L.h === cfg.h && vn > L.v && Date.now() - L.t < 600000) { opened = true; log('새 판 Ver ' + VER + ' 으로 업데이트되어 비밀번호 없이 열기'); afterOpen(); setTimeout(() => toast('✔ 새 판 Ver ' + VER + ' 으로 바뀌었습니다. 업데이트로 다시 열려 비밀번호를 다시 묻지 않았습니다', 9000), 800); return; } }
+  $('lock').style.display = 'block'; $('lp1').value = $('lp2').value = ''; $('lmsg').textContent = '';
+  $('lkT').textContent = '🔐 인증서 보관함 Ver ' + VER + (mode === 'change' ? ' · 새 비밀번호' : '');
+  $('lkMsgTop').textContent = mode === 'set' ? '처음 쓰실 때 비밀번호를 정합니다. 이 비밀번호가 모든 PC판의 비밀번호가 됩니다(PC용 비밀번호 파일로 보냄). 비밀번호는 이 앱 안에 되돌릴 수 없는 값으로만 남습니다.' : mode === 'change' ? '지문 확인이 끝났습니다. 새 비밀번호를 두 번 넣어 주세요.' : '들어갈 때마다 지문 또는 비밀번호 두 번으로 엽니다.';
+  $('lkSet').style.display = mode === 'open' ? 'none' : 'block'; opts('lN', 1, 10, cfg ? cfg.n : 3, '번'); opts('lM', 1, 10, cfg ? cfg.m : 10, '분');
+  const canBio = mode === 'open' && kv.get('bio', false) && CB.bioCan() === 0; $('lkBio').style.display = canBio ? 'block' : 'none';
+  $('lgo').textContent = mode === 'set' ? '비밀번호 정하고 시작' : mode === 'change' ? '새 비밀번호 저장' : '열기';
+  $('lno').textContent = mode === 'open' || mode === 'set' && !cfg ? '✖ 취소 (앱 닫기)' : '✖ 취소';
+  const done = () => { $('lock').style.display = 'none'; if (mode === 'open' || (mode === 'set' && !opened)) { opened = true; log('열기'); afterOpen(); } };
+  $('lkBio').onclick = async () => { const r = await bio('인증서 보관함 열기', '등록된 지문으로 엽니다'); if (r.ok) done(); else if (r.m !== 'cancel') $('lmsg').textContent = '지문이 맞지 않습니다: ' + r.m; };
+  $('lre').onclick = () => { $('lp1').value = $('lp2').value = ''; $('lmsg').textContent = ''; $('lp1').focus(); };
+  $('lno').onclick = () => { if (mode === 'change' || (mode === 'set' && opened)) { /* Ver 0.16 저장 안 함 경고 */ const it = [];
+      if ($('lp1').value) it.push('새 비밀번호 (넣음)'); if ($('lp2').value) it.push('새 비밀번호 한 번 더 (넣음)');
+      if (cfg && +$('lN').value !== cfg.n) it.push('틀린 횟수 (' + cfg.n + '번 → ' + $('lN').value + '번)'); if (cfg && +$('lM').value !== cfg.m) it.push('막는 시간 (' + cfg.m + '분 → ' + $('lM').value + '분)');
+      swAsk(it, () => $('lgo').click(), () => { $('lock').style.display = 'none'; }); return; } CB.close(); };
+  $('lgo').onclick = () => {
+    const a = $('lp1').value, b = $('lp2').value, now = Date.now();
+    fails = fails.filter(t => now - t < 1000); if (fails.length >= 5) kv.set('botUntil', now + 3600000); fails.push(now);
+    if (kv.get('botUntil', 0) > now) { $('lmsg').textContent = '사람이 할 수 없는 빠르기로 시도해 60분 동안 막았습니다'; return; }
+    const lk = kv.get('lockUntil', 0); if (lk > now) { $('lmsg').textContent = Math.ceil((lk - now) / 60000) + '분 뒤에 다시 넣어 주세요'; return; }
+    if (a.length < 4) { $('lmsg').textContent = '비밀번호는 4자 이상입니다'; return; }
+    if (a !== b) { $('lmsg').textContent = '두 칸이 서로 다릅니다. 같은 비밀번호를 두 번 넣어 주세요'; return; }
+    if (mode !== 'open') { const s = newSalt(); kv.set('lock', { s, h: pwHash(a, s), n: +$('lN').value, m: +$('lM').value, at: Date.now() }); kv.set('fail', 0); log(mode === 'set' ? '비밀번호 정함' : '비밀번호 바꿈 (지문 확인)'); toast(mode === 'set' ? '✔ 비밀번호를 정했습니다' : '✔ 비밀번호를 바꿨습니다. PC에도 맞추려면 [💻 PC용 비밀번호 파일 만들어 보내기]를 눌러 주세요', 10000); if (mode === 'set' && CB.bioCan() === 0 && !kv.get('bio', false)) { kv.set('bio', true); $('bioOn').checked = true; } done(); return; }
+    if (pwHash(a, cfg.s) !== cfg.h) { const f = kv.get('fail', 0) + 1; kv.set('fail', f); $('lp1').value = $('lp2').value = '';
+      if (f >= cfg.n) { kv.set('lockUntil', now + cfg.m * 60000); kv.set('fail', 0); $('lmsg').textContent = cfg.n + '번 틀려 ' + cfg.m + '분 동안 막았습니다'; log('비밀번호 ' + cfg.n + '번 틀림 → ' + cfg.m + '분 막음'); }
+      else $('lmsg').textContent = '비밀번호가 맞지 않습니다 (' + f + '/' + cfg.n + '번)'; $('lp1').focus(); return; }
+    kv.set('fail', 0); done();
+  };
+  if (canBio) setTimeout(() => $('lkBio').click(), 400);
+}
+eyes($('lock'));
+
+/* ---------- ① 찾기 ---------- */
+let CERTS = [], SEL = {};
+$('bScan').onclick = () => {
+  if (!CB.hasAll()) { toast('처음 한 번 [모든 파일 관리 허용]을 켜 주세요. 켠 뒤 ◀ 뒤로 돌아오면 저절로 찾기 시작합니다', 12000); kv.set('scanAfter', 1); CB.askAll(); return; }
+  cbJob('① 인증서 찾기 시작', 2); CB.scan();
+};
+window.cbResume = () => { if (kv.get('scanAfter', 0) && CB.hasAll()) { kv.set('scanAfter', 0); $('bScan').click(); } };
+let SCAN = null;
+window.cbScanDone = (json, dirs, pfx) => {
+  const L = JSON.parse(json), m = {}; CERTS = []; SCAN = { dirs: dirs || 0, pfx: (() => { try { return JSON.parse(pfx || '[]'); } catch (e) { return []; } })(), at: Date.now(), all: CB.hasAll() };
+  for (const c of L) { try { c.info = CERT.parse(CBX.unb64(c.cert)); c.st = CERT.state(c.info); if (!c.ca) c.ca = c.info.issO || '기타'; } catch (e) { c.st = 'bad'; }
+    c.key = c.files.some(f => /^signPri\.key$/i.test(f.name)); c.places = [c.dir];
+    const k = c.info ? c.info.issO + '|' + c.info.serial : c.dir; if (m[k]) { m[k].places.push(c.dir); continue; } m[k] = c; CERTS.push(c); }
+  CERTS.sort((a, b) => (a.info ? a.info.name : '~').localeCompare(b.info ? b.info.name : '~'));
+  const v = CERTS.filter(c => c.st === 'ok' || c.st === 'soon').length;
+  cbJob('① 인증서 찾기 끝 · 찾은 것 ' + CERTS.length + '개 (쓸 수 있는 것 ' + v + '개) · ' + fdt(Date.now()), 100); log('찾기: ' + CERTS.length + '개 (쓸 수 있는 것 ' + v + '개)'); draw();
+};
+function draw() {
+  const all = $('showDead').checked; let h = '';
+  CERTS.forEach((c, i) => { const x = c.info; if (!all && c.st !== 'ok' && c.st !== 'soon') return; const k = x ? CERT.kind(x) : { who: '', use: '' }, left = x ? CERT.left(x.na) : 0;
+    h += '<div class="cert ' + (c.st === 'dead' || c.st === 'bad' ? 'dead' : c.st === 'soon' ? 'soon' : '') + '"><input type="checkbox" data-i="' + i + '"' + (SEL[i] ? ' checked' : '') + (c.key ? '' : ' disabled') + '><div><div class="n">' + esc(x ? x.name : '읽지 못함') + '</div>' +
+      '<div class="s">' + esc(k.who + (k.use ? ' · ' + k.use : '') + ' · ' + (x ? (CERT.bank(x) || '-') : '') + ' · ' + CERT.caName(c.ca)) + '</div>' +
+      '<div class="s">유효기간 ' + (x ? fd(x.nb) + ' ~ ' + fd(x.na) + ' · ' + (left < 0 ? '끝남' : '남은 날 ' + left + '일') + ' · 받은 날 ' + fd(x.nb) : '') + '</div>' +
+      '<div class="s">' + esc(c.places[0].replace(CB.rootPath(), '내장 메모리').replace(/\/USER\/.*$/i, '')) + (c.places.length > 1 ? ' 외 ' + (c.places.length - 1) + '곳' : '') + (c.key ? '' : ' · 열쇠 파일 없음') + '</div></div></div>'; });
+  if (SCAN) { h += '<div class="note" style="padding:6px 2px">찾아본 폴더 ' + SCAN.dirs.toLocaleString() + '곳 · 모든 파일 접근 ' + (SCAN.all ? '허용됨 ✔' : '허용 안 됨 ✖ (허용해야 다 찾습니다)') + ' · ' + fdt(SCAN.at) + '</div>';
+    if (SCAN.pfx.length) h += '<div class="card" style="margin:6px 0;padding:8px"><b>📄 내보낸 인증서 파일 (.pfx·.p12) ' + SCAN.pfx.length + '개</b>' + SCAN.pfx.map(x => '<div class="s">' + esc(x.p.replace(CB.rootPath(), '내장 메모리')) + ' · ' + fd(x.mt) + '</div>').join('') + '<div class="note">이 파일은 인증서 비밀번호로 잠겨 있어 이름·기한은 못 읽습니다. PC 은행·홈택스의 [인증서 가져오기 → 파일에서 찾기]로 쓸 수 있습니다.</div></div>';
+    if (!CERTS.length) h += '<div class="card" style="margin:6px 0;padding:10px;background:#fff8e1"><b>이 모바일 폰 공용 폴더에는 공동인증서 파일이 없습니다.</b><div class="note">은행 앱·손택스로 송금·세금 일을 하셔도, 그 인증서는 각 앱 안쪽 저장 공간에 들어 있습니다. 안드로이드가 다른 앱이 그곳을 읽지 못하게 막아 두어 이 앱에는 보이지 않습니다(모든 파일 접근을 허용해도 마찬가지). 은행 앱 인증서를 PC로 옮겨 보관하려면 아래 단추의 방법을 쓰세요.</div><button class="big blue" id="bBankHow">🏦 은행 앱 인증서 옮기는 법</button></div>'; }
+  $('list').innerHTML = h || '<div class="note" style="padding:10px">' + (CERTS.length ? '기한이 남은 인증서가 없습니다' : '[🔍 유효한 인증서 찾기]를 눌러 주세요') + '</div>';
+  if ($('bBankHow')) $('bBankHow').onclick = bankHow;
+  $('list').querySelectorAll('input').forEach(b => b.onchange = () => SEL[b.dataset.i] = b.checked);
+}
+$('showDead').onchange = draw; $('bBankHow2').onclick = () => bankHow(); $('bCal').onclick = () => calBox();
+/* 은행 앱 안 인증서는 다른 앱이 못 읽음 → 은행 앱 내보내기(인증번호 방식)로 PC에 옮긴 뒤 PC판으로 보관 (Ver 0.12) */
+function bankHow() { sheet('🏦 은행 앱 인증서 옮기는 법', '<div class="note">은행 앱·손택스에 든 공동인증서는 그 앱 안에만 있어 이 앱이 직접 꺼낼 수 없습니다. 대신 금융결제원 방식(인증번호)으로 PC에 옮기면 PC판 인증서 보관함이 찾아서 USB·네트워크로 옮기고 잠근 묶음으로 보관합니다.</div>' +
+  '<b>① 모바일 폰 → PC</b><div class="note">1. PC에서 그 은행 누리집(또는 홈택스) → 인증센터 → [인증서 가져오기(모바일 폰 → PC)]를 열면 인증번호 칸이 뜹니다.<br>2. 모바일 폰 은행 앱 → 인증센터(전체 메뉴) → [인증서 내보내기] → PC 화면의 인증번호를 넣거나, 모바일 폰에 뜬 번호를 PC에 넣습니다.<br>3. 인증서 비밀번호를 넣으면 PC로 옮겨집니다. PC판 인증서 보관함에서 [① 찾기]를 누르면 보입니다.</div>' +
+  '<b>② PC → 모바일 폰</b><div class="note">PC 은행 누리집 → [인증서 내보내기(PC → 모바일 폰)] → 모바일 폰 은행 앱 → [인증서 가져오기]에 인증번호 넣기.</div>' +
+  '<b>③ 다른 길</b><div class="note">은행마다 메뉴 이름이 조금 다릅니다(인증센터·인증서 관리·인증서 복사). 금융인증서는 금융결제원 클라우드에 있어 어느 기기에서든 6자리 비밀번호로 바로 씁니다.</div>'); }
+$('bAll').onclick = () => { CERTS.forEach((c, i) => { if (c.key && (c.st === 'ok' || c.st === 'soon')) SEL[i] = true; }); draw(); };
+$('bNone').onclick = () => { SEL = {}; draw(); };
+
+/* ---------- 창 ---------- */
+function sheet(title, html) { const w = document.createElement('div'); w.className = 'sheet'; w.innerHTML = '<div class="box"><button class="x">닫기</button><h3>' + esc(title) + '</h3>' + html + '<div style="overflow:hidden;margin-top:10px"><button class="x">닫기</button></div></div>'; document.body.appendChild(w); w.querySelectorAll('.x').forEach(b => b.onclick = () => w.remove()); eyes(w); return w; }
+const pwField = (id, lab) => '<label>' + lab + '<span class="pww"><input id="' + id + '" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="eye" type="button">👁 보이기</button></span></label>';
+
+/* ---------- ② 잠근 묶음 만들어 보내기 ---------- */
+$('bPack').onclick = () => {
+  const L = CERTS.filter((c, i) => SEL[i] && c.key && (c.st === 'ok' || c.st === 'soon'));
+  if (!L.length) { toast('① 목록에서 보낼 인증서를 체크해 주세요 (기한 끝난 것은 보내지 않습니다)'); return; }
+  const w = sheet('📦 잠근 묶음 만들기 (' + L.length + '개)', '<div class="note">' + esc(L.map(c => c.info.name).join(', ')) + '</div>' + pwField('k1', '묶음 비밀번호 (6자 이상)') + pwField('k2', '묶음 비밀번호 한 번 더') +
+    '<div class="msg" id="kmsg"></div><div class="row"><button class="big" data-h="kakao">카카오톡</button><button class="big" data-h="flow">플로우</button><button class="big" data-h="sms">문자</button><button class="big" data-h="other">다른 앱</button></div><button class="big gray" data-h="save">다운로드 폴더에만 저장</button><button class="big red" id="kNo">✖ 취소</button>');
+  w.querySelector('#kNo').onclick = () => w.remove();
+  w.querySelectorAll('[data-h]').forEach(b => b.onclick = () => {
+    const a = $('k1').value, c = $('k2').value; if (a.length < 6) { $('kmsg').textContent = '묶음 비밀번호는 6자 이상입니다'; return; } if (a !== c) { $('kmsg').textContent = '두 칸이 서로 다릅니다'; return; }
+    cbJob('② 잠근 묶음 만드는 중', 30); w.remove();
+    setTimeout(() => { const items = L.map(c => ({ ca: c.ca, folder: c.dir.split('/').pop(), name: c.info.name, na: +c.info.na, files: JSON.parse(CB.readDir(c.dir)) }));
+      const f = CBX.pack(a, items, '모바일 폰 ' + CB.model()), name = '인증서묶음_' + stamp() + '.certbox';
+      const r = CB.saveShare(name, CBX.b64(f), b.dataset.h);
+      if (/^err/.test(r)) { toast('만들지 못했습니다: ' + r); cbJob('② 잠근 묶음 멈춤', 0); return; }
+      cbJob('② 잠근 묶음 만듦 ✔ ' + name + ' · ' + fdt(Date.now()), 100); log('잠근 묶음 ' + L.length + '개 → ' + b.textContent + ' (' + name + ')');
+      toast('✔ ' + name + ' 을 만들었습니다 (다운로드\\인증서보관함 에도 저장). 묶음 비밀번호는 전화 등 다른 길로 알려 주세요', 12000); }, 50);
+  });
+};
+
+/* ---------- ③ 받은 묶음 열기 / PC 비밀번호 파일 ---------- */
+let INB = null, INN = '';
+window.cbIncoming = () => { const b = CB.takeIn(); if (b) { INB = CBX.unb64(b); INN = CB.takeInName(); } if (opened) openIncoming(); };
+$('bOpenIn').onclick = () => { if (!INB) { toast('받은 묶음이 없습니다. 카카오톡·플로우·문자에서 .certbox 파일을 누르고 [인증서 보관함]으로 열어 주세요'); return; } openIncoming(); };
+function openIncoming() {
+  if (!INB) return;
+  if (INB[0] !== 67 || INB[1] !== 66 || INB[2] !== 88) { toast('인증서 보관함 잠근 묶음(.certbox)이 아닙니다: ' + INN); INB = null; return; }
+  const w = sheet('📥 받은 묶음 열기', '<div class="note">' + esc(INN) + '</div>' + pwField('u1', '묶음 비밀번호') + '<div class="msg" id="umsg"></div><button class="big" id="uGo">🔓 풀기</button><button class="big red" id="uNo">✖ 취소</button>');
+  w.querySelector('#uNo').onclick = () => w.remove();
+  w.querySelector('#uGo').onclick = () => { $('umsg').textContent = '푸는 중…'; setTimeout(() => { let d; try { d = CBX.unpack($('u1').value, INB); } catch (e) { $('umsg').textContent = e.message; return; }
+    if (!d) { $('umsg').textContent = '묶음 비밀번호가 맞지 않습니다'; return; } w.remove(); placeIn(d); }, 50); };
+}
+function placeIn(d) {
+  const live = d.items.filter(it => !it.na || it.na > Date.now());
+  const w = sheet('📥 묶음 안 인증서 ' + d.items.length + '개', '<div class="note">만든 곳: ' + esc(d.from) + ' · ' + fdt(d.made) + (live.length < d.items.length ? '<br>기한 끝난 ' + (d.items.length - live.length) + '개는 넣지 않습니다' : '') + '</div><pre>' + esc(live.map(x => (x.name || x.folder) + (x.na ? ' · ' + fd(x.na) + '까지' : '')).join('\n')) + '</pre>' +
+    '<button class="big" id="pNp">📁 이 모바일 폰의 NPKI 폴더에 넣기</button><button class="big blue" id="pDn">📁 다운로드\\인증서보관함 에 넣기</button><button class="big red" id="pNo">✖ 취소</button>');
+  const go = base => { if (!CB.hasAll()) { toast('처음 한 번 [모든 파일 관리 허용]을 켜 주세요'); CB.askAll(); return; } let n = 0, s = 0;
+    live.forEach(it => { const r = CB.writeCert(base, it.ca, it.folder, JSON.stringify(it.files)); if (r === 'new') n++; else if (r === 'same') s++; else toast('넣지 못했습니다: ' + r); });
+    w.remove(); INB = null; const m = '✔ 넣음: 새로 ' + n + '개, 이미 같음 ' + s + '개 → ' + base.replace(CB.rootPath(), '내장 메모리') + '\\NPKI'; cbJob(m, 100); toast(m, 10000); log('받은 묶음 넣기 ' + m); };
+  w.querySelector('#pNp').onclick = () => go(CB.rootPath()); w.querySelector('#pDn').onclick = () => go(CB.downPath()); w.querySelector('#pNo').onclick = () => w.remove();
+}
+
+/* ---------- 🔐 비밀번호·지문 (모든 권한) ---------- */
+$('bChg').onclick = async () => { if (CB.bioCan() !== 0) { toast('이 모바일 폰에 지문이 등록되어 있지 않습니다. [👆＋ 지문 추가]로 먼저 등록해 주세요'); return; }
+  const r = await bio('비밀번호 바꾸기', '지문으로 확인한 뒤 새 비밀번호를 넣습니다', '취소'); if (r.ok) lockScreen('change'); else if (r.m !== 'cancel') toast('지문이 맞지 않습니다: ' + r.m); };
+$('bPcKey').onclick = async () => { const cfg = kv.get('lock', null); if (!cfg) return;
+  if (CB.bioCan() === 0) { const r = await bio('PC용 비밀번호 파일 만들기', '지문으로 확인합니다', '취소'); if (!r.ok) return; }
+  let k = kv.get('phoneKey', ''); if (!k) { k = CBX.b64(CBX.rand(32)); kv.set('phoneKey', k); }
+  const body = { t: 'cblock', v: 1, s: cfg.s, h: cfg.h, n: cfg.n, m: cfg.m, at: cfg.at, from: CB.model(), k };
+  body.sig = CBX.hex(CBX.hmac(CBX.unb64(k), CBX.utf8([body.s, body.h, body.n, body.m, body.at].join('|'))));
+  const w = sheet('💻 PC용 비밀번호 파일', '<div class="note">이 파일을 받은 PC판은 이 모바일 폰과 같은 비밀번호(' + fdt(cfg.at) + ' 에 정한 것)로 바뀌고, PC에서는 비밀번호를 바꿀 수 없게 됩니다. PC의 다운로드·바탕화면·카카오톡 받은 파일 폴더에 두면 PC판이 2분 안에 스스로 찾아 넣습니다.</div><div class="row"><button class="big" data-h="kakao">카카오톡 (나에게 보내기 → PC 카톡)</button><button class="big" data-h="flow">플로우</button><button class="big" data-h="other">다른 앱</button></div><button class="big gray" data-h="save">다운로드 폴더에만 저장 (USB로 옮기기)</button><button class="big red" id="cbNo">✖ 취소</button>');
+  w.querySelector('#cbNo').onclick = () => w.remove();
+  w.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { const name = '인증서보관함_비밀번호_' + stamp() + '.cblock'; const r = CB.saveShare(name, CBX.b64(CBX.utf8(JSON.stringify(body))), b.dataset.h); w.remove();
+    if (/^err/.test(r)) toast('만들지 못했습니다: ' + r); else { toast('✔ ' + name + ' 을 만들었습니다', 9000); log('PC용 비밀번호 파일 → ' + b.textContent); } });
+};
+$('bioOn').onchange = async e => { if (e.target.checked) { if (CB.bioCan() !== 0) { e.target.checked = false; toast('등록된 지문이 없습니다. [👆＋ 지문 추가]로 먼저 등록해 주세요'); return; } const r = await bio('지문으로 열기 켜기', '지문을 한 번 확인합니다', '취소'); if (!r.ok) { e.target.checked = false; return; } } kv.set('bio', e.target.checked); log('지문으로 열기 ' + (e.target.checked ? '켬' : '끔')); };
+$('bFinger').onclick = () => CB.addFinger();
+$('bLog').onclick = () => sheet('📜 한 일 기록', '<pre>' + esc(kv.get('log', []).join('\n') || '아직 기록이 없습니다') + '</pre>');
+
+/* ---------- 위쪽 단추 ---------- */
+$('bSc').onclick = () => { if (CB.pin()) toast('홈 화면에 바로가기를 넣습니다. 뜨는 창에서 [추가]를 눌러 주세요'); else toast('이 모바일 폰은 바로가기 넣기를 막아 두었습니다. 앱 목록의 인증서 보관함 아이콘을 길게 눌러 홈 화면으로 끌어 주세요', 10000); };
+function busyUi() { return !!document.querySelector('.sheet') || $('lock').style.display === 'block'; }
+/* 새 판: ① 다운로드 폴더의 새 apk → ② 깃허브 (Ver 0.10). 묻지 않고 받아 설치, 자료는 그대로 */
+function updCheck(manual) { const p = CB.updFind();
+  if (p) { $('bUpd').classList.add('blink'); if (busyUi() && !manual) return; cbJob('새 판 찾음: ' + p.split('/').pop(), 40); CB.updInstall(p); log('업데이트 → ' + p.split('/').pop()); return; }
+  if (!manual && busyUi()) return; if (manual) cbJob('⟳ 새 판 확인 (깃허브)', 10); if (CB.updNet) CB.updNet(!!manual); }
+window.cbUpdFound = show => { $('bUpd').classList.add('blink'); cbJob('① 새 판(Ver ' + show + ') 받는 중 0%', 1); log('깃허브 새 판 Ver ' + show + ' 받기'); };
+window.cbUpdNone = (show, manual, err) => { $('bUpd').classList.remove('blink'); if (!manual) return;
+  if (err) { cbJob('⟳ 새 판 확인 못 함', 0); toast('인터넷에서 새 판을 확인하지 못했습니다 (' + err + '). 와이파이·데이터 연결을 확인해 주세요. 다운로드 폴더에 새 apk를 두어도 저절로 설치됩니다', 12000); }
+  else { cbJob('⟳ 새 판 확인 끝 · 최신판', 100); toast('지금 쓰는 인증서 보관함 Ver ' + VER + '가 최신판입니다 (깃허브 최신 Ver ' + show + ')'); } };
+$('bUpd').onclick = () => updCheck(true);
+window.cbBack = () => { const s = [...document.querySelectorAll('.sheet')].pop(); if (s) s.remove(); else CB.close(); };
+
+/* 2026-12-21: 열려 있는 동안 5초마다·화면을 떠날 때 "열려 있음(비밀번호 지문, 판, 시각)"을 남김 */
+function liveW() { try { const c = kv.get('lock', null); if (c && opened && $('lock').style.display !== 'block') kv.set('live', { h: c.h, v: +(String(VER).split('.')[1] || 0), t: Date.now() }); } catch (e) {} }
+function afterOpen() { liveW(); setInterval(() => { if (!document.hidden) liveW(); }, 5000); document.addEventListener('visibilitychange', () => { if (document.hidden) liveW(); }); $('bioOn').checked = kv.get('bio', false); if (INB) openIncoming(); setTimeout(() => updCheck(false), 2500); setInterval(() => updCheck(false), 600000); document.addEventListener('visibilitychange', () => { if (!document.hidden) updCheck(false); }); }
+$('ver').textContent = 'Ver ' + VER; document.title = '인증서 보관함 Ver ' + VER;
+lockScreen('open');
+if (window.TIP5) TIP5.init({ key: 'certbox_app', tips: [
+  ['#bScan', '내장 메모리와 SD 카드 전체에서 공동인증서(signCert.der)를 찾아 기한이 남은 것만 보여 줍니다. 처음 한 번은 [모든 파일 관리 허용]을 켜야 합니다.'],
+  ['#bPack', '체크한 인증서를 묶음 비밀번호로 잠근 파일 하나로 만들어 카카오톡·플로우·문자·다른 앱으로 보냅니다. 받는 쪽은 인증서 보관함에서 묶음 비밀번호를 넣어야 풀립니다.'],
+  ['#bOpenIn', '받은 .certbox 파일을 다시 엽니다. 묶음 비밀번호를 넣으면 안의 인증서를 이 모바일 폰 NPKI 폴더나 다운로드\\인증서보관함 에 넣습니다.'],
+  ['#bChg', '지문을 확인한 뒤에만 비밀번호를 바꿀 수 있습니다. 모든 권한은 이 모바일 폰에 있습니다.'],
+  ['#bPcKey', 'PC판들이 이 모바일 폰과 같은 비밀번호를 쓰게 하는 파일을 만들어 보냅니다. 이 파일을 받은 PC에서는 비밀번호를 바꿀 수 없습니다.'],
+  ['#bUpd', '지금 바로 새 판을 확인합니다. 다운로드 폴더(카카오톡 받은 파일 포함)에 새 앱이 있거나 깃허브에 새 판이 있으면 받아(받기 N%) 묻지 않고 설치합니다. 인터넷은 새 판 받기에만 쓰고, 인증서·비밀번호는 보내지 않습니다.'],
+  ['#bSc', '홈 화면에 인증서 보관함 바로가기를 넣습니다.']] });
+
+/* 비밀번호 칸에서 엔터(키보드의 다음·완료): 다음 칸으로, 마지막 칸이면 그 창의 실행 단추를 누름 (Ver 0.6) */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.keyCode !== 13) return; const t = e.target;
+  if (!t || t.tagName !== 'INPUT' || (t.type !== 'password' && t.type !== 'text')) return;
+  const box = t.closest('#lock .box, .sheet .box'); if (!box) return; e.preventDefault();
+  const L = [...box.querySelectorAll('input')].filter(i => (i.type === 'password' || i.type === 'text') && !i.disabled && i.offsetParent !== null);
+  const k = L.indexOf(t); if (k >= 0 && k < L.length - 1) { L[k + 1].focus(); return; }
+  const b = [...box.querySelectorAll('button.big')].find(b => !b.classList.contains('red') && !b.classList.contains('gray') && b.id !== 'lkBio' && b.offsetParent !== null); if (b) b.click();
+}, true);
+/* 모바일 폰 키보드의 엔터 자리에 [다음]/[완료]가 보이게 */
+function enterHints(root) { const L = [...root.querySelectorAll('input')].filter(i => i.type === 'password' || i.type === 'text'); L.forEach((i, n) => i.setAttribute('enterkeyhint', n < L.length - 1 ? 'next' : 'done')); }
+enterHints($('lock')); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.classList.contains('sheet')) enterHints(n); }))).observe(document.body, { childList: true });
+
+/* ---------- 📤 나눠 주기 (Ver 0.7): 앱 파일·PC 프로그램을 카카오톡·플로우·문자·다른 앱으로. 인증서는 들어가지 않음 ---------- */
+$('bShare').onclick = () => {
+  const w = sheet('📤 나눠 주기',
+    '<div class="note">① 무엇을 보낼지 고르고 ② 보낼 곳을 누르세요. 보내는 파일에 인증서·비밀번호는 들어 있지 않습니다.</div>' +
+    '<label class="opt"><input type="radio" name="shW" value="apk" checked> 📱 모바일 폰·태블릿용 앱 (설치 파일 .apk)</label>' +
+    '<label class="opt"><input type="radio" name="shW" value="apkzip"> 🗜 같은 앱을 압축(.zip)으로 (카카오톡 등이 apk를 막을 때)</label>' +
+    '<label class="opt"><input type="radio" name="shW" value="pc"> 💻 PC 프로그램 (.zip)</label>' +
+    '<button class="big blue" id="shLink">🔗 설치 없이 바로 쓰는 주소 보내기 (카카오톡·문자·다른 앱)</button><div class="note" style="word-break:break-all"><b>설치 없이 바로 쓰는 주소 (아무 PC·모바일 폰·태블릿 브라우저): https://ds4eqm-lgtm.github.io/annual-leave/certbox/</b><br>앱: https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox.apk<br>PC: https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox-pc.zip</div>' +
+    '<div class="row"><button class="big" data-h="kakao">💬 카카오톡</button><button class="big" data-h="flow">🌊 플로우</button></div>' +
+    '<div class="row"><button class="big" data-h="sms">✉ 문자</button><button class="big" data-h="other">📡 다른 앱 (근거리 공유·블루투스·메일)</button></div>' +
+    '<button class="big gray" data-h="save">💾 다운로드 폴더에 저장만</button>' +
+    '<div class="note" id="shMsg"></div>' +
+    '<div class="note">받는 모바일 폰·태블릿: 받은 apk(압축이면 풀어서)를 누르면 설치됩니다. 처음 한 번 [이 출처 허용]을 켜 주세요. 받는 PC: zip을 다운로드 폴더에 두고 풀어서 인증서보관함_열기.bat 을 누르면 됩니다. 이미 PC판이 있으면 다운로드 폴더에 두기만 해도 저절로 새 판으로 바뀝니다.</div>' +
+    '<button class="big blue" id="shPk">📦 인증서도 보내기 (잠근 묶음 만들기)</button><button class="big red" id="shNo">✖ 닫기</button>');
+  w.querySelectorAll('button[data-h]').forEach(b => b.onclick = () => {
+    const what = w.querySelector('input[name=shW]:checked').value, how = b.getAttribute('data-h');
+    cbJob('📤 나눠 주기 · 파일 준비 중', 40); const r = CB.selfShare(what, how);
+    if (/^err:/.test(r)) { cbJob('📤 나눠 주기 멈춤', 0); $('shMsg').textContent = '보내지 못했습니다: ' + r.substring(4); return; }
+    cbJob('📤 나눠 주기 · ' + (how === 'save' ? '저장' : '보낼 앱 엶') + ' 100% ✔', 100);
+    $('shMsg').style.color = '#1e7e34'; $('shMsg').textContent = (how === 'save' ? '✔ 저장했습니다: ' : '✔ 보낼 앱을 열었습니다. 파일: ') + r; log('나눠 주기 ' + what + ' → ' + how);
+  });
+  w.querySelector('#shNo').onclick = () => w.remove();
+  w.querySelector('#shLink').onclick = () => { CB.shareText('인증서 보관함 (누르면 설치 없이 PC·모바일 폰·태블릿 브라우저에서 바로 열림, 인증서는 들어 있지 않습니다)\nhttps://ds4eqm-lgtm.github.io/annual-leave/certbox/\n(설치판)\n모바일 폰·태블릿 앱: https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox.apk\nPC 프로그램: https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox-pc.zip'); log('나눠 주기: 받는 주소 보냄'); };
+  w.querySelector('#shPk').onclick = () => { w.remove(); $('bPack').click(); };
+};
+
+/* 📅 만료일·갱신 권장일 → 구글 캘린더 (Ver 0.14). 캘린더 앱의 넣기 화면이 열려 [저장]만 누르면 됨, 권한 필요 없음. 이름·은행·날짜만 */
+function calBox() {
+  let hand = []; try { hand = JSON.parse(CB.kvGet('calHand') || '[]'); } catch (e) { }
+  const picked = CERTS.filter((c, i) => SEL[i]), src = picked.length ? picked : CERTS;
+  const L = src.filter(c => c.info && (c.st === 'ok' || c.st === 'soon')).map(c => { const k = CERT.kind(c.info); return CAL.events({ name: c.info.name, who: k.who, bank: CERT.bank(c.info) || CERT.caName(c.ca), na: c.info.na }); })
+    .concat(hand.map(o => CAL.events(o))).sort((a, b) => a.plan.exp - b.plan.exp);
+  let h = '<div class="note">인증서마다 [갱신 권장일]과 [만료일] 두 일정을 넣습니다. 갱신 권장일 = 만료일 앞으로 근무일 5일(주말·공휴일 빼고). 사이에 공휴일이 끼면 그만큼 앞당겨집니다. 단추를 누르면 캘린더 앱의 일정 넣기 화면이 열리니 [저장]만 누르세요. 이름·은행·날짜만 들어가고 인증서 파일·비밀번호는 들어가지 않습니다.</div>';
+  if (!L.length) h += '<div class="note" style="background:#fff8e1;padding:8px">이 모바일 폰에서 찾은 인증서가 없습니다. 은행 앱 안의 인증서는 이 앱이 못 읽으니, 은행 앱 [인증서 관리]에서 본 만료일을 아래 [✍ 직접 넣기]에 적어 주세요.</div>';
+  L.forEach((e, i) => { const p = e.plan; h += '<div class="card" style="margin:6px 0;padding:8px"><b>' + esc(e.tag) + '</b><div class="s">만료 ' + CAL.fdw(p.exp) + ' · ' + (e.left < 0 ? '끝남' : e.left + '일 남음') + ' · 갱신 권장 ' + CAL.fdw(p.renew) + '</div>' +
+    (p.hol.length ? '<div class="s" style="color:#c0392b">⚠ 사이 공휴일: ' + esc(p.hol.join(', ')) + '</div>' : '') +
+    '<button class="big" data-g="' + i + ':0" style="background:#0b8043">📅 갱신 권장일 넣기</button><button class="big" data-g="' + i + ':1" style="background:#0b8043">📅 만료일 넣기</button></div>'; });
+  h += '<div class="card" style="margin:6px 0;padding:8px"><b>✍ 직접 넣기 (은행 앱 인증서 등)</b><input id="chN" placeholder="이름 (예: 홍길동)"><input id="chB" placeholder="은행 (예: 광주은행)"><select id="chW"><option>개인</option><option>법인</option></select><input id="chD" type="date"><button class="big blue" id="chAdd">➕ 목록에 더하기</button>' +
+    (hand.length ? '<button class="big gray" id="chClr">🗑 직접 넣은 것 ' + hand.length + '개 지우기</button>' : '') + '</div>';
+  const w = sheet('📅 인증서 만료일 구글 캘린더에 넣기', h);
+  w.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const g = b.dataset.g.split(':'), e = L[+g[0]].list[+g[1]]; CB.calInsert(e.title, CAL.ymd(e.d), e.details, CAL.gcal(e)); b.textContent = '✔ 캘린더 화면을 열었습니다 → [저장]'; log('캘린더 일정 열기: ' + e.title); });
+  w.querySelector('#chAdd').onclick = () => { const n = w.querySelector('#chN').value.trim(), d = w.querySelector('#chD').value; if (!n || !/^\d{4}-\d\d-\d\d$/.test(d)) { toast('이름과 만료일을 넣어 주세요'); return; }
+    const a = d.split('-'); hand.push({ name: n, bank: w.querySelector('#chB').value.trim(), who: w.querySelector('#chW').value, na: new Date(+a[0], +a[1] - 1, +a[2], 23, 59).getTime() }); CB.kvSet('calHand', JSON.stringify(hand)); log('캘린더 직접 넣기: ' + n + ' ' + d); w.remove(); calBox(); };
+  const cl = w.querySelector('#chClr'); if (cl) cl.onclick = () => { if (!confirm('직접 넣은 ' + hand.length + '개를 이 목록에서 지울까요? (캘린더에 이미 넣은 일정은 그대로입니다)')) return; CB.kvSet('calHand', ''); w.remove(); calBox(); };
+}
+</script>
+<script>/* 화면만 받는 판 (2026-12-27) */
+(function(){var B=window.CB;if(!B||!B.webOk)return;
+window.webIdle=function(){var a=document.activeElement;return !(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
+window.onWebProgress=function(p,m){try{(window.toast||function(){})(m)}catch(e){}};
+setTimeout(function(){try{B.webOk()}catch(e){}},1500);
+setTimeout(function(){try{var v=B.ver(),a=B.apkVer();if(a!==v){var el=document.querySelectorAll('.ver,#ver');for(var i=0;i<el.length;i++)if(/Ver /.test(el[i].textContent))el[i].textContent='Ver '+v+' (앱 '+a+' · 화면 '+v+')';if(localStorage.getItem('webSeen')!==v){localStorage.setItem('webSeen',v);(window.toast||alert)('✔ 새 판 Ver '+v+'으로 저절로 바뀌었습니다. 화면만 바뀐 판이라 누르실 것이 없었습니다.')}}}catch(e){}},2500);})();
+</script>
+
+</body></html>
