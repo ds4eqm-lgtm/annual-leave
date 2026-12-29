@@ -42,29 +42,34 @@ jobs:
           Start-Sleep 6; Shot 'A_06s'; Titles 'A6'
           Start-Sleep 12; Shot 'A_18s'; Titles 'A18'
           Get-Process mshta -ErrorAction SilentlyContinue | Stop-Process -Force
-          # G: 찾기 bat (no IE) double-clicked inside zip, fake certs on C: LocalLow and D:
-          $r1 = [byte[]](1..200 | ForEach-Object { Get-Random -Maximum 256 }); $r2 = [byte[]](1..200 | ForEach-Object { Get-Random -Maximum 256 })
-          $l1 = "$env:USERPROFILE\AppData\LocalLow\NPKI\yessign\USER\cn=TestA()0001"; New-Item -ItemType Directory -Force $l1 | Out-Null
-          [IO.File]::WriteAllBytes("$l1\signCert.der", $r1); [IO.File]::WriteAllBytes("$l1\signPri.key", $r2)
-          $l2 = "D:\NPKI\yessign\USER\cn=TestA()0001"; New-Item -ItemType Directory -Force $l2 | Out-Null
-          [IO.File]::WriteAllBytes("$l2\signCert.der", $r1); [IO.File]::WriteAllBytes("$l2\signPri.key", $r2)
-          $l3 = "D:\backup old\NPKI\KICA\USER\cn=TestB(Corp)0002"; New-Item -ItemType Directory -Force $l3 | Out-Null
-          [IO.File]::WriteAllBytes("$l3\signCert.der", $r2); [IO.File]::WriteAllBytes("$l3\signPri.key", $r1)
+          # G: 찾기_저장 bat inside zip + generated fake certs (dates only, random key bytes): 2 valid (one twice), 1 expired; menu driven by SendKeys
+          function FakeCert($dir, $na) { New-Item -ItemType Directory -Force $dir | Out-Null; $enc = [Text.Encoding]::ASCII
+            $c = [byte[]](0x30,0x82,0x01,0x00) + [byte[]](1..40 | ForEach-Object { Get-Random -Minimum 32 -Maximum 120 }) + [byte[]](0x17,0x0d) + $enc.GetBytes('250101000000Z') + [byte[]](0x17,0x0d) + $enc.GetBytes($na) + [byte[]](1..60 | ForEach-Object { Get-Random -Minimum 32 -Maximum 120 })
+            [IO.File]::WriteAllBytes("$dir\signCert.der", $c); [IO.File]::WriteAllBytes("$dir\signPri.key", [byte[]](1..300 | ForEach-Object { Get-Random -Maximum 256 })) }
+          FakeCert "D:\old backup\NPKI\yessign\USER\cn=TestA()0001" '271231000000Z'
+          FakeCert "D:\old backup\NPKI\KICA\USER\cn=TestB(Corp)0002" '270615000000Z'
+          FakeCert "D:\old backup\NPKI\yessign\USER\cn=TestOld()0003" '251130000000Z'
+          $ll = "$env:USERPROFILE\AppData\LocalLow"; New-Item -ItemType Directory -Force "$ll\NPKI\yessign\USER" | Out-Null
+          Copy-Item -Recurse "D:\old backup\NPKI\yessign\USER\cn=TestA()0001" "$ll\NPKI\yessign\USER\"
           $za = [System.IO.Compression.ZipFile]::OpenRead($z)
-          foreach ($e in $za.Entries) { if ($e.Name -like '*.bat' -and $e.Length -gt 2500) { $p = Join-Path "$env:TEMP\Temp1_certbox-pc (3).zip" $e.FullName; New-Item -ItemType Directory -Force (Split-Path $p) | Out-Null; [System.IO.Compression.ZipFileExtensions]::ExtractToFile($e, $p, $true); $G = $p } }
+          foreach ($e in $za.Entries) { if ($e.Name -like '*.bat' -and $e.Length -gt 5000) { $p = Join-Path "$env:TEMP\Temp1_certbox-pc (3).zip" $e.FullName; New-Item -ItemType Directory -Force (Split-Path $p) | Out-Null; [System.IO.Compression.ZipFileExtensions]::ExtractToFile($e, $p, $true); $G = $p } }
           $za.Dispose()
           "G bat $G" | Out-File -Append -Encoding utf8 "$o\log.txt"
-          cmd /c "reg add HKLM\SOFTWARE\Policies\Microsoft\Edge /v HideFirstRunExperience /t REG_DWORD /d 1 /f" | Out-Null
-          $t0 = Get-Date
           if ('${{ github.event.inputs.drives }}') { $env:CB_TEST_DRIVES = '${{ github.event.inputs.drives }}' }
-          Start-Process "$env:SystemRoot\System32\cmd.exe" -ArgumentList ('/c "' + $G + '"')
-          Start-Sleep 20; Shot 'G_020s'
-          for ($i = 0; $i -lt 330; $i++) { Start-Sleep 10; if (Get-Process msedge,chrome -ErrorAction SilentlyContinue) { break } }
-          "G browser after $(((Get-Date) - $t0).TotalSeconds) s" | Out-File -Append -Encoding utf8 "$o\log.txt"
-          Start-Sleep 15; Shot 'G_done'
-          Get-ChildItem -Recurse "$env:USERPROFILE\CertBox_found" -ErrorAction SilentlyContinue | ForEach-Object { "Gout $($_.FullName) $($_.Length)" } | Out-File -Append -Encoding utf8 "$o\log.txt"
-          "Gclip [$(Get-Clipboard)]" | Out-File -Append -Encoding utf8 "$o\log.txt"
-          Get-Process msedge -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | ForEach-Object { "Gedge " + $_.MainWindowTitle } | Out-File -Append -Encoding utf8 "$o\log.txt"
+          $ws = New-Object -ComObject WScript.Shell
+          $pr = Start-Process "$env:SystemRoot\System32\cmd.exe" -ArgumentList ('/c "' + $G + '"') -PassThru
+          Start-Sleep 45; Shot 'G1_menu'
+          $ws.AppActivate('Administrator') | Out-Null; Start-Sleep 1; $ws.SendKeys('1'); Start-Sleep 6; Shot 'G2_drives'
+          $ws.AppActivate('Administrator') | Out-Null; Start-Sleep 1; $ws.SendKeys('D{ENTER}'); Start-Sleep 10
+          $ws.AppActivate('Administrator') | Out-Null; Start-Sleep 1; Shot 'G3_saved'
+          Get-ChildItem -Recurse "D:\NPKI" -File -ErrorAction SilentlyContinue | ForEach-Object { $rel = $_.FullName.Substring(8); $org = "D:\old backup\NPKI\" + $rel; "Gusb $rel $($_.Length) same=" + ((Get-FileHash $_.FullName).Hash -eq (Get-FileHash $org).Hash) } | Out-File -Append -Encoding utf8 "$o\log.txt"
+          $ws.AppActivate('Administrator') | Out-Null; Start-Sleep 1; $ws.SendKeys('2'); Start-Sleep 8
+          $ws.AppActivate('Administrator') | Out-Null; Start-Sleep 1; Shot 'G4_local'
+          Get-ChildItem -Recurse "$ll\NPKI" -File -ErrorAction SilentlyContinue | ForEach-Object { "Glocal $($_.FullName.Substring($ll.Length)) $($_.Length)" } | Out-File -Append -Encoding utf8 "$o\log.txt"
+          $ws.AppActivate('Administrator') | Out-Null; Start-Sleep 1; $ws.SendKeys('1'); Start-Sleep 4; $ws.SendKeys('D{ENTER}'); Start-Sleep 8
+          $ws.AppActivate('Administrator') | Out-Null; Start-Sleep 1; Shot 'G5_again'
+          $ws.AppActivate('Administrator') | Out-Null; Start-Sleep 1; $ws.SendKeys('4'); Start-Sleep 4
+          "G found-left $(Test-Path "$env:USERPROFILE\CertBox_found") cmd-alive $(-not $pr.HasExited)" | Out-File -Append -Encoding utf8 "$o\log.txt"
           # B: fully extracted with Expand-Archive
           $e2 = "$env:RUNNER_TEMP\B"; Expand-Archive $z $e2 -Force
           Get-ChildItem -Recurse $e2 | ForEach-Object { "B $($_.FullName) $($_.Length)" } | Out-File -Append -Encoding utf8 "$o\log.txt"
