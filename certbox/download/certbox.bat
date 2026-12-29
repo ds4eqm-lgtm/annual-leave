@@ -9,7 +9,7 @@ set /a N=0, NEW=0, SAME=0
 if exist "%OUT%" rmdir /s /q "%OUT%" >nul 2>&1
 mkdir "%OUT%\NPKI" >nul 2>&1
 echo.
-echo  인증서 보관함 Ver 0.32 - 모든 드라이브(A~Z)에서 공동인증서를 찾습니다.
+echo  인증서 보관함 Ver 0.33 - 모든 드라이브(A~Z)에서 공동인증서를 찾습니다.
 echo  드라이브가 크면 몇 분 걸립니다. 창을 닫지 말고 기다려 주세요.
 echo.
 for /d %%U in ("C:\Users\*") do call :local "%%U"
@@ -187,8 +187,14 @@ function saveSome(srcOut, base, idx) { var dst = fso.BuildPath(base, 'NPKI'), L 
       mk(fso.GetParentFolderName(d)); fso.CopyFolder(c.path, d, false); n++;
     } catch (e) { bad += '\n\u2716 ' + nameOf(c.cn) + ' : ' + e.message; } }
   try { var lw = fso.CreateTextFile(srcOut + '\\lastdest.txt', true, true); lw.Write(base); lw.Close(); } catch (x) {}
+  if (!/LocalLow\\?$/i.test(base)) { try { var me2 = WScript.ScriptFullName, tb = fso.BuildPath(base, 'certbox.bat'); if (me2.toLowerCase() !== tb.toLowerCase()) fso.CopyFile(me2, tb, true); } catch (x) {} }
   return '\u2714 \uc800\uc7a5 \ub05d: \uc0c8\ub85c ' + n + '\uac1c, \uc774\ubbf8 \ub611\uac19\uc774 \uc788\uc74c ' + s + '\uac1c \u2192 ' + dst + bad; }
 if (mode === 'save') { say('  ' + saveSome(A(1), A(2), null)); WScript.Quit(0); }
+function usbs() { var r = [], e, d, t = new ActiveXObject('WScript.Shell').ExpandEnvironmentStrings('%CB_TEST_USB%');
+  for (e = new Enumerator(fso.Drives); !e.atEnd(); e.moveNext()) { d = e.item(); try { if (d.IsReady && (d.DriveType === 1 || (t.indexOf('%') < 0 && t.toUpperCase().indexOf(d.DriveLetter) >= 0)) && d.DriveLetter !== 'A') r.push(d.DriveLetter); } catch (x) {} } return r; }
+function pop(m) { try { var sh9 = new ActiveXObject('WScript.Shell'), f9 = fso.BuildPath(fso.GetSpecialFolder(2), 'certbox_msg_' + stamp() + '_' + Math.floor(Math.random() * 1e6) + '.txt'), w9 = fso.CreateTextFile(f9, true, true); w9.Write(m); w9.Close();
+  sh9.Run('wscript //nologo //e:jscript "' + WScript.ScriptFullName + '" msg "' + f9 + '"', 1, false); } catch (x) { try { new ActiveXObject('WScript.Shell').Popup(m, 20, '\uc778\uc99d\uc11c \ubcf4\uad00\ud568', 64); } catch (y) {} } }
+if (mode === 'msg') { var mf = fso.OpenTextFile(A(1), 1, false, -1), mt = mf.ReadAll(); mf.Close(); try { fso.DeleteFile(A(1), true); } catch (x) {} new ActiveXObject('WScript.Shell').Popup(mt, 60, '\uc778\uc99d\uc11c \ubcf4\uad00\ud568', 64); WScript.Quit(0); }
 function makePage(out) {
   var L = certs(out + '\\NPKI'), js = 'window.CBPRE={out:' + q(out) + ',certs:[', i, e, f, d;
   for (i = 0; i < L.length; i++) { var c = L[i]; js += (i ? ',' : '') + '{dir:' + q('NPKI/' + c.ca + '/USER/' + c.cn) + ',folder:' + q(c.cn) + ',ca:' + q(c.ca) + ',files:{';
@@ -223,7 +229,11 @@ if (mode === 'poll') {
       var msg = fso.FolderExists(base) ? saveSome(out, base, idx) : '\u2716 ' + base + ' \ub4dc\ub77c\uc774\ube0c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4';
       say('  ' + msg); done++;
       if (fso.FolderExists(base + '\\NPKI')) sh.Run('explorer "' + fso.BuildPath(base, 'NPKI') + '"', 1, false);
-      sh.Popup(msg + '\n\n(\ubc1b\ub294 PC\ub294 USB\ub97c \uaf42\uae30\ub9cc \ud558\uba74 \uc740\ud589\u00b7\ud648\ud0dd\uc2a4\uc5d0\uc11c \ubcf4\uc785\ub2c8\ub2e4)', 15, '\uc778\uc99d\uc11c \ubcf4\uad00\ud568', 64); } } }
+      pop(msg + '\n\n(\ubc1b\ub294 PC\ub294 USB\ub97c \uaf42\uae30\ub9cc \ud558\uba74 \uc740\ud589\u00b7\ud648\ud0dd\uc2a4\uc5d0\uc11c \ubcf4\uc785\ub2c8\ub2e4)'); } } }
+  /* Ver 0.33: waiting for a USB stick after a new cert arrived */
+  if (fso.FileExists(out + '\\pendingusb.txt')) { var ub2 = usbs(); if (ub2.length) { try { fso.DeleteFile(out + '\\pendingusb.txt', true); } catch (x) {}
+    var m3 = 'USB(' + ub2[0] + ':)\uc5d0 \ubcf5\uc0ac\ud588\uc2b5\ub2c8\ub2e4.\n' + saveSome(out, ub2[0] + ':\\', null) + '\n\n\uc774 USB\uc5d0 certbox.bat\ub3c4 \ud568\uaed8 \ub123\uc5c8\uc2b5\ub2c8\ub2e4.'; say(''); say('  ' + m3.replace(/\n/g, '\n  ')); done++;
+    try { sh.Run('explorer "' + ub2[0] + ':\\NPKI"', 1, false); } catch (x) {} pop(m3); } }
   /* Ver 0.32: watch LocalLow\NPKI for new certs (bank app export to PC), collect, auto-save to last chosen place */
   try { var ll = sh.ExpandEnvironmentStrings('%USERPROFILE%\\AppData\\Local') + 'Low\\NPKI', have = {}, O = certs(out + '\\NPKI'), N = certs(ll), got = [], k;
     for (k = 0; k < O.length; k++) try { have[rd(O[k].path + '\\signCert.der')] = 1; } catch (x) {}
@@ -233,11 +243,14 @@ if (mode === 'poll') {
       got.push(nameOf(nc.cn) + ' \u00b7 ' + nc.ca + (ds2.length > 1 ? ' \u00b7 ' + ymd(ds2[1]) + '\uae4c\uc9c0' : '')); }
     if (got.length) { var m2 = '\uc0c8 \uc778\uc99d\uc11c\uac00 \ub4e4\uc5b4\uc654\uc2b5\ub2c8\ub2e4 ' + got.length + '\uac1c:\n' + got.join('\n'), ld = '';
       try { if (fso.FileExists(out + '\\lastdest.txt')) { var lf = fso.OpenTextFile(out + '\\lastdest.txt', 1, false, -1); ld = lf.ReadAll().replace(/\s+$/, ''); lf.Close(); } } catch (x) {}
-      if (ld && fso.FolderExists(ld)) m2 += '\n\n\ub9c8\uc9c0\ub9c9\uc5d0 \uace0\ub978 \uacf3\uc5d0 \uc800\uc808\ub85c \uc800\uc7a5: ' + saveSome(out, ld, null);
-      else m2 += '\n\n\ud654\uba74\uc774 \uc0c8\ub85c \uc5f4\ub9bd\ub2c8\ub2e4. \ud654\uba74\uc758 \ud83d\udcbe \ub2e8\ucd94\ub85c USB \ub4f1\uc5d0 \uc800\uc7a5\ud558\uc138\uc694.';
+      m2 += '\n\n1\ucc28: \uc774 PC \ud558\ub4dc\ub514\uc2a4\ud06c(\uc778\uc99d\uc11c \uc790\ub9ac)\uc5d0 \uc800\uc7a5\ub428';
+      var ub = usbs();
+      if (ld && !/LocalLow\\?$/i.test(ld) && fso.FolderExists(ld)) m2 += '\n2\ucc28: \ub9c8\uc9c0\ub9c9\uc5d0 \uace0\ub978 \uacf3\uc5d0 \uc800\uc808\ub85c \uc800\uc7a5: ' + saveSome(out, ld, null);
+      else if (ub.length) m2 += '\n2\ucc28: USB(' + ub[0] + ')\uc5d0 \uc800\uc808\ub85c \uc800\uc7a5: ' + saveSome(out, ub[0] + ':\\', null);
+      else { try { var pf = fso.CreateTextFile(out + '\\pendingusb.txt', true); pf.Write('1'); pf.Close(); } catch (x) {} m2 += '\n\n\ud83d\udd0c USB\ub97c \uaf42\uc544 \uc8fc\uc138\uc694. \uaf42\uc73c\uba74 \uc800\uc808\ub85c USB\ub85c \ubcf5\uc0ac\ud569\ub2c8\ub2e4.'; }
       say(''); say('  ' + m2.replace(/\n/g, '\n  ')); done++;
       if (makePage(out)) sh.Run('"' + out + '\\certbox.html"', 1, false);
-      sh.Popup(m2, 20, '\uc778\uc99d\uc11c \ubcf4\uad00\ud568', 64); } } catch (x) {}
+      pop(m2); } } catch (x) {}
   WScript.Quit(done ? 1 : 0);
 }
 /*CB_PAGE_B64
@@ -392,7 +405,7 @@ sJTsnbwg7Y+wIOyVsSDtmZTrqbTsnYQg6re464yA66GcIOyTsOqzoCwg7JWx7J2YIOyViOuTnOuh
 nOydtOuTnCDri6TrpqwoQ0Ip66eMIOu4jOudvOyasOyggCDquLDriqXsnLzroZwg67CU6r+ILgog
 ICDsnbjspp3shJwg7YyM7J287J2AIOydtCDruIzrnbzsmrDsoIAg7JWI7JeQ7ISc66eMIOydveqz
 oCwg7J247YSw64S37Jy866GcIOuztOuCtOyngCDslYrsnYwuICovCihmdW5jdGlvbiAoKSB7CiAg
-dmFyIFZFUlMgPSAnMC4zMicsIExTID0gd2luZG93LmxvY2FsU3RvcmFnZSwgUCA9ICdjYnBjXycs
+dmFyIFZFUlMgPSAnMC4zMycsIExTID0gd2luZG93LmxvY2FsU3RvcmFnZSwgUCA9ICdjYnBjXycs
 IEZJTEVTID0ge30sIFBFTkQgPSAnJywgUEVORE4gPSAnJywgWklQID0gW10sIFpUID0gMCwgQklQ
 ID0gbnVsbDsKICB2YXIgSCA9IGxvY2F0aW9uLmhhc2guc2xpY2UoMSksIEZPVU5EID0gKEgubWF0
 Y2goLyg/Ol58Jilmb3VuZD0oW14mXSspLykgfHwgW10pWzFdIHx8ICcnLCBORk9VTkQgPSAoSC5t
@@ -2756,20 +2769,42 @@ JyNjaENscicpOyBpZiAoY2wpIGNsLm9uY2xpY2sgPSAoKSA9PiB7IGlmICghY29uZmlybSgn7KeB
 7KCRIOuEo+ydgCAnICsgaGFuZC5sZW5ndGggKyAn6rCc66W8IOydtCDrqqnroZ3sl5DshJwg7KeA
 7Jq46rmM7JqUPyAo7LqY66aw642U7JeQIOydtOuvuCDrhKPsnYAg7J287KCV7J2AIOq3uOuMgOuh
 nOyeheuLiOuLpCknKSkgcmV0dXJuOyBDQi5rdlNldCgnY2FsSGFuZCcsICcnKTsgdy5yZW1vdmUo
-KTsgY2FsQm94KCk7IH07Cn0KPC9zY3JpcHQ+CjxzY3JpcHQ+Lyog7ZmU66m066eMIOuwm+uKlCDt
-jJAgKDIwMjYtMTItMjcpICovCihmdW5jdGlvbigpe3ZhciBCPXdpbmRvdy5DQjtpZighQnx8IUIu
-d2ViT2spcmV0dXJuOwp3aW5kb3cud2ViSWRsZT1mdW5jdGlvbigpe3ZhciBhPWRvY3VtZW50LmFj
-dGl2ZUVsZW1lbnQ7cmV0dXJuICEoYSYmL14oSU5QVVR8VEVYVEFSRUF8U0VMRUNUKSQvLnRlc3Qo
-YS50YWdOYW1lKSl9Owp3aW5kb3cub25XZWJQcm9ncmVzcz1mdW5jdGlvbihwLG0pe3RyeXsod2lu
-ZG93LnRvYXN0fHxmdW5jdGlvbigpe30pKG0pfWNhdGNoKGUpe319OwpzZXRUaW1lb3V0KGZ1bmN0
-aW9uKCl7dHJ5e0Iud2ViT2soKX1jYXRjaChlKXt9fSwxNTAwKTsKc2V0VGltZW91dChmdW5jdGlv
-bigpe3RyeXt2YXIgdj1CLnZlcigpLGE9Qi5hcGtWZXIoKTtpZihhIT09dil7dmFyIGVsPWRvY3Vt
-ZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJy52ZXIsI3ZlcicpO2Zvcih2YXIgaT0wO2k8ZWwubGVuZ3Ro
-O2krKylpZigvVmVyIC8udGVzdChlbFtpXS50ZXh0Q29udGVudCkpZWxbaV0udGV4dENvbnRlbnQ9
-J1ZlciAnK3YrJyAo7JWxICcrYSsnIMK3IO2ZlOuptCAnK3YrJyknO2lmKGxvY2FsU3RvcmFnZS5n
-ZXRJdGVtKCd3ZWJTZWVuJykhPT12KXtsb2NhbFN0b3JhZ2Uuc2V0SXRlbSgnd2ViU2Vlbicsdik7
-KHdpbmRvdy50b2FzdHx8YWxlcnQpKCfinJQg7IOIIO2MkCBWZXIgJyt2KyfsnLzroZwg7KCA7KCI
-66GcIOuwlOuAjOyXiOyKteuLiOuLpC4g7ZmU66m066eMIOuwlOuAkCDtjJDsnbTrnbwg64iE66W0
-7IukIOqyg+ydtCDsl4bsl4jsirXri4jri6QuJyl9fX1jYXRjaChlKXt9fSwyNTAwKTt9KSgpOwo8
-L3NjcmlwdD4KCjwvYm9keT48L2h0bWw+Cg==
+KTsgY2FsQm94KCk7IH07Cn0KCi8qIC0tLS0tLS0tLS0gVmVyIDAuMzM6IOuLpOuluCBQQ+yXkOyE
+nCDsnYDtlokg7J247Kad7IScIOuwm+yVhCBVU0LroZwgKGNlcnRib3guYmF0IOuztOuCtOq4sCDr
+i6jstpQsIOyyqyDtmZTrqbQg7LC+6riwIOuLqOy2lCDrsJTroZwg7JWE656YKSAtLS0tLS0tLS0t
+ICovCihmdW5jdGlvbiAoKSB7IGNvbnN0IHNjID0gJCgnYlNjYW4nKTsgaWYgKCFzYyB8fCAvUEMg
+67iM65287Jqw7KCALy50ZXN0KENCLm1vZGVsID8gQ0IubW9kZWwoKSA6ICcnKSkgcmV0dXJuOwog
+IGNvbnN0IGIgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdidXR0b24nKTsgYi5jbGFzc05hbWUg
+PSAnYmlnJzsgYi5pZCA9ICdiU2VuZFBjJzsgYi5zdHlsZS5iYWNrZ3JvdW5kID0gJyMyZTZkYTQn
+OyBiLnRleHRDb250ZW50ID0gJ/Cfkrsg64uk66W4IFBD66GcIGNlcnRib3guYmF0IOuztOuCtOq4
+sCAo6re4IFBD7JeQ7IScIOydgO2WiSDsnbjspp3shJwg67Cb7JWEIFVTQuuhnCknOwogIHNjLnBh
+cmVudE5vZGUuaW5zZXJ0QmVmb3JlKGIsIHNjLm5leHRTaWJsaW5nKTsKICBiLm9uY2xpY2sgPSAo
+KSA9PiB7IGNvbnN0IHQgPSAnW+yduOymneyEnCDrs7TqtIDtlaggVmVyICcgKyBDQi5hcGtWZXIo
+KSArICddIFBD7JeQ7IScIOyduOymneyEnCDrsJvslYQgVVNC66GcIOyYruq4sOq4sFxuMS4g7J20
+IOyjvOyGjOulvCDriITrpbTrqbQgY2VydGJveC5iYXQg7YyM7J28IO2VmOuCmOulvCDrsJvsirXr
+i4jri6QgKOyEpOy5mMK37JWV7LaVIO2SgOq4sCDsl4bsnYwpOiAnICsgUENfVVJMICsgJ1xuMi4g
+67Cb7J2AIGNlcnRib3guYmF0IOydhCDrkZAg67KIIOuIhOumheuLiOuLpCAo66y87Jy866m0IFvs
+nKDsp4Bdwrdb7LaU6rCAIOygleuztCDihpIg7Iuk7ZaJXSkuXG4zLiDsnYDtlokg64iE66as7KeR
+7JeQ7IScIOyduOymneyEnOulvCDrsJvqsbDrgpgg6rCA7KC47Ji164uI64ukICjsnbQgUEMg7ZWY
+65Oc65SU7Iqk7YGsIOyduOymneyEnCDsnpDrpqzsl5Ag66i87KCAIOyggOyepeuQqCkuXG40LiDs
+nbjspp3shJwg67O06rSA7ZWo7J20IOyDiCDsnbjspp3shJzrpbwg7JWM7JWE7LGE6rOgICJVU0Lr
+pbwg6r2C7JWEIOyjvOyEuOyalCIg7JWM66a87J2EIOudhOybgeuLiOuLpC4gVVNC66W8IOq9guyc
+vOuptCDsoIDsoIjroZwgVVNC66GcIOuzteyCrO2VmOqzoCwgVVNC7JeQIGNlcnRib3guYmF0IOuP
+hCDtlajqu5gg64Sj7Iq164uI64ukLic7CiAgICBsb2coJ2NlcnRib3guYmF0IOuztOuCtOq4sCcp
+OyBDQi5zaGFyZVRleHQodCk7IH07Cn0pKCk7Cjwvc2NyaXB0Pgo8c2NyaXB0Pi8qIO2ZlOuptOun
+jCDrsJvripQg7YyQICgyMDI2LTEyLTI3KSAqLwooZnVuY3Rpb24oKXt2YXIgQj13aW5kb3cuQ0I7
+aWYoIUJ8fCFCLndlYk9rKXJldHVybjsKd2luZG93LndlYklkbGU9ZnVuY3Rpb24oKXt2YXIgYT1k
+b2N1bWVudC5hY3RpdmVFbGVtZW50O3JldHVybiAhKGEmJi9eKElOUFVUfFRFWFRBUkVBfFNFTEVD
+VCkkLy50ZXN0KGEudGFnTmFtZSkpfTsKd2luZG93Lm9uV2ViUHJvZ3Jlc3M9ZnVuY3Rpb24ocCxt
+KXt0cnl7KHdpbmRvdy50b2FzdHx8ZnVuY3Rpb24oKXt9KShtKX1jYXRjaChlKXt9fTsKc2V0VGlt
+ZW91dChmdW5jdGlvbigpe3RyeXtCLndlYk9rKCl9Y2F0Y2goZSl7fX0sMTUwMCk7CnNldFRpbWVv
+dXQoZnVuY3Rpb24oKXt0cnl7dmFyIHY9Qi52ZXIoKSxhPUIuYXBrVmVyKCk7aWYoYSE9PXYpe3Zh
+ciBlbD1kb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcudmVyLCN2ZXInKTtmb3IodmFyIGk9MDtp
+PGVsLmxlbmd0aDtpKyspaWYoL1ZlciAvLnRlc3QoZWxbaV0udGV4dENvbnRlbnQpKWVsW2ldLnRl
+eHRDb250ZW50PSdWZXIgJyt2KycgKOyVsSAnK2ErJyDCtyDtmZTrqbQgJyt2KycpJztpZihsb2Nh
+bFN0b3JhZ2UuZ2V0SXRlbSgnd2ViU2VlbicpIT09dil7bG9jYWxTdG9yYWdlLnNldEl0ZW0oJ3dl
+YlNlZW4nLHYpOyh3aW5kb3cudG9hc3R8fGFsZXJ0KSgn4pyUIOyDiCDtjJAgVmVyICcrdisn7Jy8
+66GcIOyggOygiOuhnCDrsJTrgIzsl4jsirXri4jri6QuIO2ZlOuptOunjCDrsJTrgJAg7YyQ7J20
+6528IOuIhOultOyLpCDqsoPsnbQg7JeG7JeI7Iq164uI64ukLicpfX19Y2F0Y2goZSl7fX0sMjUw
+MCk7fSkoKTsKPC9zY3JpcHQ+Cgo8L2JvZHk+PC9odG1sPgo=
 CB_PAGE_END*/
