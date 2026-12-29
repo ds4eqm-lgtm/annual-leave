@@ -7,7 +7,11 @@ on:
         default: main
 jobs:
   t:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - name: run hta and screenshot
         shell: powershell
@@ -34,6 +38,11 @@ jobs:
           Start-Sleep 6; Shot 'A_06s'; Titles 'A6'
           Start-Sleep 12; Shot 'A_18s'; Titles 'A18'
           Get-Process mshta -ErrorAction SilentlyContinue | Stop-Process -Force
+          # C: double-click style (file association, like Explorer/Bandizip)
+          Start-Process $A
+          Start-Sleep 8; Shot 'C_08s'; Titles 'C8'
+          Start-Sleep 10; Shot 'C_18s'; Titles 'C18'
+          Get-Process mshta -ErrorAction SilentlyContinue | Stop-Process -Force
           # B: fully extracted with Expand-Archive
           $e2 = "$env:RUNNER_TEMP\B"; Expand-Archive $z $e2 -Force
           Get-ChildItem -Recurse $e2 | ForEach-Object { "B $($_.FullName) $($_.Length)" } | Out-File -Append -Encoding utf8 "$o\log.txt"
@@ -44,5 +53,5 @@ jobs:
           Get-ChildItem "$env:APPDATA\CertBox" -Recurse -ErrorAction SilentlyContinue | ForEach-Object { "home $($_.FullName) $($_.Length)" } | Out-File -Append -Encoding utf8 "$o\log.txt"
       - uses: actions/upload-artifact@v4
         with:
-          name: shots
+          name: shots-${{ matrix.os }}
           path: ${{ runner.temp }}/out
