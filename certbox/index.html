@@ -43,7 +43,7 @@ pre{white-space:pre-wrap;font-size:13px;background:#f5f7f9;padding:8px;border-ra
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt=""><div><b>인증서 보관함</b><div id="ver">Ver 0.23 · 주소로 바로 쓰는 판</div></div><span class="sp"></span><button id="bInst" title="이 화면을 바탕화면(홈 화면) 아이콘으로 만듭니다">📌 바탕화면 바로가기</button></header>
+<header><img src="icon-192.png" alt=""><div><b>인증서 보관함</b><div id="ver">Ver 0.24 · 주소로 바로 쓰는 판</div></div><span class="sp"></span><button id="bInst" title="이 화면을 바탕화면(홈 화면) 아이콘으로 만듭니다">📌 바탕화면 바로가기</button></header>
 <main>
 <div id="job">지금 하는 일: 기다리는 중 <div id="bar"><i></i></div></div>
 <div class="safe">🔒 이 화면은 설치 없이 이 기기 브라우저 안에서만 돕니다. 인증서 파일은 이 기기 밖(인터넷·깃허브)으로 하나도 나가지 않습니다(이 화면은 인터넷으로 보내는 기능 자체가 막혀 있음). 남에게 보낼 때는 비밀번호로 잠근 묶음 파일만 만들어 보냅니다.</div>
@@ -88,7 +88,7 @@ pre{white-space:pre-wrap;font-size:13px;background:#f5f7f9;padding:8px;border-ra
 <details class="note"><summary>더 많이 찾는 설치판 (모든 드라이브 A~Z 자동 찾기)</summary>
 <div>PC 프로그램(윈도우): 압축을 풀고 인증서보관함.hta를 두 번 누릅니다. 모든 드라이브·USB·네트워크를 저절로 찾고, 옮길 폴더에 바로 복사합니다.<br><a id="aPc" href="#">PC 프로그램 받기 (zip)</a> · <a id="aApk" href="#">안드로이드 앱 받기 (apk)</a></div></details>
 </div>
-<div class="foot">인증서 보관함 <span id="ver2">Ver 0.23</span> · 주소로 바로 쓰는 판</div>
+<div class="foot">인증서 보관함 <span id="ver2">Ver 0.24</span> · 주소로 바로 쓰는 판</div>
 </main>
 <div id="toast"><span id="toastT"></span><button id="toastX">닫기</button></div>
 <script>/* 인증서 보관함 — 인증서 읽기·찾기·넣기 (밖으로 아무것도 보내지 않음) */
@@ -347,7 +347,7 @@ function swAsk(items, onSave, onDrop) {
    설치 없이 어느 PC·모바일 폰·태블릿 브라우저에서나 연다. 인증서는 이 기기 밖으로 보내지 않는다(CSP connect-src 'none').
    보낼 때는 앱·PC판과 같은 잠근 묶음(.certbox, CBX1 AES-256 + HMAC)만 만든다. */
 'use strict';
-const WVER = '0.23';
+const WVER = '0.24';
 const SITE = 'https://ds4eqm-lgtm.github.io/annual-leave/certbox/';
 const APK = 'https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox.apk';
 const PCZ = 'https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox-pc.zip';
@@ -393,11 +393,12 @@ function makeZip(files) { /* files: [{name, data:Uint8Array}] */
 
 /* ---------- ① 찾기: 고른 폴더·끌어 놓은 폴더 안 NPKI\<발급기관>\USER\<인증서 폴더>\signCert.der + signPri.key ---------- */
 let CERTS = [], SEL = {};
-const NPKI_PATH = WIN ? '%USERPROFILE%\\AppData\\LocalLow\\NPKI' : MAC ? '~/Library/Preferences/NPKI' : 'NPKI';
+let NPKI_PATH = WIN ? '%USERPROFILE%\\AppData\\LocalLow\\NPKI' : MAC ? '~/Library/Preferences/NPKI' : 'NPKI';
 async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) { try { const x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); const ok = document.execCommand('copy'); x.remove(); return ok; } catch (e2) { return false; } } }
 $('bNpki').onclick = () => { $('gPath').textContent = NPKI_PATH; $('gNpki').style.display = 'block'; copyText(NPKI_PATH); $('inDir').click(); job('① 폴더 고르는 창을 열었습니다 (주소 칸에 Ctrl+V → Enter)', 5); };
 $('bOther').onclick = () => { $('gNpki').style.display = 'none'; $('inDir').click(); job('① 폴더 고르는 창을 열었습니다 (USB 드라이브나 NPKI 폴더 고르기)', 5); };
 $('inDir').onchange = () => { const L = Array.from($('inDir').files).map(f => ({ path: f.webkitRelativePath || f.name, file: f })); $('gNpki').style.display = 'none'; takeFiles(L, '고른 폴더').finally(() => { $('inDir').value = ''; }); };
+
 const drop = $('drop');
 ['dragenter', 'dragover'].forEach(k => drop.addEventListener(k, e => { e.preventDefault(); drop.classList.add('on'); }));
 ['dragleave', 'drop'].forEach(k => drop.addEventListener(k, e => { e.preventDefault(); drop.classList.remove('on'); }));
@@ -522,6 +523,13 @@ function scInit() { if (window.SCP && SCP.init) { try { SCP.init({ name: '인증
   $('bInst').onclick = () => { if (doPrompt()) return; if (MOBILE) return phoneShortcut(); sheet('📌 바탕화면 바로가기', '<div class="note">브라우저 주소창 오른쪽 끝의 [설치(⊕)] 아이콘을 누르거나, 메뉴(⋮) → [저장 및 공유] → [바로가기 만들기] → [창으로 열기] 체크 → [만들기]를 누르세요.</div>'); }; }
 (function () { const sc = document.createElement('script'); sc.src = '../scpick.js?v=certbox18'; sc.onload = scInit; sc.onerror = scInit; document.head.appendChild(sc); })();
 job('기다리는 중 · Ver ' + WVER + ' 열림 ' + fdt(Date.now()), 0);
+/* Ver 0.24: PC판 인증서보관함_찾기.bat 이 모든 드라이브에서 찾아 모은 폴더 (#found=경로&n=개수) */
+(function () { const h = location.hash.slice(1), m = h.match(/(?:^|&)found=([^&]+)/); if (!m) return;
+  let p = m[1]; try { p = decodeURIComponent(p); } catch (e) {} const n = (h.match(/(?:^|&)n=(\d+)/) || [])[1] || '';
+  NPKI_PATH = p; const b = $('bNpki'); b.textContent = '📁 모든 드라이브에서 찾은 인증서 ' + (n ? n + '개 ' : '') + '열기'; b.style.background = '#1e8449';
+  const g = document.createElement('div'); g.className = 'guide'; g.style.display = 'block';
+  g.innerHTML = '✔ 이 PC의 모든 드라이브에서 찾은 공동인증서' + (n ? ' <b>' + n + '개</b>' : '') + '를 한 폴더에 모았습니다: <code>' + esc(p) + '</code><br>아래 초록 단추 → 폴더 고르는 창 주소 칸에 <b>Ctrl+V</b> → <b>Enter</b> → <b>[폴더 선택]</b>(또는 [업로드]) 을 누르세요. 열린 탐색기 창의 폴더를 아래 칸으로 끌어다 놓아도 됩니다.';
+  b.parentNode.insertBefore(g, b); job('① 모든 드라이브에서 찾은 인증서 ' + (n || '') + '개를 모았습니다. 초록 단추를 누르세요', 10); })();
 </script>
 </body>
 </html>
