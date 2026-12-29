@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><script>/*WIDEALL*//* 공통: 모든 칸 넓은 글자 → 보통 글자, 글자 두 번 들어감 막기 (대표님 프로젝트, 2026-12-11)
+   ① 한글 입력기의 넓은 글자(전각, Shift+Space) 상태로 치면 날짜·숫자·이름·메모 칸에 ２０２６．１２처럼 띄엄띄엄 들어감 → 보통 글자 2026.12 로 바꿈.
+   ② 한글 입력기·모바일 폰 자판이 글자를 만드는 중(조합 중)에 프로그램이 칸 값을 고쳐 쓰면(금액 쉼표, 전화번호 줄표 등) 같은 글자가 두 번 들어감
+      → 조합 중에는 프로그램에 input 을 넘기지 않고, 조합이 끝나면 넓은 글자를 바꾼 뒤 input 을 한 번 알림.
+   ③ 조합이 아닌 입력은 프로그램보다 먼저(캡처 단계) 바꿈. 칸을 떠날 때(change·blur)도 한 번 더 바꿈.
+   쓰는 법: <head> 맨 앞 <script> 에 넣음 (다른 스크립트보다 먼저). 바꾸지 않을 칸에는 data-keepwide 를 붙임 */
+(function(){if(window.__wideAll)return;window.__wideAll=1;
+var RX=/[！-～　]/,RXG=/[！-～　]/g;
+function half(v){return String(v).replace(RXG,function(c){return c==='　'?' ':String.fromCharCode(c.charCodeAt(0)-0xFEE0)})}
+window.WIDE_HALF=half;
+function ok(e){if(!e||!(e.tagName==='INPUT'||e.tagName==='TEXTAREA'))return false;if(e._m||(e.dataset&&e.dataset.keepwide!=null))return false;var t=(e.type||'').toLowerCase();return e.tagName==='TEXTAREA'||/^(text|search|tel|number|email|url|password|)$/.test(t)}
+function fix(e){var o=e.value;if(!RX.test(o))return false;var p=null;try{p=e.selectionStart}catch(x){}var n=half(o);e.value=n;try{if(p!=null){var q=Math.max(0,p+n.length-o.length);e.setSelectionRange(q,q)}}catch(x){}return true}
+function tell(e){try{e.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText'}))}catch(x){try{e.dispatchEvent(new Event('input',{bubbles:true}))}catch(y){}}}
+window.addEventListener('compositionstart',function(ev){var e=ev.target;if(ok(e))e._waC=1},true);
+window.addEventListener('compositionend',function(ev){var e=ev.target;if(!ok(e))return;e._waC=0;
+  setTimeout(function(){if(e._waC)return;fix(e);tell(e)},0)},true);
+window.addEventListener('input',function(ev){var e=ev.target;if(!ok(e)||!ev.isTrusted)return;
+  if(ev.isComposing||e._waC||ev.inputType==='insertCompositionText'){ev.stopImmediatePropagation();return}
+  fix(e)},true);
+window.addEventListener('change',function(ev){var e=ev.target;if(ok(e)&&fix(e))tell(e)},true);
+window.addEventListener('blur',function(ev){var e=ev.target;if(ok(e)&&fix(e))tell(e)},true);
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>계단 데코타일 시공 견적서</title>
+<meta name="theme-color" content="#7a4a1e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.ico?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="계단 데코타일 시공 견적서">
+<style>
+:root{--bg:#f6f1ea;--card:#fff;--line:#d9cfc2;--ink:#2b2219;--mu:#7a6b5c;--main:#7a4a1e;--ok:#2e7d32;--warn:#fff3cd;--red:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:16px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:1180px;margin:0 auto;padding:10px 12px 40px}
+header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#ver{font-weight:700;color:#fff;background:var(--main);border-radius:8px;padding:3px 9px;font-size:14px}
+header img{width:34px;height:34px;border-radius:8px}
+header h1{font-size:20px;margin:0;flex:1;min-width:160px}
+.btn{font-size:15px;padding:8px 12px;border:0;border-radius:9px;background:var(--main);color:#fff;cursor:pointer;font-family:inherit}
+.btn.gray{background:#7b7066}.btn.green{background:var(--ok)}.btn.red{background:var(--red)}.btn.blue{background:#2b5fa8}.btn.sm{font-size:13px;padding:5px 9px}
+.btn:disabled{opacity:.45;cursor:default}
+.hb{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.card h2{font-size:18px;margin:0 0 8px}.card h3{font-size:16px;margin:10px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 12px}
+label{display:flex;flex-direction:column;font-size:14px;color:var(--mu);gap:3px}
+input,select,textarea{font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font-family:inherit;color:var(--ink);background:#fff;width:100%}
+textarea{min-height:60px}
+.inrow{display:flex;gap:4px;align-items:center}.inrow input{flex:1;min-width:0}
+.mic{border:0;background:#efe6da;border-radius:8px;padding:7px 9px;cursor:pointer;font-size:16px}
+.note{font-size:13px;color:var(--mu)}
+.warnbox{background:var(--warn);border-radius:8px;padding:8px;font-size:14px;margin:6px 0}
+.tblw{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border-bottom:1px solid #eee3d6;padding:6px 7px;text-align:left;white-space:nowrap;font-size:14px}
+th{position:sticky;top:0;background:#efe4d6;z-index:2;font-weight:700}
+td.num,th.num{text-align:right}
+tr.inc td{color:var(--mu)}
+td.miss{background:#fff3cd}
+.tot{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-top:8px;font-size:16px}
+.tot b{font-size:20px;color:var(--main)}
+.chip{display:inline-block;background:#e7f0e7;border:1px solid #b8d3b8;border-radius:14px;padding:1px 9px;font-size:13px;margin-right:4px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#2b2219;color:#fff;padding:10px 14px;border-radius:10px;max-width:92vw;z-index:2147483600;display:none;font-size:15px;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+#toast button{margin-left:8px;background:#555;color:#fff;border:0;border-radius:6px;padding:3px 8px;cursor:pointer}
+#job{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px;margin:6px 0}
+body:has(.alk-bg) #job{position:fixed;top:0;left:0;right:0;z-index:2147483600;margin:0}/* Ver 0.19 잠금 화면 위에도 지금 하는 일·업데이트 % 띠가 보임 */
+#job .bar{height:8px;background:#eee;border-radius:4px;overflow:hidden;margin-top:4px}#job .bar i{display:block;height:100%;background:var(--ok);width:0}
+#tip{position:fixed;display:none;z-index:2147483500;background:#fffbe6;border:1px solid #c9b46a;border-radius:10px;padding:8px 10px;max-width:380px;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+#tip .h{cursor:move;font-size:12px;color:#8a7a3a;margin-bottom:4px;user-select:none}#tipB{white-space:pre-wrap}
+#tip .r{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+#sbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:14px 0}
+#sbox{background:#fff;border-radius:14px;padding:14px;width:96%;max-width:900px;position:relative}
+.sbtop{display:flex;justify-content:flex-end;gap:6px;margin-bottom:4px}
+.foot{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
+#share .r{display:flex;gap:6px;flex-wrap:wrap}
+.mono{font-family:Consolas,monospace;background:#f1ece5;border-radius:6px;padding:5px 8px;margin:4px 0;font-size:14px}
+.qlist td{cursor:pointer}
+.ord{display:flex;gap:3px}.ord button{padding:2px 6px;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:5px;cursor:pointer}
+tr.drag{opacity:.4}tr.over td{border-top:3px solid var(--main)}
+.holding{outline:3px solid #e0a040;transition:outline-color 5s}
+/* 견적서 미리보기 */
+#zoomBar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+#paperWrap{overflow:auto;border:1px solid var(--line);border-radius:8px;background:#8d8478;padding:12px;max-height:80vh;touch-action:pan-x pan-y}
+#paper{background:#fff;width:1123px;min-height:794px;padding:22px 20px;margin:0 auto;transform-origin:top left;color:#111;font-size:14px}
+#paper h1{text-align:center;letter-spacing:18px;font-size:30px;margin:0 0 18px}
+.pt{width:100%;border-collapse:collapse;margin:6px 0}.pt th,.pt td{border:1px solid #555;padding:5px 6px;font-size:13px;white-space:normal;position:static}
+.pt th{background:#f0e8dc}
+.ptop{display:flex;gap:12px}.ptop>div{flex:1}
+.bigsum{border:2px solid #333;padding:8px 10px;font-size:16px;font-weight:700;margin:10px 0}
+@media print{body{background:#fff;margin:0}.wrap{padding:0!important;max-width:none!important}html,body{height:auto}.wrap>*:not(#printArea){display:none!important}#printArea{display:block!important}#paperWrap{border:0;background:#fff;padding:0;max-height:none;overflow:visible}#paper{transform:none!important;width:auto;min-height:0;padding:0}#zoomBar,.noprint,#toast,#tip,#job{display:none!important}@page{size:A4 landscape;margin:7mm}}
+/* 종이 견적서 양식 (Ver 0.12) · A4 가로 반씩 두 장 (Ver 0.13) */
+.f2{display:flex;gap:0;align-items:stretch}.fhalf{flex:1;min-width:0;padding:0 14px}.fcut{border-left:1px dashed #888}
+.fm{border:2px solid #222;padding:0;font-size:12px;color:#111;height:100%}
+.ft{text-align:center;font-size:26px;font-weight:700;letter-spacing:16px;border-bottom:2px solid #222;padding:8px 0;position:relative}.fwho{position:absolute;right:8px;bottom:6px;font-size:11px;letter-spacing:0;font-weight:normal}
+.fh{display:flex;border-bottom:2px solid #222}.fl{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+.fd{text-align:center;border-bottom:1px solid #222;padding-bottom:4px;font-size:13px}.fd span{display:inline-block;min-width:30px;text-align:center}
+.fc{border-bottom:1px solid #222;padding-bottom:4px;font-size:15px;text-align:right}.fc span{float:left;font-weight:700}.fno{font-size:10px;color:#555}
+.fsup{border-collapse:collapse;width:60%}.fsup th,.fsup td{border:1px solid #222;padding:4px 5px;font-size:11px;white-space:normal;position:static;background:none;font-weight:normal;text-align:left;vertical-align:middle;line-height:1.35}
+.fsup th{text-align:center;width:52px;letter-spacing:2px}.fsup .fsm{width:20px;letter-spacing:0}.fv{width:18px;text-align:center!important;line-height:2}
+.fbig{font-size:16px!important;font-weight:700;letter-spacing:1px}.fnm{font-size:11.5px;font-weight:700}.fsup td.fceo{position:relative;font-size:13px;font-weight:700;min-width:64px}
+.fst{position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:56px;height:56px;object-fit:contain;opacity:.9;pointer-events:none}
+.fsum{border-bottom:2px solid #222;padding:8px 10px;font-size:13px}.fsv{display:inline-block;min-width:150px;border-bottom:1px solid #222;font-weight:700}
+.fit{border-collapse:collapse;width:100%}.fit th,.fit td{border:1px solid #222;padding:3px 5px;font-size:11px;height:26px;white-space:normal;position:static;background:none;line-height:1.3}
+.fit th{letter-spacing:5px;font-weight:normal;text-align:center}.fit tr>*:first-child{border-left:0}.fit tr>*:last-child{border-right:0}
+.fn{text-align:right}.fq{text-align:center}.fs{font-size:10px;color:#333}
+.fa{border-top:2px solid #222;padding:6px 10px;font-size:11.5px}
+#printArea{display:none}
+@media (max-width:640px){th,td{font-size:13px;padding:5px}.btn{font-size:14px}header h1{font-size:17px}}
+</style>
+<script>/*UPDBLINK 공통 업데이트 깜빡임 (2026-12-14, 대표님 모든 프로그램)
+  새 판이 있는데 아직 바뀌지 않은 동안 오른쪽 위 [⟳ 업데이트] 단추가 빨강·노랑으로 깜빡입니다.
+  - 새 판을 찾으면 UPDBLINK.on(단추, '0.26', '까닭')  → 깜빡임 시작, 설명(title)에 새 판 번호와 까닭
+  - 새 판으로 바뀌었거나 최신판이면 UPDBLINK.off(단추)
+  - 받기·설치가 끝나 화면이 다시 열리면 새 코드에는 깜빡임이 없으므로 저절로 멈춥니다.
+  - 움직임 줄이기 설정을 켠 기기에서도 색은 바뀌어 보이게 합니다(깜빡임만 느리게).
+  쓰는 법: index.html의 <head> 안에 이 파일 내용을 <script>로 그대로 넣습니다(따로 받는 파일 없이). */
+(function(root){
+  if(root.UPDBLINK)return;
+  var CSS='@keyframes updBlinkK{0%,100%{background:#ffd54a;color:#1b1b1b;border-color:#e53935;box-shadow:0 0 0 0 rgba(229,57,53,0)}'+
+    '50%{background:#e53935;color:#fff;border-color:#ffd54a;box-shadow:0 0 0 5px rgba(229,57,53,.45)}}'+
+    '.upd-blink{animation:updBlinkK 1s ease-in-out infinite!important;position:relative;font-weight:700!important}'+
+    '.upd-blink::after{content:attr(data-ubv);position:absolute;top:-9px;right:-6px;background:#e53935;color:#fff;font-size:10px;line-height:1;'+
+    'padding:2px 4px;border-radius:8px;border:1px solid #fff;white-space:nowrap;pointer-events:none}'+
+    '@media (prefers-reduced-motion:reduce){.upd-blink{animation-duration:2s!important}}';
+  function css(){
+    if(document.getElementById('updBlinkCss'))return;
+    var s=document.createElement('style');s.id='updBlinkCss';s.textContent=CSS;
+    (document.head||document.documentElement).appendChild(s);
+  }
+  function el(b){return typeof b==='string'?document.getElementById(b):b}
+  var A={ver:'',why:''};
+  A.on=function(b,ver,why){
+    b=el(b);if(!b)return;css();
+    A.ver=String(ver||'');function UBVL(v){v=String(v||'').replace(/^\s*v(er)?\.?\s*/i,'');return v?'Ver '+v:''}A.why=why||'';
+    if(!b.classList.contains('upd-blink')){
+      if(b.getAttribute('data-ub-title')===null)b.setAttribute('data-ub-title',b.getAttribute('title')||'');
+      b.classList.add('upd-blink');
+    }
+    b.setAttribute('data-ubv',A.ver?'새 판 '+UBVL(A.ver):'새 판');
+    var t='새 판'+(A.ver?'('+UBVL(A.ver)+')':'')+'이 나왔습니다. '+(A.why||'저절로 받아 설치합니다. 지금 바로 바꾸려면 이 단추를 누르세요.')+' (기록은 그대로 남습니다)';
+    b.setAttribute('title',t);if(b.dataset&&'tip' in b.dataset)b.dataset.tip=t;
+  };
+  A.off=function(b){
+    b=el(b);if(!b)return;
+    b.classList.remove('upd-blink');b.removeAttribute('data-ubv');
+    var o=b.getAttribute('data-ub-title');if(o!==null){b.setAttribute('title',o);b.removeAttribute('data-ub-title')}
+    A.ver='';A.why='';
+  };
+  A.is=function(b){b=el(b);return !!(b&&b.classList.contains('upd-blink'))};
+  /* 버전 비교: '0.26' > '0.9' 처럼 점으로 나눈 숫자로 견줌 */
+  A.newer=function(a,b){var x=String(a).split('.'),y=String(b).split('.');
+    for(var i=0;i<Math.max(x.length,y.length);i++){var d=(parseInt(x[i],10)||0)-(parseInt(y[i],10)||0);if(d)return d>0}return false};
+  root.UPDBLINK=A;
+})(typeof window!=='undefined'?window:this);</script>
+<script>/*SAVEWARN 공통 저장 안 함 경고 (2026-12-24, 대표님 모든 프로그램)
+  저장 단추([저장]·[💾 저장]·[고쳐서 저장]·[적용] 등)가 있는 창에서 칸을 고친 뒤 저장하지 않고
+  [닫기]·[뒤로]·[✕]·바깥 누르기·Esc로 닫으려 하면 연차유급휴가계산기와 같은 물음 창을 띄웁니다.
+  "⚠ 저장하지 않고 닫으려고 합니다" + 고친 것 N가지와 이름(전 → 후) + [돌아가기] [저장하지 않고 그냥 닫기] [💾 저장하고 닫기].
+  고치는 즉시 저장되는 창(저장 단추가 없는 창)에는 뜨지 않습니다. 창(브라우저·앱)을 통째로 닫거나 새로 고칠 때도
+  고친 칸이 남아 있으면 브라우저의 "나가시겠습니까?" 물음이 뜹니다.
+  끼워 넣기: head 끝(닫는 head 태그 바로 앞)에 script 한 덩어리 (inject.py). 칸에 data-nosw를 붙이면 그 칸은 셈하지 않습니다.
+  SAVEWARN.dirty() = 지금 저장 안 한 고친 칸 수, SAVEWARN.pass(fn) = 물음 없이 fn 실행.
+  SAVEWARN.extra = function(){return ['저장 안 한 것 이름',...]} 를 두면 칸 말고도(예: 만들어 둔 동영상) 창을 닫을 때 묻습니다.
+  SAVEWARN.extraSave = 저장하고 닫기 때 할 일, SAVEWARN.exitFn = 그냥 닫기 때 할 일(예: 앱 닫기).
+  SAVEWARN.back() = 안드로이드 뒤로 단추용: 물을 것이 있으면 물음 창을 띄우고 true. SAVEWARN.list(이름들, 저장fn, 닫기fn) = 직접 묻기. SAVEWARN.reset(el) = 저장한 뒤·새로 불러온 뒤 지금 값을 처음 값으로. */
+(function(){if(window.SAVEWARN)return;
+var base=new WeakMap(),pass=false,shown=false;
+var SAVE=/저장|적용하기|^\s*💾|정하기|맞추기|^\s*(적용|확인하고 저장)\s*$/,NOTSAVE=/들은 말|그림으로|PDF|내려받|다운로드|사진 저장|모바일 폰에 저장|저장소|저장할 곳|백업|비밀번호 찾기|되돌리|저장하지 않고|저장 안/;
+var CLOSE=/^\s*(✕|×|x|X|✖|❌|닫기|창 닫기|뒤로|◀\s*뒤로|←\s*뒤로|취소|돌아가기|그만두기|나가기)\s*(✕|×)?\s*$|닫기\s*(✕|×)?\s*$/;
+function txt(b){return (b.innerText||b.textContent||b.value||'').replace(/\s+/g,' ').trim()}
+function isSave(b){var t=txt(b);return t.length<=30&&SAVE.test(t)&&!NOTSAVE.test(t)}
+function isClose(b){var t=txt(b);if(isSave(b)||/저장/.test(t))return false;if(t.length<=14&&CLOSE.test(t))return true;
+  var a=(b.getAttribute('aria-label')||'')+' '+(b.title||'');if(!t||t.length<=2){if(/닫기|close/i.test(a))return true;if(/(^|\s)(close|x|cls|closeX|mclose|btn-close)(\s|$)/i.test(b.className||''))return true}return false}
+function vis(e){if(!e||!e.isConnected)return false;var r=e.getClientRects();if(!r.length)return false;var s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none'}
+function fields(root){return Array.prototype.filter.call(root.querySelectorAll('input,select,textarea'),function(e){
+  if(e.closest('[data-nosw],.sw-bg'))return false;var ty=(e.type||'').toLowerCase();
+  if(/^(hidden|file|button|submit|reset|search|image|range|color)$/.test(ty))return false;if(e.disabled||e.readOnly)return false;
+  var k=(e.id||'')+' '+(e.name||'')+' '+(e.placeholder||'');if(/search|srch|find|filter|찾기|검색|거르기/i.test(k))return false;return true})}
+function val(e){if(e.type==='checkbox'||e.type==='radio')return e.checked?'1':'0';if(e.tagName==='SELECT'){return e.multiple?Array.prototype.map.call(e.selectedOptions,function(o){return o.value}).join(','):e.value}return e.value}
+function show(e,v){if(e.type==='checkbox'||e.type==='radio')return v==='1'?'켬':'끔';if(e.type==='password'||/(^|\s)alk-pw(\s|$)/.test(e.className||'')||(e.dataset&&e.dataset.pwg)||(e.style&&e.style.webkitTextSecurity&&e.style.webkitTextSecurity!=='none')||/pw|pass|비밀번호/i.test((e.id||'')+' '+(e.name||'')+' '+(e.autocomplete||'')))return v===''?'(빈 칸)':'●●●';
+  if(e.tagName==='SELECT'){for(var i=0;i<e.options.length;i++)if(e.options[i].value===v)return e.options[i].text}v=String(v);return v===''?'(빈 칸)':(v.length>18?v.slice(0,18)+'…':v)}
+var seenV=new WeakMap();/* 숨었다가 다시 보이는 창(같은 칸을 다시 쓰는 창)은 다시 보일 때의 값을 처음 값으로 삼음 */
+function snap(){var a=document.querySelectorAll('input,select,textarea');for(var i=0;i<a.length;i++){var e=a[i],v=e.getClientRects().length>0;if(!base.has(e)||(v&&!seenV.get(e)))base.set(e,val(e));seenV.set(e,v)}}
+['pointerdown','mousedown','touchstart','keydown','focusin'].forEach(function(t){document.addEventListener(t,snap,true)});
+function label(e){var t='';if(e.id){var l=document.querySelector('label[for="'+(window.CSS&&CSS.escape?CSS.escape(e.id):e.id)+'"]');if(l)t=txt(l)}
+  if(!t){var p=e.closest('label');if(p){var c=p.cloneNode(true);Array.prototype.forEach.call(c.querySelectorAll('input,select,textarea,button'),function(x){x.remove()});t=txt(c)}}
+  if(!t){var s=e.previousElementSibling;while(s&&!t){if(/^(LABEL|B|SPAN|DIV|H4|H5|SMALL|STRONG)$/.test(s.tagName)&&!s.querySelector('input,select,textarea'))t=txt(s);s=s.previousElementSibling}}
+  if(!t&&e.parentElement){var q=e.parentElement.previousElementSibling;if(q&&!q.querySelector('input,select,textarea'))t=txt(q)}
+  t=t||e.getAttribute('aria-label')||e.placeholder||((e.dataset&&e.dataset.tip)||'').split(/[.\n]/)[0]||e.name||'칸';return t.replace(/\s+/g,' ').trim().slice(0,30)}
+function changed(root){var out=[];fields(root).forEach(function(e){if(!base.has(e))return;var b=base.get(e),v=val(e);if(b!==v)out.push({e:e,b:b,v:v})});
+  var seen={};return out.filter(function(o){if(o.e.type==='radio'){if(seen[o.e.name])return false;seen[o.e.name]=1}return true})}
+function bnd(e){if(e.tagName==='DIALOG'||e.getAttribute('role')==='dialog')return true;return getComputedStyle(e).position==='fixed'}
+function findSave(e){var bs=e.querySelectorAll('button,input[type=button],input[type=submit],[role=button],a.btn');for(var i=0;i<bs.length;i++)if(isSave(bs[i])&&vis(bs[i])&&!bs[i].closest('.sw-bg'))return bs[i];return null}
+function rootOf(el){var e=el.parentElement,fw=null,sv=null;while(e&&e!==document.body&&e!==document.documentElement){
+  if(!sv)sv=findSave(e);if(sv&&!fw&&fields(e).length)fw=e;if(bnd(e))return sv?{root:e,save:sv}:null;e=e.parentElement}return fw&&sv?{root:fw,save:sv}:null}
+function rootsIn(c){var r=[],seen=[],bs=c.querySelectorAll('button,input[type=button],input[type=submit],[role=button],a.btn');for(var i=0;i<bs.length;i++){if(!isSave(bs[i])||!vis(bs[i])||bs[i].closest('.sw-bg'))continue;var o=rootOf(bs[i]);if(o&&seen.indexOf(o.root)<0&&(c===document.body||c.contains(o.root))){seen.push(o.root);if(changed(o.root).length)r.push(o)}}return r}
+function topDirty(){var r=rootsIn(document.body);return r.length?r[r.length-1]:null}
+function redo(fn){pass=true;try{fn()}finally{pass=false;setTimeout(snap,50)}}
+function ask(o,doClose){if(shown)return;var ch=o.items?o.items.map(function(t){return {lab:t}}):changed(o.root);if(!ch.length){redo(doClose);return}shown=true;
+  var w=document.createElement('div');w.className='sw-bg';w.setAttribute('style','position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2147483600;display:flex;align-items:center;justify-content:center;font-family:inherit');
+  var list=ch.slice(0,12).map(function(c){return c.lab?'· '+esc(c.lab):'· '+esc(label(c.e))+' ('+esc(show(c.e,c.b))+' → '+esc(show(c.e,c.v))+')'}).join('<br>')+(ch.length>12?'<br>· 그 밖에 '+(ch.length-12)+'가지':'');
+  w.innerHTML='<div role="alertdialog" style="background:#fff;color:#222;border-radius:12px;padding:18px;max-width:520px;width:94%;font-size:16px;line-height:1.6;max-height:90vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.3)"><h3 style="margin:0 0 8px;color:#b71c1c;font-size:19px">⚠ 저장하지 않고 닫으려고 합니다</h3><div>'+(o.items?'아직 저장하지 않은 것이 '+ch.length+'가지 있습니다.':'이 창에서 고친 것 '+ch.length+'가지를 아직 저장하지 않았습니다.')+'</div><div style="white-space:normal;margin:8px 0;font-size:14px;color:#555;background:#f6f6f6;border-radius:8px;padding:8px">'+list+'</div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px">'
+   +'<button type="button" class="sw-b" data-k="back" data-tip="[돌아가기] 아무것도 하지 않고 고치던 창으로 돌아갑니다. 고친 칸은 그대로 남아 있습니다." style="padding:10px 16px;border:0;border-radius:8px;background:#e0e0e0;color:#333;font-size:15px;cursor:pointer">돌아가기</button>'
+   +'<button type="button" class="sw-b" data-k="drop" data-tip="[저장하지 않고 그냥 닫기] 이 창에서 고친 것을 버리고 창을 닫습니다. 저장된 기록은 창을 열 때 그대로 남습니다." style="padding:10px 16px;border:0;border-radius:8px;background:#d32f2f;color:#fff;font-size:15px;cursor:pointer">저장하지 않고 그냥 닫기</button>'
+   +'<button type="button" class="sw-b" data-k="save" data-tip="[💾 저장하고 닫기] 이 창의 저장 단추를 대신 눌러 고친 것을 저장한 뒤 창을 닫습니다. 빠진 칸이 있으면 창이 닫히지 않고 안내가 뜹니다." style="padding:10px 16px;border:0;border-radius:8px;background:#2e7d32;color:#fff;font-size:15px;cursor:pointer">💾 저장하고 닫기</button></div></div>';
+  document.body.appendChild(w);var end=function(){shown=false;w.remove();document.removeEventListener('keydown',kd,true)};
+  var kd=function(e){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();end()}};document.addEventListener('keydown',kd,true);
+  w.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.sw-b');if(!b){if(e.target===w)end();return}var k=b.dataset.k;end();
+    if(k==='drop'){ch.forEach(function(c){var e2=c.e;if(!e2)return;if(e2.type==='checkbox'||e2.type==='radio')e2.checked=c.b==='1';else e2.value=c.b});redo(doClose)}
+    else if(k==='save'&&o.saveFn){o.saveFn()}
+    else if(k==='save'){var cb=o.save,before=changed(o.root).length;redo(function(){cb.click()});
+      setTimeout(function(){if(!o.root.isConnected||!vis(o.root)||!vis(cb))return;if(changed(o.root).length&&!cb.isConnected)return;redo(doClose)},700)}});
+  var f=w.querySelector('[data-k=save]');f&&f.focus()}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function bdHit(t){if(!t||t.nodeType!==1||t.closest('.sw-bg'))return null;var cs=getComputedStyle(t);if(cs.position!=='fixed'&&t.tagName!=='DIALOG')return null;
+  var kids=Array.prototype.filter.call(t.children,function(c){return c.querySelector('input,select,textarea')});
+  if(kids.length!==1||Array.prototype.some.call(t.children,function(c){return /^(INPUT|SELECT|TEXTAREA)$/.test(c.tagName)}))return null;
+  var r=rootsIn(t).filter(function(o){return o.root===t||t.contains(o.root)});return r.length?r[r.length-1]:null}
+function bdRedo(t){return function(){try{t.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));t.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true}));t.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,cancelable:true}));t.dispatchEvent(new MouseEvent('mouseup',{bubbles:true,cancelable:true}))}catch(x){}t.click()}}
+var eat=null;/* 바깥 누르기를 mousedown으로 닫는 프로그램: mousedown에서 먼저 묻고 뒤따르는 click은 버림 */
+document.addEventListener('mousedown',function(e){if(pass||shown)return;var o=bdHit(e.target);if(!o)return;e.preventDefault();e.stopImmediatePropagation();eat=e.target;ask(o,bdRedo(e.target))},true);
+document.addEventListener('click',function(){setTimeout(snap,60)});
+document.addEventListener('click',function(e){if(eat&&!pass){var et=eat;eat=null;if(e.target===et){e.preventDefault();e.stopImmediatePropagation();return}}if(pass||shown||e.target.closest&&e.target.closest('.sw-bg'))return;var t=e.target;
+  var b=t.closest&&t.closest('button,input[type=button],input[type=submit],[role=button],a');
+  if(b&&isSave(b)){var o0=rootOf(b);if(o0)setTimeout(function(){fields(o0.root).forEach(function(f){base.set(f,val(f))})},0);return}
+  if(b&&isClose(b)){var o=rootOf(b);if(!o||!changed(o.root).length)return;e.preventDefault();e.stopImmediatePropagation();ask(o,function(){b.click()});return}
+  if(!b&&t.nodeType===1){var o2=bdHit(t);if(o2){e.preventDefault();e.stopImmediatePropagation();ask(o2,bdRedo(t))}}},true);
+document.addEventListener('keydown',function(e){if(pass||shown||e.key!=='Escape')return;var o=topDirty();if(!o)return;e.preventDefault();e.stopImmediatePropagation();
+  ask(o,function(){var ev=new KeyboardEvent('keydown',{key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true,cancelable:true});(document.activeElement||document.body).dispatchEvent(ev);/* Esc로 닫히지 않는 창은 그 창의 [닫기]를 대신 누름 */setTimeout(function(){if(!o.root.isConnected||!vis(o.root))return;var cs=Array.prototype.filter.call(o.root.querySelectorAll('button,input[type=button],[role=button],a'),function(b){return isClose(b)&&vis(b)});if(cs.length)redo(function(){cs[cs.length-1].click()})},80)})},true);
+window.addEventListener('beforeunload',function(e){if(pass||window.SAVEWARN.off)return;var ex=[];try{ex=(window.SAVEWARN.extra&&window.SAVEWARN.extra())||[]}catch(x){}if(topDirty()||ex.length){e.preventDefault();e.returnValue='저장하지 않은 것이 있습니다';return e.returnValue}});
+function closeBtn(root){var cs=Array.prototype.filter.call(root.querySelectorAll('button,input[type=button],[role=button],a'),function(b){return isClose(b)&&vis(b)});return cs[cs.length-1]}
+function back(){if(shown)return true;var o=topDirty();if(o){ask(o,function(){var b=closeBtn(o.root);if(b)b.click()});return true}
+  var ex=[];try{ex=(window.SAVEWARN.extra&&window.SAVEWARN.extra())||[]}catch(x){}
+  if(ex.length){ask({items:ex,saveFn:window.SAVEWARN.extraSave},function(){var f=window.SAVEWARN.exitFn;if(f)f()});return true}return false}
+window.SAVEWARN={reset:function(el){Array.prototype.forEach.call((el||document).querySelectorAll('input,select,textarea'),function(f){base.set(f,val(f));seenV.set(f,f.getClientRects().length>0)})},back:back,list:function(items,saveFn,closeFn){ask({items:items,saveFn:saveFn},closeFn)},passing:function(){return pass},dirty:function(){var r=rootsIn(document.body),n=0;r.forEach(function(o){n+=changed(o.root).length});return n},pass:function(fn){redo(fn)},off:false,ask:function(root,save,close){ask({root:root,save:save},close)}};
+})();
+</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img src="icon-192.png?v=2" alt="">
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.26</span>
+  <h1 data-hold="title">계단 데코타일 시공 견적서</h1>
+  <div class="hb">
+    <span id="hist"></span>
+    <button class="btn gray" id="bInst" data-tip="[바탕화면 바로가기] 바탕화면(모바일 폰은 홈 화면)에 이 프로그램 아이콘을 만듭니다.&#10;누르면 &quot;설치하시겠습니까?&quot;를 묻고, 이어서 컴퓨터 켤 때 같이 시작 · 시작 화면 고정 · 작업 표시줄(홈 화면) 고정 · 바탕화면 바로가기 가운데 원하는 것을 체크로 고릅니다.">📌 바탕화면 바로가기</button>
+    <button class="btn blue" id="bUpd" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.&#10;저장한 견적서는 그대로 남습니다.">⟳ 업데이트</button>
+  </div>
+</header>
+<div id="job" data-tip="지금 프로그램이 하고 있는 일과 진행 %입니다. 일이 없으면 마지막으로 한 일을 보여 줍니다."><span id="jobT">준비됨</span> <span id="online"></span> <span id="mem" class="note"></span><div class="bar"><i id="jobB"></i></div></div>
+
+<!-- 견적 쓰기 -->
+<div class="card" id="edit" data-nosw>
+  <h2>✏ 견적 쓰기 <span class="note" id="qNoShow"></span></h2>
+  <div class="grid">
+    <label data-tip="견적서를 내는 회사(공급자)입니다. 회사 정보(사업자 번호·대표·주소·전화)는 [⚙ 단가·회사 설정]에서 넣습니다.">견적 내는 회사<select id="fComp"></select></label>
+    <label data-tip="견적을 받는 분(고객) 이름이나 상호입니다. 견적서에 &quot;OOO 귀하&quot;로 나옵니다.">받는 분 (고객)<input id="fCust" placeholder="예: 홍길동 / OO빌딩"></label>
+    <label data-tip="받는 분 연락처입니다. 숫자만 쳐도 저절로 - 가 들어갑니다.">연락처<input id="fTel" inputmode="tel" placeholder="예: 010-1234-5678"></label>
+    <label data-tip="공사할 현장 주소입니다.">현장 주소<input id="fAddr" placeholder="예: 서울시 OO구 OO로 12"></label>
+    <label data-tip="견적서를 쓴 날짜입니다.">견적 날짜<input id="fDate" type="date"></label>
+    <label data-tip="이 견적 금액을 지켜 드리는 기간입니다. 견적서에 &quot;견적 유효 기간&quot;으로 나옵니다.">유효 기간<select id="fValid"><option value="7">7일</option><option value="15">15일</option><option value="30" selected>30일</option><option value="60">60일</option></select></label>
+  </div>
+
+  <h3>① 시공 조건</h3>
+  <div class="grid">
+    <label data-tip="덧시공: 기존 바닥(계단) 위에 그대로 붙입니다.&#10;철거 후 시공: 기존 타일·장판 등을 뜯어낸 뒤 붙입니다. 철거비(칸당·평당)는 [⚙ 단가·회사 설정]에서 정합니다.">시공 방식<select id="fMethod"><option value="over">덧시공 (기존 위에 시공)</option><option value="remove">철거 후 시공</option></select></label>
+    <label data-tip="시공 뒤 왁스를 칠할지 고릅니다. 왁스는 평당 단가로 셉니다 (설정에서 정함).">왁스<select id="fWax"><option value="0">왁스 안 함</option><option value="1">왁스 함</option></select></label>
+    <label data-tip="고른 데코타일입니다. 목록에 없으면 맨 아래 [＋ 종류·크기 더하기]를 고릅니다.&#10;종류마다 칸당 더 받는 금액은 설정에서 정합니다.">데코타일 종류·크기<select id="fTile"></select></label>
+    <label data-tip="지방 현장이면 받는 경비(출장비)입니다. 목록에 없는 금액은 [＋ 금액 더하기]로 넣습니다.">지방 경비<select id="fTravel"></select></label>
+  </div>
+
+  <h3>② 계단 <span class="note">(밟는 곳·챌판 크기는 비슷하고, 폭에 따라 값이 달라집니다)</span></h3>
+  <div class="grid">
+    <label data-tip="계단 폭입니다 (예: 900 = 석 자, 1000, 1200).&#10;폭마다 칸당 단가는 [⚙ 단가·회사 설정]의 [폭별 칸당 단가] 표를 따릅니다.&#10;목록에 없으면 [직접 넣기]를 고릅니다.">계단 폭<span class="inrow"><select id="fWidthS"></select><input id="fWidth" inputmode="numeric" placeholder="mm" style="display:none;flex:0 0 110px;min-width:90px"></span></label>
+    <label data-tip="데코타일을 붙일 계단 칸 수입니다. 층 수를 먼저 넣으면 한 층 칸 수(설정, 기본 18칸)로 저절로 채워지고, 실제 센 칸 수로 고쳐도 됩니다.">계단 칸 수<span class="inrow"><input id="fSteps" inputmode="decimal" placeholder="예: 54"><button class="mic" data-mic="fSteps" data-tip="말로 넣기: &quot;오십사 칸&quot;처럼 말합니다.">🎤</button></span></label>
+    <label data-tip="계단이 몇 개 층인지 넣습니다. 한 층은 보통 16~20칸, 약 6평입니다.&#10;자재(실리콘·유성본드) 수량과 층당 어림 견적에 씁니다.">계단 층 수<span class="inrow"><input id="fFloors" inputmode="decimal" placeholder="예: 3"><button class="mic" data-mic="fFloors" data-tip="말로 넣기: &quot;삼 층&quot;처럼 말하면 들은 말을 보여 주고 [들은 말 적용]으로 넣습니다.">🎤</button></span></label>
+    <label data-tip="계단 값을 어떻게 셀지 고릅니다.&#10;칸으로 (정확): 칸 수 × 폭별 칸당 단가&#10;층당 어림: 층 수 × 층당 단가 (폭 1200 이내 기준). 현장을 보기 전 대략 견적을 낼 때 씁니다.">계단 값 계산<select id="fStairMode"><option value="step">칸 수 × 폭별 칸당 단가 (정확)</option><option value="floor">층 수 × 층당 단가 (어림)</option></select></label>
+  </div>
+  <div class="grid" style="margin-top:6px">
+    <label data-tip="데코타일 위 계단 끝(코)에 논슬립(미끄럼 막이)을 붙일지 고릅니다.">논슬립<select id="fNons"><option value="1">논슬립 붙임</option><option value="0">논슬립 안 붙임</option></select></label>
+    <label data-tip="논슬립 종류입니다. 고무는 칸당 단가에 들어 있고, 다른 종류는 칸당 더 받는 금액을 설정에서 정합니다.&#10;목록에 없으면 [＋ 종류 더하기]를 고릅니다.">논슬립 종류<select id="fNonsT"></select></label>
+    <label data-tip="기존 계단에 붙어 있는 브라스(황동) 논슬립을 뜯어내는 값입니다.&#10;포함: 견적에 따로 적지 않음 (비고에 &quot;포함&quot;)&#10;별도: 칸당 철거비를 한 줄로 더함&#10;없음: 기존 브라스 논슬립이 없음">기존 브라스(황동) 논슬립 철거<select id="fBrass"><option value="none">기존 브라스 없음</option><option value="inc">있음 · 철거 포함</option><option value="sep">있음 · 철거 별도</option></select></label>
+  </div>
+
+  <h3>③ 참 <span class="note">(중간에 쉬었다 가는 곳 · 1층 현관 입구 등 크기가 다르면 줄을 더함)</span></h3>
+  <div class="tblw" style="max-height:40vh"><table id="landTbl"><thead><tr><th>번째</th><th>이름</th><th class="num">가로 (m)</th><th class="num">세로 (m)</th><th class="num">개수</th><th class="num">넓이 (평)</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="foot" style="justify-content:flex-start"><button class="btn sm" id="landAdd" data-tip="참을 한 줄 더합니다. 예: 1.5층·2.5층 참 (같은 크기면 개수만 늘림), 1층 현관 입구 (크기가 다르면 따로 한 줄).">＋ 참 더하기</button><span class="note" id="landSum"></span></div>
+
+  <h3>④ 바닥 데코타일 시공</h3>
+  <div class="grid">
+    <label data-tip="계단 말고 바닥에 데코타일을 까는 넓이(평)입니다. 평당 시공 노임으로 셉니다.&#10;㎡로 알면 옆 칸에 넣으면 평으로 바꿔 줍니다.">바닥 넓이 (평)<span class="inrow"><input id="fPy" inputmode="decimal" placeholder="예: 25"><button class="mic" data-mic="fPy" data-tip="말로 넣기: &quot;이십오 평&quot;, &quot;25평 반&quot;처럼 말해도 됩니다.">🎤</button></span></label>
+    <label data-tip="㎡로 넣으면 평으로 바꿔 왼쪽 칸에 넣습니다 (1평 = 3.3058㎡).">㎡로 넣기<input id="fM2" inputmode="decimal" placeholder="예: 82.6"></label>
+    <label data-tip="바닥 자재(데코타일·비온돌 본드)를 견적에 넣을지 고릅니다.&#10;손님이 자재를 사 두었으면 [시공만]을 고릅니다.">바닥 자재<select id="fFloorMat"><option value="1">자재 포함 (자재값 받음)</option><option value="0">시공만 (자재는 손님이)</option></select></label>
+  </div>
+
+  <h3>⑤ 더 넣을 것 <span class="note">(직접 넣는 줄 · ▲▼나 끌어서 순서 바꿈)</span></h3>
+  <div class="tblw" style="max-height:40vh"><table id="xTbl"><thead><tr><th>번째</th><th>품명</th><th>규격</th><th class="num">수량</th><th>단위</th><th class="num">단가</th><th class="num">금액</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="foot" style="justify-content:flex-start"><button class="btn sm" id="xAdd" data-tip="견적서에 줄을 하나 더합니다 (예: 걸레받이, 철거, 운반비, 출장비).">＋ 줄 더하기</button></div>
+
+  <div class="grid" style="margin-top:8px">
+    <label data-tip="합계에서 깎아 드릴 금액입니다 (원). 없으면 비워 둡니다.">깎아 드림 (원)<input id="fDisc" inputmode="numeric" placeholder="0"></label>
+    <label data-tip="부가세를 어떻게 적을지 고릅니다.&#10;별도: 공급가액에 10%를 더함&#10;포함: 합계 안에 부가세가 들어 있음&#10;없음: 부가세 줄을 적지 않음">부가세<select id="fVat"><option value="add">부가세 10% 별도</option><option value="in">부가세 포함</option><option value="none">부가세 없음</option></select></label>
+    <label data-tip="견적서 맨 아래 특기 사항에 적을 글입니다.">메모 (특기 사항)<textarea id="fMemo" placeholder="예: 기존 바닥 철거 별도, 공사 기간 1일"></textarea></label>
+  </div>
+
+  <h3>견적 금액</h3>
+  <div class="tblw"><table id="lTbl"><thead><tr><th>번호</th><th>품명</th><th>규격</th><th class="num">수량</th><th>단위</th><th class="num">단가</th><th class="num">금액</th><th>비고</th></tr></thead><tbody></tbody></table></div>
+  <div id="miss"></div>
+  <div class="tot" id="tot"></div>
+
+  <h3>자재 수량표 <span class="note">(준비할 자재 · 계단 자재는 계단 단가에 포함)</span></h3>
+  <div class="tblw"><table id="mTbl"><thead><tr><th>자재</th><th>규격</th><th class="num">계단</th><th class="num">바닥</th><th class="num">모두</th><th>단위</th><th>어떻게 셌는지</th></tr></thead><tbody></tbody></table></div>
+
+  <div class="foot">
+    <button class="btn" id="bNew" data-tip="지금 칸을 비우고 새 견적을 씁니다. 지금 견적은 먼저 저장됩니다.">＋ 새 견적</button>
+    <button class="btn green" id="bSave" data-tip="이 견적을 이 기기에 저장합니다. 아래 [저장한 견적서]에 나옵니다.&#10;고친 것은 모두 이력에 남아 ◀ 뒤로 되돌리기로 되돌릴 수 있습니다.">💾 저장</button>
+    <button class="btn blue" id="bView" data-tip="견적서 모양으로 크게 봅니다. 거기서 인쇄하거나 PDF로 저장합니다.">📄 견적서 보기·인쇄</button>
+    <button class="btn" id="bSend" style="background:#fee500;color:#191919" data-tip="견적 내용을 글로 복사하고, 로그인된 카카오톡(모바일 폰은 나눠 주기 창)을 엽니다. 대화방에 붙여넣어 보냅니다.">💬 카톡으로 견적 보내기</button>
+    <button class="btn gray" id="bPrice" data-tip="⚠ 관리자 전용&#10;이 견적서에만 쓸 단가를 고칩니다 (기본 단가는 그대로).">⚠ 이 견적 단가 고치기</button>
+  </div>
+</div>
+
+<!-- 저장한 견적서 -->
+<div class="card">
+  <h2>📂 저장한 견적서</h2>
+  <div class="inrow" style="margin-bottom:6px"><input id="qFind" placeholder="찾기: 고객·현장·연락처·견적 번호 (오래된 것부터 나옴)"><button class="mic" data-mic="qFind" data-tip="말로 찾기">🎤</button></div>
+  <div class="tblw"><table class="qlist" id="qTbl"><thead><tr><th>견적 번호</th><th>날짜</th><th>받는 분</th><th>현장</th><th>회사</th><th class="num">합계</th><th></th></tr></thead><tbody></tbody></table></div>
+</div>
+
+<div class="card">
+  <div class="foot" style="justify-content:flex-start">
+    <button class="btn" id="bSet" data-tip="⚠ 관리자 전용&#10;기본 단가(시공비·평당·칸·층), 자재 수량 기준과 자재 단가, 회사 정보(사업자 번호·대표·주소·전화)를 고칩니다.&#10;관리자 비밀번호를 정했으면 들어갈 때마다 묻습니다.">⚠ ⚙ 단가·회사 설정</button>
+    <button class="btn gray" id="bAdm" data-tip="⚠ 관리자 전용&#10;관리자 비밀번호(두 번 넣기), 틀린 횟수·잠금 시간, 지문으로 열기를 정합니다.">🔐 관리자 비밀번호</button>
+    <button class="btn gray" id="bBak" data-tip="저장한 견적서와 단가를 파일 하나로 내 PC(모바일 폰)에 받아 둡니다. 다른 기기로 옮길 때 씁니다.">💾 백업 받기</button>
+    <button class="btn gray" id="bRes" data-tip="받아 둔 백업 파일을 불러옵니다. 지금 견적서와 합쳐집니다 (같은 견적 번호는 새것으로).">📥 백업 불러오기</button>
+    <button class="btn gray" id="bHelp" data-tip="사용법을 봅니다.">❓ 사용법</button>
+    <input type="file" id="resF" accept=".json,application/json" style="display:none">
+  </div>
+</div>
+
+<div class="card" id="share">
+  <h2>주소 나눠 주기</h2>
+  <div class="mono" id="shareUrl"></div>
+  <div class="r">
+    <button class="btn" id="sCopy" data-tip="이 프로그램 주소를 복사합니다.">주소 복사</button>
+    <button class="btn" id="sKakao" style="background:#fee500;color:#191919" data-tip="주소를 복사하고 로그인된 카카오톡을 엽니다. PC는 대화방에 Ctrl+V로 붙여넣으세요.">카카오톡</button>
+    <button class="btn" id="sFlow" style="background:#6449fc" data-tip="주소를 복사하고 로그인된 플로우를 엽니다.">플로우</button>
+    <button class="btn" id="sSms" style="background:#e07b1a" data-tip="주소가 들어간 문자 보내기 화면을 엽니다. PC는 휴대폰과 연결 앱을 엽니다.">문자</button>
+    <button class="btn gray" id="sQr" data-tip="QR 그림을 띄웁니다. 모바일 폰 카메라로 찍으면 바로 열립니다.">QR</button>
+    <button class="btn gray" id="sOther" data-tip="모바일 폰의 나눠 주기 창으로 다른 앱에 보냅니다.">다른 앱</button>
+  </div>
+  <div id="qr" style="margin-top:8px"></div>
+  <div class="note">주소만 나눠 줍니다. 저장한 견적서는 이 기기에만 있어 주소를 받은 사람에게 보이지 않습니다.</div>
+</div>
+
+<div id="printArea"></div>
+</div>
+
+<div id="sbg"><div id="sbox"></div></div>
+<div id="toast"><span id="toastT"></span><button id="toastX">닫기</button></div>
+<div id="tip"><div class="h">설명 (여기를 끌면 옮겨서 고정) <span id="tipPin"></span></div><div id="tipB"></div><div class="r"><button class="btn sm gray" id="tipCopy">📋 복사</button><button class="btn sm gray" id="tipNo">오늘 더 이상 보지 않기</button><button class="btn sm" id="tipX">닫기</button></div></div>
+
+<script src="hist.js?v=23"></script>
+<script src="admlock.js?v=23"></script>
+<script src="scpick.js?v=23"></script>
+<script src="quote.js?v=26"></script>
+</body>
+</html>

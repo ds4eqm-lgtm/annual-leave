@@ -78,7 +78,7 @@ pre{white-space:pre-wrap;font-size:13px;font-family:inherit}
 <script>/* 인증서 보관함 PC 브라우저판 (Ver 0.25~): 모바일 폰 앱 화면을 그대로 쓰고, 앱의 안드로이드 다리(CB)만 브라우저 기능으로 바꿈.
    인증서 파일은 이 브라우저 안에서만 읽고, 인터넷으로 보내지 않음. */
 (function () {
-  var VERS = '0.26', LS = window.localStorage, P = 'cbpc_', FILES = {}, PEND = '', PENDN = '', ZIP = [], ZT = 0, BIP = null;
+  var VERS = '0.31', LS = window.localStorage, P = 'cbpc_', FILES = {}, PEND = '', PENDN = '', ZIP = [], ZT = 0, BIP = null;
   var H = location.hash.slice(1), FOUND = (H.match(/(?:^|&)found=([^&]+)/) || [])[1] || '', NFOUND = (H.match(/(?:^|&)n=(\d+)/) || [])[1] || '';
   try { FOUND = decodeURIComponent(FOUND); } catch (e) {}
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); BIP = e; });
@@ -111,18 +111,30 @@ pre{white-space:pre-wrap;font-size:13px;font-family:inherit}
         if (++done === todo.length) window.cbScanDone(JSON.stringify(out), keys.length, '[]'); }; r.readAsArrayBuffer(f.file); }); }); }
   var inD = document.createElement('input'); inD.type = 'file'; inD.webkitdirectory = true; inD.multiple = true; inD.style.display = 'none';
   inD.onchange = function () { var L = Array.prototype.map.call(inD.files, function (f) { return { path: f.webkitRelativePath || f.name, file: f }; }); inD.value = ''; if (!L.length) { job('① 고른 폴더가 비어 있습니다', 0); return; } take(L); };
-  var inB = document.createElement('input'); inB.type = 'file'; inB.accept = '.certbox,.cblock,application/octet-stream'; inB.style.display = 'none';
+  var inB = document.createElement('input'); inB.type = 'file'; inB.accept = '.certbox,.cblock,.html,.htm,application/octet-stream,text/html'; inB.style.display = 'none';
   inB.onchange = function () { var f = inB.files[0]; inB.value = ''; if (!f) return; var r = new FileReader(); r.onload = function () { PEND = b64(new Uint8Array(r.result)); PENDN = f.name; window.cbIncoming(); }; r.readAsArrayBuffer(f); };
   function walk(en, pre, acc, cb) { if (en.isFile) { en.file(function (f) { acc.push({ path: pre + f.name, file: f }); cb(); }, cb); return; }
     var rd = en.createReader(), all = []; (function more() { rd.readEntries(function (E) { if (!E.length) { var n = all.length; if (!n) return cb(); all.forEach(function (x) { walk(x, pre + en.name + '/', acc, function () { if (--n === 0) cb(); }); }); return; } all = all.concat([].slice.call(E)); more(); }, cb); })(); }
   document.addEventListener('dragover', function (e) { e.preventDefault(); });
   document.addEventListener('drop', function (e) { e.preventDefault(); var it = [].slice.call(e.dataTransfer.items || []).map(function (x) { return x.webkitGetAsEntry && x.webkitGetAsEntry(); }).filter(Boolean); if (!it.length) return;
     var acc = [], n = it.length; job('① 끌어 놓은 폴더 읽는 중', 20); it.forEach(function (en) { walk(en, '', acc, function () { if (--n === 0) take(acc); }); }); });
+
+  /* Ver 0.27: 받은 파일 하나(인증서보관함.bat)가 모든 드라이브에서 찾아 이 화면에 미리 넣어 줌 (window.CBPRE, 이 PC 안 파일에서만 읽음) */
+  var PRE = window.CBPRE || null, PREIDX = {};
+  function preScan() { FILES = {}; var out = [];
+    PRE.certs.forEach(function (c, i) { FILES[c.dir] = c.files; PREIDX[c.dir] = i; var cert = ''; Object.keys(c.files).forEach(function (n) { if (/^signCert\.der$/i.test(n)) cert = c.files[n]; });
+      out.push({ dir: c.dir, folder: c.folder, ca: c.ca, files: Object.keys(c.files).map(function (n) { return { name: n, size: Math.floor(c.files[n].length * 3 / 4), mt: 0 }; }), cert: cert }); });
+    setTimeout(function () { window.cbScanDone(JSON.stringify(out), PRE.certs.length, '[]'); try { document.getElementById('bAll').click(); } catch (e) {} }, 50); }
+  function picked() { var L = []; try { CERTS.forEach(function (c, i) { if (SEL[i] && c.key && (c.st === 'ok' || c.st === 'soon')) L.push(c); }); } catch (e) {} return L; }
+  function sendCmd(where) { var L = picked(); if (!L.length) { job('① 목록에서 저장할 인증서를 체크해 주세요 (기한 끝난 것은 저장하지 않습니다)', 0); return; }
+    var ix = []; L.forEach(function (c) { c.places.forEach(function (p) { if (PREIDX[p] != null && ix.indexOf(PREIDX[p]) < 0) ix.push(PREIDX[p]); }); });
+    dl('certbox_cmd_' + stamp() + '.txt', new TextEncoder().encode('CBCMD save ' + where + ' ' + ix.join(',') + '\r\n'));
+    job('💾 ' + (where === 'LOCAL' ? '이 PC 인증서 자리' : where + ': 드라이브') + '에 ' + L.length + '개 저장 중 · 2~3초 뒤 저장 끝 창과 폴더가 열립니다 (검은 창이 저장합니다)', 60); }
   window.CB = {
     ver: function () { return VERS; }, apkVer: function () { return VERS; }, model: function () { return 'PC 브라우저'; },
     kvGet: function (k) { return LS.getItem(P + k) || ''; }, kvSet: function (k, v) { if (v == null || v === '') LS.removeItem(P + k); else LS.setItem(P + k, v); },
     hasAll: function () { return true; }, askAll: function () {}, rootPath: function () { return '\u0000'; }, downPath: function () { return '다운로드'; },
-    scan: function () { if (FOUND) copy(FOUND); document.body.appendChild(inD); inD.click(); job(FOUND ? '① 폴더 고르는 창: 주소 칸에 Ctrl+V → Enter → [폴더 선택] (모은 폴더 주소가 복사되어 있습니다)' : '① 폴더 고르는 창: 인증서가 든 폴더(NPKI·USB 드라이브)를 고르세요', 5); },
+    scan: function () { if (PRE) { preScan(); return; } if (FOUND) copy(FOUND); document.body.appendChild(inD); inD.click(); job(FOUND ? '① 폴더 고르는 창: 주소 칸에 Ctrl+V → Enter → [폴더 선택] (모은 폴더 주소가 복사되어 있습니다)' : '① 폴더 고르는 창: 인증서가 든 폴더(NPKI·USB 드라이브)를 고르세요', 5); },
     readDir: function (d) { return JSON.stringify(FILES[d] || {}); },
     writeCert: function (base, ca, folder, fj) { var o = JSON.parse(fj); Object.keys(o).forEach(function (n) { ZIP.push({ n: 'NPKI/' + ca + '/USER/' + folder + '/' + n, d: ub64(o[n]) }); });
       clearTimeout(ZT); ZT = setTimeout(function () { var u = zip(ZIP); ZIP = []; dl('NPKI_' + stamp() + '.zip', u); }, 300); return 'new'; },
@@ -156,10 +168,18 @@ pre{white-space:pre-wrap;font-size:13px;font-family:inherit}
       job('✔ 저장 끝: 새로 ' + n + '개, 이미 똑같이 있음 ' + sm + '개 → ' + dir.name + (np === dir ? '' : '\\NPKI') + ' (받는 PC는 USB를 꽂기만 하면 됩니다)', 100);
     } catch (e) { job('저장하지 못했습니다: ' + (e && e.message || e) + ' · 검은 창의 [1] USB에 저장을 쓰세요', 0); } }
   window.addEventListener('load', function () {
-    var pk = document.getElementById('bPack'); if (pk) { var sb = document.createElement('button'); sb.className = 'big'; sb.id = 'bSaveUsb'; sb.style.background = '#1e8449'; sb.textContent = '💾 USB·이 컴퓨터에 저장 (NPKI 그대로, 받는 PC는 꽂기만)'; sb.onclick = saveTo; pk.parentNode.insertBefore(sb, pk); }
+    var pk = document.getElementById('bPack'); if (pk) { var box = document.createElement('div'); box.id = 'saveBox'; box.style.cssText = 'margin:6px 0';
+      var bt = function (txt, fn, bg) { var b = document.createElement('button'); b.className = 'big'; b.style.background = bg || '#1e8449'; b.style.marginBottom = '6px'; b.textContent = txt; b.onclick = fn; box.appendChild(b); return b; };
+      if (PRE) { box.innerHTML = '<div class="note" style="margin:2px 0 6px">💾 고른 인증서를 원래 파일 그대로(NPKI 폴더) 저장합니다. 받는 PC는 USB를 꽂거나 복사만 하면 은행·홈택스에서 보입니다. 비밀번호도 그대로입니다.</div>';
+        (PRE.drives || []).forEach(function (d) { bt('💾 ' + d.l + ': ' + d.kind + (d.label ? ' (' + d.label + ')' : '') + ' 에 저장 · 여유 ' + d.free + 'GB', function () { sendCmd(d.l); }, d.t === 1 ? '#1e8449' : '#2e6da4'); });
+        bt('💾 이 PC 인증서 자리에 넣기 (LocalLow\\NPKI)', function () { sendCmd('LOCAL'); }, '#6c4a9e');
+        bt('📁 다른 폴더 골라 저장', saveTo, '#777'); }
+      else bt('💾 USB·이 컴퓨터에 저장 (NPKI 그대로, 받는 PC는 꽂기만)', saveTo).id = 'bSaveUsb';
+      pk.parentNode.insertBefore(box, pk); }
+    if (PRE) { var tk = setInterval(function () { var lk = document.getElementById('lock'); if (lk && lk.offsetParent !== null && getComputedStyle(lk).display !== 'none') return; clearInterval(tk); try { document.getElementById('bScan').click(); } catch (e) {} }, 400); }
     var top = document.createElement('div'); top.id = 'pcTop';
     top.style.cssText = 'background:#fff8e1;border:2px solid #f0b400;border-radius:10px;padding:8px 10px;margin:6px 8px;font-size:14px;line-height:1.5';
-    top.innerHTML = FOUND ? '✔ 이 PC의 모든 드라이브에서 찾은 공동인증서' + (NFOUND ? ' <b>' + NFOUND + '개</b>' : '') + '를 한 폴더에 모았습니다: <code>' + FOUND.replace(/</g, '&lt;') + '</code><br>[🔍 유효한 인증서 찾기] → 폴더 고르는 창 주소 칸에 <b>Ctrl+V</b> → <b>Enter</b> → <b>[폴더 선택]</b>(또는 [업로드])'
+    top.innerHTML = PRE ? '✔ 이 PC의 모든 드라이브(A~Z)에서 찾은 공동인증서 <b>' + PRE.certs.length + '개</b>를 불러왔습니다 (기한 끝난 것은 뺐습니다). 잠금을 풀면 목록이 나오고 모두 체크됩니다. 아래 💾 단추로 USB·C·D 드라이브에 저장하거나, 잠근 묶음으로 카카오톡·플로우·문자로 보내세요.' : FOUND ? '✔ 이 PC의 모든 드라이브에서 찾은 공동인증서' + (NFOUND ? ' <b>' + NFOUND + '개</b>' : '') + '를 한 폴더에 모았습니다: <code>' + FOUND.replace(/</g, '&lt;') + '</code><br>[🔍 유효한 인증서 찾기] → 폴더 고르는 창 주소 칸에 <b>Ctrl+V</b> → <b>Enter</b> → <b>[폴더 선택]</b>(또는 [업로드])'
       : '💻 PC 브라우저판입니다. [🔍 유효한 인증서 찾기]를 누르면 인증서가 든 폴더(NPKI·USB 드라이브)를 고릅니다. 폴더를 이 화면에 끌어다 놓아도 됩니다.';
     var sc = document.getElementById('bScan'); if (sc && sc.parentNode) sc.parentNode.insertBefore(top, sc); else document.body.insertBefore(top, document.body.firstChild);
   });
@@ -416,6 +436,74 @@ var CBX = (function () {
   return X;
 })();
 if (typeof module !== 'undefined') module.exports = CBX;
+
+/* Ver 0.30: 공동인증서 비밀번호 확인 (이 기기 안에서만 계산, 아무 데도 보내지 않음).
+   signPri.key(PKCS#8 암호화) 를 넣은 비밀번호로 풀어 보고, 풀린 열쇠가 signCert.der 의 공개키와 짝이 맞는지 봅니다.
+   지원: KISA pbeWithSHA1AndSeed-CBC(1.2.410.200004.1.15), 옛 seedCBC(1.2.410.200004.1.4), PBES2(PBKDF2 SHA1/SHA256 + SEED-CBC) */
+var NPW = (function () {
+  function hx(s) { var a = []; for (var i = 0; i < s.length; i += 2) a.push(parseInt(s.substr(i, 2), 16)); return a; }
+  var S0 = hx('a985d6d3541dac255d43181e51fcca632844209de0e2c817a58f037bbb13d2ee708c3fa832ddf674ec950b575c5bbd01241c739810ccf2d92ce772839bd186c96050a3eb0db69e4fb75ac678a612afd561c3b441527d8d081f9900190453f7e1fd762f27b08b0eaba26e934d697c090abfeff3c58714fe64de2e4b1a06216b6602f5928a0cb37ed07a4796e52680addfa13037ae36152238f4a7454c81e9849735cbce3c7111c78975fbdaf8945982c4ff493967c0cfd7b80f8e4223916cdba434f148c26f3d2d40be3ebcc1aaba4e553bdc687f9cd84a5677a0ed46b52b65fae3b9b19f5ef9e6b231ea6d5fe4f0cd88163a58d462290733e81b0579906a2a9a'), S1 = hx('38e82da6cfdeb3b8af6055c7446f6b5bc36233b529a0e2a7d39111061cbc364bef886ca817c416f4c245e1d63f3d8e98284ef63ea5f90ddfd82b667a272ff17242d441c07367ac8bf7ad801fca2caa34d20beee95d9418f857ae08c513cd86b9ff7dc131f58a6ab1d120d7022204687107db9d9961bee659dd5190dc9aa3abd0810f471ae3ec8dbf967b5ca2a163234dc89e9c3a0c2eba6e9f5af292f34978cc15fb70757f351003646dc674d5b4ea097619fe4012e0bd05fa01f02a5ea956438514899bb0e5487997fc1e82218c1b5f7754b21d254f0046ed5852eb7edac9fd3095653cb6e4bb7c0e5039263284699337e724a4cb530a87d94c838fce3b4ab7');
+  var SS0 = [], SS1 = [], SS2 = [], SS3 = [], m0 = 0xfc, m1 = 0xf3, m2 = 0xcf, m3 = 0x3f, x;
+  for (x = 0; x < 256; x++) { var a = S0[x], b = S1[x];
+    SS0[x] = ((a & m3) << 24 | (a & m2) << 16 | (a & m1) << 8 | (a & m0)) >>> 0;
+    SS1[x] = ((b & m0) << 24 | (b & m3) << 16 | (b & m2) << 8 | (b & m1)) >>> 0;
+    SS2[x] = ((a & m1) << 24 | (a & m0) << 16 | (a & m3) << 8 | (a & m2)) >>> 0;
+    SS3[x] = ((b & m2) << 24 | (b & m1) << 16 | (b & m0) << 8 | (b & m3)) >>> 0; }
+  function G(v) { return (SS0[v & 255] ^ SS1[v >>> 8 & 255] ^ SS2[v >>> 16 & 255] ^ SS3[v >>> 24]) >>> 0; }
+  var KC = [0x9E3779B9]; for (x = 1; x < 16; x++) KC.push(((KC[x - 1] << 1) | (KC[x - 1] >>> 31)) >>> 0);
+  function w32(a, i) { return ((a[i] << 24) | (a[i + 1] << 16) | (a[i + 2] << 8) | a[i + 3]) >>> 0; }
+  function keys(k) { var K0 = w32(k, 0), K1 = w32(k, 4), K2 = w32(k, 8), K3 = w32(k, 12), R = [], t;
+    for (var i = 0; i < 16; i++) { R.push(G((K0 + K2 - KC[i]) >>> 0), G((K1 - K3 + KC[i]) >>> 0));
+      if (i % 2 === 0) { t = K0; K0 = ((K0 >>> 8) | (K1 << 24)) >>> 0; K1 = ((K1 >>> 8) | (t << 24)) >>> 0; }
+      else { t = K2; K2 = ((K2 << 8) | (K3 >>> 24)) >>> 0; K3 = ((K3 << 8) | (t >>> 24)) >>> 0; } }
+    return R; }
+  function F(R0, R1, k0, k1) { var c = (R0 ^ k0) >>> 0, d = (R1 ^ k1) >>> 0; d = G((d ^ c) >>> 0); c = G((c + d) >>> 0); d = G((d + c) >>> 0); c = (c + d) >>> 0; return [c, d]; }
+  function block(K, inp, dec) { var L0 = w32(inp, 0), L1 = w32(inp, 4), R0 = w32(inp, 8), R1 = w32(inp, 12), i, f, t0, t1;
+    for (i = 0; i < 16; i++) { var r = dec ? 15 - i : i; f = F(R0, R1, K[2 * r], K[2 * r + 1]);
+      if (i < 15) { t0 = R0; t1 = R1; R0 = (L0 ^ f[0]) >>> 0; R1 = (L1 ^ f[1]) >>> 0; L0 = t0; L1 = t1; } else { L0 = (L0 ^ f[0]) >>> 0; L1 = (L1 ^ f[1]) >>> 0; } }
+    var o = [], v = [L0, L1, R0, R1]; for (i = 0; i < 4; i++) o.push(v[i] >>> 24, v[i] >>> 16 & 255, v[i] >>> 8 & 255, v[i] & 255); return o; }
+  function cbcDec(key, iv, data) { var K = keys(key), out = [], prev = iv.slice(0, 16), i, j;
+    for (i = 0; i + 16 <= data.length; i += 16) { var c = data.slice(i, i + 16), p = block(K, c, true); for (j = 0; j < 16; j++) out.push(p[j] ^ prev[j]); prev = c; }
+    var n = out[out.length - 1]; if (!n || n > 16 || n > out.length) return null; for (j = 1; j <= n; j++) if (out[out.length - j] !== n) return null; return out.slice(0, out.length - n); }
+  /* SHA-1 */
+  function sha1(m) { var H = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0], l = m.length, a = m.slice(0), i, j, w = [];
+    a.push(0x80); while (a.length % 64 !== 56) a.push(0); var bl = l * 8; a.push(0, 0, 0, 0, bl >>> 24 & 255, bl >>> 16 & 255, bl >>> 8 & 255, bl & 255);
+    for (i = 0; i < a.length; i += 64) { for (j = 0; j < 16; j++) w[j] = w32(a, i + 4 * j); for (j = 16; j < 80; j++) { var t = w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16]; w[j] = (t << 1 | t >>> 31) >>> 0; }
+      var A = H[0], B = H[1], C = H[2], D = H[3], E = H[4];
+      for (j = 0; j < 80; j++) { var f, k; if (j < 20) { f = (B & C) | (~B & D); k = 0x5A827999; } else if (j < 40) { f = B ^ C ^ D; k = 0x6ED9EBA1; } else if (j < 60) { f = (B & C) | (B & D) | (C & D); k = 0x8F1BBCDC; } else { f = B ^ C ^ D; k = 0xCA62C1D6; }
+        var tt = (((A << 5) | (A >>> 27)) + f + E + k + w[j]) >>> 0; E = D; D = C; C = (B << 30 | B >>> 2) >>> 0; B = A; A = tt; }
+      H[0] = (H[0] + A) >>> 0; H[1] = (H[1] + B) >>> 0; H[2] = (H[2] + C) >>> 0; H[3] = (H[3] + D) >>> 0; H[4] = (H[4] + E) >>> 0; }
+    var o = []; for (i = 0; i < 5; i++) o.push(H[i] >>> 24, H[i] >>> 16 & 255, H[i] >>> 8 & 255, H[i] & 255); return o; }
+  function sha256(m) { return CBX.sha256(m); }
+  function hmac(h, bs, key, msg) { if (key.length > bs) key = h(key); var ip = [], op = [], i; for (i = 0; i < bs; i++) { var kb = key[i] || 0; ip.push(kb ^ 0x36); op.push(kb ^ 0x5c); } return h(op.concat(h(ip.concat(msg)))); }
+  function pbkdf2(h, pw, salt, iter, len) { var out = [], blk = 1; while (out.length < len) { var u = hmac(h, 64, pw, salt.concat([blk >>> 24 & 255, blk >>> 16 & 255, blk >>> 8 & 255, blk & 255])), t = u.slice(0), i, j; for (i = 1; i < iter; i++) { u = hmac(h, 64, pw, u); for (j = 0; j < t.length; j++) t[j] ^= u[j]; } out = out.concat(t); blk++; } return out.slice(0, len); }
+  function pbkdf1(pw, salt, iter) { var d = sha1(pw.concat(salt)); for (var i = 1; i < iter; i++) d = sha1(d); return d; }
+  /* 작은 ASN.1(DER) 읽기 */
+  function der(a, p) { var tag = a[p], len = a[p + 1], h = 2; if (len & 0x80) { var n = len & 127; len = 0; for (var i = 0; i < n; i++) len = len * 256 + a[p + 2 + i]; h = 2 + n; } return { tag: tag, s: p + h, e: p + h + len }; }
+  function kids(a, n) { var r = [], p = n.s; while (p < n.e) { var c = der(a, p); r.push(c); p = c.e; } return r; }
+  function oid(a, n) { var b = a.slice(n.s, n.e), r = [Math.floor(b[0] / 40), b[0] % 40], v = 0; for (var i = 1; i < b.length; i++) { v = v * 128 + (b[i] & 127); if (!(b[i] & 128)) { r.push(v); v = 0; } } return r.join('.'); }
+  function int(a, n) { var b = a.slice(n.s, n.e); return +b.reduce(function (s, x) { return s * 256 + x; }, 0); }
+  function bytes(a, n) { return a.slice(n.s, n.e); }
+  function strip(b) { var i = 0; while (i < b.length - 1 && b[i] === 0) i++; return b.slice(i); }
+  /* 인증서 공개키 n (rsaEncryption) */
+  function certMod(c) { var h = '2a864886f70d010101', s = CBX.hex(c), i = s.indexOf(h); if (i < 0) return null; var p = i / 2 + 9;
+    while (p < c.length && c[p] !== 0x03) p++; var bs = der(c, p), sq = der(c, bs.s + 1), n = der(c, sq.s); return strip(bytes(c, n)); }
+  function keyMod(pk) { try { var top = der(pk, 0), k = kids(pk, top), oc = k[2], rk = der(pk, oc.s), rr = kids(pk, rk); return strip(bytes(pk, rr[1])); } catch (e) { return null; } }
+  function decrypt(pwStr, key) { var pw = CBX.utf8(pwStr), top = der(key, 0), k = kids(key, top), alg = kids(key, k[0]), enc = bytes(key, k[1]), id = oid(key, alg[0]), out = [], tries = [];
+    if (id === '1.2.410.200004.1.15' || id === '1.2.410.200004.1.4') { var pr = kids(key, alg[1]), salt = bytes(key, pr[0]), it = int(key, pr[1]), dk = pbkdf1(pw, salt, it);
+      if (id === '1.2.410.200004.1.15') tries.push([dk.slice(0, 16), sha1(dk.slice(16, 20)).slice(0, 16)]);
+      tries.push([dk.slice(0, 16), CBX.utf8('0123456789012345')]); }
+    else if (id === '1.2.840.113549.1.5.13') { var p2 = kids(key, alg[1]), kdf = kids(key, p2[0]), kp = kids(key, kdf[1]), es = kids(key, p2[1]), s2 = bytes(key, kp[0]), it2 = int(key, kp[1]), h = sha1;
+      for (var q = 2; q < kp.length; q++) if (kp[q].tag === 0x30) { var po = oid(key, kids(key, kp[q])[0]); if (po === '1.2.840.113549.2.9') h = sha256; }
+      var eo = oid(key, es[0]); if (eo !== '1.2.410.200004.1.4') throw new Error('지원하지 않는 암호 방식: ' + eo);
+      tries.push([pbkdf2(h, pw, s2, it2, 16), bytes(key, es[1])]); }
+    else throw new Error('지원하지 않는 암호 방식: ' + id);
+    for (var t = 0; t < tries.length; t++) { var d = cbcDec(tries[t][0], tries[t][1], enc); if (d && d[0] === 0x30) return d; } return null; }
+  /* 결과: {ok:true, pair:true|false} 또는 {ok:false} */
+  function check(pwStr, keyBytes, certBytes) { var pk = decrypt(pwStr, keyBytes); if (!pk) return { ok: false };
+    var a = keyMod(pk), b = certBytes ? certMod(certBytes) : null; if (!a) return { ok: false }; return { ok: true, pair: !!(a && b && CBX.hex(a) === CBX.hex(b)) }; }
+  return { check: check, _seed: function (k, p, dec) { return block(keys(k), p, dec); }, _sha1: sha1 };
+})();
 </script>
 <script>/* 공통 설명 띄우기 tip5.js (대표님 지침 32, 2026-12-04 바뀜)
    PC: 마우스가 단추·칸 위에 5초 가만히 머물러야 설명이 뜬다 (지나가기만 하면 안 뜬다).
@@ -607,7 +695,8 @@ if (typeof module !== 'undefined') module.exports = CBX;
   };
 })();
 </script>
-<script>/* 인증서 보관함 모바일 폰판 (Ver 은 CB.ver()) */
+<script>const OPENBOX_TPL = "<!DOCTYPE html><html lang=\"ko\" translate=\"no\"><head><meta charset=\"utf-8\"><meta name=\"google\" content=\"notranslate\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>\uc778\uc99d\uc11c \ubcf4\uad00\ud568 - \uc7a0\uadfc \ubb36\uc74c \uc5f4\uae30</title>\n<style>body{font-family:'Malgun Gothic',sans-serif;background:#eef2f7;margin:0;padding:10px;font-size:16px}.box{max-width:560px;margin:0 auto;background:#fff;border-radius:12px;padding:14px;box-shadow:0 2px 8px #0002}h2{margin:4px 0 8px;font-size:20px}.note{color:#555;font-size:14px;line-height:1.5}label{display:block;margin:10px 0 4px}.pw{display:flex;gap:6px}.pw input{flex:1;font-size:18px;padding:8px;border:1px solid #999;border-radius:8px;-webkit-text-security:disc}.pw input.see{-webkit-text-security:none}button{font-size:16px;padding:10px;border-radius:8px;border:0;background:#2e6da4;color:#fff;cursor:pointer}.big{display:block;width:100%;margin:8px 0;font-size:17px;padding:12px}.gray{background:#777}.green{background:#1e8449}.msg{color:#c0392b;min-height:20px;margin:6px 0}.c{border:1px solid #ddd;border-radius:8px;padding:8px;margin:6px 0}.c b{font-size:17px}#job{background:#fff8e1;border-radius:8px;padding:8px;margin:8px 0;display:none}</style></head>\n<body><div class=\"box\"><h2>\ud83d\udd10 \uc778\uc99d\uc11c \ubcf4\uad00\ud568 \u00b7 \uc7a0\uadfc \ubb36\uc74c</h2>\n<div class=\"note\">\uc124\uce58\ud560 \uac83 \uc5c6\uc774 \uc774 \ud30c\uc77c\ub9cc\uc73c\ub85c \uc5fd\ub2c8\ub2e4. \ubcf4\ub0b8 \ubd84\uaed8 \uc804\ud654 \ub4f1\uc73c\ub85c \ub4e4\uc740 \ubb36\uc74c \ube44\ubc00\ubc88\ud638\ub97c \ub123\uc73c\uc138\uc694. \uc774 \ud654\uba74\uc740 \uc778\ud130\ub137\uc5d0 \uc544\ubb34\uac83\ub3c4 \ubcf4\ub0b4\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4.</div>\n<div id=\"s1\"><label>\ubb36\uc74c \ube44\ubc00\ubc88\ud638</label><div class=\"pw\"><input id=\"pw\" autocomplete=\"off\" autocapitalize=\"off\" spellcheck=\"false\"><button id=\"eye\" type=\"button\" class=\"gray\">\ud83d\udc41 \ubcf4\uc774\uae30</button></div>\n<div class=\"msg\" id=\"msg\"></div><button class=\"big\" id=\"go\">\ud83d\udd13 \uc5f4\uae30</button></div>\n<div id=\"s2\" style=\"display:none\"><div id=\"list\"></div><div id=\"job\"></div>\n<button class=\"big green\" id=\"bDir\">\ud83d\udcbe USB\u00b7\uc774 \ucef4\ud4e8\ud130 \ud3f4\ub354\uc5d0 \uc800\uc7a5 (NPKI \uadf8\ub300\ub85c, \uc740\ud589\u00b7\ud648\ud0dd\uc2a4\uac00 \ubc14\ub85c \ucc3e\uc74c)</button>\n<button class=\"big\" id=\"bZip\">\ud83d\udce6 NPKI \uc555\ucd95 \ud30c\uc77c\ub85c \ubc1b\uae30 (USB \ub9e8 \uc704\uc5d0 \ud480\uba74 \ub429\ub2c8\ub2e4)</button>\n<div class=\"note\">USB\uc5d0 \uc800\uc7a5\ud558\uba74 \uadf8 USB\ub97c \uaf42\uc740 PC\uc758 \uc740\ud589\u00b7\ud648\ud0dd\uc2a4\uc5d0\uc11c \uc778\uc99d\uc11c\uac00 \ubcf4\uc785\ub2c8\ub2e4. \uc778\uc99d\uc11c \ube44\ubc00\ubc88\ud638\ub294 \uc6d0\ub798 \uadf8\ub300\ub85c\uc785\ub2c8\ub2e4.</div></div></div>\n<script type=\"text/plain\" id=\"P\">@@P@@<\/script>\n<script>/* \uc7a0\uadfc \ubb36\uc74c(.certbox) \u2014 PC(IE11 HTA)\uc640 \ubaa8\ubc14\uc77c \ud3f0 \uc571\uc774 \ub611\uac19\uc774 \uc4f0\ub294 \uc7a0\uae08 \ubc29\uc2dd (ES5)\n   PBKDF2-HMAC-SHA256(\ube44\ubc00\ubc88\ud638, \uc18c\uae08 16\ubc14\uc774\ud2b8, \ubc18\ubcf5 N) \u2192 64\ubc14\uc774\ud2b8 (\uc55e 32 = AES-256 \uc5f4\uc1e0, \ub4a4 32 = \uac80\uc0ac \uc5f4\uc1e0)\n   \ud30c\uc77c = \"CBX1\" + \uc18c\uae0816 + IV16 + \ubc18\ubcf5\uc218(4, \ud070 \ub05d) + AES-256-CTR \uc554\ud638\ubb38 + HMAC-SHA256(\uc55e \uc804\ubd80) 32 */\nvar CBX = (function () {\n  var X = {};\n  /* ---- SHA-256 (\ubc14\uc774\ud2b8 \ubc30\uc5f4) ---- */\n  var K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];\n  function sha256(m) {\n    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19], l = m.length, n = ((l + 9 + 63) >> 6) << 6, b = new Array(n), i, j, w = new Array(64);\n    for (i = 0; i < l; i++) b[i] = m[i]; b[l] = 0x80; for (i = l + 1; i < n; i++) b[i] = 0;\n    var bits = l * 8; b[n - 1] = bits & 255; b[n - 2] = (bits >>> 8) & 255; b[n - 3] = (bits >>> 16) & 255; b[n - 4] = (bits >>> 24) & 255; b[n - 5] = Math.floor(bits / 4294967296) & 255;\n    for (var o = 0; o < n; o += 64) {\n      for (i = 0; i < 16; i++) w[i] = (b[o + i * 4] << 24) | (b[o + i * 4 + 1] << 16) | (b[o + i * 4 + 2] << 8) | b[o + i * 4 + 3];\n      for (i = 16; i < 64; i++) { var x = w[i - 15], y = w[i - 2]; w[i] = (((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3)) + w[i - 7] + (((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10)) + w[i - 16] | 0; }\n      var a = H[0], c = H[1], d = H[2], e = H[3], f = H[4], g = H[5], h = H[6], k = H[7];\n      for (i = 0; i < 64; i++) {\n        var t1 = k + (((f >>> 6) | (f << 26)) ^ ((f >>> 11) | (f << 21)) ^ ((f >>> 25) | (f << 7))) + ((f & g) ^ (~f & h)) + K[i] + w[i] | 0;\n        var t2 = (((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10))) + ((a & c) ^ (a & d) ^ (c & d)) | 0;\n        k = h; h = g; g = f; f = e + t1 | 0; e = d; d = c; c = a; a = t1 + t2 | 0;\n      }\n      H[0] = H[0] + a | 0; H[1] = H[1] + c | 0; H[2] = H[2] + d | 0; H[3] = H[3] + e | 0; H[4] = H[4] + f | 0; H[5] = H[5] + g | 0; H[6] = H[6] + h | 0; H[7] = H[7] + k | 0;\n    }\n    var out = []; for (i = 0; i < 8; i++) for (j = 3; j >= 0; j--) out.push((H[i] >>> (j * 8)) & 255); return out;\n  }\n  X.sha256 = sha256;\n  function hmac(key, msg) { if (key.length > 64) key = sha256(key); var ip = [], op = [], i; for (i = 0; i < 64; i++) { var kb = key[i] || 0; ip.push(kb ^ 0x36); op.push(kb ^ 0x5c); } return sha256(op.concat(sha256(ip.concat(msg)))); }\n  X.hmac = hmac;\n  function pbkdf2(pw, salt, iter, len) { var out = [], blk = 1; while (out.length < len) { var u = hmac(pw, salt.concat([blk >>> 24 & 255, blk >>> 16 & 255, blk >>> 8 & 255, blk & 255])), t = u.slice(0); for (var i = 1; i < iter; i++) { u = hmac(pw, u); for (var j = 0; j < 32; j++) t[j] ^= u[j]; } out = out.concat(t); blk++; } return out.slice(0, len); }\n  X.pbkdf2 = pbkdf2;\n  /* ---- AES-256 (\uc554\ud638\ud654 \ubc29\ud5a5\ub9cc, CTR \uc5d0 \uc500) ---- */\n  var S = [], R = [1, 2, 4, 8, 16, 32, 64, 128, 27, 54];\n  (function () { var p = 1, q = 1; S[0] = 0x63; do { p = p ^ ((p << 1) & 255) ^ (p & 0x80 ? 0x1b : 0); q ^= q << 1; q ^= q << 2; q ^= q << 4; q &= 255; if (q & 0x80) q ^= 0x09; var x = q ^ ((q << 1) | (q >> 7)) ^ ((q << 2) | (q >> 6)) ^ ((q << 3) | (q >> 5)) ^ ((q << 4) | (q >> 4)); S[p] = (x ^ 0x63) & 255; } while (p !== 1); })();\n  function expand(key) { var w = key.slice(0), i, t; for (i = 32; i < 240; i += 4) { t = w.slice(i - 4, i); if (i % 32 === 0) { t = [S[t[1]] ^ R[i / 32 - 1], S[t[2]], S[t[3]], S[t[0]]]; } else if (i % 32 === 16) { t = [S[t[0]], S[t[1]], S[t[2]], S[t[3]]]; } for (var j = 0; j < 4; j++) w[i + j] = w[i - 32 + j] ^ t[j]; } return w; }\n  function xt(a) { return ((a << 1) ^ (a & 0x80 ? 0x1b : 0)) & 255; }\n  function encBlock(w, inp) { var s = inp.slice(0), r, i, c; for (i = 0; i < 16; i++) s[i] ^= w[i];\n    for (r = 1; r <= 14; r++) { for (i = 0; i < 16; i++) s[i] = S[s[i]];\n      var t = s.slice(0); for (c = 0; c < 4; c++) for (i = 0; i < 4; i++) s[c * 4 + i] = t[((c + i) % 4) * 4 + i];\n      if (r < 14) for (c = 0; c < 4; c++) { var a0 = s[c * 4], a1 = s[c * 4 + 1], a2 = s[c * 4 + 2], a3 = s[c * 4 + 3], all = a0 ^ a1 ^ a2 ^ a3; s[c * 4] ^= all ^ xt(a0 ^ a1); s[c * 4 + 1] ^= all ^ xt(a1 ^ a2); s[c * 4 + 2] ^= all ^ xt(a2 ^ a3); s[c * 4 + 3] ^= all ^ xt(a3 ^ a0); }\n      for (i = 0; i < 16; i++) s[i] ^= w[r * 16 + i]; }\n    return s; }\n  X.encBlock = function (key, b) { return encBlock(expand(key), b); };\n  function ctr(key, iv, data) { var w = expand(key), out = new Array(data.length), cnt = iv.slice(0), ks, i, j;\n    for (i = 0; i < data.length; i += 16) { ks = encBlock(w, cnt); for (j = 0; j < 16 && i + j < data.length; j++) out[i + j] = data[i + j] ^ ks[j]; for (j = 15; j >= 0; j--) { cnt[j] = (cnt[j] + 1) & 255; if (cnt[j]) break; } }\n    return out; }\n  X.ctr = ctr;\n  /* ---- \uae00 \u2194 \ubc14\uc774\ud2b8 ---- */\n  X.utf8 = function (s) { s = unescape(encodeURIComponent(s)); var a = []; for (var i = 0; i < s.length; i++) a.push(s.charCodeAt(i)); return a; };\n  X.unutf8 = function (a) { var s = '', i; for (i = 0; i < a.length; i += 4096) s += String.fromCharCode.apply(null, a.slice(i, i + 4096)); return decodeURIComponent(escape(s)); };\n  var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';\n  X.b64 = function (a) { var s = '', i; for (i = 0; i < a.length; i += 3) { var n = (a[i] << 16) | ((a[i + 1] || 0) << 8) | (a[i + 2] || 0); s += B64.charAt(n >> 18 & 63) + B64.charAt(n >> 12 & 63) + (i + 1 < a.length ? B64.charAt(n >> 6 & 63) : '=') + (i + 2 < a.length ? B64.charAt(n & 63) : '='); } return s; };\n  X.unb64 = function (s) { s = String(s).replace(/[^A-Za-z0-9+\\/]/g, ''); var a = [], i, n; for (i = 0; i < s.length; i += 4) { n = (B64.indexOf(s.charAt(i)) << 18) | (B64.indexOf(s.charAt(i + 1)) << 12) | ((B64.indexOf(s.charAt(i + 2)) & 63) << 6) | (B64.indexOf(s.charAt(i + 3)) & 63); a.push(n >> 16 & 255); if (i + 2 < s.length) a.push(n >> 8 & 255); if (i + 3 < s.length) a.push(n & 255); } return a; };\n  X.hex = function (a) { var s = ''; for (var i = 0; i < a.length; i++) s += (a[i] < 16 ? '0' : '') + a[i].toString(16); return s; };\n  X.rand = function (n) { var a = []; for (var i = 0; i < n; i++) a.push(Math.floor(Math.random() * 256)); try { var c = window.crypto || window.msCrypto; if (c && c.getRandomValues) { var u = new Uint8Array(n); c.getRandomValues(u); for (i = 0; i < n; i++) a[i] = u[i]; } } catch (e) {} return a; };\n  X.ITER = 10000;\n  function u32(n) { return [n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255]; }\n  /* \uc7a0\uadf8\uae30: data(\ubc14\uc774\ud2b8) \u2192 \ubb36\uc74c(\ubc14\uc774\ud2b8) */\n  X.lock = function (pw, data, iter) { iter = iter || X.ITER; var salt = X.rand(16), iv = X.rand(16), k = pbkdf2(X.utf8(pw), salt, iter, 64);\n    var head = [67, 66, 88, 49].concat(salt, iv, u32(iter)), body = ctr(k.slice(0, 32), iv, data), all = head.concat(body); return all.concat(hmac(k.slice(32), all)); };\n  /* \ud480\uae30: \ube44\ubc00\ubc88\ud638\uac00 \ud2c0\ub9ac\uba74 null */\n  X.unlock = function (pw, f) { if (f.length < 88 || f[0] !== 67 || f[1] !== 66 || f[2] !== 88 || f[3] !== 49) throw new Error('\uc778\uc99d\uc11c \ubcf4\uad00\ud568 \uc7a0\uadfc \ubb36\uc74c\uc774 \uc544\ub2d9\ub2c8\ub2e4');\n    var salt = f.slice(4, 20), iv = f.slice(20, 36), iter = ((f[36] << 24) >>> 0) + (f[37] << 16) + (f[38] << 8) + f[39], k = pbkdf2(X.utf8(pw), salt, iter, 64);\n    var all = f.slice(0, f.length - 32), mac = hmac(k.slice(32), all), want = f.slice(f.length - 32), bad = 0; for (var i = 0; i < 32; i++) bad |= mac[i] ^ want[i];\n    if (bad) return null; return ctr(k.slice(0, 32), iv, f.slice(40, f.length - 32)); };\n  /* \ubb36\uc74c \uc548 \ub0b4\uc6a9: {v:1, made, from, items:[{ca, folder, files:{\uc774\ub984:base64}}]} */\n  X.pack = function (pw, items, from) { return X.lock(pw, X.utf8(JSON.stringify({ v: 1, made: +new Date(), from: from || '', items: items }))); };\n  X.unpack = function (pw, bytes) { var d = X.unlock(pw, bytes); if (!d) return null; return JSON.parse(X.unutf8(d)); };\n  return X;\n})();\nif (typeof module !== 'undefined') module.exports = CBX;\n<\/script>\n<script>\n(function () {\n  var $ = function (i) { return document.getElementById(i); }, D = null, F = 0;\n  function esc(s) { return String(s).replace(/[&<>\"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c]; }); }\n  function job(t) { $('job').style.display = 'block'; $('job').textContent = t; }\n  function u8(a) { return a instanceof Uint8Array ? a : new Uint8Array(a); }\n  function fd(t) { var d = new Date(t), z = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '.' + z(d.getMonth() + 1) + '.' + z(d.getDate()); }\n  $('eye').onclick = function () { var s = $('pw').classList.toggle('see'); $('eye').textContent = s ? '\ud83d\ude48 \uc228\uae30\uae30' : '\ud83d\udc41 \ubcf4\uc774\uae30'; };\n  $('pw').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };\n  $('go').onclick = function () { var now = Date.now(); if (F >= 5 && now - (window._ft || 0) < 60000) { $('msg').textContent = '\uc5ec\ub7ec \ubc88 \ud2c0\ub824 1\ubd84 \ub3d9\uc548 \ub9c9\uc558\uc2b5\ub2c8\ub2e4'; return; }\n    $('msg').textContent = '\uc5ec\ub294 \uc911\u2026'; setTimeout(function () { try { D = CBX.unpack($('pw').value, CBX.unb64($('P').textContent)); } catch (e) { D = null; }\n      if (!D) { F++; window._ft = Date.now(); $('msg').textContent = '\ube44\ubc00\ubc88\ud638\uac00 \ub9de\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4 (' + F + '\ubc88)'; return; }\n      $('pw').value = ''; $('s1').style.display = 'none'; $('s2').style.display = 'block'; draw(); }, 30); };\n  function live() { return D.items.filter(function (it) { return !it.na || it.na > Date.now(); }); }\n  function draw() { var L = live(), h = '<div class=\"note\">\ub9cc\ub4e0 \uacf3: ' + esc(D.from || '') + ' \u00b7 ' + fd(D.made) + '</div>';\n    D.items.forEach(function (it) { var ok = !it.na || it.na > Date.now(); h += '<div class=\"c\"' + (ok ? '' : ' style=\"opacity:.5\"') + '><b>' + esc(it.name || it.folder) + '</b><div class=\"note\">' + esc(it.ca) + (it.na ? ' \u00b7 ' + fd(it.na) + '\uae4c\uc9c0' : '') + (ok ? '' : ' \u00b7 \uae30\ud55c \ub05d\ub0a8 (\uc800\uc7a5 \uc548 \ud568)') + '</div></div>'; });\n    $('list').innerHTML = h + '<div class=\"note\">\uc800\uc7a5\ud560 \uc778\uc99d\uc11c ' + L.length + '\uac1c</div>'; }\n  function files() { var out = []; live().forEach(function (it) { Object.keys(it.files).forEach(function (n) { out.push({ ca: it.ca || '\uae30\ud0c0', folder: it.folder, n: n, d: u8(CBX.unb64(it.files[n])) }); }); }); return out; }\n  var CRC = (function () { var t = [], c, n, k; for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return function (u) { var c = 0xFFFFFFFF; for (var i = 0; i < u.length; i++) c = t[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }; })();\n  function zip(list) { var parts = [], cen = [], off = 0, enc = new TextEncoder();\n    list.forEach(function (f) { var nm = enc.encode(f.n), d = f.d, cr = CRC(d), h = new DataView(new ArrayBuffer(30));\n      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x800, true); h.setUint32(14, cr, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true);\n      parts.push(new Uint8Array(h.buffer), nm, d); var c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x800, true); c.setUint32(16, cr, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);\n      cen.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + d.length; });\n    var cl = 0; cen.forEach(function (x) { cl += x.length; }); var e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, list.length, true); e.setUint16(10, list.length, true); e.setUint32(12, cl, true); e.setUint32(16, off, true);\n    return new Blob(parts.concat(cen, [new Uint8Array(e.buffer)]), { type: 'application/zip' }); }\n  $('bZip').onclick = function () { var L = files().map(function (f) { return { n: 'NPKI/' + f.ca + '/USER/' + f.folder + '/' + f.n, d: f.d }; }); if (!L.length) { job('\uc800\uc7a5\ud560 \uc778\uc99d\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4 (\uae30\ud55c \ub05d\ub0a8)'); return; }\n    var a = document.createElement('a'), d = new Date(); a.href = URL.createObjectURL(zip(L)); a.download = 'NPKI_' + d.getFullYear() + (d.getMonth() + 101 + '').slice(1) + (d.getDate() + 100 + '').slice(1) + '_' + (d.getHours() + 100 + '').slice(1) + (d.getMinutes() + 100 + '').slice(1) + '.zip'; document.body.appendChild(a); a.click();\n    job('\u2714 NPKI \uc555\ucd95 \ud30c\uc77c\uc744 \ubc1b\uc558\uc2b5\ub2c8\ub2e4. USB(\ub610\ub294 C \ub4dc\ub77c\uc774\ube0c) \ub9e8 \uc704\uc5d0 \uadf8\ub300\ub85c \ud480\uba74 NPKI \ud3f4\ub354\uac00 \uc0dd\uae41\ub2c8\ub2e4.'); };\n  $('bDir').onclick = async function () { var L = files(); if (!L.length) { job('\uc800\uc7a5\ud560 \uc778\uc99d\uc11c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4 (\uae30\ud55c \ub05d\ub0a8)'); return; }\n    if (!window.showDirectoryPicker) { job('\uc774 \ube0c\ub77c\uc6b0\uc800(\ub610\ub294 \ubaa8\ubc14\uc77c \ud3f0)\ub294 \ud3f4\ub354\uc5d0 \ubc14\ub85c \uc800\uc7a5\ud558\uc9c0 \ubabb\ud569\ub2c8\ub2e4. \uc544\ub798 [\ud83d\udce6 NPKI \uc555\ucd95 \ud30c\uc77c\ub85c \ubc1b\uae30]\ub97c \uc368 \uc8fc\uc138\uc694.'); return; }\n    var dir; try { dir = await window.showDirectoryPicker({ id: 'cbopen', mode: 'readwrite' }); } catch (e) { if (e && e.name !== 'AbortError') job('\uadf8 \uc790\ub9ac\ub294 \ube0c\ub77c\uc6b0\uc800\uac00 \ub9c9\uc2b5\ub2c8\ub2e4. USB \uc548\uc5d0 NPKI \ud3f4\ub354\ub97c \ub9cc\ub4e4\uc5b4 \uadf8 \ud3f4\ub354\ub97c \uace0\ub974\uac70\ub098 [\ud83d\udce6 NPKI \uc555\ucd95 \ud30c\uc77c\ub85c \ubc1b\uae30]\ub97c \uc368 \uc8fc\uc138\uc694.'); return; }\n    try { var np = /^NPKI$/i.test(dir.name) ? dir : await dir.getDirectoryHandle('NPKI', { create: true }), n = 0, sm = 0, seen = {};\n      for (var i = 0; i < L.length; i++) { var f = L[i], d = await (await (await np.getDirectoryHandle(f.ca, { create: true })).getDirectoryHandle('USER', { create: true })).getDirectoryHandle(f.folder, { create: true }), old = null;\n        try { old = new Uint8Array(await (await (await d.getFileHandle(f.n)).getFile()).arrayBuffer()); } catch (e) {}\n        var k = f.ca + '/' + f.folder; if (old && old.length === f.d.length && old.every(function (b, j) { return b === f.d[j]; })) { if (!(k in seen)) seen[k] = 0; continue; }\n        seen[k] = 1; var w = await (await d.getFileHandle(f.n, { create: true })).createWritable(); await w.write(f.d); await w.close(); }\n      Object.keys(seen).forEach(function (k) { if (seen[k]) n++; else sm++; });\n      job('\u2714 \uc800\uc7a5 \ub05d: \uc0c8\ub85c ' + n + '\uac1c, \uc774\ubbf8 \ub611\uac19\uc774 \uc788\uc74c ' + sm + '\uac1c \u2192 ' + dir.name + (np === dir ? '' : '\\\\NPKI') + ' \u00b7 \uc774 USB\ub97c \uaf42\uc740 PC\uc758 \uc740\ud589\u00b7\ud648\ud0dd\uc2a4\uc5d0\uc11c \ubcf4\uc785\ub2c8\ub2e4.');\n    } catch (e) { job('\uc800\uc7a5\ud558\uc9c0 \ubabb\ud588\uc2b5\ub2c8\ub2e4: ' + (e && e.message || e) + ' \u00b7 [\ud83d\udce6 NPKI \uc555\ucd95 \ud30c\uc77c\ub85c \ubc1b\uae30]\ub97c \uc368 \uc8fc\uc138\uc694.'); } };\n  setTimeout(function () { $('pw').focus(); }, 100);\n})();\n<\/script></body></html>\n";
+/* 인증서 보관함 모바일 폰판 (Ver 은 CB.ver()) */
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -691,13 +780,16 @@ function draw() {
     h += '<div class="cert ' + (c.st === 'dead' || c.st === 'bad' ? 'dead' : c.st === 'soon' ? 'soon' : '') + '"><input type="checkbox" data-i="' + i + '"' + (SEL[i] ? ' checked' : '') + (c.key ? '' : ' disabled') + '><div><div class="n">' + esc(x ? x.name : '읽지 못함') + '</div>' +
       '<div class="s">' + esc(k.who + (k.use ? ' · ' + k.use : '') + ' · ' + (x ? (CERT.bank(x) || '-') : '') + ' · ' + CERT.caName(c.ca)) + '</div>' +
       '<div class="s">유효기간 ' + (x ? fd(x.nb) + ' ~ ' + fd(x.na) + ' · ' + (left < 0 ? '끝남' : '남은 날 ' + left + '일') + ' · 받은 날 ' + fd(x.nb) : '') + '</div>' +
-      '<div class="s">' + esc(c.places[0].replace(CB.rootPath(), '내장 메모리').replace(/\/USER\/.*$/i, '')) + (c.places.length > 1 ? ' 외 ' + (c.places.length - 1) + '곳' : '') + (c.key ? '' : ' · 열쇠 파일 없음') + '</div></div></div>'; });
+      '<div class="s">' + esc(c.places[0].replace(CB.rootPath(), '내장 메모리').replace(/\/USER\/.*$/i, '')) + (c.places.length > 1 ? ' 외 ' + (c.places.length - 1) + '곳' : '') + (c.key ? '' : ' · 열쇠 파일 없음') + '</div>' + (c.key ? '<button class="pwck" data-k="' + i + '" style="margin-top:4px;padding:6px 10px;font-size:14px;background:#6c4a9e;color:#fff;border:0;border-radius:6px">🔑 비밀번호 확인 (본인 인증서인지)</button>' : '') + '</div></div>'; });
   if (SCAN) { h += '<div class="note" style="padding:6px 2px">찾아본 폴더 ' + SCAN.dirs.toLocaleString() + '곳 · 모든 파일 접근 ' + (SCAN.all ? '허용됨 ✔' : '허용 안 됨 ✖ (허용해야 다 찾습니다)') + ' · ' + fdt(SCAN.at) + '</div>';
     if (SCAN.pfx.length) h += '<div class="card" style="margin:6px 0;padding:8px"><b>📄 내보낸 인증서 파일 (.pfx·.p12) ' + SCAN.pfx.length + '개</b>' + SCAN.pfx.map(x => '<div class="s">' + esc(x.p.replace(CB.rootPath(), '내장 메모리')) + ' · ' + fd(x.mt) + '</div>').join('') + '<div class="note">이 파일은 인증서 비밀번호로 잠겨 있어 이름·기한은 못 읽습니다. PC 은행·홈택스의 [인증서 가져오기 → 파일에서 찾기]로 쓸 수 있습니다.</div></div>';
-    if (!CERTS.length) h += '<div class="card" style="margin:6px 0;padding:10px;background:#fff8e1"><b>이 모바일 폰 공용 폴더에는 공동인증서 파일이 없습니다.</b><div class="note">은행 앱·손택스로 송금·세금 일을 하셔도, 그 인증서는 각 앱 안쪽 저장 공간에 들어 있습니다. 안드로이드가 다른 앱이 그곳을 읽지 못하게 막아 두어 이 앱에는 보이지 않습니다(모든 파일 접근을 허용해도 마찬가지). 은행 앱 인증서를 PC로 옮겨 보관하려면 아래 단추의 방법을 쓰세요.</div><button class="big blue" id="bBankHow">🏦 은행 앱 인증서 옮기는 법</button></div>'; }
+    if (!CERTS.length) h += '<div class="card" style="margin:6px 0;padding:10px;background:#fff8e1"><b>공용 폴더에서는 인증서 파일을 찾지 못했습니다. 모바일 폰의 송금용 인증서는 대부분 아래 은행 앱 안에 들어 있습니다.</b><div class="note">은행 앱 인증서는 그 앱만 여는 자리에 있어, 아래 목록에서 앱을 열고 그 앱의 인증센터에서 지문·비밀번호로 확인하세요. PC로 옮기려면 그 앱의 [인증서 내보내기(PC로)]를 씁니다.</div><button class="big blue" id="bBankHow">🏦 은행 앱 인증서 옮기는 법</button></div>'; }
+  h += appsCard();
   $('list').innerHTML = h || '<div class="note" style="padding:10px">' + (CERTS.length ? '기한이 남은 인증서가 없습니다' : '[🔍 유효한 인증서 찾기]를 눌러 주세요') + '</div>';
-  if ($('bBankHow')) $('bBankHow').onclick = bankHow;
+  $('list').querySelectorAll('#bBankHow').forEach(b => b.onclick = () => bankHow());
+  $('list').querySelectorAll('[data-app]').forEach(b => b.onclick = () => { log('앱 열기: ' + b.dataset.n); try { CB.openApp(b.dataset.app); } catch (e) { toast('열지 못했습니다'); } });
   $('list').querySelectorAll('input').forEach(b => b.onchange = () => SEL[b.dataset.i] = b.checked);
+  $('list').querySelectorAll('.pwck').forEach(b => b.onclick = () => pwCheck(CERTS[+b.dataset.k]));
 }
 $('showDead').onchange = draw; $('bBankHow2').onclick = () => bankHow(); $('bCal').onclick = () => calBox();
 /* 은행 앱 안 인증서는 다른 앱이 못 읽음 → 은행 앱 내보내기(인증번호 방식)로 PC에 옮긴 뒤 PC판으로 보관 (Ver 0.12) */
@@ -712,6 +804,50 @@ $('bNone').onclick = () => { SEL = {}; draw(); };
 function sheet(title, html) { const w = document.createElement('div'); w.className = 'sheet'; w.innerHTML = '<div class="box"><button class="x">닫기</button><h3>' + esc(title) + '</h3>' + html + '<div style="overflow:hidden;margin-top:10px"><button class="x">닫기</button></div></div>'; document.body.appendChild(w); w.querySelectorAll('.x').forEach(b => b.onclick = () => w.remove()); eyes(w); return w; }
 const pwField = (id, lab) => '<label>' + lab + '<span class="pww"><input id="' + id + '" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="eye" type="button">👁 보이기</button></span></label>';
 
+
+
+/* ---------- Ver 0.31: 인증서가 들어 있을 수 있는 앱 (은행·증권·인증). 앱 안은 그 앱만 열 수 있어 [열기]로 그 앱을 엶 ---------- */
+const APPKW = /은행|뱅크|뱅킹|금고|신협|수협|우체국|증권|투자|카드|페이|pay|토스|toss|인증|pass|패스|손택스|홈택스|정부24|sol|won|원큐|스타|kb|nh|ibk|i-one|올원|im뱅크|하나|신한|우리|농협|국민|씨티|저축|보험|공동인증|금융/i;
+const APPSKIP = /kakaotalk|com\.kakao\.talk$|kr\.ds4eqm\./i;
+const APPIC = {};
+function appsCard() {
+  if (!window.CB || !CB.apps) return '';
+  let L = []; try { L = JSON.parse(CB.apps() || '[]'); } catch (e) { return ''; }
+  L = L.filter(a => APPKW.test(a.l) && !APPSKIP.test(a.p));
+  const rank = a => /은행|뱅크|뱅킹|금고|신협|수협|우체국|sol|won|원큐|스타|올원|i-one/i.test(a.l) ? 0 : /증권|투자/i.test(a.l) ? 1 : /인증|pass|패스|손택스|홈택스|정부24/i.test(a.l) ? 2 : 3;
+  L.sort((a, b) => rank(a) - rank(b) || a.l.localeCompare(b.l));
+  let h = '<div class="card" style="margin:8px 0;padding:10px;background:#eef6ff"><b>🏦 인증서가 들어 있을 수 있는 앱 ' + L.length + '개 (이 모바일 폰에 깔린 은행·증권·인증 앱)</b><div class="note">이 앱들 안의 인증서는 그 앱만 열 수 있습니다. [열기]를 누르면 그 앱이 열립니다. 앱의 인증센터(인증서 관리)에서 지문·비밀번호로 들어가 인증서가 있는지 보고, 필요하면 [인증서 내보내기(PC로)]로 PC에 옮기세요. PC에서는 인증서 보관함이 찾아서 USB에 저장하고 비밀번호도 확인합니다.</div>';
+  if (!L.length) h += '<div class="note" style="padding:6px 0">은행·증권·인증 앱을 찾지 못했습니다.</div>';
+  L.forEach(a => { let ic = APPIC[a.p]; if (ic == null) { try { ic = CB.appIcon(a.p) || ''; } catch (e) { ic = ''; } APPIC[a.p] = ic; }
+    h += '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #d6e4f5">' + (ic ? '<img src="data:image/png;base64,' + ic + '" style="width:40px;height:40px;border-radius:8px">' : '<span style="font-size:30px">🏦</span>') + '<div style="flex:1;font-size:17px">' + esc(a.l) + '</div><button class="blue" data-app="' + esc(a.p) + '" data-n="' + esc(a.l) + '" style="padding:8px 16px;font-size:16px">열기</button></div>'; });
+  return h + '<button class="big gray" id="bBankHow" style="margin-top:6px">🏦 은행 앱 인증서를 PC로 옮기는 법</button></div>';
+}
+
+/* ---------- Ver 0.30: 인증서 비밀번호 확인 (본인 인증서인지). 이 기기 안에서만 계산, 비밀번호는 저장·전송하지 않음 ---------- */
+let PWF = { n: 0, until: 0 };
+function pwCheck(c) {
+  if (!c) return; const nm = c.info ? c.info.name : c.dir;
+  const w = sheet('🔑 비밀번호 확인 · ' + nm, '<div class="note">이 인증서를 은행·홈택스에서 쓸 때 넣는 인증서 비밀번호를 넣으세요. 맞으면 이 인증서의 열쇠(signPri.key)가 열리고, 인증서와 짝이 맞는지까지 봅니다. 비밀번호는 저장하지 않고 아무 데도 보내지 않습니다.</div>' + pwField('pc1', '인증서 비밀번호') + '<div class="msg" id="pcmsg"></div><button class="big" id="pcGo">🔑 확인</button><button class="big red" id="pcNo">✖ 취소</button>');
+  w.querySelector('#pcNo').onclick = () => w.remove();
+  let busy = false;
+  const go = () => {
+    if (busy || !w.isConnected) return; const now = Date.now(); if (now < PWF.until) { $('pcmsg').textContent = '여러 번 틀려 ' + Math.ceil((PWF.until - now) / 1000) + '초 동안 막았습니다'; return; }
+    const pw = $('pc1').value; if (!pw) { $('pcmsg').textContent = '비밀번호를 넣어 주세요'; return; }
+    $('pcmsg').textContent = '확인 중…'; busy = true;
+    setTimeout(() => { busy = false; if (!w.isConnected) return; let r = null, err = '';
+      try { const f = JSON.parse(CB.readDir(c.dir)); let kb = null, cb = null; Object.keys(f).forEach(n => { if (/^signPri\.key$/i.test(n)) kb = CBX.unb64(f[n]); if (/^signCert\.der$/i.test(n)) cb = CBX.unb64(f[n]); });
+        if (!kb) err = '열쇠 파일(signPri.key)을 읽지 못했습니다'; else r = NPW.check(pw, kb, cb); } catch (e) { err = '확인하지 못했습니다: ' + (e.message || e); }
+      $('pc1').value = '';
+      if (err) { $('pcmsg').textContent = err; return; }
+      if (!r.ok) { PWF.n++; if (PWF.n >= 5) { PWF.until = Date.now() + 60000; PWF.n = 0; } $('pcmsg').textContent = '✖ 비밀번호가 맞지 않습니다' + (PWF.until > Date.now() ? ' (5번 틀려 1분 동안 막음)' : ''); log('비밀번호 확인 틀림: ' + nm); return; }
+      PWF.n = 0; w.remove();
+      const ok = r.pair; log('비밀번호 확인 ' + (ok ? '맞음' : '맞음(짝 다름)') + ': ' + nm);
+      sheet(ok ? '✔ 본인 인증서가 맞습니다' : '⚠ 비밀번호는 맞지만 짝이 다릅니다', '<div style="font-size:18px;line-height:1.6;padding:6px 0">' + (ok ? '✔ <b>' + esc(nm) + '</b> 인증서의 비밀번호가 맞습니다.<br>열쇠와 인증서가 서로 짝이 맞는, 쓸 수 있는 본인 인증서입니다.' : '⚠ 비밀번호로 열쇠는 열렸지만, 같은 폴더의 인증서(signCert.der)와 짝이 맞지 않습니다. 다른 인증서의 열쇠가 섞였을 수 있습니다.') + '</div><div class="note">' + esc(c.info ? CERT.caName(c.ca) + ' · ' + fd(c.info.na) + '까지' : '') + '</div>');
+    }, 30); };
+  w.querySelector('#pcGo').onclick = go; $('pc1').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go(); } };
+  setTimeout(() => $('pc1').focus(), 100);
+}
+
 /* ---------- ② 잠근 묶음 만들어 보내기 ---------- */
 $('bPack').onclick = () => {
   const L = CERTS.filter((c, i) => SEL[i] && c.key && (c.st === 'ok' || c.st === 'soon'));
@@ -723,17 +859,19 @@ $('bPack').onclick = () => {
     const a = $('k1').value, c = $('k2').value; if (a.length < 6) { $('kmsg').textContent = '묶음 비밀번호는 6자 이상입니다'; return; } if (a !== c) { $('kmsg').textContent = '두 칸이 서로 다릅니다'; return; }
     cbJob('② 잠근 묶음 만드는 중', 30); w.remove();
     setTimeout(() => { const items = L.map(c => ({ ca: c.ca, folder: c.dir.split('/').pop(), name: c.info.name, na: +c.info.na, files: JSON.parse(CB.readDir(c.dir)) }));
-      const f = CBX.pack(a, items, '모바일 폰 ' + CB.model()), name = '인증서묶음_' + stamp() + '.certbox';
-      const r = CB.saveShare(name, CBX.b64(f), b.dataset.h);
+      const f = CBX.pack(a, items, '모바일 폰 ' + CB.model()), name = '인증서묶음_' + stamp() + '_두번눌러열기.html';
+      /* Ver 0.28: 받는 사람은 설치 없이 이 파일 하나를 두 번 눌러 비밀번호 넣고 엶 (잠근 상태 그대로 보냄) */
+      const r = CB.saveShare(name, CBX.b64(CBX.utf8(OPENBOX_TPL.replace('@@P@@', CBX.b64(f)))), b.dataset.h);
       if (/^err/.test(r)) { toast('만들지 못했습니다: ' + r); cbJob('② 잠근 묶음 멈춤', 0); return; }
       cbJob('② 잠근 묶음 만듦 ✔ ' + name + ' · ' + fdt(Date.now()), 100); log('잠근 묶음 ' + L.length + '개 → ' + b.textContent + ' (' + name + ')');
-      toast('✔ ' + name + ' 을 만들었습니다 (다운로드\\인증서보관함 에도 저장). 묶음 비밀번호는 전화 등 다른 길로 알려 주세요', 12000); }, 50);
+      toast('✔ ' + name + ' 을 만들었습니다 (다운로드\\인증서보관함 에도 저장). 받는 분은 설치 없이 이 파일을 두 번 눌러 열고 묶음 비밀번호를 넣으면 됩니다. 비밀번호는 전화 등 다른 길로 알려 주세요', 12000); }, 50);
   });
 };
 
 /* ---------- ③ 받은 묶음 열기 / PC 비밀번호 파일 ---------- */
 let INB = null, INN = '';
-window.cbIncoming = () => { const b = CB.takeIn(); if (b) { INB = CBX.unb64(b); INN = CB.takeInName(); } if (opened) openIncoming(); };
+function boxBytes(a) { if (a && a[0] === 60) { try { const t = CBX.unutf8(a), m = t.match(/<script type="text\/plain" id="P">([A-Za-z0-9+\/=\s]+)<\/script>/); if (m) return CBX.unb64(m[1]); } catch (e) {} } return a; }
+window.cbIncoming = () => { const b = CB.takeIn(); if (b) { INB = boxBytes(CBX.unb64(b)); INN = CB.takeInName(); } if (opened) openIncoming(); };
 $('bOpenIn').onclick = () => { if (!INB) { toast('받은 묶음이 없습니다. 카카오톡·플로우·문자에서 .certbox 파일을 누르고 [인증서 보관함]으로 열어 주세요'); return; } openIncoming(); };
 function openIncoming() {
   if (!INB) return;
@@ -813,7 +951,7 @@ enterHints($('lock')); new MutationObserver(ms => ms.forEach(m => m.addedNodes.f
 
 /* ---------- 📤 나눠 주기 (Ver 0.7): 앱 파일·PC 프로그램을 카카오톡·플로우·문자·다른 앱으로. 인증서는 들어가지 않음 ---------- */
 /* Ver 0.20 (대표님 2026-12-29): 나눠 주기는 주소(글)만. 파일은 USB·근거리용으로 접어 둠 */
-const WEB_URL = 'https://ds4eqm-lgtm.github.io/annual-leave/certbox/', PC_URL = 'https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox-pc.zip', APK_URL = 'https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox.apk';
+const WEB_URL = 'https://ds4eqm-lgtm.github.io/annual-leave/certbox/', PC_URL = 'https://ds4eqm-lgtm.github.io/annual-leave/certbox/download/certbox.bat', APK_URL = 'https://github.com/ds4eqm-lgtm/annual-leave/raw/main/certbox/download/certbox.apk';
 $('bShare').onclick = () => {
   const w = sheet('📤 주소 나눠 주기',
     '<div class="note">① 보낼 주소를 체크하고 ② 보낼 곳을 누르세요. 파일이 아니라 주소(글)만 보내므로 플로우·카카오톡에서 파일 오류가 나지 않습니다. 인증서·비밀번호는 들어 있지 않습니다.</div>' +
@@ -828,7 +966,7 @@ $('bShare').onclick = () => {
     '<button class="big blue" id="shPk">📦 인증서도 보내기 (잠근 묶음 만들기)</button><button class="big red" id="shNo">✖ 닫기</button>');
   const text = () => { const t = ['인증서 보관함 (인증서는 들어 있지 않습니다)'];
     if (w.querySelector('#shW').checked) t.push('▶ 설치 없이 바로 쓰기 (PC·모바일 폰·태블릿 브라우저에서 누르면 바로 열림): ' + WEB_URL);
-    if (w.querySelector('#shC').checked) t.push('▶ PC판 받기 (모든 드라이브 자동 찾기, 누르면 압축 파일을 받습니다. 받은 압축 파일을 열고 그 안의 인증서보관함_찾기_저장.bat 두 번 누르기 → 모든 드라이브에서 찾아 USB·이 PC에 바로 저장): ' + PC_URL);
+    if (w.querySelector('#shC').checked) t.push('▶ PC판 받기 (파일 하나, 압축 풀기·설치 없음. 누르면 certbox.bat 하나를 받습니다. 받은 파일을 두 번 누르면 모든 드라이브(A~Z)에서 공동인증서를 찾아 모바일 폰 앱과 같은 화면이 열리고, 그 화면에서 USB·C·D 드라이브 저장, 카카오톡·플로우·문자 보내기를 합니다. 브라우저나 윈도우가 물으면 [유지]·[추가 정보 → 실행]): ' + PC_URL);
     if (w.querySelector('#shM').checked) t.push('▶ 안드로이드 앱 받기: ' + APK_URL);
     return t.length > 1 ? t.join('\n') : ''; };
   const upd = () => { w.querySelector('#shTx').value = text() || '보낼 주소를 하나 이상 체크해 주세요'; };
