@@ -78,7 +78,7 @@ pre{white-space:pre-wrap;font-size:13px;font-family:inherit}
 <script>/* 인증서 보관함 PC 브라우저판 (Ver 0.25~): 모바일 폰 앱 화면을 그대로 쓰고, 앱의 안드로이드 다리(CB)만 브라우저 기능으로 바꿈.
    인증서 파일은 이 브라우저 안에서만 읽고, 인터넷으로 보내지 않음. */
 (function () {
-  var VERS = '0.32', LS = window.localStorage, P = 'cbpc_', FILES = {}, PEND = '', PENDN = '', ZIP = [], ZT = 0, BIP = null;
+  var VERS = '0.33', LS = window.localStorage, P = 'cbpc_', FILES = {}, PEND = '', PENDN = '', ZIP = [], ZT = 0, BIP = null;
   var H = location.hash.slice(1), FOUND = (H.match(/(?:^|&)found=([^&]+)/) || [])[1] || '', NFOUND = (H.match(/(?:^|&)n=(\d+)/) || [])[1] || '';
   try { FOUND = decodeURIComponent(FOUND); } catch (e) {}
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); BIP = e; });
@@ -1028,6 +1028,14 @@ function calBox() {
     const a = d.split('-'); hand.push({ name: n, bank: w.querySelector('#chB').value.trim(), who: w.querySelector('#chW').value, na: new Date(+a[0], +a[1] - 1, +a[2], 23, 59).getTime() }); CB.kvSet('calHand', JSON.stringify(hand)); log('캘린더 직접 넣기: ' + n + ' ' + d); w.remove(); calBox(); };
   const cl = w.querySelector('#chClr'); if (cl) cl.onclick = () => { if (!confirm('직접 넣은 ' + hand.length + '개를 이 목록에서 지울까요? (캘린더에 이미 넣은 일정은 그대로입니다)')) return; CB.kvSet('calHand', ''); w.remove(); calBox(); };
 }
+
+/* ---------- Ver 0.33: 다른 PC에서 은행 인증서 받아 USB로 (certbox.bat 보내기 단추, 첫 화면 찾기 단추 바로 아래) ---------- */
+(function () { const sc = $('bScan'); if (!sc || /PC 브라우저/.test(CB.model ? CB.model() : '')) return;
+  const b = document.createElement('button'); b.className = 'big'; b.id = 'bSendPc'; b.style.background = '#2e6da4'; b.textContent = '💻 다른 PC로 certbox.bat 보내기 (그 PC에서 은행 인증서 받아 USB로)';
+  sc.parentNode.insertBefore(b, sc.nextSibling);
+  b.onclick = () => { const t = '[인증서 보관함 Ver ' + CB.apkVer() + '] PC에서 인증서 받아 USB로 옮기기\n1. 이 주소를 누르면 certbox.bat 파일 하나를 받습니다 (설치·압축 풀기 없음): ' + PC_URL + '\n2. 받은 certbox.bat 을 두 번 누릅니다 (물으면 [유지]·[추가 정보 → 실행]).\n3. 은행 누리집에서 인증서를 받거나 가져옵니다 (이 PC 하드디스크 인증서 자리에 먼저 저장됨).\n4. 인증서 보관함이 새 인증서를 알아채고 "USB를 꽂아 주세요" 알림을 띄웁니다. USB를 꽂으면 저절로 USB로 복사하고, USB에 certbox.bat 도 함께 넣습니다.';
+    log('certbox.bat 보내기'); CB.shareText(t); };
+})();
 </script>
 <script>/* 화면만 받는 판 (2026-12-27) */
 (function(){var B=window.CB;if(!B||!B.webOk)return;
