@@ -270,7 +270,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.408</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.409</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <span id="sySay" data-tip="관리자 기록(쉬는 날·다른 직원이 잡은 날·내 승인 상태)을 마지막으로 받아 맞춘 시각입니다. 15초마다, 그리고 이 화면으로 돌아올 때마다 저절로 맞춥니다.">⟳ 맞추는 중…</span>
@@ -326,8 +326,10 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
       <button class="btn gray" id="bFlow" data-tip="[플로우] 신청서 글을 플로우로 관리자에게 보냅니다. 글은 저절로 복사되고 플로우가 열립니다. 관리자와의 대화방에 붙여넣기(Ctrl+V) 해서 보냅니다.">플로우</button>
       <button class="btn gray" id="bOther" data-tip="[다른 앱] 모바일 폰의 공유 창을 열어 밴드·메일 등 원하는 앱으로 신청서 글을 보냅니다. 글은 저절로 복사됩니다.">다른 앱</button>
       <button class="btn gray" id="bCopy" data-tip="[복사] 신청서 글과 관리자가 여는 주소를 복사만 합니다. 보낼 곳(메일·메신저 등)에 붙여넣기 해서 보내면 됩니다.">복사</button>
-      <!-- 0.352 대표님 지시: [🖨 출력해서 직접 서명하기] 맨 앞, [📨 관리자에게 바로 보내기] 맨 뒤 --><button class="btn" id="bBox" style="background:#1e6e5a" data-tip="[📨 관리자에게 바로 보내기] 신청서를 관리자 화면으로 바로 보냅니다. 카카오톡·문자를 거치지 않아도 관리자 화면에 숫자와 알림이 뜹니다.&#10;출력하거나 카카오톡·문자로 보낼 때도 저절로 함께 들어가며, 같은 신청은 한 번만 들어갑니다.">📨 관리자에게 바로 보내기</button>
+      <!-- 0.352 대표님 지시: [🖨 출력해서 직접 서명하기] 맨 앞, [📨 관리자에게 바로 보내기] 맨 뒤 --><button class="btn" id="bBox" style="background:#1e6e5a" data-tip="[📨 관리자에게 바로 보내기] 평상시에는 출력해서 직접 서명한 뒤 관리자에게 제출해야 합니다. 다만 특별한 이슈가 있으면 이 단추로 관리자에게 바로 보낼 수 있습니다.&#10;신청서를 관리자 화면으로 바로 보냅니다. 카카오톡·문자를 거치지 않아도 관리자 화면에 숫자와 알림이 뜹니다.&#10;출력하거나 카카오톡·문자로 보낼 때도 저절로 함께 들어가며, 같은 신청은 한 번만 들어갑니다.">📨 관리자에게 바로 보내기</button>
     </div>
+    <!-- Ver 0.409 대표님 지시: 평상시 = 출력해서 직접 서명해 제출, 특별한 이슈 = 바로 보내기 (늘 보이는 글) -->
+    <div class="noprint" id="sendNote" style="margin:8px 0 0;padding:8px 10px;border:1.5px solid #1e6e5a;border-radius:8px;background:#f1f8f5;font-size:15px;line-height:1.6;white-space:normal;word-break:keep-all">📌 평상시에는 <b>[🖨 출력해서 직접 서명하기]</b>로 출력해 직접 서명한 뒤 관리자에게 제출해야 합니다. 다만 특별한 이슈가 있으면 <b>[📨 관리자에게 바로 보내기]</b>로 바로 보낼 수 있습니다.</div>
     <button class="btn gray noprint" id="bRuleBook" style="width:100%;margin-top:10px">📘 연차유급휴가 규정집</button>
   </div>
   <div class="gone">
@@ -349,12 +351,12 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 </div>
 <div id="toast"><span id="toastT"></span><button id="toastX">닫기</button></div>
 <div id="tip"><div class="b" id="tipB"></div><div class="f"><button id="tipCopy">복사</button><button id="tipNo">오늘 더 이상 보지 않기</button><button id="tipX">닫기</button></div></div>
-<script src="calc.js?v=408"></script>
+<script src="calc.js?v=409"></script>
 <script src="hol.js?v=366"></script>
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.408',ICON_V='1';
+const VER='0.409',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
