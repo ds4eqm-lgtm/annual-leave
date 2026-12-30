@@ -323,7 +323,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.392</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.393</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -396,7 +396,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="lawcheck.js?v=388"></script>
 <script>
 'use strict';
-const VER='0.392',ICON_V='1';
+const VER='0.393',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -874,6 +874,9 @@ function consGroups(d,k,am,r,ids){const M={};ids.forEach(id=>{const e=emp(id);if
 /* Ver 0.301 (관리자 지시) 연차유급휴가 정산 동의서: 회사·성명·부서·직위·입사일·생년월일은 기록에서 채워 출력, 작성 연월일·근로자 서명만 손으로 */
 const STL_CEO=[[/오늘까세/,'대표','김혜정'],[/새로고침/,'대표이사','김희상'],[/현대상사/,'대표이사','김혜정']];
 function stlCeo(c){c=c||{};if(c.ceo)return {t:c.ceoT||'대표이사',n:c.ceo};const f=cFull(c)||c.name||'';const m=STL_CEO.find(x=>x[0].test(f));return m?{t:m[1],n:m[2]}:{t:'대표이사',n:''}}
+/* Ver 0.393 관리자 지시 (2026-12-30): 회사마다 정산 동의 날짜 칸(c.stlDate). 넣으면 그 회사 직원 동의서 작성일에 한꺼번에 찍히고, 비우면 직원이 손으로 적는 빈 줄 */
+function stlDate(c){c=c||{};const d=String(c.stlDate||'');const m=d.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?{y:m[1],m:String(+m[2]),d:String(+m[3])}:null}
+function stlDateLine(c,sp){const x=stlDate(c);if(!x)return '작성일 :'+(sp?'          년          월          일':'         년        월        일');return '작성일 :  '+x.y+' 년  '+x.m+' 월  '+x.d+' 일'}
 function stlBirth(e){const r=String(e.rrn||'').replace(/[^0-9*]/g,'');if(!/^\d{6}/.test(r))return '';const g=r[6];const c=g==='3'||g==='4'||g==='7'||g==='8'?'20':g==='9'||g==='0'?'18':g&&/\d/.test(g)?'19':(+r.slice(0,2)>+String(new Date().getFullYear()).slice(2)?'19':'20');return c+r.slice(0,2)+'.'+r.slice(2,4)+'.'+r.slice(4,6)}
 const STL_ART=[
 ['제1조 (목적)',['이 동의서는 근로자가 연차유급휴가를 생긴 날보다 많이 사용(앞당겨 사용, 이하 "넘게 사용")했거나 다 사용하지 못하고 남긴 경우, 그 정산 방법을 회사와 근로자가 미리 정해 두기 위한 것입니다. 근로기준법 제60조·제61조와 회사의 연차유급휴가계산 규정을 따릅니다.']],
@@ -890,7 +893,7 @@ function stlPage(e){const c=comp(e.cid)||{};const full=cFull(c)||c.name||'';cons
    '<table style="border-collapse:collapse;width:100%;margin:0 0 8px"><tr><td '+th+'>회 사</td><td '+td+' colspan="3">'+esc(full)+'  ('+esc(ceo.t)+' '+esc(ceo.n)+')</td></tr><tr><td '+th+'>성 명</td><td '+td+'>'+esc(e.name||'')+'</td><td '+th+'>부서 · 직위</td><td '+td+'>'+esc(dp)+'</td></tr><tr><td '+th+'>입 사 일</td><td '+td+'>'+(e.hire?AL.dot(AL.pd(e.hire)):'')+'</td><td '+th+'>생년월일</td><td '+td+'>'+esc(stlBirth(e))+'</td></tr></table>'+
    '<p>'+esc(full)+'(이하 "회사")와 위 근로자(이하 "근로자")는 연차유급휴가 정산에 대하여 다음과 같이 정하고, 근로자는 이에 동의합니다.</p>'+
    stlArt(e).map(([h,L])=>'<h4>'+h+'</h4>'+L.map(x=>'<div class="'+(/^[①②③④]/.test(x)?'it':'tx')+'">'+esc(x)+'</div>').join('')).join('')+
-   '<p class="ck">□ 위 내용을 설명 듣고 이해했으며, 스스로의 뜻에 따라 동의합니다.</p><div class="sg">작성일 :          년          월          일</div><div class="sg">근로자 :  '+esc(e.name||'')+'                    (서명 또는 인)</div><div class="sg">회  사 :  '+esc(full)+'</div><div class="sg">'+esc(ceo.t)+' :  '+esc(ceo.n)+'                    (인)</div></div>'}
+   '<p class="ck">□ 위 내용을 설명 듣고 이해했으며, 스스로의 뜻에 따라 동의합니다.</p><div class="sg">'+esc(stlDateLine(c,1))+'</div><div class="sg">근로자 :  '+esc(e.name||'')+'                    (서명 또는 인)</div><div class="sg">회  사 :  '+esc(full)+'</div><div class="sg">'+esc(ceo.t)+' :  '+esc(ceo.n)+'                    (인)</div></div>'}
 /* Ver 0.303 (관리자 지시) 정산 동의서 법 규정 검토를 실시간으로: 동의서 창을 열 때, 대표 이름·체크를 바꿀 때, 출력·내려받기 직전마다 다시 검사 */
 function stlText(){return STL_ART.map(([h,L])=>h+'\n'+L.join('\n')).join('\n')+'\n'+'□ 위 내용을 설명 듣고 이해했으며, 스스로의 뜻에 따라 동의합니다. 이 동의서는 2부를 만들어'}
 window.stlLawNow=function(E){const now=today();E=E||db.emps.filter(e=>!(e.leave&&e.leave<now));const cs=[...new Set(E.map(e=>e.cid))].map(comp).filter(Boolean);
@@ -906,11 +909,19 @@ function stlPrint(E){if(!E.length){toast('출력할 직원이 없습니다');ret
   const w=window.ALApp?{document:{write(x){appPrint(x,'연차유급휴가 정산 동의서')},close(){}}}:window.open('','_blank');if(!w){toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 팝업을 허용해 주세요',8000);return}
   w.document.write(window.ALApp?h:h.replace('</body>','<script>setTimeout(()=>print(),300)<\/script></body>'));w.document.close();toast(E.length+'명 정산 동의서를 출력합니다 (한 사람 한 장)',6000)}
 function openStl(){const now=today();const C=db.companies;const live=e=>!(e.leave&&e.leave<now);
-  openS('<h3>🖨 연차유급휴가 정산 동의서 출력</h3><div class="sec"><div class="note" style="font-size:15px;line-height:1.7">직원마다 A4 한 장씩 출력합니다. 회사·성명·부서·직위·입사일·생년월일은 직원 기록에서 채워집니다. 직원은 <b>□ 체크, 작성 연월일, 서명</b>만 손으로 씁니다. 2부를 출력해 회사와 직원이 1부씩 보관하고, 회사는 3년 넘게 보관하십시오.</div>'+stlLawBox()+
+  openS('<h3>🖨 연차유급휴가 정산 동의서 출력</h3><div class="sec"><div class="note" style="font-size:15px;line-height:1.7">직원마다 A4 한 장씩 출력합니다. 회사·성명·부서·직위·입사일·생년월일은 직원 기록에서 채워집니다. 직원은 <b>□ 체크와 서명</b>만 손으로 씁니다. 아래 <b>📅 정산 동의 날짜</b>를 넣은 회사는 작성일이 찍혀 나오고, 비워 둔 회사는 작성 연월일도 직원이 손으로 적습니다. 2부를 출력해 회사와 직원이 1부씩 보관하고, 회사는 3년 넘게 보관하십시오.</div><div class="sec" id="stDBox" style="border:2px solid #1e6e5a"><b style="font-size:16px">📅 정산 동의 날짜 (회사마다)</b> <span class="note">넣으면 그 회사 직원 동의서의 작성일에 한꺼번에 찍힙니다. 근로자와 대표자는 서명만 하면 됩니다.</span>'+
+   C.map(c=>'<div style="margin:6px 0 0 6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span style="min-width:230px;font-weight:700">'+esc(cFull(c)||c.name)+' 정산 동의 날짜</span><input type="date" data-sdt="'+c.id+'" value="'+esc(c.stlDate||'')+'" data-tip="이 회사 직원 정산 동의서 맨 아래 작성일에 찍힐 날짜입니다. 직원이 실제로 서명하는 날로 넣어 주세요. 비워 두면 직원이 연월일을 손으로 적는 빈 줄이 나옵니다."><button class="btn gray sm" data-sdx="'+c.id+'" data-tip="이 회사 날짜를 지웁니다. 동의서 작성일은 빈 줄로 나옵니다.">지우기</button><span class="note" style="white-space:pre" data-sdv="'+c.id+'">'+esc(stlDateLine(c))+'</span></div>').join('')+
+   '<div style="margin:8px 0 0 6px"><button class="btn sm" id="stDAll" data-tip="맨 위 회사에 넣은 날짜를 세 회사 모두에 똑같이 넣습니다. 회계연도로 맞추어 한 날짜로 정산할 때 씁니다.">📅 첫 칸 날짜를 모든 회사에 똑같이</button> <button class="btn gray sm" id="stDYe" data-tip="세 회사 모두 올해 마지막 날(12월 31일)로 넣습니다.">📅 모든 회사 '+new Date().getFullYear()+'.12.31로</button></div>'+
+   '<div class="note" style="margin-top:6px">⚖ 작성일은 직원이 실제로 서명하는 날이어야 합니다. 찍힌 날과 다른 날 서명하면 그 날짜에 두 줄을 긋고 실제 날짜를 손으로 적은 뒤 서명 옆에 한 번 더 서명(또는 인)을 받아 두십시오.</div></div>'+stlLawBox()+
    C.map(c=>{const L=db.emps.filter(e=>e.cid===c.id&&live(e));const ce=stlCeo(c);return '<div class="sec"><label style="font-size:16px;font-weight:700"><input type="checkbox" data-sc="'+c.id+'" checked> '+esc(cFull(c)||c.name)+' · '+L.length+'명</label> <span class="note">대표: <input data-sct="'+c.id+'" value="'+esc(ce.t)+'" style="width:80px"> <input data-scn="'+c.id+'" value="'+esc(ce.n)+'" style="width:90px" placeholder="이름"></span><div style="margin:4px 0 0 22px">'+L.map(e=>'<label style="display:inline-block;margin:2px 10px 2px 0"><input type="checkbox" data-se="'+e.id+'" data-sec="'+c.id+'" checked> '+esc(e.name)+(stlBirth(e)?'':' <span class="tag q" data-tip="주민등록번호가 없어 생년월일 칸이 비어 나옵니다.">생년월일 없음</span>')+'</label>').join('')+'</div></div>'}).join('')+
    '<div class="foot"><button class="btn" id="stGo">🖨 체크한 직원 동의서 출력</button><button class="btn org" id="stDl" data-tip="체크한 직원마다 Word 파일(.docx) 하나씩 내려받습니다. 파일 이름에 직원 이름과 회사가 들어가 있어, 각 직원 계약서 폴더에 옮겨 두기 좋습니다. 한글 프로그램에서도 열립니다.">💾 체크한 직원 파일로 내려받기 (.docx)</button><button class="btn gray" id="stNo">닫기</button></div></div>',
    ()=>{const B=$('#sbox');const pick=()=>[...B.querySelectorAll('[data-se]')].filter(x=>x.checked).map(x=>emp(x.dataset.se)).filter(Boolean);const lw=()=>{const o=$('#stLaw');if(!o)return;const op=$('#stLawL')&&$('#stLawL').style.display!=='none';o.outerHTML=stlLawBox(pick());$('#stLawD').onclick=()=>{const l=$('#stLawL');l.style.display=l.style.display==='none'?'':'none'};if(op)$('#stLawL').style.display=''};lw();B.addEventListener('change',()=>setTimeout(lw,50));
     B.querySelectorAll('[data-sc]').forEach(x=>x.onchange=()=>B.querySelectorAll('[data-sec="'+x.dataset.sc+'"]').forEach(y=>y.checked=x.checked));
+    const sdSet=(id,v,why)=>{const c=comp(id);if(!c||(c.stlDate||'')===v)return;change((cFull(c)||c.name)+' 정산 동의 날짜: '+(c.stlDate||'없음')+' → '+(v||'없음')+(why?' ('+why+')':''),()=>{c.stlDate=v});const i=B.querySelector('[data-sdt="'+id+'"]');if(i)i.value=v;const t=B.querySelector('[data-sdv="'+id+'"]');if(t)t.textContent=stlDateLine(c)};
+    B.querySelectorAll('[data-sdt]').forEach(x=>x.onchange=()=>{const v=/^\d{4}-\d{2}-\d{2}$/.test(x.value)?x.value:'';sdSet(x.dataset.sdt,v);toast(cName(x.dataset.sdt)+' 정산 동의 날짜를 '+(v?AL.dot(AL.pd(v))+'로 넣었습니다. 이 회사 직원 동의서 작성일에 찍힙니다':'비웠습니다. 작성일은 직원이 손으로 적습니다'),6000)});
+    B.querySelectorAll('[data-sdx]').forEach(x=>x.onclick=()=>{sdSet(x.dataset.sdx,'');toast('정산 동의 날짜를 지웠습니다',5000)});
+    $('#stDAll').onclick=()=>{const f=B.querySelector('[data-sdt]');const v=f&&/^\d{4}-\d{2}-\d{2}$/.test(f.value)?f.value:'';if(!v){toast('맨 위 회사 날짜 칸에 먼저 날짜를 넣어 주세요',6000);return}C.forEach(c=>sdSet(c.id,v,'모든 회사 똑같이'));toast('모든 회사 정산 동의 날짜를 '+AL.dot(AL.pd(v))+'로 맞췄습니다',6000)};
+    $('#stDYe').onclick=()=>{const v=new Date().getFullYear()+'-12-31';C.forEach(c=>sdSet(c.id,v,'모든 회사 12.31'));toast('모든 회사 정산 동의 날짜를 '+AL.dot(AL.pd(v))+'로 넣었습니다',6000)};
     B.querySelectorAll('[data-sct],[data-scn]').forEach(x=>x.onchange=()=>{const id=x.dataset.sct||x.dataset.scn;const c=comp(id);if(!c)return;const t=B.querySelector('[data-sct="'+id+'"]').value.trim(),n=B.querySelector('[data-scn="'+id+'"]').value.trim();change(cFull(c)+' 대표 이름: '+t+' '+n,()=>{c.ceoT=t;c.ceo=n})});
     $('#stNo').onclick=closeAsk;$('#stGo').onclick=()=>{const E=[...B.querySelectorAll('[data-se]')].filter(x=>x.checked).map(x=>emp(x.dataset.se)).filter(Boolean);stlPrint(E)};$('#stDl').onclick=()=>{const E=[...B.querySelectorAll('[data-se]')].filter(x=>x.checked).map(x=>emp(x.dataset.se)).filter(Boolean);stlSave(E)}})}
 /* Ver 0.302 (관리자 지시) 정산 동의서를 Word 파일(.docx)로 내려받기 → 직원 계약서 폴더에 넣어 두기 (한글 프로그램에서도 열림) */
@@ -929,7 +940,7 @@ function stlDocx(e){const c=comp(e.cid)||{};const full=cFull(c)||c.name||'';cons
    row(cell('회 사',W[0],1)+cell(full+'  ('+ceo.t+' '+ceo.n+')',W[1]+W[2]+W[3],0,3))+row(cell('성 명',W[0],1)+cell(e.name||'',W[1])+cell('부서 · 직위',W[2],1)+cell(dp,W[3]))+row(cell('입 사 일',W[0],1)+cell(e.hire?AL.dot(AL.pd(e.hire)):'',W[1])+cell('생년월일',W[2],1)+cell(stlBirth(e),W[3]))+'</w:tbl>';
   let b=par('연차유급휴가 정산 동의서',{sz:18,b:1,al:'center',sp:4})+par('(넘게 사용한 날의 차인 지급 · 남은 날의 수당 지급)',{al:'center',sp:8})+tb+par('',{sp:4})+par(full+'(이하 "회사")와 위 근로자(이하 "근로자")는 연차유급휴가 정산에 대하여 다음과 같이 정하고, 근로자는 이에 동의합니다.',{sp:6});
   stlArt(e).forEach(([h,L])=>{b+=par(h,{b:1,sp:1});L.forEach(x=>b+=par(x,{sz:9.5,sp:1,ind:/^[①②③④]/.test(x)}))});
-  b+=par('',{sp:2})+par('□ 위 내용을 설명 듣고 이해했으며, 스스로의 뜻에 따라 동의합니다.',{b:1,sp:8})+par('작성일 :         년        월        일',{sz:11,al:'right',sp:7})+par('근로자 :  '+(e.name||'')+'                    (서명 또는 인)',{sz:11,al:'right',sp:7})+par('회  사 :  '+full,{sz:11,al:'right',sp:4})+par(ceo.t+' :  '+ceo.n+'                    (인)',{sz:11,al:'right',sp:4});
+  b+=par('',{sp:2})+par('□ 위 내용을 설명 듣고 이해했으며, 스스로의 뜻에 따라 동의합니다.',{b:1,sp:8})+par(stlDateLine(c),{sz:11,al:'right',sp:7})+par('근로자 :  '+(e.name||'')+'                    (서명 또는 인)',{sz:11,al:'right',sp:7})+par('회  사 :  '+full,{sz:11,al:'right',sp:4})+par(ceo.t+' :  '+ceo.n+'                    (인)',{sz:11,al:'right',sp:4});
   const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+b+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="737" w:right="1134" w:bottom="624" w:left="1134" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>';
   return zipStore([['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
     ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],['word/document.xml',doc]])}
