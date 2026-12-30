@@ -327,7 +327,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.402</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.403</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -401,7 +401,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="lawcheck.js?v=388"></script>
 <script>
 'use strict';
-const VER='0.402',ICON_V='1';
+const VER='0.403',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1076,7 +1076,7 @@ async function dkPut(f,text,kind){const pw=dkPw();if(!pw||!window.indexedDB||!cr
   const old=await dkTx('readonly',s=>s.get(id)).catch(()=>null);const meta={id,name:String(f.name),path:fPath(f),size:f.size,type:f.type||'',at:today(),dev:dkDev(),devN:dkDevName()};if(kind)meta.kind=kind;if(old)return meta;
   const a=await dkEnc(pw,buf),b=await dkEnc(pw,new TextEncoder().encode(String(text||'')));
   await dkTx('readwrite',s=>s.put(Object.assign({},meta,{f:a,t:b})));setTimeout(()=>typeof blSync==='function'&&blSync(true),4000);if(!db.set.mainDev){db.set.mainDev=meta.dev;db.set.mainDevN=meta.devN}return meta}
-function dkMerge(a,b){a=(a||[]).slice();(b||[]).forEach(x=>{if(x&&!a.some(y=>y.id===x.id))a.push(x)});return a}
+function dkMerge(a,b){a=(a||[]).slice();(b||[]).forEach(x=>{if(!x)return;const i=a.findIndex(y=>y.id===x.id);if(i<0){a.push(x);return}/* Ver 0.403 고친 이름·계약일은 더 나중에 고친 쪽을 따름 */if(String(x.edAt||'')>String(a[i].edAt||'')){const y=Object.assign({},a[i]);['nm','cdFix','edAt'].forEach(k=>{if(x[k]!=null)y[k]=x[k];else delete y[k]});if(x.cdFix)y.cdate=x.cdFix;a[i]=y}});return a}
 /* 비밀번호가 아직 없으면 두 번 넣어 정하기 (관리자 PC에 전송하기 비밀번호가 있으면 그것을 씀) */
 function dkAsk(title,two){return new Promise(ok=>{const w=document.createElement('div');w.id='dkAsk';w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center';
   w.innerHTML='<div style="background:#fff;border-radius:12px;padding:18px;max-width:420px;width:92%;font-size:16px;line-height:1.6"><h3 style="margin:0 0 8px">🔒 '+title+'</h3>'+(two?'<div class="note">근로계약서 원본은 주민등록번호가 들어 있어 비밀번호로 잠가 이 기기에만 둡니다. 같은 비밀번호를 두 번 넣어 주세요 (6자 이상).</div>':'<div class="note">관리자 PC에 전송하기에 쓰는 비밀번호입니다.</div>')+
@@ -1091,12 +1091,12 @@ async function dkEnsure(){if(dkPw())return true;const v=await dkAsk('계약서 �
 function ctDaily(c){const P=c&&c.pay||{};const hrs=P.hrs||209;let h=+P.hourly||0,est=false;if(!h&&P.base){h=Math.round((P.base+(P.pos||0))/hrs);est=true}return h?{h,day:h*8,est}:null}
 function ctNowHtml(e){const c=e.ct;if(!c||!c.pay)return '';if(!PAY.on)return PAY.box('지금 기준 계약서의 기본급·통상시급·연차유급휴가 수당 단가','emp:'+e.id);const P=c.pay,w=v=>(+v||0).toLocaleString('ko-KR')+'원',d=ctDaily(c);
   return '<div class="note" style="margin:0 0 6px;background:#eef7f3;border-radius:8px;padding:6px 8px" data-tip="가장 최근 근로계약서(계약일이 가장 늦은 것, 계약일이 없으면 가장 나중에 넣은 것)로 최저임금·연장근로수당 등 법 규정 검토와 연차유급휴가 수당 단가를 계산합니다.&#10;새 계약서(예: 급여 인상 재계약)를 이 창에 끌어다 놓으면 예전 계약서를 지우지 않아도 저절로 새 계약서 기준으로 바뀌고, 바뀐 값은 알림과 [📜 바뀐 이력]에 남습니다.">'+
-    '<b>지금 기준 계약서</b>'+(c.cdate?' (계약일 '+AL.dot(AL.pd(c.cdate))+')':'')+': 기본급 '+w(P.base)+(P.pos?' · 직책수당 '+w(P.pos):'')+(P.meal?' · 식대 '+w(P.meal):'')+(P.car?' · 자가운전보조금 '+w(P.car):'')+(P.ot?' · 연장근로수당 '+w(P.ot):'')+(P.total?' · 급여 총액 '+w(P.total):'')+
+    '<b>지금 기준 계약서</b>'+(c.cdate?' (계약일 '+AL.dot(AL.pd(c.cdate))+')':'')+': 기본급 '+w(P.base)+(P.pos?' · 직책수당 '+w(P.pos):'')+(P.meal?' · 식대 '+w(P.meal):'')+(P.car?' · 자가운전보조금 '+w(P.car):'')+(P.ot?' · 연장근로수당 '+w(P.ot):'')+(P.total?' · 급여 총액 '+w(P.total):'')+(+P.total&&+P.total<(+P.base||0)?'<br><b style="color:#c0392b">⚠ 급여 총액('+w(P.total)+')이 기본급('+w(P.base)+')보다 작습니다. 계약서를 잘못 읽었을 수 있으니 원본을 열어 확인해 주세요. 이 총액은 계산에 쓰지 않습니다.</b>':'')+
     (d?'<br>통상시급 '+w(d.h)+(d.est?' (계약서에 없어 기본급+직책수당 ÷ '+(P.hrs||209)+'시간으로 셈)':'')+' → <b>연차유급휴가 수당 1일 단가 '+w(d.day)+'</b> (통상시급 × 8시간)':'')+
     ' · 법 규정 검토 고칠 점 '+(c.bad||0)+'건'+wdItems(e).map(x=>'<br>'+(x.lv==='info'?'ℹ ':'⚠ ')+esc(x.t)).join('')+'</div>'}
 function dkHtml(e){const L=e.docs||[];const me=dkDev();
   return '<div class="sec noprint" id="dkBox" style="border:1.5px solid #1e6e5a;border-radius:10px;padding:8px 10px;margin:10px 0" data-tip="이 직원을 넣을 때 쓴 근로계약서 원본입니다.&#10;원본과 읽은 글 전체는 계약서를 넣은 기기(메인 PC)에만 비밀번호로 잠가 둡니다. 인터넷에는 올리지 않습니다.&#10;누르면 비밀번호를 묻고, 원본·계약서 전체 글·프로그램이 읽어 낸 값을 나란히 보여 줍니다."><h4 style="margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">📄 근로계약서 원본 ('+L.length+'개) <button class="btn org sm" data-dkadd="'+esc(e.id)+'" data-tip="이 직원의 근로계약서 파일을 골라 원본으로 더 넣습니다 (여러 개 가능, 재계약·급여 인상 계약서 등).&#10;PDF·한글·워드·엑셀·사진 모두 됩니다. 넣으면 계약일을 견주어 가장 새 계약서를 저절로 기준으로 삼습니다.&#10;계약서 속 이름이 이 직원과 다르면 붙이기 전에 먼저 묻습니다. PC에서는 파일을 이 창에 끌어다 놓아도 됩니다.">＋ 근로계약서 추가</button>'+(matchMedia('(pointer:coarse)').matches?'<button class="btn org sm" data-dkcam="'+esc(e.id)+'" data-tip="모바일 폰 카메라로 종이 근로계약서를 찍어 이 직원 원본으로 넣습니다. 장마다 한 번씩 찍으면 됩니다.">📷 계약서 사진 찍어 넣기</button>':'')+'</h4>'+
-  ctNowHtml(e)+(L.length?L.slice().sort((a,b)=>(b.id===e.ctDoc)-(a.id===e.ctDoc)||String(b.cdate||b.at).localeCompare(String(a.cdate||a.at))).map(d=>'<div style="margin:4px 0"><button class="btn sm" data-dk="'+esc(d.id)+'" data-tip="누르면 비밀번호를 묻고 원본을 엽니다. 다른 기기에서 넣은 원본도 관리자 PC 전송(동기화)으로 받아 와서 엽니다.">🔒 '+esc(d.name)+'</button> '+(d.id===e.ctDoc?'<span style="background:#c0392b;color:#fff;font-weight:700;border-radius:6px;padding:2px 8px;font-size:14px" data-tip="가장 새 근로계약서입니다. 넣은 순서와 상관없이 계약일이 가장 늦은 것이 늘 맨 위에 오고, 법 규정 검토·통상시급·연차유급휴가 수당 단가는 이 계약서로 계산합니다.">★ 최신 계약서 (신형 · 법 검토 기준)'+(e.ct&&e.ct.byAmt?' · 날짜 없음 · 금액으로 판단':'')+'</span>':'<span class="tag" data-tip="더 새 계약서가 있어 보관만 합니다. 법 규정 검토에는 쓰지 않습니다.">'+(e.ctDoc?'이전 계약서 (구형)':'보관')+'</span>')+' <span class="sub">'+(d.cdate?'계약일 '+AL.dot(AL.pd(d.cdate))+' · ':'')+AL.dot(AL.pd(d.at))+' 넣음 · '+(d.dev===me?'이 기기에서 넣음':esc((d.devN||'다른 기기'))+'에서 넣음'+(window.SY&&SY.on()?' · 동기화로 이 기기에서도 열림':' (관리자 PC 전송을 켜면 이 기기에서도 열림)'))+'</span> <button type="button" class="btn gray sm" style="color:#c0392b" data-dkdel="'+esc(d.id)+'" data-tip="이 계약서 원본을 목록에서 지웁니다. 한 번 더 묻고 지우며, ◀ 뒤로 되돌리기로 되살릴 수 있습니다.&#10;지운 것이 최신 계약서였으면 남은 계약서 가운데 가장 새 것으로 법 규정 검토를 다시 합니다.">🗑 지우기</button></div>').join(''):'<div class="note" style="margin:0">아직 보관한 계약서가 없습니다. 이 직원 창(이 칸 포함) 아무 곳에 근로계약서를 끌어다 놓으면 이 직원에게 바로 붙습니다. </div>')+'</div>'}
+  ctNowHtml(e)+(L.length?L.slice().sort((a,b)=>(b.id===e.ctDoc)-(a.id===e.ctDoc)||String(b.cdate||b.at).localeCompare(String(a.cdate||a.at))).map(d=>'<div style="margin:4px 0"><button class="btn sm" data-dk="'+esc(d.id)+'" data-tip="누르면 비밀번호를 묻고 원본을 엽니다. 다른 기기에서 넣은 원본도 관리자 PC 전송(동기화)으로 받아 와서 엽니다.">🔒 '+esc(dkNm(d))+'</button> '+(d.id===e.ctDoc?'<span style="background:#c0392b;color:#fff;font-weight:700;border-radius:6px;padding:2px 8px;font-size:14px" data-tip="가장 새 근로계약서입니다. 넣은 순서와 상관없이 계약일이 가장 늦은 것이 늘 맨 위에 오고, 법 규정 검토·통상시급·연차유급휴가 수당 단가는 이 계약서로 계산합니다.">★ 최신 계약서 (신형 · 법 검토 기준)'+(e.ct&&e.ct.byAmt?' · 날짜 없음 · 금액으로 판단':'')+'</span>':'<span class="tag" data-tip="더 새 계약서가 있어 보관만 합니다. 법 규정 검토에는 쓰지 않습니다.">'+(e.ctDoc?'이전 계약서 (구형)':'보관')+'</span>')+' '+(d.id===e.ctPick?'<span class="tag" style="background:#fdecea;color:#c0392b" data-tip="관리자가 직접 기준으로 고른 계약서입니다. 다시 읽어도 바뀌지 않습니다. [✏ 이름·계약일 고치기]에서 풀 수 있습니다.">직접 고름</span> ':'')+'<span class="sub">'+(d.cdate?'계약일 '+AL.dot(AL.pd(d.cdate))+(d.cdFix?' (직접 고침)':'')+' · ':'')+(d.nm&&d.nm!==d.name?'원래 파일 이름 '+esc(d.name)+' · ':'')+AL.dot(AL.pd(d.at))+' 넣음 · '+(d.dev===me?'이 기기에서 넣음':esc((d.devN||'다른 기기'))+'에서 넣음'+(window.SY&&SY.on()?' · 동기화로 이 기기에서도 열림':' (관리자 PC 전송을 켜면 이 기기에서도 열림)'))+'</span> <button type="button" class="btn gray sm" data-dked="'+esc(d.id)+'" data-tip="이 계약서의 보이는 이름과 계약일을 고칩니다. 원본 파일 내용은 그대로 둡니다.&#10;계약일이 안 적혀 있거나 잘못 읽혔을 때 바른 날을 넣고, 어느 계약서를 기준(최신)으로 삼을지도 직접 고를 수 있습니다. 고친 값은 다시 읽어도 바뀌지 않으며 ◀ 뒤로 되돌리기로 되돌릴 수 있습니다.">✏ 이름·계약일 고치기</button> <button type="button" class="btn gray sm" style="color:#c0392b" data-dkdel="'+esc(d.id)+'" data-tip="이 계약서 원본을 목록에서 지웁니다. 한 번 더 묻고 지우며, ◀ 뒤로 되돌리기로 되살릴 수 있습니다.&#10;지운 것이 최신 계약서였으면 남은 계약서 가운데 가장 새 것으로 법 규정 검토를 다시 합니다.">🗑 지우기</button></div>').join(''):'<div class="note" style="margin:0">아직 보관한 계약서가 없습니다. 이 직원 창(이 칸 포함) 아무 곳에 근로계약서를 끌어다 놓으면 이 직원에게 바로 붙습니다. </div>')+'</div>'}
 /* 0.120 넣은 순서와 상관없이 늘 가장 새 계약서로 법 규정 검토: 이 기기에 보관한 원본(읽은 글)을 다시 열어 계약일을 견주고 가장 새 것을 기준으로 삼음 */
 /* 0.204 파일 이름의 연월(202611 급여인상, 2026.11, 2026년 11월)도 계약일 근거로 씀 → 가장 새 계약서를 바르게 고름 */
 function ymOfName(n){n=String(n||'');let m=n.match(/((?:19|20)\d{2})\s*년\s*(\d{1,2})\s*월(?:\s*(\d{1,2})\s*일)?/)||n.match(/(?:^|[^\d])((?:19|20)\d{2})[.\-_ ]?(0[1-9]|1[0-2])(?:[.\-_ ]?(0[1-9]|[12]\d|3[01]))?(?:[^\d]|$)/);if(!m)return '';return m[1]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[3]||'01').padStart(2,'0')}
@@ -1108,7 +1108,7 @@ async function ctRecheck(e,quiet){const pw=dkPw();const L=(e.docs||[]).slice();i
   try{await loadDR()}catch(x){return false}const C=[];const lay0=DR.lay;DR.lay=()=>null;
   let miss=0;try{for(const d of L){let r;try{r=await dkTx('readonly',s=>s.get(d.id))}catch(x){r=null}if(!r){miss++;continue}let txt='';try{txt=new TextDecoder().decode(await dkDec(pw,r.t))}catch(x){continue}
     const f={name:r.name,_path:r.path||r.name};let lay=null;if(/\.pdf$/i.test(r.name)){try{const bf=await dkDec(pw,r.f);await DR.text(new File([bf],r.name));lay=DR.lay()}catch(x){lay=null}}DR.lay=()=>lay;let pp;try{pp=docPerson(DR.parse(txt),f,txt)}catch(x){continue}finally{DR.lay=()=>null}
-    const cd=cdOf(txt,r.name);if(pp.ct){if(pp.addr)pp.ct.addr=pp.addr;else delete pp.ct.addr;if(pp.company)pp.ct.comp=pp.company;else delete pp.ct.comp;pp.ct.cdate=cd;pp.ct.doc=d.id;pp.ct.file=r.path||r.name;pp.ct.at=d.at||pp.ct.at}C.push({d,p:pp,cd})}}finally{DR.lay=lay0}
+    const cd=d.cdFix||cdOf(txt,r.name);if(pp.ct){if(pp.addr)pp.ct.addr=pp.addr;else delete pp.ct.addr;if(pp.company)pp.ct.comp=pp.company;else delete pp.ct.comp;pp.ct.cdate=cd;pp.ct.doc=d.id;pp.ct.file=r.path||r.name;pp.ct.at=d.at||pp.ct.at}C.push({d,p:pp,cd})}}finally{DR.lay=lay0}
   L.forEach(d=>{const c=C.find(x=>x.d===d);if(!c)return;if(c.cd)d.cdate=c.cd;d.chk=10});
   /* Ver 0.371 보관된 근로계약서에서 생년월일을 다시 읽어 빈 생년월일을 채움 (주민번호·생년월일이 이미 있으면 건드리지 않음) */
   /* Ver 0.373 회사 상관없이 모든 직원: 주민번호(가린 것 포함 앞 7자리)·생년월일 이름표·두 자리 해 생년월일까지 읽어 채움 */
@@ -1137,7 +1137,7 @@ async function ctRecheck(e,quiet){const pw=dkPw();const L=(e.docs||[]).slice();i
    const N=C.slice().sort(byNew);const N0=N[0];const DL=N0?(N0.p.dates||[]).map(y=>{const w=y.k==='birth'?['생년월일']:bad(y.d,N0);return {d:y.d,line:y.line,prev:y.prev||'',n:inN(y.d),k:y.k==='birth'||w.includes('생년월일과 같음')?'birth':N0.cd&&y.d===N0.cd?'cd':w.length?'x':'',why:w.join(', ')}}):[];
    const R={ver:202,v:hr,lab:src?src.lab:'',line:src?src.line||'':'',prev:src?src.prev||'':'',file:src?src.x.d.name||'':'',cd:src?src.x.cd||'':'',conf,nOk,n:C.length,dfile:N0?N0.d.name||'':'',dcd:N0?N0.cd||'':'',dates:DL.slice(0,20),cds:N.map(x=>({f:x.d.name||'',cd:x.cd||''}))};
    if(JSON.stringify(e.hireRd||null)!==JSON.stringify(R)){e.hireRd=R;HCH.add(e.id);save()}}
-  if(!W.length){save();return false}const best=W[0];best.p.ct.byAmt=W.length>1&&(!best.cd||W.some(x=>x!==best&&!x.cd));
+  if(!W.length){save();return false}{const pi=e.ctPick?W.findIndex(x=>x.d.id===e.ctPick):-1;if(pi>0)W.unshift(W.splice(pi,1)[0])}const best=W[0];best.p.ct.byAmt=W.length>1&&(!best.cd||W.some(x=>x!==best&&!x.cd));
   /* 0.134 고친 읽기로 다시 읽어 빈 칸만 채움 (이미 적힌 값은 건드리지 않음) */{const F=[];['pos','dept','addr','tel','tel2'].forEach(k=>{const v=best.p[k];if(v&&!e[k]&&!badRead(k,v)){e[k]=v;F.push(k)}});if(F.length)save(e.name+' 계약서에서 빈 칸 '+F.length+'개 채움')}
   if(e.ctDoc===best.d.id&&e.ct&&e.ct.doc===best.d.id){if(!!e.ct.byAmt!==!!best.p.ct.byAmt)e.ct.byAmt=best.p.ct.byAmt;if(JSON.stringify(e.ct.items||[])!==JSON.stringify(best.p.ct.items||[])){e.ct.items=best.p.ct.items;e.ct.bad=best.p.ct.bad}if((e.ct.addr||'')!==(best.p.ct.addr||'')){if(best.p.ct.addr)e.ct.addr=best.p.ct.addr;else delete e.ct.addr}if((e.ct.comp||'')!==(best.p.ct.comp||'')){if(best.p.ct.comp)e.ct.comp=best.p.ct.comp;else delete e.ct.comp}save();return false}
   const old=e.ct,diff=old?ctDiff(old,best.p.ct):[];
@@ -1146,7 +1146,25 @@ async function ctRecheck(e,quiet){const pw=dkPw();const L=(e.docs||[]).slice();i
     e.ct=best.p.ct;e.ctDoc=best.d.id;delete e.ctPr;delete e.ctDone;delete e.ctMute});
   if(quiet)return true;toast(e.name+' 님: 보관한 근로계약서 '+C.length+'개 가운데 가장 새 것('+esc(best.d.name)+(best.cd?', 계약일 '+AL.dot(AL.pd(best.cd)):'')+(best.p.ct.byAmt?', 날짜를 특정할 수 없어 급여가 더 높은 것으로 판단':'')+')으로 법 규정 검토를 다시 했습니다.'+(diff.length?' 바뀐 칸: '+dShort(diff)+' (금액은 직원 창 [🔓 급여 보기])':''),16000);return true}
 function dkWire(e){document.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>dkView(e,(e.docs||[]).find(d=>d.id===b.dataset.dk)));
-  document.querySelectorAll('[data-dkdel]').forEach(b=>b.onclick=()=>dkDel(e,(e.docs||[]).find(d=>d.id===b.dataset.dkdel)))}
+  document.querySelectorAll('[data-dkdel]').forEach(b=>b.onclick=()=>dkDel(e,(e.docs||[]).find(d=>d.id===b.dataset.dkdel)));
+  document.querySelectorAll('[data-dked]').forEach(b=>b.onclick=()=>dkEdit(e,(e.docs||[]).find(d=>d.id===b.dataset.dked)))}
+/* Ver 0.403 관리자 지시: 근로계약서 원본 이름 바꾸기 + 계약일 고치기 + 기준 계약서 직접 고르기 (원본 파일 내용은 그대로, 고친 값은 다시 읽어도 덮어쓰지 않음) */
+function dkNm(d){return d&&(d.nm||d.name)||''}
+function dkEdit(e,d){if(!d)return;const w=document.createElement('div');w.id='dkEd';w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center';
+  const cd=d.cdFix||d.cdate||'';
+  w.innerHTML='<div style="background:#fff;border-radius:12px;padding:18px;max-width:520px;width:94%;font-size:16px;line-height:1.6"><h3 style="margin:0 0 8px">✏ 근로계약서 이름·계약일 고치기</h3><div class="note">원래 파일 이름: '+esc(d.name)+'<br>원본 파일 내용은 바꾸지 않고, 이 목록에 보이는 이름과 계약일만 고칩니다.</div>'+
+  '<label style="display:block;margin-top:10px"><b>보이는 이름</b><input id="dkeN" type="text" style="width:100%;font-size:16px;padding:6px;box-sizing:border-box" value="'+esc(dkNm(d))+'"></label>'+
+  '<label style="display:block;margin-top:10px"><b>계약일</b> <span class="sub">(지금 '+(d.cdate?AL.dot(AL.pd(d.cdate))+(d.cdFix?' · 직접 고침':' · 계약서·파일 이름에서 읽음'):'모름')+')</span><input id="dkeD" type="date" style="width:100%;font-size:16px;padding:6px;box-sizing:border-box" value="'+esc(cd)+'"></label>'+
+  (d.cdFix?'<label style="display:block;margin-top:6px"><input type="checkbox" id="dkeDR"> 직접 고친 계약일을 풀고 계약서에서 다시 읽기</label>':'')+
+  '<label style="display:block;margin-top:10px"><input type="checkbox" id="dkeP"'+(e.ctPick===d.id?' checked':'')+'> <b>이 계약서를 기준(최신 계약서)으로 삼기</b><br><span class="sub">체크하면 계약일과 상관없이 이 계약서로 법 규정 검토·통상시급·연차유급휴가 수당 단가를 셉니다. 풀면 다시 계약일이 가장 늦은 것을 저절로 고릅니다.</span></label>'+
+  '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" id="dkeS">💾 저장</button><button class="btn gray" id="dkeX">닫기 ✕</button></div></div>';
+  document.body.appendChild(w);const end=()=>w.remove();w.querySelector('#dkeX').onclick=end;
+  w.querySelector('#dkeS').onclick=async()=>{const nm=w.querySelector('#dkeN').value.trim()||d.name,dv=w.querySelector('#dkeD').value,rr=w.querySelector('#dkeDR'),pk=w.querySelector('#dkeP').checked;const reset=!!(rr&&rr.checked);
+    const ch=[];if(nm!==dkNm(d))ch.push('이름 「'+dkNm(d)+'」 → 「'+nm+'」');if(reset)ch.push('직접 고친 계약일 풂');else if(dv&&dv!==(d.cdFix||d.cdate||''))ch.push('계약일 '+(d.cdate?AL.dot(AL.pd(d.cdate)):'없음')+' → '+AL.dot(AL.pd(dv)));if(pk!==(e.ctPick===d.id))ch.push(pk?'기준 계약서로 직접 고름':'기준 직접 고름 풂');
+    end();if(!ch.length){toast('바뀐 것이 없습니다',4000);return}
+    change(e.name+' 근로계약서 '+ch.join(' · '),()=>{d.edAt=new Date().toISOString();if(nm===d.name)delete d.nm;else d.nm=nm;if(reset){delete d.cdFix}else if(dv&&dv!==(d.cdFix||d.cdate||'')){d.cdFix=dv;d.cdate=dv}if(pk)e.ctPick=d.id;else if(e.ctPick===d.id)delete e.ctPick;(e.docs||[]).forEach(x=>{x.chk=0})});
+    shNow();toast('✔ 고쳤습니다: '+ch.join(' · ')+'. 기준 계약서를 다시 견주는 중…',8000);try{await ctRecheck(e,true)}catch(x){}try{shNow()}catch(x){}openEmp(e.id);setTimeout(()=>{const b=$('#dkBox');if(b)b.scrollIntoView({block:'center'})},60);
+    const bd=(e.docs||[]).find(x=>x.id===e.ctDoc);toast('✔ '+ch.join(' · ')+(bd?' → 지금 기준 계약서: '+dkNm(bd)+(bd.cdate?' (계약일 '+AL.dot(AL.pd(bd.cdate))+')':''):'')+(dkPw()?'':' · 비밀번호를 넣으면 기준 계약서를 다시 견줍니다'),10000)}}
 /* 0.126 근로계약서 원본 지우기: 되묻고 지움 (◀ 뒤로 되돌리기 가능하도록 이 기기 안의 잠근 원본은 남겨 둠). 최신이 지워지면 남은 것 중 가장 새 것으로 다시 검토 */
 /* 0.127 근로계약서 원본 되찾기: 이 기기에 잠가 둔 원본 가운데 어느 직원에게도 붙어 있지 않은 것(관리자 PC 전송 합치기 등으로 목록에서만 빠진 것)을 파일 이름·계약서 속 이름으로 직원을 찾아 다시 붙임 */
 async function dkRecover(quiet){const pw=dkPw();if(!pw||!window.indexedDB)return 0;let all=[];try{all=await dkTx('readonly',s=>s.getAll())}catch(x){return 0}
@@ -2325,7 +2343,7 @@ const looksName=n=>{n=String(n||'').replace(/\s+/g,'');return /^[가-힣]{2,5}$/
 /* 0.119 새 근로계약서 = 법 규정 검토 기준. 계약일(없으면 넣은 날)이 더 늦거나 같으면 새 계약서로 바꾸고, 바뀐 임금·시각을 적어 둠. 예전 계약서는 원본 목록에 "이전 계약서"로 남음 */
 function ctKey(c){return c?(c.cdate||'')+'|'+(c.at||''):''}
 /* 0.123 날짜를 특정할 수 없으면 급여가 높은 계약서를 최신으로 봄 (급여 총액, 없으면 기본급+수당) */
-function ctAmt(c){const P=c&&c.pay||{};return +P.total||((+P.base||0)+(+P.pos||0)+(+P.meal||0)+(+P.car||0)+(+P.cloth||0)+(+P.child||0)+(+P.ot||0))}
+function ctAmt(c){const P=c&&c.pay||{};/* Ver 0.403: 급여 총액이 기본급보다 작으면 잘못 읽은 것으로 보고 쓰지 않음 */if(+P.total&&+P.total<(+P.base||0))return ((+P.base||0)+(+P.pos||0)+(+P.meal||0)+(+P.car||0)+(+P.cloth||0)+(+P.child||0)+(+P.ot||0));return +P.total||((+P.base||0)+(+P.pos||0)+(+P.meal||0)+(+P.car||0)+(+P.cloth||0)+(+P.child||0)+(+P.ot||0))}
 function ctNewer(a,b){if(!b)return 1;if(!a)return -1;if(a.cdate&&b.cdate)return a.cdate<b.cdate?-1:a.cdate>b.cdate?1:0;const x=ctAmt(a),y=ctAmt(b);if(x!==y)return x>y?1:-1;return 1}
 const CT_LAB={base:'기본급',pos:'직책수당',meal:'식대',car:'자가운전보조금',cloth:'피복비',child:'출산보육수당',ot:'연장근로수당',hourly:'통상시급',total:'급여 총액',otH:'할증 시간'};
 /* 0.204 지금 하는 일·기록 줄은 짧게: 금액 없이 바뀐 칸 이름만 (●●●원 → ●●●원 줄이 읽기 어려움) */
