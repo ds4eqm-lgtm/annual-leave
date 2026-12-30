@@ -79,7 +79,7 @@ input.lockd{background:#eef1f0!important;color:#333;cursor:default}
 #rrnBox .pwSub button{background:transparent!important;color:#8a8a8a!important;border:1px solid #e2e2e2!important;box-shadow:none!important;font-size:12px!important;font-weight:400!important;padding:3px 8px!important;border-radius:6px!important;margin:0}
 #rrnBox .pwSub button:hover{color:#555!important;border-color:#bbb!important}
 #rrnBox #pwSay{font-size:15px;font-weight:700}
-#bRuleBook{background:transparent!important;color:#9a9a9a!important;border:1px dashed #d8d8d8!important;box-shadow:none!important;font-size:13px!important;font-weight:400!important;padding:6px!important}
+/* Ver 0.410 대표님 지시: 맨 아래 규정집 단추 글자가 너무 작음 → 흰 바탕 + 큰 글자 */#bRuleBook{background:#fff!important;color:#5a3d12!important;border:1.5px solid #c9a66b!important;box-shadow:0 1px 3px rgba(0,0,0,.08)!important;font-size:17px!important;font-weight:700!important;padding:12px 8px!important;white-space:normal!important}
 #pwChg2{opacity:.6;font-size:11px!important}
 .fTxI{flex:1 1 260px;max-width:420px}.fTxI input{flex:1 1 auto;width:auto!important;min-width:0}.fTxI select{flex:0 0 auto;max-width:48%}@media (max-width:640px){.fTxI{flex-wrap:wrap;position:relative}.fTxI select{max-width:none;flex:1 1 100%;border-radius:6px 6px 0 0}.fTxI a{position:absolute;right:0;bottom:6px}.fTxI input{font-size:17px!important;padding-right:34px!important}}#fT2Row>span{font-weight:700}.fTxI select{width:auto!important;border:0;background:#f6f1ea;font-size:14px;padding:6px 4px;border-radius:6px 0 0 6px}
 #fTxSel{font-size:15px;padding:7px 8px;border:2px solid #1e6e5a;border-radius:8px;background:#fff;color:#1e6e5a;font-weight:700;width:auto!important}
@@ -270,7 +270,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.409</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.410</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <span id="sySay" data-tip="관리자 기록(쉬는 날·다른 직원이 잡은 날·내 승인 상태)을 마지막으로 받아 맞춘 시각입니다. 15초마다, 그리고 이 화면으로 돌아올 때마다 저절로 맞춥니다.">⟳ 맞추는 중…</span>
@@ -356,7 +356,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.409',ICON_V='1';
+const VER='0.410',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
