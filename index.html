@@ -327,7 +327,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.404</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.405</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -393,7 +393,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <input type="file" id="camIn" accept="image/*" capture="environment" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" tabindex="-1" aria-hidden="true" style="position:fixed;left:4px;top:4px;width:40px;height:2px;opacity:0;pointer-events:none;border:0;padding:0">
-<script src="calc.js?v=388"></script>
+<script src="calc.js?v=405"></script>
 <script src="hol.js?v=366"></script>
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=253"></script>
@@ -401,7 +401,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="lawcheck.js?v=388"></script>
 <script>
 'use strict';
-const VER='0.404',ICON_V='1';
+const VER='0.405',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -890,7 +890,7 @@ function stlDateLine(c,sp){const x=stlDate(c);if(!x)return '작성일 :'+(sp?'  
 function stlBirth(e){const r=String(e.rrn||'').replace(/[^0-9*]/g,'');if(!/^\d{6}/.test(r))return '';const g=r[6];const c=g==='3'||g==='4'||g==='7'||g==='8'?'20':g==='9'||g==='0'?'18':g&&/\d/.test(g)?'19':(+r.slice(0,2)>+String(new Date().getFullYear()).slice(2)?'19':'20');return c+r.slice(0,2)+'.'+r.slice(2,4)+'.'+r.slice(4,6)}
 const STL_ART=[
 ['제1조 (목적)',['이 동의서는 근로자가 연차유급휴가를 생긴 날보다 많이 사용(앞당겨 사용, 이하 "넘게 사용")했거나 다 사용하지 못하고 남긴 경우, 그 정산 방법을 회사와 근로자가 미리 정해 두기 위한 것입니다. 근로기준법 제60조·제61조와 회사의 연차유급휴가계산 규정을 따릅니다.']],
-['제2조 (계산 기준)',['① 회사는 연차유급휴가를 회계연도(매년 1월 1일 ~ 12월 31일) 기준으로 관리합니다.','② 퇴사할 때는 입사일 기준으로 다시 계산한 것과 견주어 근로자에게 유리한 쪽으로 정산합니다.','③ "1일분 금액"은 정산할 때의 통상시급 × 1일 소정근로시간(8시간)으로 합니다. 1일 소정근로시간이 8시간보다 짧은 근로자는 그 시간으로 합니다.','④ 남은 연차유급휴가 수당의 통상시급은 그 연차유급휴가를 사용할 수 있는 마지막 달의 급여로 합니다. 회계연도 기준이면 12월 급여로 하며, 그 해 중간에 급여가 오르면 그 해에 남은 날 모두를 오른 금액으로 계산합니다. 다음 해 1월에 오른 급여는 그 전해 12월 31일에 끝난 연차유급휴가에 적용하지 않고, 해 중간에 퇴사하면 퇴사할 때의 급여로 합니다.']],
+['제2조 (계산 기준)',['① 회사는 연차유급휴가를 회계연도(매년 1월 1일 ~ 12월 31일) 기준으로 관리합니다.','② 퇴사할 때는 입사일 기준으로 다시 계산한 것과 견주어 근로자에게 유리한 쪽으로 정산합니다.','③ "1일분 금액"은 정산할 때의 통상시급 × 1일 소정근로시간(8시간)으로 합니다. 1일 소정근로시간이 8시간보다 짧은 근로자는 그 시간으로 합니다.','④ 남은 연차유급휴가 수당의 통상시급은 그 연차유급휴가를 사용할 수 있는 마지막 달의 급여로 합니다. 회계연도 기준이면 12월 급여로 하며, 그 해 중간에 급여가 오르면 그 해에 남은 날 모두를 오른 금액으로 계산합니다. 급여가 그대로이면 그 금액으로, 근로자의 동의 등으로 유효하게 내리면 그 해에 남은 날 모두를 내린 금액으로 계산합니다. 다음 해 1월에 오른 급여는 그 전해 12월 31일에 끝난 연차유급휴가에 적용하지 않고, 해 중간에 퇴사하면 퇴사할 때의 급여로 합니다.']],
 ['제3조 (남은 연차유급휴가 수당)',['① 사용 기간이 끝났을 때 사용하지 못하고 남은 연차유급휴가는 "1일분 금액 × 남은 일수"를 수당으로 지급합니다.','② 재직 중에는 사용 기간이 끝난 다음 달 정기 급여일에, 퇴사할 때는 퇴사일부터 14일 안에 지급합니다(근로기준법 제36조).','③ 회사가 근로기준법 제61조의 사용촉진을 하더라도, 사용 기간까지 사용하지 못하고 남은 날은 ①에 따라 연말에 정산하여 수당으로 지급하는 것을 원칙으로 합니다. 사용촉진은 사용을 권하고 그 기록을 남기기 위한 것이며, 서면 알림은 종이 통보서 또는 촉진 알림이 들어간 연차유급휴가신청서 출력본에 근로자가 확인 서명하는 방법으로 합니다.']],
 ['제4조 (넘게 사용한 연차유급휴가의 공제 · 차인 지급)',['① 근로자가 생긴 날보다 넘게 사용한 연차유급휴가는 "1일분 금액 × 넘게 사용한 일수"를 정산할 때의 급여에서 빼고(차인) 나머지를 지급합니다. 정산 시기는 회계연도가 끝날 때 또는 퇴사할 때입니다.','② 회사는 빼기 전에 넘게 사용한 날짜·일수·금액을 근로자에게 서면(급여명세서 포함)으로 알립니다.','③ 한 달에 빼는 금액은 그 달 임금(세금 등을 빼기 전)의 2분의 1을 넘지 않게 하고, 남는 금액은 다음 달 급여에서 뺍니다. 퇴사할 때 남는 금액은 퇴직할 때 받는 금품에서 빼되, 퇴직금에서는 2분의 1을 넘지 않게 뺍니다.','④ 근로자가 원하고 회사가 받아들이면, 급여에서 빼는 대신 다음에 생기는 연차유급휴가에서 넘게 사용한 일수만큼 미리 빼는 방법으로 정산할 수 있습니다.']],
 ['제5조 (근로자의 동의)',['① 근로자는 이 동의서의 내용을 충분히 설명 듣고 이해했으며, 스스로의 뜻에 따라 동의합니다.','② 동의하지 않아도 근로자에게 어떤 불이익도 없습니다.','③ 근로자는 언제든 서면으로 동의를 거두어들일 수 있으며, 그 뒤의 정산은 법령과 회사 규정에 따릅니다.']],
@@ -1959,7 +1959,7 @@ WG.why=(e,x)=>{const H=WG.hrs(e),dd=AL.fd(x.D);const R=WG.rows(e).filter(r=>r.h>
    '<div style="font-size:16px">지금 줄 금액: <b style="font-size:18px">'+WG.won(amt(L))+'</b></div><div style="margin:2px 0 6px">계산식: '+f+' = '+WG.won(amt(L))+' <span class="sub">(중간에 반올림하지 않고 마지막에만 원 단위 반올림)</span></div>'+
    '<div style="overflow:auto"><table class="ptb" style="width:auto"><tr><th>적용 기간</th><th class="num">월 통상임금</th><th class="num">하루 ('+n2(H.day)+'시간)</th><th class="num">남은 '+n2(x.left)+'일 금액</th><th></th><th>근거</th></tr>'+tr+'</table></div>'+
    (P?'<div style="margin:4px 0">급여가 '+AL.dot(AL.pd(L.d))+'부터 바뀌어 '+(diff>=0?'늘어난':'줄어든')+' 금액: <b>'+(diff>=0?'+':'')+WG.won(diff).replace('-','−')+'</b></div>':'')+
-   '<div class="note" style="margin:4px 0 0"><b>왜 이 금액인가요?</b> 회사 규칙(규정집 7번, 정산 동의서 제2조④): 남은 날 수당의 통상시급은 그 연차유급휴가를 쓸 수 있는 마지막 날('+AL.dot(x.D)+(x.st==='quit'?', 퇴사일':', 사용 기한')+')에 받던 급여로 셉니다. 그 해 중간에 급여가 오르면 남은 날 모두를 오른 금액으로 셉니다(나누거나 평균 내지 않음). 고용노동부 해석: 휴가청구권이 있는 마지막 달의 통상임금 (근로개선정책과-4218).'+(x.st==='live'?'<br>아직 기한 전이라 지금 넣은 급여로 미리 센 것입니다. 기한 전에 새 근로계약서나 급여 기록이 들어오면 저절로 다시 계산합니다.':'')+'</div></div>'};
+   '<div class="note" style="margin:4px 0 0"><b>왜 이 금액인가요?</b> 회사 규칙(규정집 7번, 정산 동의서 제2조④): 남은 날 수당의 통상시급은 그 연차유급휴가를 쓸 수 있는 마지막 날('+AL.dot(x.D)+(x.st==='quit'?', 퇴사일':', 사용 기한')+')에 받던 급여로 셉니다. 그 해 중간에 급여가 오르면 남은 날 모두를 오른 금액으로 셉니다(나누거나 평균 내지 않음). 급여가 그대로이면 그 금액, 근로자의 동의 등으로 유효하게 내리면 남은 날 모두를 내린 금액으로 셉니다. 고용노동부 해석: 휴가청구권이 있는 마지막 달의 통상임금 (근로개선정책과-4218).'+(x.st==='live'?'<br>아직 기한 전이라 지금 넣은 급여로 미리 센 것입니다. 기한 전에 새 근로계약서나 급여 기록이 들어오면 저절로 다시 계산합니다.':'')+'</div></div>'};
 /* 해마다(사용 기한이 같은 연차유급휴가끼리 한 줄) 남은 날 × 그때 하루 통상임금 */
 WG.years=(e,t)=>{const r=calcE(t);if(r.err)return {err:r.err,rows:[]};const td=AL.pd(today()),L=r.leave||null,G={};
   r.grants.filter(g=>g.ok&&g.got&&!g.settled&&g.days>0&&(g.left||0)>0.004).forEach(g=>{const k=AL.fd(g.exp);(G[k]=G[k]||[]).push(g)});
