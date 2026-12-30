@@ -323,7 +323,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.393</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.394</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -386,6 +386,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 <input type="file" id="impIn" accept=".xlsx,.xls,.xlsm,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" multiple style="display:none">
 <input type="file" id="docIn" multiple accept=".hwp,.hwpx,.docx,.doc,.odt,.rtf,.pdf,.txt,.xlsx,.xls,.xlsm,.csv,.tsv,.jpg,.jpeg,.jfif,.png,.heic,.heif,.tif,.tiff,.webp,.bmp,.gif,.avif,.psd,.psb,.ai,.eps,image/*" style="display:none">
+<input type="file" id="camIn" accept="image/*" capture="environment" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" tabindex="-1" aria-hidden="true" style="position:fixed;left:4px;top:4px;width:40px;height:2px;opacity:0;pointer-events:none;border:0;padding:0">
 <script src="calc.js?v=388"></script>
@@ -396,7 +397,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="lawcheck.js?v=388"></script>
 <script>
 'use strict';
-const VER='0.393',ICON_V='1';
+const VER='0.394',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1069,7 +1070,7 @@ function ctNowHtml(e){const c=e.ct;if(!c||!c.pay)return '';if(!PAY.on)return PAY
     (d?'<br>통상시급 '+w(d.h)+(d.est?' (계약서에 없어 기본급+직책수당 ÷ '+(P.hrs||209)+'시간으로 셈)':'')+' → <b>연차유급휴가 수당 1일 단가 '+w(d.day)+'</b> (통상시급 × 8시간)':'')+
     ' · 법 규정 검토 고칠 점 '+(c.bad||0)+'건'+wdItems(e).map(x=>'<br>'+(x.lv==='info'?'ℹ ':'⚠ ')+esc(x.t)).join('')+'</div>'}
 function dkHtml(e){const L=e.docs||[];const me=dkDev();
-  return '<div class="sec noprint" id="dkBox" style="border:1.5px solid #1e6e5a;border-radius:10px;padding:8px 10px;margin:10px 0" data-tip="이 직원을 넣을 때 쓴 근로계약서 원본입니다.&#10;원본과 읽은 글 전체는 계약서를 넣은 기기(메인 PC)에만 비밀번호로 잠가 둡니다. 인터넷에는 올리지 않습니다.&#10;누르면 비밀번호를 묻고, 원본·계약서 전체 글·프로그램이 읽어 낸 값을 나란히 보여 줍니다."><h4 style="margin:0 0 6px">📄 근로계약서 원본 ('+L.length+'개)</h4>'+
+  return '<div class="sec noprint" id="dkBox" style="border:1.5px solid #1e6e5a;border-radius:10px;padding:8px 10px;margin:10px 0" data-tip="이 직원을 넣을 때 쓴 근로계약서 원본입니다.&#10;원본과 읽은 글 전체는 계약서를 넣은 기기(메인 PC)에만 비밀번호로 잠가 둡니다. 인터넷에는 올리지 않습니다.&#10;누르면 비밀번호를 묻고, 원본·계약서 전체 글·프로그램이 읽어 낸 값을 나란히 보여 줍니다."><h4 style="margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">📄 근로계약서 원본 ('+L.length+'개) <button class="btn org sm" data-dkadd="'+esc(e.id)+'" data-tip="이 직원의 근로계약서 파일을 골라 원본으로 더 넣습니다 (여러 개 가능, 재계약·급여 인상 계약서 등).&#10;PDF·한글·워드·엑셀·사진 모두 됩니다. 넣으면 계약일을 견주어 가장 새 계약서를 저절로 기준으로 삼습니다.&#10;계약서 속 이름이 이 직원과 다르면 붙이기 전에 먼저 묻습니다. PC에서는 파일을 이 창에 끌어다 놓아도 됩니다.">＋ 근로계약서 추가</button>'+(matchMedia('(pointer:coarse)').matches?'<button class="btn org sm" data-dkcam="'+esc(e.id)+'" data-tip="모바일 폰 카메라로 종이 근로계약서를 찍어 이 직원 원본으로 넣습니다. 장마다 한 번씩 찍으면 됩니다.">📷 계약서 사진 찍어 넣기</button>':'')+'</h4>'+
   ctNowHtml(e)+(L.length?L.slice().sort((a,b)=>(b.id===e.ctDoc)-(a.id===e.ctDoc)||String(b.cdate||b.at).localeCompare(String(a.cdate||a.at))).map(d=>'<div style="margin:4px 0"><button class="btn sm" data-dk="'+esc(d.id)+'" data-tip="누르면 비밀번호를 묻고 원본을 엽니다. 다른 기기에서 넣은 원본도 관리자 PC 전송(동기화)으로 받아 와서 엽니다.">🔒 '+esc(d.name)+'</button> '+(d.id===e.ctDoc?'<span style="background:#c0392b;color:#fff;font-weight:700;border-radius:6px;padding:2px 8px;font-size:14px" data-tip="가장 새 근로계약서입니다. 넣은 순서와 상관없이 계약일이 가장 늦은 것이 늘 맨 위에 오고, 법 규정 검토·통상시급·연차유급휴가 수당 단가는 이 계약서로 계산합니다.">★ 최신 계약서 (신형 · 법 검토 기준)'+(e.ct&&e.ct.byAmt?' · 날짜 없음 · 금액으로 판단':'')+'</span>':'<span class="tag" data-tip="더 새 계약서가 있어 보관만 합니다. 법 규정 검토에는 쓰지 않습니다.">'+(e.ctDoc?'이전 계약서 (구형)':'보관')+'</span>')+' <span class="sub">'+(d.cdate?'계약일 '+AL.dot(AL.pd(d.cdate))+' · ':'')+AL.dot(AL.pd(d.at))+' 넣음 · '+(d.dev===me?'이 기기에서 넣음':esc((d.devN||'다른 기기'))+'에서 넣음'+(window.SY&&SY.on()?' · 동기화로 이 기기에서도 열림':' (관리자 PC 전송을 켜면 이 기기에서도 열림)'))+'</span> <button type="button" class="btn gray sm" style="color:#c0392b" data-dkdel="'+esc(d.id)+'" data-tip="이 계약서 원본을 목록에서 지웁니다. 한 번 더 묻고 지우며, ◀ 뒤로 되돌리기로 되살릴 수 있습니다.&#10;지운 것이 최신 계약서였으면 남은 계약서 가운데 가장 새 것으로 법 규정 검토를 다시 합니다.">🗑 지우기</button></div>').join(''):'<div class="note" style="margin:0">아직 보관한 계약서가 없습니다. 이 직원 창(이 칸 포함) 아무 곳에 근로계약서를 끌어다 놓으면 이 직원에게 바로 붙습니다. </div>')+'</div>'}
 /* 0.120 넣은 순서와 상관없이 늘 가장 새 계약서로 법 규정 검토: 이 기기에 보관한 원본(읽은 글)을 다시 열어 계약일을 견주고 가장 새 것을 기준으로 삼음 */
 /* 0.204 파일 이름의 연월(202611 급여인상, 2026.11, 2026년 11월)도 계약일 근거로 씀 → 가장 새 계약서를 바르게 고름 */
@@ -2570,9 +2571,11 @@ function openPrev(only){const E=esc;const y=new Date().getFullYear();let cut=y+'
       change('남거나 넘친 연차유급휴가 정상 끝냄 '+ids.length+'명 ('+w[1]+', '+AL.dot(AL.pd(cut))+' 전)',()=>ids.forEach(id=>{const e=db.emps.find(x=>x.id===id);if(!e)return;const left=prevLeft(e,cut),over=prevOver(e,cut);if(!pvKeep(w[0])&&(!e.settled||e.settled<cut))e.settled=cut;(e.closeLog=e.closeLog||[]).push({d:cut,w:w[0],t:w[1],left,over,at:new Date().toISOString().slice(0,10)})}));
       toast('✔ '+ids.length+'명 연차유급휴가 정산 마침 ('+w[1]+'). ◀ 뒤로 되돌리기로 되돌릴 수 있습니다',9000);openPrev(only)}})}
 $('#bPrev').onclick=()=>openPrev();
+/* Ver 0.394 관리자 질문 (2026-12-30): 이미 있는 직원에게 근로계약서를 더 넣는 단추 (PC·모바일 폰). 끌어다 놓기와 같은 길(docImport into)로 붙임 */
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-dkadd],[data-dkcam]');if(!b)return;ev.preventDefault();docTarget={into:b.dataset.dkadd||b.dataset.dkcam};$(b.dataset.dkcam?'#camIn':'#docIn').click()});
 function pickDocs(folder,target){docTarget=target||null;if(folder&&window.ALApp&&ALApp.nextFolder)ALApp.nextFolder();$(folder?'#foldIn':'#docIn').click()}
 function defCompany(){return curC!=='all'?curC:(db.companies[0]||{}).id}
-['#docIn','#foldIn'].forEach(s=>$(s).onchange=()=>{const fs=[...$(s).files];$(s).value='';if(!fs.length)return;const t=docTarget;docTarget=null;if(t==='hchk'){hireCompare(fs);return}docImport(fs,t?t.cid:defCompany(),t?t.draft:null)});
+['#docIn','#foldIn','#camIn'].forEach(s=>$(s).onchange=()=>{const fs=[...$(s).files];$(s).value='';if(!fs.length)return;const t=docTarget;docTarget=null;if(t==='hchk'){hireCompare(fs);return}if(t&&t.into){const e=emp(t.into);if(e){docImport(fs,e.cid,null,e);return}}docImport(fs,t?t.cid:defCompany(),t?t.draft:null)});
 $('#bImp').onclick=()=>{ /* 0.110 [폴더에서 불러오기]를 여기로 합침 */
   openS('<h3>📥 파일에서 불러오기</h3><div class="note" style="margin-top:0">근로계약서·이력서·근로자 명부를 고르면 직원 정보를 읽어 넣고, 근로계약서 원본은 이 기기에 비밀번호로 잠가 보관합니다.<br>파일이나 폴더를 화면 아무 곳에나 끌어다 놓아도 됩니다.</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="btn org" id="bImpF" data-tip="파일을 하나 또는 여러 개 고릅니다.">📄 파일 고르기</button><button class="btn org" id="bImpD" data-tip="직원 서류가 든 폴더를 통째로 고릅니다. 안쪽 폴더까지 모두 읽습니다. 폴더가 직원마다 나뉘어 있으면 폴더 하나를 한 사람으로 봅니다.">📁 폴더째 고르기</button></div>',()=>{$('#bImpF').onclick=()=>{closeS();pickDocs(false)};$('#bImpD').onclick=()=>{closeS();pickDocs(true)}})};
 let dragN=0;
