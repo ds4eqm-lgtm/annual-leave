@@ -270,6 +270,9 @@ function ctDateK(T0){const T=String(T0||'').replace(/\r/g,'');const DR='((?:19|2
   let m=T.match(new RegExp('(?:계약\\s*체결\\s*일|계약\\s*일자?|작성\\s*일자?|체결\\s*일자?)[^\\d\\n]{0,15}'+DR));if(ok(m))return {d:ok(m),k:'label'};
   const L=T.split('\n').map(x=>x.trim()).filter(x=>new RegExp('^[^\\d가-힣]*'+DR+'[^\\d가-힣]*$').test(x));if(L.length){const r=ok(L[L.length-1].match(new RegExp(DR)));if(r)return {d:r,k:'line'}}
   m=T.match(new RegExp('계약\\s*기간[^\\d\\n]{0,20}'+DR));const p=ok(m);return {d:p,k:p?'period':''}}
+/* Ver 0.408 (대표님 지시) 적용 시작일 = 계약기간 시작일. 급여는 서명한 날이 아니라 이 날부터 씀 (2026년 12월에 서명, 2027.01.01부터 적용 등) */
+function ctStart(T0){const T=String(T0||'').replace(/\r/g,'');const DR='((?:19|20)\\d{2})\\s*[.\\-/년]\\s*(\\d{1,2})\\s*[.\\-/월]\\s*(\\d{1,2})\\s*일?';
+  const m=T.match(new RegExp('(?:근로\\s*)?(?:계약\\s*기간|근로\\s*개시\\s*일|적용\\s*기간|적용\\s*일)[^\\d\\n]{0,20}'+DR));if(!m)return '';const y=+m[1],mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>31)return '';return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
 function ctCheck(T0,now){const T=String(T0||'').replace(/\r/g,'');now=now||new Date();const yr=now.getFullYear();
   const num=x=>+String(x).replace(/[^\d]/g,'');
   /* 0.92: 엑셀 계약서는 금액이 430478.26 처럼 소수·'원' 없이 올 수 있음 → 소수 반올림, '원' 없어도 읽기 */
@@ -374,6 +377,6 @@ if(typeof document!=='undefined'&&!document.__fwOn){document.__fwOn=1;const RX=/
   document.addEventListener('compositionstart',ev=>{if(want(ev.target))ev.target._fwc=true},true);
   document.addEventListener('compositionend',ev=>{const t=ev.target;if(!want(t))return;t._fwc=false;setTimeout(()=>{if(!t._fwc){fix(t);t.dispatchEvent(new Event('input',{bubbles:true}))}},0)},true);
   document.addEventListener('input',ev=>{const t=ev.target;if(!want(t)||ev.isComposing||t._fwc)return;fix(t)},true)}
-const api={promoTbl,cxTxt,cxRun,cxIn,rate,fwHalf,ctDate,ctDateK,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,promoBox,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept,dsList,dsTxt,dsBlocks,dkUnit,dkList,dkShort,dkTxt,dkSum,dkKinds,ruleBook};
+const api={promoTbl,cxTxt,cxRun,cxIn,rate,fwHalf,ctDate,ctDateK,ctStart,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,promoBox,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept,dsList,dsTxt,dsBlocks,dkUnit,dkList,dkShort,dkTxt,dkSum,dkKinds,ruleBook};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;
 })(this);
