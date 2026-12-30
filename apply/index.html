@@ -270,7 +270,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.420</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.421</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <span id="sySay" data-tip="관리자 기록(쉬는 날·다른 직원이 잡은 날·내 승인 상태)을 마지막으로 받아 맞춘 시각입니다. 15초마다, 그리고 이 화면으로 돌아올 때마다 저절로 맞춥니다.">⟳ 맞추는 중…</span>
@@ -356,7 +356,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.420',ICON_V='1';
+const VER='0.421',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
@@ -482,6 +482,9 @@ function ruleShow(){const I=CS.sel.length?blockedList(CS.sel):$('#fF').value?blo
 function alarm(t,m){let a=$('#alarm');if(a)a.remove();a=document.createElement('div');a.id='alarm';a.innerHTML='<div class="b" role="alertdialog"><b>🚫 '+esc(t)+'</b><div>'+esc(m)+'</div><button type="button">확인</button></div>';document.body.appendChild(a);const x=a.querySelector('button');x.onclick=()=>a.remove();a.onclick=e=>{if(e.target===a)a.remove()};try{x.focus()}catch(e){}try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
 function halfLine(v){const h=RS.hf;if(!h)return '';if(v==='반차|오전')return '오전 반차: '+h.a+' 쉬고 '+h.a.split('~')[1]+' 출근'+(h.a2?' (일하는 도중 '+h.a2+' 30분 쉼, 근로기준법 54조)':'');if(v==='반차|오후')return '오후 반차: '+h.p+' 퇴근'+(h.p2?' (점심을 거르면 일하는 도중 30분 쉬고 '+h.p2+' 퇴근)':'');if(v==='반반차|늦게 출근')return '반반차: '+h.q1+' 출근';if(v==='반반차|일찍 퇴근')return '반반차: '+h.q3+' 퇴근';return ''}
 /* 0.326 고른 날의 종류마다 (섞어 고르면 오전·오후 둘 다) */
+function halfRuleTxt(k){if(k!=='반차|오전'&&k!=='반차|오후')return '';const h=RS.hf;
+  if(h&&h.a){const end=String(h.w||'').split('~')[1]||'';return '📋 반차 내규 (근무 시간 '+(h.w||'')+' 기준): '+(k==='반차|오전'?'오전 반차는 '+h.a.split('~')[1]+' 출근'+(h.a2?', '+h.a2+' 휴게':'')+(end?', '+end+' 퇴근':''):'오후 반차는 점심 먹고 '+h.p.split('~').pop()+' 퇴근'+(h.p2?', 점심 거르면 '+(h.pb?h.pb+' 휴게 뒤 ':'일하는 도중 30분 쉬고 ')+h.p2+' 퇴근':''))+(h.a2||h.p2?' (4시간 이상 이어 일하면 30분 휴게, 근로기준법 54조)':'')}
+  return '📋 반차 내규: '+(k==='반차|오전'?'오전 반차 — 08시 출근자: 13:00 출근, 15:30~16:00 휴게, 18:00 퇴근 / 09시 출근자: 13:30 출근, 15:30~16:00 휴게, 18:00 퇴근':'오후 반차 — 08시 출근자: 점심 먹고 13:30 퇴근, 점심 거르면 10:30~11:00 휴게 뒤 13:00 퇴근 / 09시 출근자: 점심 먹고 14:00 퇴근, 점심 거르면 11:00~11:30 휴게 뒤 13:30 퇴근')}
 function halfShow(){const h=RS.hf,b=$('#halfBox');const K=CS.sel.length?selKinds():[$('#fK').value];let t=K.map(halfLine).filter(Boolean).join(' / ');if(t)t+=' (근무 시간 '+h.w+' 기준)';b.style.display=t?'block':'none';b.textContent=t;return t}
 let lastF=$('#fF').value,lastE=$('#fE').value;function dateGuard(id){const I=blocked($('#fF').value,$('#fE').value);if(I.length){alert('🚫 신청할 수 없는 날입니다. 관리자 허가가 필요합니다.\n\n'+I.join('\n'));if(id==='fF'){$('#fF').value=lastF||'';$('#fE').value=lastE&&lastE>=lastF?lastE:(lastF||'')}else $('#fE').value=lastE||$('#fF').value;if($('#fF').value&&blocked($('#fF').value,$('#fE').value).length)$('#fE').value=$('#fF').value;if($('#fF').value&&blocked($('#fF').value,$('#fE').value).length){$('#fF').value='';$('#fE').value=''}}lastF=$('#fF').value;lastE=$('#fE').value}
 let dTouched=false;$('#fD').oninput=()=>dTouched=true;
@@ -686,6 +689,8 @@ function dayTip(d,U,P){const W='일월화수목금토',x=AL.pd(d),R=ruleR(),L=[]
   if(P[d])L.push('보낸 신청 (점선): 관리자에게 보내고 아직 답(승인·반려)을 기다리는 날입니다. 승인되면 파란색(쓴 날)으로 바뀌고, 반려되면 점선이 없어집니다.');
   if(CS.ask[d]&&CS.sel.includes(d))L.push('허가 요청 (빨간 점선): '+CS.ask[d]+' 관리자가 허가하면 승인됩니다.');
   if(CS.sel.includes(d))L.push('지금 고른 날: '+(KSH[kOf(d)]||kOf(d))+' · 아직 보내지 않았습니다. 다시 누르면 빠지고, 다른 종류 단추를 누른 뒤 누르면 그날만 종류가 바뀝니다.');
+  /* Ver 0.421 대표님 지시: 고른 반차(또는 쓴 반차) 날에 그 직원 근무 시간에 맞춘 반차 내규 시각 */
+  {const k=CS.sel.includes(d)?kOf(d):u==='a'?'반차|오전':u==='p'?'반차|오후':'';const t=halfRuleTxt(k);if(t)L.push(t)}
   const N=offMap()[d];if(N&&N.length)L.push('이날 쉬는 사람: '+N.join(', ')+(RS.pg&&busyD().includes(d)?' (짝이 쉬는 날이라 고를 수 없습니다)':''));
   if(!u&&!CS.sel.includes(d)&&!hn&&x.getDay()%6&&!(RS.pg&&busyD().includes(d))){let I=[];try{I=blockedList([d])}catch(e){}if(I.length)L.push('관리자 허가가 필요한 날: '+I.join(' / ').replace(/^[^:]*:\s*/,'')+' 누르면 [허가 요청]으로 고를 수 있습니다.');else if(!(RS.pg&&busyD().includes(d)))L.push('누르면 이 날을 '+(KSH[$('#fK').value]||'')+'(으)로 고릅니다.')}
   return L.join('\n')}

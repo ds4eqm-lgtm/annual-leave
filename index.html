@@ -327,7 +327,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.420</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.421</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -401,7 +401,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="lawcheck.js?v=388"></script>
 <script>
 'use strict';
-const VER='0.420',ICON_V='1';
+const VER='0.421',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -3448,7 +3448,7 @@ function offNames(e){const R=rules(),out={},t0=AL.addDay(today(),-1),t1=AL.addDa
   (db.reqs||[]).forEach(q=>{if(q.st!=='wait')return;const D=reqCutDays(q,R);if(!D.length)return;const x=q.eid?emp(q.eid):reqFind(q);if(!peer(x))return;D.forEach(d=>add(d,x.name+'(신청 중)'))});
   return Object.keys(out).sort().slice(0,400).map(d=>d.slice(2).replace(/-/g,'')+':'+out[d].join('/').replace(/[,:]/g,' ')).join(',')}
 function ruleLink(e){const R=rules();const B=deptBusy(e);const b=Object.keys(B).sort().slice(0,300).map(d=>d.slice(2).replace(/-/g,'')).join(',');
-  const h=halfInfo(e);const C=abUsed(e);const rd=String(e.rrn||'').replace(/\D/g,'');return {rf:rd.length===13?rd.slice(0,6)+'-'+rd[6]:'',rh:rrnH(e),sm:empSum(e),tl:AL.telFix(e.tel||e.tel2||''),nd:e.dept||'',ps:e.pos||'',hd:e.hire||'',yt:formInfo(e),ab:Object.keys(C).map(y=>y+':'+C[y]).join(','),hf:h?{a:tmS(h.S)+'~'+tmS(h.amIn),a2:h.brk?tmS(h.brk[0])+'~'+tmS(h.brk[1]):'',p:tmS(h.mid),p2:h.skip!=null&&h.skip<h.mid?tmS(h.skip):'',q1:tmS(h.q1),q3:tmS(h.q3),w:tmS(h.S)+'~'+tmS(h.E)}:null,lg:Object.keys(legalSet()).join(','),kx:db.set.kinds||[],ph:e.apw?{h:e.apw.h,s:e.apw.s,t:+e.apw.t||0}:null,pr:e.apwR||'',dp:pairOf(e.id)?(e.dept||'')+' 짝':(AL.oneDept(e.dept,R)?e.dept:''),pg:pairOf(e.id)?1:0,ud:udList(e),rr:{run:R.run,wk:R.wk?1:0,once:R.once,off:R.off.map(d=>d.slice(2).replace(/-/g,'')).join(','),work:R.work.map(d=>d.slice(2).replace(/-/g,'')).join(','),cx:cxList(),rbv:R.rbv||{},rba:R.rba||{}},b,bn:offNames(e),rs:reqStList(e),bt:today()}}
+  const h=halfInfo(e);const C=abUsed(e);const rd=String(e.rrn||'').replace(/\D/g,'');return {rf:rd.length===13?rd.slice(0,6)+'-'+rd[6]:'',rh:rrnH(e),sm:empSum(e),tl:AL.telFix(e.tel||e.tel2||''),nd:e.dept||'',ps:e.pos||'',hd:e.hire||'',yt:formInfo(e),ab:Object.keys(C).map(y=>y+':'+C[y]).join(','),hf:h?{a:tmS(h.S)+'~'+tmS(h.amIn),a2:h.brk?tmS(h.brk[0])+'~'+tmS(h.brk[1]):'',p:tmS(h.mid),p2:h.skip!=null&&h.skip<h.mid?tmS(h.skip):'',pb:h.skip!=null&&h.skip<h.mid&&h.sb?tmS(h.sb[0])+'~'+tmS(h.sb[1]):'',q1:tmS(h.q1),q3:tmS(h.q3),w:tmS(h.S)+'~'+tmS(h.E)}:null,lg:Object.keys(legalSet()).join(','),kx:db.set.kinds||[],ph:e.apw?{h:e.apw.h,s:e.apw.s,t:+e.apw.t||0}:null,pr:e.apwR||'',dp:pairOf(e.id)?(e.dept||'')+' 짝':(AL.oneDept(e.dept,R)?e.dept:''),pg:pairOf(e.id)?1:0,ud:udList(e),rr:{run:R.run,wk:R.wk?1:0,once:R.once,off:R.off.map(d=>d.slice(2).replace(/-/g,'')).join(','),work:R.work.map(d=>d.slice(2).replace(/-/g,'')).join(','),cx:cxList(),rbv:R.rbv||{},rba:R.rba||{}},b,bn:offNames(e),rs:reqStList(e),bt:today()}}
 /* Ver 0.402 관리자 지시: 직원 화면의 내 신청 상태(기다림·승인·반려)를 관리자 기록대로 맞춤. 승인 답장 주소를 안 보내도 직원 달력의 '신청 중' 표시가 남지 않게 */
 function reqStList(e){try{return (db.reqs||[]).filter(r=>{const x=reqFind(r);return x&&x.id===e.id}).slice(-80).map(r=>r.id+':'+(r.st||'wait')).join(',')}catch(x){return ''}}
 function runLbl(n,L){n=+n;const c=(L||(rules().runL)||{})[n];const d=n<=1?'공휴일 하루만 쉬어도 다음 날 막음':n===2?'연휴(공휴일 끼어 2일 이상) 뒤 첫 영업일만 막음':'공휴일 끼어 '+n+'일 이상 쉰 뒤만 막음';return (c&&c.t||d)+(c&&c.w?' ('+c.w+')':'')}
