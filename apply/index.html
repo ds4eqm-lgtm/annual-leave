@@ -265,13 +265,16 @@ window.addEventListener('keydown',function(e){if(e.defaultPrevented)return;if(do
 window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 })();
 </script>
+<style>/* Ver 0.402 */header .hb{flex-wrap:wrap}#sySay{font-size:13px;color:#1e6e5a;background:#fff;border-radius:8px;padding:4px 10px;white-space:nowrap;align-self:center;font-weight:700}#sySay.syBad{color:#c0392b}@media (max-width:600px){header .hb{width:100%}header .hb button{flex:1 1 auto}#sySay{order:9;flex-basis:100%;text-align:center;white-space:normal;font-size:12px}}</style>
 </head>
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.401</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.402</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
+    <span id="sySay" data-tip="관리자 기록(쉬는 날·다른 직원이 잡은 날·내 승인 상태)을 마지막으로 받아 맞춘 시각입니다. 15초마다, 그리고 이 화면으로 돌아올 때마다 저절로 맞춥니다.">⟳ 맞추는 중…</span>
+    <button id="bSyNow" data-tip="[⟳ 지금 다시 동기화] 관리자 기록을 지금 바로 다시 받습니다.&#10;관리자가 날짜를 빼거나 다른 직원이 날을 잡았으면 곧바로 달력에 반영합니다.">⟳ 지금 다시 동기화</button>
     <button id="bInst" data-tip="이 신청서를 모바일 폰 홈 화면이나 PC 바탕화면에 바로가기로 만듭니다.&#10;켤 때 같이 시작, 시작 화면 고정, 작업 표시줄(홈 화면) 고정, 바탕화면 바로가기 가운데 골라 체크합니다.">📌 바탕화면 바로가기</button>
     <button id="bUpdNow" data-tip="[업데이트] 지금 바로 새 판이 있는지 확인합니다.&#10;새 판이 있으면 ① 받기 N% → ② 설치 N% 로 바꾸고, 없으면 &quot;최신판입니다&quot;라고 알려 드립니다.">⟳ 업데이트</button>
   </div>
@@ -351,7 +354,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.401',ICON_V='1';
+const VER='0.402',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
@@ -404,21 +407,30 @@ function rupKeep(){try{const F={};document.querySelectorAll('.wrap input[id],.wr
   try{if(CS.sel.length)lsS('ap_draft',JSON.stringify({k:KEY&&KEY.k,sel:CS.sel,kd:selKd(),ask:CS.ask,kind:$('#fK').value,at:new Date().toISOString(),uns:CS.saved&&CS.key===selKey()?0:1}))}catch(e){}
   try{sessionStorage.setItem('ap_rupY',String(scrollY||0))}catch(e){}}
 function rupBar(){let b=$('#rupBar');if(!RUP.card&&!RUP.ver){if(b)b.remove();document.body.classList.remove('rupOn');return}
-  const what=[RUP.card?'관리자가 연차유급휴가 규칙·쉬는 날을 바꿨습니다':'',RUP.ver?'새 판 Ver '+RUP.ver+'이 나왔습니다':''].filter(Boolean).join(' · ');
+  const what=[RUP.card?'관리자 기록(쉬는 날·다른 직원이 잡은 날·승인 상태)이 바뀌었습니다':'',RUP.ver?'새 판 Ver '+RUP.ver+'이 나왔습니다':''].filter(Boolean).join(' · ');
   if(!b){b=document.createElement('div');b.id='rupBar';b.setAttribute('role','alert');document.body.appendChild(b)}document.body.classList.add('rupOn');
   b.innerHTML='<b>🔒 '+esc(what)+'</b><span>업데이트해야 계속 입력할 수 있습니다. 고르던 날과 적던 것은 그대로 남습니다.</span><button type="button" id="rupGo">⟳ 지금 업데이트</button>';
   $('#rupGo').onclick=()=>rupApply();const fit=()=>{const x=$('#rupBar');if(x)document.documentElement.style.setProperty('--rupH',x.offsetHeight+'px')};fit();if(!window.__rupRs){window.__rupRs=1;addEventListener('resize',fit)}}
 function rupApply(){if(RUP.busy)return;RUP.busy=true;rupKeep();let p=0;const t=RUP.ver?'새 판 Ver '+RUP.ver:'새 규칙';updShow('① '+t+' 100% 받음 ✔ → ② 넣는 중 0%',0);
+  try{if(PW.ok){let T=null;try{T=pwTarget()}catch(e){}if(T&&T.h)sessionStorage.setItem('ap_rupLogin',JSON.stringify({k:KEY&&KEY.k,h:T.h,t:Date.now()}))}}catch(e){}
   if(RUP.card){const {j,o}=RUP.card;lsS('ap_key',enc(o));lsS('ap_cardj',j);try{sessionStorage.setItem('ap_rupR','1')}catch(e){}}
   const go=()=>{const q=QS.get('k');/* 긴 주소는 주소 안의 옛 기록을 다시 읽으므로 주소에서 뺌 (기기에 저장한 새 기록으로 열림) */if(RUP.card&&q&&!/^[A-Za-z0-9]{12}$/.test(q))location.replace(location.pathname);else location.reload()};
   const tm=setInterval(()=>{p+=25;updShow('① '+t+' 100% 받음 ✔ → ② 넣는 중 '+p+'%',p);if(p>=100){clearInterval(tm);go()}},120)}
-function rupFound(){rupBar();try{if(rupTyping())document.activeElement.blur()}catch(e){}if(!window.__dirty&&!CS.sel.length)rupApply()}
-let rupT=0;async function rupCheck(){if(RUP.busy||!KEY||!PW.ok&&!lsG('ap_key'))return;const now=Date.now();if(now-rupT<8000)return;rupT=now;
-  try{const t=rupTok();if(t){const j=await cardGet(t);if(j&&j!==lsG('ap_cardj')){const o=JSON.parse(j);if(o&&o.k===KEY.k){const was=!!RUP.card;RUP.card={j,o};if(!lsG('ap_cardj')&&!lsG('ap_tok')){/* 긴 주소로 처음 받는 기록: 주소 안의 기록과 같으면 그냥 기억만 */const a=Object.assign({},o),b=Object.assign({},KEY);delete a.bt;delete b.bt;if(JSON.stringify(a)===JSON.stringify(b)){lsS('ap_cardj',j);RUP.card=null}}if(RUP.card&&!was)rupFound()}}}}catch(e){}
+/* Ver 0.402 관리자 지시: 직원이 쓰는 중이어도 껐다 켜지 않고 그 자리에서 새 관리자 기록으로 맞춤 (적던 것·고른 날은 그대로 남기고, 그 사이 막힌 날만 알림) */
+function rupFound(){rupBar();try{if(rupTyping())document.activeElement.blur()}catch(e){}rupApply()}
+let rupT=0,rupOk=0,rupErr='';async function rupCheck(force){if(RUP.busy||!KEY||!PW.ok&&!lsG('ap_key'))return;const now=Date.now();if(!force&&now-rupT<8000)return;rupT=now;rupErr='';
+  try{const t=rupTok();if(t){const j=await cardGet(t);if(j&&j!==lsG('ap_cardj')){const o=JSON.parse(j);if(o&&o.k===KEY.k){const was=!!RUP.card;RUP.card={j,o};if(!lsG('ap_cardj')&&!lsG('ap_tok')){/* 긴 주소로 처음 받는 기록: 주소 안의 기록과 같으면 그냥 기억만 */const a=Object.assign({},o),b=Object.assign({},KEY);delete a.bt;delete b.bt;if(JSON.stringify(a)===JSON.stringify(b)){lsS('ap_cardj',j);RUP.card=null}}if(RUP.card&&!was)rupFound()}}else if(j)rupOk=Date.now()}}catch(e){rupErr=String(e&&e.message||e)}syDraw();
   try{if(LIVE){const r=await fetch(ROOT+'apply/version.json?ts='+Date.now(),{cache:'no-store'});const v=await r.json();if(v&&v.ver&&verCmp(v.ver,VER)>0&&RUP.ver!==v.ver){RUP.ver=v.ver;rupFound()}}}catch(e){}}
-setInterval(()=>{rupCheck()},30000);addEventListener('focus',()=>rupCheck());document.addEventListener('visibilitychange',()=>{if(!document.hidden)rupCheck()});
+setInterval(()=>{rupCheck()},15000);
+/* Ver 0.402: 동기화 시각 (초까지) + [⟳ 지금 다시 동기화] */
+function syHms(t){const d=new Date(t),h=d.getHours(),p=n=>String(n).padStart(2,'0');return (h<12?'오전 ':'오후 ')+p(h%12||12)+'시 '+p(d.getMinutes())+'분 '+p(d.getSeconds())+'초'}
+function syDraw(){const e=$('#sySay');if(!e)return;if(rupErr){e.textContent='⚠ 동기화 못 함 · 인터넷 연결을 봐 주세요';e.className='syBad';return}e.className='';e.textContent=RUP.card?'⟳ 새 관리자 기록 받음 · 넣는 중':rupOk?'✔ 동기화 완료 · '+syHms(rupOk):'⟳ 맞추는 중…'}
+document.addEventListener('click',async ev=>{if(!ev.target.closest||!ev.target.closest('#bSyNow'))return;const b=$('#bSyNow');b.disabled=true;b.textContent='⟳ 받는 중…';try{await rupCheck(true)}finally{b.disabled=false;b.textContent='⟳ 지금 다시 동기화'}if(!RUP.card&&!rupErr)toast('✔ 관리자 기록과 같습니다 · '+syHms(rupOk||Date.now()),5000)},true);
+setTimeout(()=>{rupCheck(true)},800);
+try{if(sessionStorage.getItem('ap_rupSend')){sessionStorage.removeItem('ap_rupSend');setTimeout(()=>alarm('⟳ 관리자 기록이 바뀌어 새로 맞췄습니다','보내려던 신청은 아직 보내지 않았습니다. 적던 것과 고른 날은 그대로 있습니다 (그 사이 막힌 날은 빠졌다고 따로 알려 드립니다). 확인하고 다시 보내 주세요.'),1200)}}catch(e){}
+addEventListener('focus',()=>rupCheck());document.addEventListener('visibilitychange',()=>{if(!document.hidden)rupCheck()});
 /* 막힌 동안은 달력·단추·칸 입력을 받지 않음 (업데이트 띠만 누를 수 있음) */
-['pointerdown','click','keydown','beforeinput','focusin'].forEach(t=>document.addEventListener(t,ev=>{if(!RUP.card&&!RUP.ver)return;if(ev.target.closest&&ev.target.closest('#rupBar,#upd,#toast'))return;ev.preventDefault();ev.stopImmediatePropagation();if(t==='focusin')try{ev.target.blur()}catch(e){}if(t==='click'||t==='keydown'){const b=$('#rupBar');if(b){b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk')}toast('업데이트가 있습니다. 위의 [⟳ 지금 업데이트]를 눌러야 계속 입력할 수 있습니다',6000)}},true));
+['pointerdown','click','keydown','beforeinput','focusin'].forEach(t=>document.addEventListener(t,ev=>{if(!RUP.card&&!RUP.ver)return;if(ev.target.closest&&ev.target.closest('#rupBar,#upd,#toast,#bSyNow,#bUpdNow'))return;ev.preventDefault();ev.stopImmediatePropagation();if(t==='focusin')try{ev.target.blur()}catch(e){}if(t==='click'||t==='keydown'){const b=$('#rupBar');if(b){b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk')}toast('업데이트가 있습니다. 위의 [⟳ 지금 업데이트]를 눌러야 계속 입력할 수 있습니다',6000)}},true));
 /* 0.106 관리자 기록에서 온 칸(성명·부서명·직책·입사일자·연차유급휴가 중 연락처)은 고칠 수 없음. 연락처는 [＋ 연락처 추가]로 더 적음 */
 if(KEY){[['fDp','nd'],['fP','ps'],['fHd','hd'],['fT','tl']].forEach(([id,k])=>{if(KEY[k]){const el=$('#'+id);el.value=id==='fT'?AL.telFix(KEY[k]):KEY[k];el.readOnly=true;el.classList.add('lockd');el.closest('label').dataset.tip='관리자 기록에서 저절로 채워진 칸이라 고칠 수 없습니다. 틀렸으면 관리자에게 말씀해 주세요.'}});
 }
@@ -427,6 +439,9 @@ function kindBase(v){return v.split('|')[0]}
 /* Ver 0.23 연차유급휴가 규칙 (관리자가 보낸 전용 주소·답장에 든 규칙) + Ver 0.37 반차 시각 */
 const d6=x=>x&&/^\d{6}$/.test(x)?'20'+x.slice(0,2)+'-'+x.slice(2,4)+'-'+x.slice(4):'';
 let RS=(()=>{let o=null;try{o=JSON.parse(lsG('ap_rule')||'null')}catch(e){}const k=KEY&&KEY.bt?KEY:null;if(k&&(!o||String(k.bt)>=String(o.bt||'')))o={bt:k.bt,rr:k.rr,b:k.b,bn:k.bn,dp:k.dp,pg:k.pg,hf:k.hf,ab:k.ab,yt:k.yt,rh:k.rh,sm:k.sm,lg:k.lg,kx:k.kx,ph:k.ph,pr:k.pr,ud:k.ud};return o||{}})();
+/* Ver 0.402 관리자 지시: 관리자가 승인·반려한 상태를 내 신청 기록에 맞춤 (답장 주소를 못 받아도 '신청 중'이 남지 않게) */
+function rsSync(){try{const m={};String((KEY&&KEY.rs)||'').split(',').forEach(x=>{const i=x.lastIndexOf(':');if(i>0)m[x.slice(0,i)]=x.slice(i+1)});if(!Object.keys(m).length)return 0;const L=JSON.parse(lsG('ap_list')||'[]');let ch=0;L.forEach(r=>{const v=m[r.id];if((v==='ok'||v==='no')&&v!==r.st){r.st=v;ch++}});if(ch)lsS('ap_list',JSON.stringify(L));return ch}catch(e){return 0}}
+rsSync();
 AL.addKinds((KEY&&KEY.kx)||RS.kx||[]);const KIND_L=AL.PICK; /* 0.97 구분 넷만 */
 $('#fK').innerHTML=KIND_L.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('');
 function ruleR(){const r=RS.rr||{};return {once:r.once==null?1:+r.once,run:r.run||2,wk:false,off:String(r.off||'').split(',').map(d6).filter(Boolean),work:String(r.work||'').split(',').map(d6).filter(Boolean),cx:Array.isArray(r.cx)?r.cx:[],rbv:r.rbv&&typeof r.rbv==='object'?r.rbv:{},rba:r.rba&&typeof r.rba==='object'?r.rba:{}}}
@@ -540,6 +555,7 @@ function pwDraw(){const R0=$('#fRrn');if(!R0||!KEY)return;const L=R0.closest('la
   const lab=L.querySelector('span');if(lab&&!/비밀번호/.test(lab.textContent))lab.innerHTML='<span class="rq">*</span>본인 비밀번호';
   L.dataset.tip='본인 확인입니다. 이 신청서는 본인이 정한 비밀번호로 엽니다 (주민등록번호를 넣지 않습니다).&#10;처음 한 번 [정하기]로 정하면 PC·폰 어디서나 같은 비밀번호로 [로그인하기] 합니다.&#10;[🔁 비밀번호 바꾸기]로 바꾸고, 잊었으면 [🔑 비밀번호 찾기·다시 정하기]를 누르세요. 관리자는 비밀번호와 상관없이 기록을 봅니다.';
   const y=$('#ytBox');if(y)y.style.display='none';{const fr=$('#ytFixRow');if(fr)fr.style.display='none'}
+  /* Ver 0.402 관리자 지시: 새 관리자 기록으로 맞추느라 다시 연 것이면 1분 30초 안에는 로그인한 그대로 (비밀번호가 그사이 바뀌지 않았을 때만) */try{const r=JSON.parse(sessionStorage.getItem('ap_rupLogin')||'null');if(r){sessionStorage.removeItem('ap_rupLogin');let T=null;try{T=pwTarget()}catch(e){}if(KEY&&r.k===KEY.k&&Date.now()-r.t<90000&&T&&T.h&&T.h===r.h){pwOpen();return}}}catch(e){}
   try{const a=+lsG('ap_admpv')||0;if(a&&Date.now()-a<180000){try{localStorage.removeItem('ap_admpv')}catch(e){}pwOpen(1);const s=$('#rrnBox');if(s)s.insertAdjacentHTML('beforeend','<span class="tag">관리자 미리 보기 (비밀번호 없이)</span>');return}}catch(e){}
   const m=pwMode();PW.m=m;const ip='type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1;min-width:130px"';
   /* 0.314 대표님 지시: 본인 비밀번호를 제대로 눌렀는지 볼 수 있게 [보기]·[숨기기] (처음에는 숨김) */
@@ -766,7 +782,7 @@ async function rqPost(q,code){code=code||(KEY&&KEY.k);if(!window.AL_SYNC_CFG||!c
   throw new Error('busy')}
 /* 같은 고른 날이면 같은 신청 번호 (출력하고 보내도 한 건) */
 function rqStable(q){try{const o=JSON.parse(lsG('ap_rqid')||'null'),k=selKey()+'|'+q.k+'|'+q.f+'|'+q.t+'|'+(q.r||'');if(o&&o.k===k){q.id=o.id;q.at=o.at||q.at}else lsS('ap_rqid',JSON.stringify({k,id:q.id,at:q.at||new Date().toISOString()}))}catch(e){}return q}
-async function rqSend(q,quiet){job('관리자에게 신청 보내기',40,'저장소 우편함에 넣는 중');try{await rqPost(q);job('관리자에게 신청 보내기',100,'보냄');if(!quiet)alarm('✔ 관리자에게 신청을 보냈습니다','관리자 화면에 바로 들어가고 알림이 뜹니다. 승인·반려되면 관리자가 답장을 보냅니다.\n\n'+(AL.dkList(q)?AL.dkTxt(AL.dkList(q)):q.ds?AL.dsTxt(AL.dsList(q)):dot(q.f)+(q.t!==q.f?' ~ '+dot(q.t):''))+' · '+kindTxt(q));lastJob='관리자에게 신청 보냄 ('+dot(q.f)+')';setTimeout(jobIdle,1500);return true}
+async function rqSend(q,quiet){try{await rupCheck(true)}catch(e){}if(RUP.card||RUP.busy){try{sessionStorage.setItem('ap_rupSend','1')}catch(e){}if(!RUP.busy)rupApply();return false}job('관리자에게 신청 보내기',40,'저장소 우편함에 넣는 중');try{await rqPost(q);job('관리자에게 신청 보내기',100,'보냄');if(!quiet)alarm('✔ 관리자에게 신청을 보냈습니다','관리자 화면에 바로 들어가고 알림이 뜹니다. 승인·반려되면 관리자가 답장을 보냅니다.\n\n'+(AL.dkList(q)?AL.dkTxt(AL.dkList(q)):q.ds?AL.dsTxt(AL.dsList(q)):dot(q.f)+(q.t!==q.f?' ~ '+dot(q.t):''))+' · '+kindTxt(q));lastJob='관리자에게 신청 보냄 ('+dot(q.f)+')';setTimeout(jobIdle,1500);return true}
   catch(e){job('관리자에게 신청 보내기',0,'못 보냄');if(!quiet)alarm('관리자 화면으로 바로 보내지 못했습니다','인터넷 연결을 확인해 주세요. 그동안은 [카카오톡]·[문자]·[플로우]로 보내면 됩니다.');setTimeout(jobIdle,2500);return false}}
 function go(app){if(!KEY){toast('관리자에게 받은 본인 전용 주소로 열어 주세요',8000);return}const q=rqStable(req());if(!check(q))return;job('신청서 보내기',60,app);keep(q);rqSend(q,true);if(app==='box'){rqSend(q);return}sendText(reqText(q),app,'연차유급휴가신청서');lastJob='신청서 보냄 ('+dot(q.f)+')';setTimeout(jobIdle,1500)}
 /* 0.319 대표님 지시: 직원 화면에서 뺀 설명·규칙은 [📘 연차유급휴가 규정집]에서 봄 */
@@ -843,7 +859,7 @@ function updShow(t,p){$('#upd').style.display='block';$('#updT').textContent=t;$
 let updRun=false;function checkUpd(force){if(updRun||!LIVE)return Promise.resolve(0);return fetch(ROOT+'apply/version.json?ts='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||verCmp(j.ver,VER)<=0)return 0;
   /* 0.329 적던 중이면 기다리지 않고 입력을 막고 [⟳ 지금 업데이트]를 띄움 */if(!force&&(window.__dirty||CS.sel.length)){if(RUP.ver!==j.ver){RUP.ver=j.ver;rupFound()}return 1}rupKeep();
   updRun=true;let p=0;updShow('① 새 판 Ver '+j.ver+' 받는 중 0%',0);return fetch('apply/index.html?ts='+Date.now(),{cache:'reload'}).then(()=>fetch('calc.js?ts='+Date.now(),{cache:'reload'})).catch(()=>{}).then(()=>{const t=setInterval(()=>{p+=20;updShow('① 새 판 100% 받음 ✔ → ② 설치 중 '+p+'%',p);if(p>=100){clearInterval(t);location.reload()}},150);return 1})}).catch(()=>0)}
-$('#bUpdNow').onclick=()=>{const b=$('#bUpdNow');b.textContent='⟳ 확인 중…';checkUpd(true).then(n=>{b.textContent='⟳ 업데이트';if(!n)toast('지금 쓰는 연차유급휴가신청서 Ver '+VER+'이 최신판입니다')})};
+$('#bUpdNow').onclick=async()=>{const b=$('#bUpdNow');b.textContent='⟳ 확인 중…';/* Ver 0.402: [업데이트]도 관리자 기록부터 맞춤 */try{await rupCheck(true)}catch(e){}if(RUP.card){rupApply();return}checkUpd(true).then(n=>{b.textContent='⟳ 업데이트';if(!n)toast('지금 쓰는 연차유급휴가신청서 Ver '+VER+'이 최신판입니다')})};
 setTimeout(()=>checkUpd(),2500);addEventListener('focus',()=>checkUpd());
 /* 0.329 업데이트 전에 적던 칸·스크롤 되살리기 */try{const F=JSON.parse(sessionStorage.getItem('ap_rupF')||'null');if(F){sessionStorage.removeItem('ap_rupF');Object.keys(F).forEach(id=>{const el=document.getElementById(id);if(!el||el.readOnly||el.disabled)return;if(el.type==='checkbox')el.checked=!!F[id];else if(F[id]!==''&&el.value!==F[id])el.value=F[id]});try{draw()}catch(e){}}const y=+sessionStorage.getItem('ap_rupY');if(y){sessionStorage.removeItem('ap_rupY');setTimeout(()=>scrollTo(0,y),400)}if(sessionStorage.getItem('ap_rupR')){sessionStorage.removeItem('ap_rupR');setTimeout(()=>toast('관리자가 바꾼 새 규칙을 받았습니다',6000),900)}}catch(e){}
 setTimeout(()=>rupCheck(),4000);

@@ -327,7 +327,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.401</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.402</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -401,7 +401,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="lawcheck.js?v=388"></script>
 <script>
 'use strict';
-const VER='0.401',ICON_V='1';
+const VER='0.402',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -785,7 +785,7 @@ function online(){const n=db.set.user||'이 기기';let h='지금 접속: <span 
   $('#online').innerHTML=h;syncDraw()}
 /* 지시 12 (Ver 0.40): 관리자 PC에 전송하기 (비밀번호로 잠근 암호문만 올림) */
 function syncDraw(){if(typeof syncNudge==='function')syncNudge();const c=$('#syncChip');if(!c||!window.SY)return;if(!SY.ready()){c.innerHTML='';return}
-  if(!SY.on()){c.innerHTML='<span class="chip" style="background:#eee" data-tip="아직 이 기기 기록만 씁니다. [☁ 관리자 PC에 전송하기]를 누르면 PC와 모바일 폰이 같은 기록을 씁니다.">✖ 동기화 꺼짐 (관리자 PC 전송 꺼짐)</span>';return}
+  if(!SY.on()){c.innerHTML='<span class="chip" style="background:#eee" data-tip="아직 이 기기 기록만 씁니다. [☁ 관리자 PC에 전송하기]를 누르면 PC와 모바일 폰이 같은 기록을 씁니다.">✖ 동기화 꺼짐 (관리자 PC 전송 꺼짐)</span> <button type="button" class="btn sm" id="syNowB" style="padding:2px 10px;font-size:14px" data-tip="관리자 기기끼리 동기화는 꺼져 있어도, 직원 연차유급휴가신청서 화면으로 지금 기록을 올리고 새 신청을 받습니다.">⟳ 지금 다시 동기화</button>';const nb0=$('#syNowB');if(nb0)nb0.onclick=syncNow;return}
   /* 0.189 켜짐·꺼짐·완료가 한눈에 보이게: 기록 동기화 + 근로계약서 원본·도장이 이 기기에 모두 있는지까지 보고 "✔ 동기화 완료" */
   const bad=/틀림|못/.test(SY.state);const p=SY.state==='동기화됨'?100:SY.pct;const okR=SY.state==='동기화됨';const S=window.BL&&BL.stat;
   const hm=t=>t?hms(t):'';
@@ -797,17 +797,22 @@ function syncDraw(){if(typeof syncNudge==='function')syncNudge();const c=$('#syn
   else if(S&&S.pend){bg='#fff7d6';tx='⟳ 원본 '+S.pend+'개 올리는 중'}
   else if(S&&S.miss){bg='#ffe8cc';tx='⚠ 원본 '+S.miss+'개 아직 못 받음'+(S.from?' ('+esc(S.from)+'을 켜 두세요)':'')}
   else{bg='#d8f3e3';const la=[SY.lastAt&&SY.lastAt(),window._syAt?new Date(window._syAt).toISOString():''].filter(Boolean).sort().pop();tx='✔ 동기화 완료'+(S?' · 원본 '+S.n+'개 모두 있음':'')+(la||S&&S.at?' · '+hm(la||S.at):'')}
-  c.innerHTML='<span class="chip" id="syChipB" style="background:'+bg+';font-weight:700;cursor:pointer" data-tip="'+tip+'&#10;누르면 직원별 근로계약서 원본 점검표가 나옵니다.">'+tx+' ▸</span> <button type="button" class="btn sm" id="syNowB" style="padding:2px 10px;font-size:14px" data-tip="지금 바로 다른 기기와 직원 기록·근로계약서 원본을 맞춥니다. 방금 다른 PC에서 넣은 것도 바로 받아 옵니다.">⟳ 지금 다시 동기화</button>';const cb=$('#syChipB');if(cb)cb.onclick=()=>openDocChk();const nb=$('#syNowB');if(nb)nb.onclick=syncNow;
+  c.innerHTML='<span class="chip" id="syChipB" style="background:'+bg+';font-weight:700;cursor:pointer" data-tip="'+tip+'&#10;누르면 직원별 근로계약서 원본 점검표가 나옵니다.">'+tx+' ▸</span> <button type="button" class="btn sm" id="syNowB" style="padding:2px 10px;font-size:14px" data-tip="지금 바로 모두 맞춥니다.&#10;① 다른 관리자 기기(PC·모바일 폰)와 직원 기록 ② 근로계약서 원본·도장 ③ 직원 연차유급휴가신청서 화면으로 올리기 (뺀 날·잡힌 날·승인 상태) ④ 직원이 보낸 새 신청 받기.&#10;끝나면 시각(초까지)과 결과를 알려 드립니다. 직원 화면은 15초 안에 저절로 맞춰집니다.">⟳ 지금 다시 동기화</button>';const cb=$('#syChipB');if(cb)cb.onclick=()=>openDocChk();const nb=$('#syNowB');if(nb)nb.onclick=syncNow;
   if(SY.busy&&typeof jobSet==='function')try{jobSet('PC·모바일 폰 동기화: '+SY.msg,p)}catch(e){}}
 /* 0.197 시각은 '오후 05시 24분 00초'처럼 초까지 (다시 누르면 초가 바뀌어 구분됨) */
 /* 0.245 지침 51: 되돌리기 알림 시각 = 2026.12.11 오전 09시 02분 55초 */function tsK(t){const d=new Date(t);if(!t||isNaN(d))return '';const p2=n=>String(n).padStart(2,'0');return d.getFullYear()+'.'+p2(d.getMonth()+1)+'.'+p2(d.getDate())+' '+hms(t)}
 const BK_L='◀ 뒤로 되돌리기',FW_L='앞으로 되돌리기 ▶';
 function hms(t){const d=new Date(t);if(isNaN(d))return '';const h=d.getHours(),p2=n=>String(n).padStart(2,'0');return (h<12?'오전 ':'오후 ')+p2(h%12||12)+'시 '+p2(d.getMinutes())+'분 '+p2(d.getSeconds())+'초'}
 /* 0.192 [⟳ 지금 다시 동기화]: 기록 동기화 → 원본·도장 동기화 → 원본 점검, 끝나면 시각과 함께 알림 */
-async function syncNow(){if(!window.SY||!SY.on())return;const b=$('#syNowB');if(b){b.disabled=true;b.textContent='⟳ 동기화하는 중…'}window._syNow=1;
-  try{job('지금 다시 동기화 (직원 기록)',20,'다른 기기와 맞추는 중');await SY.go(true);job('지금 다시 동기화 (근로계약서 원본)',60,'원본·도장 맞추는 중');while(window.BL&&BL.busy)await new Promise(o=>setTimeout(o,300));await blSync(true);await blStat();job('지금 다시 동기화',100,'끝');
-    window._syAt=Date.now();const S=BL.stat;toast('✔ 동기화 완료 ('+hms(window._syAt)+') · 직원 '+db.emps.length+'명'+(S?' · 원본 '+S.have+'/'+S.n+'개 이 기기에 있음':'')+(S&&S.miss?' · 아직 못 받은 원본 '+S.miss+'개':''),9000)}
-  catch(e){toast('동기화하지 못했습니다: '+(e&&e.message||e),9000)}finally{window._syNow=0;try{render()}catch(e){}syncDraw()}}
+/* Ver 0.402 관리자 지시: [⟳ 지금 다시 동기화] 하나로 관리자 기기끼리 + 근로계약서 원본 + 직원 신청서 화면(올리기·새 신청 받기)까지 모두 맞춤 */
+async function syncNow(){const b=$('#syNowB');if(b){b.disabled=true;b.textContent='⟳ 동기화하는 중…'}window._syNow=1;const on=!!(window.SY&&SY.on());let msg=[],bad=[];
+  try{if(on){job('지금 다시 동기화 (관리자 기기끼리)',15,'다른 기기와 맞추는 중');await SY.go(true);job('지금 다시 동기화 (근로계약서 원본)',45,'원본·도장 맞추는 중');while(window.BL&&BL.busy)await new Promise(o=>setTimeout(o,300));await blSync(true);await blStat()}
+    job('지금 다시 동기화 (직원 신청서 화면)',70,'직원 화면으로 올리는 중');const e0=cardErrN;cardFail=0;while(cardBusy)await new Promise(o=>setTimeout(o,200));await cardSync();
+    const sh=db.emps.filter(e=>e.share&&e.share.on&&!(e.leave&&e.leave<today())).length;if(cardErrN>e0||cardErrN&&!cardOkAt)bad.push('직원 신청서 화면으로 못 올림 (인터넷 연결 확인, 1분 뒤 저절로 다시)');else msg.push('직원 신청서 화면 '+sh+'명 맞춤');
+    job('지금 다시 동기화 (새 신청 받기)',85,'직원 우편함 보는 중');const r0=(db.reqs||[]).length;await rqPoll(true);const rn=(db.reqs||[]).length-r0;msg.push(rn>0?'새 신청 '+rn+'건 받음':'새 신청 없음');
+    job('지금 다시 동기화',100,'끝');window._syAt=Date.now();const S=on&&window.BL?BL.stat:null;
+    toast((bad.length?'⚠ ':'✔ ')+'동기화 '+(bad.length?'일부 못 함':'완료')+' ('+hms(window._syAt)+') · 직원 '+db.emps.length+'명'+(S?' · 원본 '+S.have+'/'+S.n+'개 이 기기에 있음':'')+(S&&S.miss?' · 아직 못 받은 원본 '+S.miss+'개':'')+(on?'':' · 관리자 기기끼리 동기화는 꺼져 있음')+' · '+msg.concat(bad).join(' · '),bad.length?14000:9000)}
+  catch(e){toast('동기화하지 못했습니다: '+(e&&e.message||e),9000)}finally{window._syNow=0;if(b){b.disabled=false;b.textContent='⟳ 지금 다시 동기화'}try{render()}catch(e){}try{syncDraw()}catch(e){}}}
 /* 0.339 관리자 기록 불러오기 (빈 기기) */
 function syQuickHtml(){return '<div class="sec" id="syQB" style="border:3px solid #2b5fa8;background:#eef4fd;font-size:16px;line-height:1.7;margin-bottom:12px"><b style="font-size:19px">📱 관리자 기록 불러오기</b><br>이 기기에는 아직 기록이 없습니다. PC에 있는 회사·직원 기록과 관리 화면을 여기서도 그대로 쓰려면 <b>PC의 [☁ 관리자 PC에 전송하기]에 넣은 비밀번호</b>를 한 번 넣고 [불러오기]를 누르세요. 그 뒤로는 PC와 이 기기가 저절로 같아집니다.'+
   '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="syQ" type="password" autocomplete="off" placeholder="PC와 같은 동기화 비밀번호" style="font-size:18px;flex:1 1 220px;min-width:0"><button class="btn" id="syQGo" type="button" onclick="syQuick()" style="font-size:18px;background:#2b5fa8">☁ 불러오기</button></div><div id="syQSay" class="note" style="font-size:15px"></div>'+
@@ -2993,7 +2998,7 @@ function cardURL(id){const C=window.AL_SYNC_CFG;return 'https://firestore.google
 async function cardPut(t,j){const {id,key}=await cardKey(t);const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(j)));const b=u=>{let x='';for(let i=0;i<u.length;i+=0x8000)x+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(x)};
   const r=await fetch(cardURL(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{iv:{stringValue:b(iv)},z:{stringValue:b(ct)},at:{stringValue:new Date().toISOString()}}}),cache:'no-store'});if(!r.ok)throw new Error('card '+r.status)}
 async function cardDel(t){const {id}=await cardKey(t);const r=await fetch(cardURL(id),{method:'DELETE',cache:'no-store'});if(!r.ok&&r.status!==404)throw new Error('card del '+r.status)}
-let cardBusy=false,cardTm=0,cardAgain=false,cardFail=0;
+let cardBusy=false,cardTm=0,cardAgain=false,cardFail=0,cardErrN=0,cardOkAt=0;
 /* Ver 0.401 관리자 지시: 공유 칸의 공유 체크·[🔑 비밀번호 새로]·[🔄 새 주소 만들기]·플로우 보냄은 누르고 확인하면 바로 저장 ([💾 저장] 기다리지 않음, 직원 쪽 기록과 어긋나지 않게) */
 function shNow(){try{if(typeof TX!=='undefined'&&TX.on&&TX.n)txCommit()}catch(z){}}
 /* Ver 0.401: 비밀번호를 지운 바로 뒤 "어떻게 보낼까요?" — 플로우가 켜진 PC는 플로우를 맨 앞에 */
@@ -3017,7 +3022,8 @@ async function cardSync(){if(!window.AL_SYNC_CFG||!window.crypto||!crypto.subtle
     Object.values(by).forEach(e=>{want['C'+e.share.code]=e});
     for(const t of Object.keys(want)){const e=want[t];let j;try{j=JSON.stringify(cardObj(e))}catch(x){continue}const h=cardHash(j);if(CARDH[t]&&CARDH[t].h===h)continue;await cardPut(t,j);CARDH[t]={h,c:e.share.code};cardHSave()}
     for(const t of Object.keys(CARDH)){if(want[t])continue;try{await cardDel(t);delete CARDH[t];cardHSave()}catch(x){}}
-  }catch(x){cardFail=Date.now()+600000;console.warn('card',x)}finally{cardBusy=false;if(cardAgain){cardAgain=false;cardSoon(500)}}}
+  cardOkAt=Date.now();if(cardErrN){cardErrN=0;toast('✔ 직원 화면으로 다시 올렸습니다 ('+hms(new Date())+')',6000)}
+  }catch(x){/* Ver 0.402: 못 올리면 10분 쉬지 않고 1분 뒤 다시, 화면에도 알림 */cardFail=Date.now()+55000;cardErrN++;console.warn('card',x);if(cardErrN===1||cardErrN%10===0)toast('⚠ 직원 신청서 화면으로 기록을 올리지 못했습니다 ('+(x&&x.message||x)+'). 1분 뒤 저절로 다시 올립니다. 인터넷 연결을 봐 주세요',12000);setTimeout(()=>cardSoon(0),60000)}finally{cardBusy=false;if(cardAgain){cardAgain=false;cardSoon(500)}}}
 setTimeout(()=>{try{cardSoon(0)}catch(x){}},5000);
 /* 0.342 대표님 지시: 직원 신청이 오면 숫자 깜빡임 + 알림 띠. 직원 우편함(rq_…, 직원 열쇠로 잠금)을 30초마다 받아 신청서 목록에 넣고, 다 넣었으면 우편함을 비움 */
 async function rqBox(code){const te=new TextEncoder(),hx=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join('');return {id:'rq_'+hx(new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode('alrqid1|'+code)))).slice(0,24),key:await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',te.encode('alrq1|'+code)),'AES-GCM',false,['encrypt','decrypt'])}}
@@ -3364,7 +3370,9 @@ function offNames(e){const R=rules(),out={},t0=AL.addDay(today(),-1),t1=AL.addDa
   (db.reqs||[]).forEach(q=>{if(q.st!=='wait')return;const D=reqCutDays(q,R);if(!D.length)return;const x=q.eid?emp(q.eid):reqFind(q);if(!peer(x))return;D.forEach(d=>add(d,x.name+'(신청 중)'))});
   return Object.keys(out).sort().slice(0,400).map(d=>d.slice(2).replace(/-/g,'')+':'+out[d].join('/').replace(/[,:]/g,' ')).join(',')}
 function ruleLink(e){const R=rules();const B=deptBusy(e);const b=Object.keys(B).sort().slice(0,300).map(d=>d.slice(2).replace(/-/g,'')).join(',');
-  const h=halfInfo(e);const C=abUsed(e);const rd=String(e.rrn||'').replace(/\D/g,'');return {rf:rd.length===13?rd.slice(0,6)+'-'+rd[6]:'',rh:rrnH(e),sm:empSum(e),tl:AL.telFix(e.tel||e.tel2||''),nd:e.dept||'',ps:e.pos||'',hd:e.hire||'',yt:formInfo(e),ab:Object.keys(C).map(y=>y+':'+C[y]).join(','),hf:h?{a:tmS(h.S)+'~'+tmS(h.amIn),a2:h.brk?tmS(h.brk[0])+'~'+tmS(h.brk[1]):'',p:tmS(h.mid),p2:h.skip!=null&&h.skip<h.mid?tmS(h.skip):'',q1:tmS(h.q1),q3:tmS(h.q3),w:tmS(h.S)+'~'+tmS(h.E)}:null,lg:Object.keys(legalSet()).join(','),kx:db.set.kinds||[],ph:e.apw?{h:e.apw.h,s:e.apw.s,t:+e.apw.t||0}:null,pr:e.apwR||'',dp:pairOf(e.id)?(e.dept||'')+' 짝':(AL.oneDept(e.dept,R)?e.dept:''),pg:pairOf(e.id)?1:0,ud:udList(e),rr:{run:R.run,wk:R.wk?1:0,once:R.once,off:R.off.map(d=>d.slice(2).replace(/-/g,'')).join(','),work:R.work.map(d=>d.slice(2).replace(/-/g,'')).join(','),cx:cxList(),rbv:R.rbv||{},rba:R.rba||{}},b,bn:offNames(e),bt:today()}}
+  const h=halfInfo(e);const C=abUsed(e);const rd=String(e.rrn||'').replace(/\D/g,'');return {rf:rd.length===13?rd.slice(0,6)+'-'+rd[6]:'',rh:rrnH(e),sm:empSum(e),tl:AL.telFix(e.tel||e.tel2||''),nd:e.dept||'',ps:e.pos||'',hd:e.hire||'',yt:formInfo(e),ab:Object.keys(C).map(y=>y+':'+C[y]).join(','),hf:h?{a:tmS(h.S)+'~'+tmS(h.amIn),a2:h.brk?tmS(h.brk[0])+'~'+tmS(h.brk[1]):'',p:tmS(h.mid),p2:h.skip!=null&&h.skip<h.mid?tmS(h.skip):'',q1:tmS(h.q1),q3:tmS(h.q3),w:tmS(h.S)+'~'+tmS(h.E)}:null,lg:Object.keys(legalSet()).join(','),kx:db.set.kinds||[],ph:e.apw?{h:e.apw.h,s:e.apw.s,t:+e.apw.t||0}:null,pr:e.apwR||'',dp:pairOf(e.id)?(e.dept||'')+' 짝':(AL.oneDept(e.dept,R)?e.dept:''),pg:pairOf(e.id)?1:0,ud:udList(e),rr:{run:R.run,wk:R.wk?1:0,once:R.once,off:R.off.map(d=>d.slice(2).replace(/-/g,'')).join(','),work:R.work.map(d=>d.slice(2).replace(/-/g,'')).join(','),cx:cxList(),rbv:R.rbv||{},rba:R.rba||{}},b,bn:offNames(e),rs:reqStList(e),bt:today()}}
+/* Ver 0.402 관리자 지시: 직원 화면의 내 신청 상태(기다림·승인·반려)를 관리자 기록대로 맞춤. 승인 답장 주소를 안 보내도 직원 달력의 '신청 중' 표시가 남지 않게 */
+function reqStList(e){try{return (db.reqs||[]).filter(r=>{const x=reqFind(r);return x&&x.id===e.id}).slice(-80).map(r=>r.id+':'+(r.st||'wait')).join(',')}catch(x){return ''}}
 function runLbl(n,L){n=+n;const c=(L||(rules().runL)||{})[n];const d=n<=1?'공휴일 하루만 쉬어도 다음 날 막음':n===2?'연휴(공휴일 끼어 2일 이상) 뒤 첫 영업일만 막음':'공휴일 끼어 '+n+'일 이상 쉰 뒤만 막음';return (c&&c.t||d)+(c&&c.w?' ('+c.w+')':'')}
 function onceLbl(n,L){n=+n;const c=(L||(rules().onceL)||{})[n];return (c&&c.t||'1년에 '+n+'번')+(c&&c.w?' ('+c.w+')':'')}
 function runLbl0(n){n=+n;return n<=1?'공휴일 하루만 쉬어도 다음 날 막음':n===2?'연휴(공휴일 끼어 2일 이상) 뒤 첫 영업일만 막음':'공휴일 끼어 '+n+'일 이상 쉰 뒤만 막음'}
