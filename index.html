@@ -327,7 +327,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.406</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.407</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -393,7 +393,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <input type="file" id="camIn" accept="image/*" capture="environment" style="display:none">
 <input type="file" id="foldIn" webkitdirectory directory multiple style="display:none">
 <input type="date" id="dPick" tabindex="-1" aria-hidden="true" style="position:fixed;left:4px;top:4px;width:40px;height:2px;opacity:0;pointer-events:none;border:0;padding:0">
-<script src="calc.js?v=406"></script>
+<script src="calc.js?v=407"></script>
 <script src="hol.js?v=366"></script>
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=253"></script>
@@ -401,7 +401,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="lawcheck.js?v=388"></script>
 <script>
 'use strict';
-const VER='0.406',ICON_V='1';
+const VER='0.407',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1947,11 +1947,15 @@ WG.hrs=e=>{const m=dayMin(e),wd=+e.wd||5;if(m==null||m<=0)return {day:8,raw:null
 WG.rows=e=>{const R=[],seen=new Set(),H=WG.hrs(e);
   const ct=(c,cur)=>{if(!c||!c.pay)return;const P=c.pay,hrs=+P.hrs||209;let h=+P.hourly||0,est=false;if(!h&&(+P.base||0)){h=Math.round(((+P.base||0)+(+P.pos||0))/hrs);est=true}
     const d=normDate(c.cdate||'')||'';if(!h||!d)return;const k=d+'|'+h;if(seen.has(k))return;seen.add(k);
-    R.push({src:'ct',doc:c.doc||'',ok:!!(e.wgOk||{})[d+'|'+h],d,h,hx:+P.hourly||((+P.base||0)+(+P.pos||0))/hrs,est,mo:(+P.base||0)+(+P.pos||0),hrs,file:c.file||'',cur:!!cur})};
+    const dk=c.doc&&(e.docs||[]).find(x=>x.id===c.doc),nd=!!(dk&&cdNeed(dk));
+    R.push({src:'ct',nd,doc:c.doc||'',ok:!!(e.wgOk||{})[d+'|'+h],d,h,hx:+P.hourly||((+P.base||0)+(+P.pos||0))/hrs,est,mo:(+P.base||0)+(+P.pos||0),hrs,file:c.file||'',cur:!!cur})};
   (e.ctOld||[]).forEach(c=>ct(c,false));ct(e.ct,true);
   (e.wageH||[]).forEach(w=>{const hrs=+w.hrs||H.mo,h=+w.hr>0?Math.round(+w.hr):+w.mo>0?Math.round(+w.mo/hrs):0;R.push({src:'me',id:w.id,d:w.d||'',h,hx:+w.hr>0?+w.hr:+w.mo>0?+w.mo/hrs:0,mo:+w.mo||0,hr:+w.hr||0,hrs,memo:w.memo||''})});
   return R.sort((a,b)=>String(a.d).localeCompare(String(b.d))||(a.src==='ct'?0:1)-(b.src==='ct'?0:1))};
-WG.at=(e,D)=>{const dd=D instanceof Date?AL.fd(D):normDate(D);if(!dd)return null;const H=WG.hrs(e);let hit=null;WG.rows(e).forEach(r=>{if(r.h>0&&r.d&&r.d<=dd)hit=r});
+/* Ver 0.407 (대표님 지시) 날짜 우선: 손으로 넣은 급여 기록과 계약서에서 읽은 급여 가운데 그 날까지 날짜가 가장 늦은 줄을 씀. 같은 날이면 손으로 넣은 줄.
+   계약일이 없거나 짐작한 계약서(⚠ 계약일 없음)의 급여는 계약일을 넣을 때까지 쓰지 않음 */
+WG.pick=(R,dd)=>{let hit=null;R.forEach(r=>{if(r.h>0&&r.d&&!r.nd&&r.d<=dd)hit=r});return hit};
+WG.at=(e,D)=>{const dd=D instanceof Date?AL.fd(D):normDate(D);if(!dd)return null;const H=WG.hrs(e);const hit=WG.pick(WG.rows(e),dd);
   /* Ver 0.377 중간 반올림 없이: 월 통상임금 ÷ 월 소정시간 × 하루 시간 × 남은 날을 마지막에만 원 단위 반올림 */
   return hit?{h:hit.h,hx:hit.hx||hit.h,day:Math.round((hit.hx||hit.h)*H.day),dayx:(hit.hx||hit.h)*H.day,hrs:H.day,r:hit}:null};
 /* Ver 0.378 (대표님 지시, 2026-12-28 결정) 직원마다 [촉진 적용] 체크. 체크 = 사용촉진을 한 것으로 보고 남은 날 수당 0원 (퇴사 정산도 0원).
@@ -1976,7 +1980,7 @@ document.addEventListener('change',ev=>{const c=ev.target.closest&&ev.target.clo
    스캔은 숫자를 잘못 읽을 수 있어 [✔ 맞음] 한 번으로 확인 (확인 전에도 계산은 하되 '확인 전' 표시). 금액 옆 [📄 원본]으로 그 계약서를 바로 열어 봄 */
 function wgDocOpen(eid,id){const e=emp(eid);if(!e)return;const d=(e.docs||[]).find(x=>x.id===id);if(!d){toast('이 기기에 그 계약서 원본이 없습니다 (동기화로 받는 중일 수 있음)',7000);return}dkView(e,d)}
 function wgOkSet(eid,k){const e=emp(eid);if(!e)return;change(e.name+' 계약서 급여 확인 ('+k.replace('|',' · 시급 ')+'원)',()=>{e.wgOk=e.wgOk||{};e.wgOk[k]=today()});toast(e.name+': 계약서에서 읽은 급여를 맞다고 확인했습니다',6000);if(curEmp)openEmp(curEmp);else openPromo()}
-WG.why=(e,x)=>{const H=WG.hrs(e),dd=AL.fd(x.D);const R=WG.rows(e).filter(r=>r.h>0&&r.d&&r.d<=dd).sort((a,b)=>a.d.localeCompare(b.d));if(!R.length)return '<div class="note neg">사용 기한 '+AL.dot(x.D)+'에 받던 급여 기록이 없어 금액을 셀 수 없습니다. 근로계약서를 넣거나 직원 창 [💰 급여 기록]에 그 날 전부터 받던 급여를 넣어 주세요.</div>';
+WG.why=(e,x)=>{const H=WG.hrs(e),dd=AL.fd(x.D);const R0=WG.rows(e),nd=R0.filter(r=>r.nd&&r.d<=dd).length,R=R0.filter(r=>r.h>0&&r.d&&!r.nd&&r.d<=dd).sort((a,b)=>a.d.localeCompare(b.d));if(!R.length)return '<div class="note neg">사용 기한 '+AL.dot(x.D)+'에 받던 급여 기록이 없어 금액을 셀 수 없습니다. 근로계약서를 넣거나 직원 창 [💰 급여 기록]에 그 날 전부터 받던 급여를 넣어 주세요.'+(nd?' 계약일이 없는 계약서 급여 '+nd+'줄은 계약일을 넣을 때까지 쓰지 않습니다.':'')+'</div>';
   const amt=r=>Math.round((r.hx||r.h)*H.day*x.left),src=r=>r.src==='ct'?'근로계약서'+(r.file?' '+esc(r.file):'')+' (계약일 '+AL.dot(AL.pd(r.d))+')':'급여 기록'+(r.memo?' ('+esc(r.memo)+')':''),
     mo=r=>r.mo?WG.won(r.mo):r.hr?'시급 '+WG.won(r.hr):'-';const okB=r=>r.src!=='ct'?'':(r.doc?' <button type="button" class="btn gray sm" onclick="wgDocOpen(\''+e.id+'\',\''+esc(r.doc)+'\')" data-tip="이 금액을 읽은 근로계약서 원본(스캔·PDF·엑셀)을 크게 엽니다.&#10;[+]·[−]·[원래 크기]로 확대하고 끌어서 옮겨 볼 수 있습니다.&#10;이 기기에 원본이 아직 없으면 동기화로 받는 중이라고 알려 줍니다.">📄 원본</button>':'')+(r.ok?' <span class="tag ok">✔ 확인함</span>':' <span class="tag q" data-tip="스캔한 계약서는 숫자를 잘못 읽을 수 있습니다. 원본과 견주어 금액·날짜가 맞으면 눌러 주세요">확인 전</span> <button type="button" class="btn sm" onclick="wgOkSet(\''+e.id+'\',\''+r.d+'|'+r.h+'\')" data-tip="스캔한 계약서에서 읽은 날짜와 급여가 원본과 맞으면 한 번 누르세요.&#10;누르면 &quot;확인 전&quot; 표시가 &quot;✔ 확인함&quot;으로 바뀝니다. 계산은 누르기 전에도 이 금액으로 합니다.&#10;틀리게 읽었으면 누르지 말고 [📄 원본]을 보고 급여 기록에서 고치세요. 누른 것은 고친 기록에 남고 ◀ 뒤로 되돌리기로 되돌립니다.">✔ 맞음</button>');
   const tr=R.map((r,i)=>{const last=i===R.length-1,nx=R[i+1],st=last?'':'text-decoration:line-through;color:#888';
@@ -2003,15 +2007,23 @@ WG.fHtml=t=>{const H=WG.hrs(t),tm=v=>esc(String(v||''));
   const hr=H.auto?'하루 일하는 시간 '+n2(H.raw)+'시간 (출근 '+tm(t.ws)+' 퇴근 '+tm(t.we)+(t.ls&&t.le?', 점심 '+tm(t.ls)+'~'+tm(t.le)+' 뺌':'')+')'+(H.raw>8?' → 소정근로 <b>8시간</b>으로 셈 (넘는 '+n2(H.raw-8)+'시간은 연장근로라 수당에 넣지 않음)':' → 소정근로 <b>'+n2(H.day)+'시간</b>'):'근무 시간을 넣지 않아 하루 소정근로 <b>8시간</b>으로 셈';
   return '<div><b>남은 연차유급휴가 수당</b> = 통상시급 × '+n2(H.day)+'시간 × 남은 일수</div><div><b>통상시급</b> = 월 통상임금(기본급과 매달 고정으로 주는 수당, 연장근로수당은 뺌) ÷ 월 소정근로시간</div>'+
    '<div>'+hr+' · 주 '+n2(H.wk)+'시간 + 주휴 '+n2(H.ju)+'시간 → 월 소정근로시간 <b>'+H.mo+'시간</b></div>'};
+WG.mk=(r,U,R,h)=>{const td=today();let t,f=true;
+  if(r.nd)t='<span class="tag" style="background:#fdecea;color:#b3261e" data-tip="이 계약서는 계약일이 적혀 있지 않아 날짜를 짐작했습니다. 날짜 우선으로 고르려면 계약일이 맞아야 하므로, 계약서 칸에서 계약일을 넣을 때까지 이 급여는 쓰지 않습니다.">⚠ 계약일 없음 · 쓰지 않음</span>';
+  else if(U&&r===U){t='<span class="tag" style="background:#2e7d32;color:#fff" data-tip="오늘 기준으로 날짜가 가장 늦은 급여라 지금 이 줄을 씁니다. 사용 기한이 지난 회차는 그 기한 날짜 기준으로 고릅니다.">✔ 지금 쓰는 급여</span>';f=false}
+  else if(r.d&&r.d>td){t='<span class="tag q" data-tip="아직 오지 않은 날짜라 그 날부터 씁니다.">앞으로 '+AL.dot(AL.pd(r.d))+'부터</span>';f=false}
+  else if(r.src==='ct'&&R.some(x=>x!==r&&x.src==='me'&&x.d===r.d&&x.h>0))t='<span class="tag" data-tip="같은 날짜에 손으로 넣은 급여 기록이 있어 그 줄을 씁니다.">같은 날 손으로 넣은 급여를 씀</span>';
+  else t='<span class="tag" data-tip="이 줄보다 날짜가 늦은 급여가 있어 지금은 쓰지 않습니다. 사용 기한이 이 줄 기간 안에 있던 지난 회차 계산에는 쓰일 수 있습니다.">지난 급여</span>';
+  h=h.replace('</td>',' '+t+'</td>');if(f)h=h.replace(/^<tr( style=")?/,(m,a)=>a?'<tr style="opacity:.5;':'<tr style="opacity:.5"');return h};
 WG.mw=(d,h)=>{const y=+String(d||'').slice(0,4),m=AL.MW&&AL.MW[y];return m&&h&&h<m?' <span class="tag q" data-tip="'+y+'년 최저임금 '+m.toLocaleString('ko-KR')+'원보다 낮습니다. 통상시급과 최저임금은 넣는 수당이 조금 달라 꼭 위법은 아니지만 확인해 보세요.">최저임금 '+m.toLocaleString('ko-KR')+'원 확인</span>':''};
 WG.lHtml=e=>{const R=WG.rows(e),H=WG.hrs(e);
   if(!R.length)return '<div class="note" style="margin:4px 0">아직 급여 기록이 없습니다. 아래에 입사일(또는 급여가 바뀐 날)과 그때 월 통상임금을 넣어 주세요. 근로계약서를 넣으면 계약일부터 저절로 들어갑니다.</div>';
-  return '<table><tr><th>이 날부터</th><th class="num">통상시급</th><th class="num">하루 ('+n2(H.day)+'시간)</th><th class="num">월 통상임금</th><th class="num">또는 시급</th><th class="num">월 소정시간</th><th>메모</th><th></th></tr>'+
-   R.map(r=>r.src==='ct'?'<tr style="background:#eef7f3"><td>'+AL.dot(AL.pd(r.d))+'</td><td class="num"><b>'+WG.won(r.h)+'</b>'+(r.est?' <span class="tag q" data-tip="계약서에 통상시급이 없어 (기본급 + 직책수당) ÷ '+r.hrs+'시간으로 셈">추정</span>':'')+WG.mw(r.d,r.h)+'</td><td class="num">'+WG.won(r.h*H.day)+'</td><td class="num">'+(r.mo?WG.c(r.mo):'')+'</td><td class="num"></td><td class="num">'+r.hrs+'</td><td><span class="tag" data-tip="근로계약서에서 읽은 급여입니다 (계약일부터).&#10;다르게 적용하려면 같은 날짜로 아래에 급여 기록을 넣으면 그 줄이 먼저입니다.'+(r.file?'&#10;'+esc(r.file):'')+'">근로계약서'+(r.cur?' (지금)':'')+'</span></td><td></td></tr>':
+  const U=WG.pick(R,today());
+  return '<div class="note" style="margin:4px 0">날짜 우선: 손으로 넣은 급여 기록과 근로계약서에서 읽은 급여 가운데 날짜가 더 늦은 줄을 씁니다. 날짜가 같으면 손으로 넣은 급여를 씁니다. 계약일이 없는 계약서의 급여는 계약일을 넣을 때까지 쓰지 않습니다. 쓰지 않는 줄은 흐리게 보입니다 (지우지 않음).</div><table><tr><th>이 날부터</th><th class="num">통상시급</th><th class="num">하루 ('+n2(H.day)+'시간)</th><th class="num">월 통상임금</th><th class="num">또는 시급</th><th class="num">월 소정시간</th><th>메모</th><th></th></tr>'+
+   R.map(r=>WG.mk(r,U,R,r.src==='ct'?'<tr style="background:#eef7f3"><td>'+AL.dot(AL.pd(r.d))+'</td><td class="num"><b>'+WG.won(r.h)+'</b>'+(r.est?' <span class="tag q" data-tip="계약서에 통상시급이 없어 (기본급 + 직책수당) ÷ '+r.hrs+'시간으로 셈">추정</span>':'')+WG.mw(r.d,r.h)+'</td><td class="num">'+WG.won(r.h*H.day)+'</td><td class="num">'+(r.mo?WG.c(r.mo):'')+'</td><td class="num"></td><td class="num">'+r.hrs+'</td><td><span class="tag" data-tip="근로계약서에서 읽은 급여입니다 (계약일부터).&#10;날짜 우선: 손으로 넣은 급여 기록과 견주어 날짜가 더 늦은 줄을 씁니다. 같은 날짜면 손으로 넣은 급여 기록을 씁니다.&#10;계약일이 없는 계약서의 급여는 계약일을 넣을 때까지 쓰지 않습니다.'+(r.file?'&#10;'+esc(r.file):'')+'">근로계약서'+(r.cur?' (지금)':'')+'</span></td><td></td></tr>':
     '<tr data-wg="'+esc(r.id)+'"><td><span class="dt"><input data-wk="d" value="'+(r.d?AL.dot(AL.pd(r.d)):'')+'" inputmode="numeric" style="width:108px" data-tip="이 급여를 받기 시작한 날 (급여가 바뀐 날)"><button type="button" data-wpk="1" title="달력에서 고르기">📅</button></span></td><td class="num"><b>'+(r.h?WG.won(r.h):'-')+'</b>'+WG.mw(r.d,r.h)+'</td><td class="num">'+(r.h?WG.won(r.h*H.day):'')+'</td>'+
     '<td class="num"><input data-wk="mo" value="'+WG.c(r.mo)+'" inputmode="numeric" style="width:110px;text-align:right" data-tip="월 통상임금: 기본급과 매달 고정으로 주는 수당 (연장근로수당은 뺌)"></td><td class="num"><input data-wk="hr" value="'+(r.hr?WG.c(r.hr):'')+'" inputmode="decimal" style="width:84px;text-align:right" data-tip="시급제면 시급을 넣으세요. 넣으면 월 통상임금보다 먼저 씁니다."></td>'+
     '<td class="num"><input data-wk="hrs" value="'+r.hrs+'" inputmode="numeric" style="width:58px;text-align:right" data-tip="월 소정근로시간 (주 40시간이면 209시간)"></td>'+
-    '<td><input data-wk="memo" value="'+esc(r.memo)+'" style="width:140px"></td><td><button type="button" class="btn gray sm" data-wx="1" title="이 줄 지우기">✕</button></td></tr>').join('')+'</table>'};
+    '<td><input data-wk="memo" value="'+esc(r.memo)+'" style="width:140px"></td><td><button type="button" class="btn gray sm" data-wx="1" title="이 줄 지우기">✕</button></td></tr>')).join('')+'</table>'};
 WG.yHtml=(e,t)=>{const Y=WG.years(e,t);if(Y.err)return '<div class="note">'+esc(Y.err)+'</div>';const H=WG.hrs(t);
   const ST={gone:['기한 지남','#c0392b','사용할 수 있는 기한이 지나 사라진 날입니다. 그 뒤 첫 급여날에 수당으로 줍니다.'],quit:['퇴사 정산','#8e44ad','퇴사로 쓰지 못한 날입니다. 퇴사 뒤 14일 안에 수당으로 줍니다 (사용촉진을 했어도 줌).'],live:['아직 쓸 수 있음','#2b5fa8','기한까지 쓰지 않으면 기한 다음 날 수당이 생깁니다. 금액은 지금 넣은 급여로 미리 셈한 것입니다.']};
   const head='<h4 style="margin:10px 0 4px">해마다 남은 연차유급휴가 수당</h4>';
