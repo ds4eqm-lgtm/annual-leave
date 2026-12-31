@@ -327,7 +327,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.431</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 받아 바뀝니다.">Ver 0.432</span>
   <h1>연차유급휴가계산기</h1>
   <div class="hb">
     <button id="bLaw" data-tip="[법 규정 검토] 회사 내규(연차유급휴가계산 규정 개정안)와 이 계산기의 규칙(휴가 규칙·반차·사용촉진·회사 지정 연차유급휴가 등)을 근로기준법·고용노동부 기준과 비교합니다.&#10;❌ 법과 다름, ⚠️ 고칠 점, ℹ️ 알아 둘 점, ✅ 맞음으로 나누어 보여 주고, 고칠 문장 예와 [📜 법 조문] [🏛 고용노동부] [🔎 네이버] 단추를 함께 드립니다.&#10;법 기준은 판마다 최신 자료로 고칩니다.">⚖ 법 규정 검토</button>
@@ -401,7 +401,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="lawcheck.js?v=388"></script>
 <script>
 'use strict';
-const VER='0.431',ICON_V='1';
+const VER='0.432',ICON_V='1';
 /* 회계연도 기준 판(/annual-leave/fy/)은 window.AL_FY=1 로 같은 화면을 씁니다. 기록은 따로 (alfy_) */
 const FY=!!window.AL_FY;
 const OFFICIAL='https://ds4eqm-lgtm.github.io/annual-leave/'+(FY?'fy/':'');
@@ -1412,6 +1412,11 @@ function ctSeed83(){if(db.set.ct83a&&db.set.ct83b)return;let n=0;const has=(e,re
   if(n)save('재계약 때 고칠 점 (출근 시각) '+n+'명 넣음',true)}
 /* Ver 0.88 0.86에서 잘못 들어간 문장 바로잡기: 계약서 시각 자리에 실제 시각이 들어간 것 */
 /* Ver 0.431 통상시급이 적히지 않은 계약서: 식대·자가운전보조금·피복비를 더해 셈 → 금액이 달라진 직원을 한 번 모아 보여 줌 (금액은 급여 비밀번호를 넣었을 때만) */
+/* Ver 0.432 약정 연장근로 할증 알림 다시 셈: 휴게시간을 계약서 글에서 못 읽었으면 계약서에서 읽은 점심 시각(ct.tm)으로, 그래도 없으면 "확인하세요"로.
+   통상시급이 계약서에 없으면 0.431 식(AL.ordMo)으로, 그것도 없으면 금액을 적지 않음 */
+function ctOtFix(c){if(!c||!c.pay||!c.wk||c.wk.s==null)return;let b=+c.brk||null;if(!b&&c.tm&&c.tm.ls&&c.tm.le){const m=x=>{const a=String(x).match(/(\d{1,2}):(\d{2})/);return a?+a[1]*60+ +a[2]:null};const x=m(c.tm.ls),y=m(c.tm.le);if(x!=null&&y!=null&&y>x)b=y-x}
+  c.brk=b;const I=(c.items||[]).filter(x=>x.k!=='oth');const oi=AL.otItem(c.pay,c.wk,b);if(oi)I.push(oi);c.items=I;c.bad=I.filter(x=>x.lv!=='info').length}
+function ot432(){if(db.set.ot432||!db.emps.length)return;db.set.ot432=1;db.emps.forEach(e=>[e.ct].concat(e.ctOld||[]).forEach(ctOtFix));lsS('al_db',JSON.stringify(db))}
 function ord431(){if(db.set.ord431||!db.emps.length)return;db.set.ord431=1;const L=[];db.emps.forEach(e=>{if(e.out)return;[e.ct].concat(e.ctOld||[]).forEach(c=>{const P=c&&c.pay;if(!P||+P.hourly||!+P.base)return;const add=(+P.meal||0)+(+P.car||0)+(+P.cloth||0);if(!add)return;const hrs=+P.hrs||209;L.push({n:e.name,id:e.id,f:c.file||'',o:Math.round(((+P.base||0)+(+P.pos||0))/hrs),h:Math.round(AL.ordMo(P)/hrs)})})});
   lsS('al_db',JSON.stringify(db));if(!L.length)return;db.set.ord431L=L;save('통상시급 셈법 바뀜 (식대·자가운전보조금·피복비 넣음): '+L.length+'건');setTimeout(ord431Show,800)}
 function ord431Show(){const L=db.set.ord431L||[];if(!L.length)return;const w=v=>PAY.on?Math.round(v).toLocaleString('ko-KR')+'원':'●●●원';const a=document.createElement('div');a.id='o431';a.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100001;display:flex;align-items:center;justify-content:center';
@@ -1639,7 +1644,7 @@ function readFix134(){if(db.set.rf134)return;db.set.rf134=1;const L=[];db.emps.f
 /* 0.139 5조 ④항 문구 항목에 '계산 금액은 맞음, 문구 표현만 잘못됨'을 붙임 (이미 저장된 검토 결과도) */
 function otwFix139(){if(db.set.otw139)return;db.set.otw139=1;const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';db.emps.forEach(e=>{const c=e.ct;if(!c||!c.items)return;c.items.forEach(it=>{if(it.k!=='otw'||it.amtOk!=null)return;const p=c.pay||{};const ok=p.ot&&p.otH&&p.hourly&&Math.abs(p.otH*p.hourly-p.ot)<=p.ot*0.01+10;it.amtOk=!!ok;
   if(ok)it.t+=' · 계산 금액은 맞음 ('+won(p.ot)+' = 할증 '+p.otH+'시간 × 통상시급 '+won(p.hourly)+'), 문구 표현만 잘못됨';else if(p.ot&&p.otH&&p.hourly)it.t+=' · 계산 금액도 다름 (아래 금액 항목 확인)'})});save()}
-function render(){try{histDraw()}catch(x){}try{binBadge()}catch(x){}compSort();try{dupDraw()}catch(e){}ctSeed83();ctFix88();ord431();telFix107();readFix134();otwFix139();ctBtn();
+function render(){try{histDraw()}catch(x){}try{binBadge()}catch(x){}compSort();try{dupDraw()}catch(e){}ctSeed83();ctFix88();ot432();ord431();telFix107();readFix134();otwFix139();ctBtn();
   if(curC!=='all'&&!comp(curC))curC='all';
   const cnt=id=>db.emps.filter(e=>(id==='all'||e.cid===id)&&(!e.leave||!$('#hideOut').checked||e.leave>=today())).length;
   $('#tabs').innerHTML='<div class="tab'+(curC==='all'?' on':'')+'" data-c="all" data-tip="모든 회사 직원을 함께 봅니다.">전체<span class="n">'+cnt('all')+'</span></div>'+
@@ -2430,7 +2435,7 @@ const isFormSheet=t=>/계\s*약\s*서|이\s*력\s*서|인\s*사\s*기\s*록\s*�
 function nameFromFile(n){const b=String(n||'').replace(/\.[^.]+$/,'');const m=b.split(/[^가-힣]+/).filter(isName).filter(x=>!/계약|서류|직원|사원|근로|인사|이력|명부|급여|연차|입사|퇴사|회사|자료|문서|사본|최종|수정|원본/.test(x));return m.length?m[m.length-1]:''}
 /* 문서에서 찾은 것 → 사람 한 명 (계약서의 근로자 연락처 = 개인 연락처) */
 function docPerson(r,f,t,shName){const lay=!shName&&window.DR&&DR.lay&&DR.lay();if(lay){try{const r2=DR.parse(lay);r=Object.assign({},r);Object.keys(r2).forEach(k=>{if(r2[k]&&(!r[k]||/^(addr|pos|dept)$/.test(k)))r[k]=r2[k]})}catch(e){}}const p=Object.assign(DOC_EMPTY(),r);const a=p.tel,b=p.tel2;p.tel2=a;p.tel=b;
-  if(p.hire)p.hireFrom=(shName?shName.replace(/^.* · /,'')+' 시트':String(f.name))+' 「'+(p.hireLab||'날짜')+'」';delete p.hireLab;if(!p.name)p.name=nameFromFile(f.name);p.src=[fPath(f)+(shName&&shName!==f.name?'':'')];p.dir=fDir(f);p.raw=[fPath(f)+'\n'+t.slice(0,3000)];if(DK.cur&&DK.cur.f===f&&DK.cur.m)p.docs=[DK.cur.m];p.cdate=cdOf(lay||t,f.name);if(!p.wd)p.wd=wdOf(lay||t)||(p.ct&&p.ct.wk&&String(p.ct.wk.d))||'';if(p.docs)p.docs.forEach(d=>{if(p.cdate)d.cdate=p.cdate});try{const c=AL.ctCheck(lay||t);if(c){c.file=fPath(f);c.at=today();p.ct=c}if(p.ws||p.we){if(!p.ct)p.ct={items:[],bad:0,at:today(),file:fPath(f)};p.ct.tm={ws:p.ws||'',we:p.we||'',ls:p.ls||'',le:p.le||''}}if(p.ct){p.ct.cdate=p.cdate||'';p.ct.st=AL.ctStart(lay||t)||'';if(!p.ct.st)delete p.ct.st;p.ct.doc=p.docs&&p.docs[0]?p.docs[0].id:'';if(p.addr)p.ct.addr=p.addr;if(p.company)p.ct.comp=p.company}}catch(e){}return p}
+  if(p.hire)p.hireFrom=(shName?shName.replace(/^.* · /,'')+' 시트':String(f.name))+' 「'+(p.hireLab||'날짜')+'」';delete p.hireLab;if(!p.name)p.name=nameFromFile(f.name);p.src=[fPath(f)+(shName&&shName!==f.name?'':'')];p.dir=fDir(f);p.raw=[fPath(f)+'\n'+t.slice(0,3000)];if(DK.cur&&DK.cur.f===f&&DK.cur.m)p.docs=[DK.cur.m];p.cdate=cdOf(lay||t,f.name);if(!p.wd)p.wd=wdOf(lay||t)||(p.ct&&p.ct.wk&&String(p.ct.wk.d))||'';if(p.docs)p.docs.forEach(d=>{if(p.cdate)d.cdate=p.cdate});try{const c=AL.ctCheck(lay||t);if(c){c.file=fPath(f);c.at=today();p.ct=c}if(p.ws||p.we){if(!p.ct)p.ct={items:[],bad:0,at:today(),file:fPath(f)};p.ct.tm={ws:p.ws||'',we:p.we||'',ls:p.ls||'',le:p.le||''}}if(p.ct)ctOtFix(p.ct);if(p.ct){p.ct.cdate=p.cdate||'';p.ct.st=AL.ctStart(lay||t)||'';if(!p.ct.st)delete p.ct.st;p.ct.doc=p.docs&&p.docs[0]?p.docs[0].id:'';if(p.addr)p.ct.addr=p.addr;if(p.company)p.ct.comp=p.company}}catch(e){}return p}
 const DOC_EMPTY=()=>({wd:'',ws:'',we:'',ls:'',le:'',birth:'',name:'',company:'',rrn:'',tel:'',tel2:'',addr:'',hire:'',leave:'',end:'',pos:'',dept:'',job:'',place:'',monthly:'',src:[],raw:[],dir:''});
 /* 엑셀 표 한 장 → 사람들 (칸 이름 저절로 맞춤) */
 function sheetPeople(sh,f){const h=findHead(sh.rows);if(h.score<2)return [];const map=(sh.rows[h.i]||[]).map(guessCol);const seen={};

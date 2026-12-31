@@ -138,6 +138,16 @@ function calc(e,opt){opt=opt||{};const today=pd(opt.today)||(()=>{const n=new Da
 /* 통상임금 월급 → 1일 통상임금 (주 40시간, 월 209시간 × 8시간) */
 /* Ver 0.431 월 통상임금 (새로고침 근로계약서 식, 노무사 감수): 기본급 + 직책수당 + 식대 + 자가운전보조금 + 피복비.
    연장근로수당(고정이어도)·출산보육수당(자녀 있는 직원만)은 넣지 않음 */
+/* Ver 0.432 약정 연장근로 할증 시간 검사. 계약서 근무 시간(출근~퇴근 − 휴게)으로 셈. 통상시급이 계약서에 없으면 ordMo ÷ 월 시간, 그래도 없으면 금액은 적지 않음.
+   휴게시간을 계약서에서 못 읽으면(brk null) 단정하지 않고 확인하라고 알림 */
+function otItem(pay,wk,brk){if(!pay||!wk||wk.s==null||wk.e==null)return null;const nb=brk==null;const day=Math.round((wk.e-wk.s-(brk||0))/60*100)/100;if(day<=8)return null;
+  const needH=Math.round((day-8)*wk.d*365/7/12*1.5*10)/10;const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';const hr=+pay.hourly||(ordMo(pay)&&Math.round(ordMo(pay)/(+pay.hrs||209)))||0;
+  const how='계약서 근무 시간 하루 '+day+'시간'+(nb?' (휴게시간을 계약서에서 읽지 못해 빼지 않음)':'')+' × 주 '+wk.d+'일로 셈하면 '+needH+'시간';
+  if(pay.ot&&!pay.otH)return null;
+  if(pay.otH&&pay.otH+0.05>=needH)return null;
+  if(!pay.ot)return {k:'oth',lv:nb?'warn':'bad',t:'하루 '+day+'시간 근무인데 연장근로수당이 계약서에 없음'+(nb?' (휴게시간을 계약서에서 읽지 못해 빼지 않고 셈 · 휴게시간을 확인하세요)':''),fix:'약정 연장근로수당 '+needH+'시간 × 통상시급'+(hr?' '+won(hr)+' = '+won(needH*hr):'')+' 넣기'};
+  return {k:'oth',lv:nb?'warn':'bad',t:'약정 연장근로 할증 '+pay.otH+'시간이 모자람: '+how+(nb?' · 계약서의 휴게시간(점심 1시간 등)을 확인하세요. 1시간을 빼면 '+Math.round(Math.max(0,day-1-8)*wk.d*365/7/12*1.5*10)/10+'시간':''),
+    fix:nb?'휴게시간이 계약서에 있으면 이 알림은 맞지 않으니 알고 있음에 체크':'약정 연장근로수당을 '+needH+'시간 × 통상시급'+(hr?' '+won(hr)+' = '+won(needH*hr):'')+'으로 올리기'}}
 function ordMo(P){P=P||{};return (+P.base||0)+(+P.pos||0)+(+P.meal||0)+(+P.car||0)+(+P.cloth||0)}
 function dailyFromMonthly(m,h){h=h||209;return Math.round((+m||0)/h*8)}
 /* Ver 0.23 연차유급휴가 규칙: 공휴일(대체공휴일·임시공휴일 포함)과 연휴 뒤 첫 영업일 */
@@ -288,15 +298,17 @@ function ctCheck(T0,now){const T=String(T0||'').replace(/\r/g,'');now=now||new D
   if(!pay.base)return null;
   const tm=s=>{const x=String(s).match(/(\d{1,2}):(\d{2})/);return x?+x[1]*60+ +x[2]:null};
   m=T.match(/주\s*(\d)\s*일[^\n\d]{0,10}(\d{1,2}:\d{2})\s*[~∼\-]\s*(\d{1,2}:\d{2})/);const wk=m?{d:+m[1],s:tm(m[2]),e:tm(m[3])}:null;
-  m=T.match(/휴게\s*시간[^\n\d]{0,10}(\d{1,2}:\d{2})\s*[~∼\-]\s*(\d{1,2}:\d{2})/);const brk=m?tm(m[2])-tm(m[1]):0;
+  /* Ver 0.432 휴게시간: '휴게시간 12:00~13:00', '점심시간 12시~13시', '휴게 1시간' 모두 읽음. 못 읽으면 brk=null (빼지 않고 셌다고 알림) */
+  const hm=x=>{const a=String(x).match(/(\d{1,2})\s*(?::|시)\s*(\d{1,2})?/);return a?+a[1]*60+(+a[2]||0):null};
+  let brk=null;m=T.match(/(?:휴게|점심|식사)\s*(?:시간)?[^\n\d]{0,12}(\d{1,2}\s*(?::\s*\d{2}|시(?:\s*\d{1,2}\s*분)?))\s*[~∼\-부터]+\s*(\d{1,2}\s*(?::\s*\d{2}|시(?:\s*\d{1,2}\s*분)?))/);
+  if(m){const a=hm(m[1]),b=hm(m[2]);if(a!=null&&b!=null&&b>a&&b-a<=180)brk=b-a}
+  if(brk==null){m=T.match(/(?:휴게|점심|식사)\s*(?:시간)?[^\n\d]{0,12}(\d(?:\.\d)?)\s*시간/);if(m)brk=Math.round(+m[1]*60)}
   const I=[];const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
   const inc=pay.base+pay.pos+pay.meal+pay.cloth+pay.child;
   [yr,yr+1].forEach(y=>{const w=MW[y];if(!w)return;const need=w*pay.hrs;if(inc<need){const withCar=inc+pay.car;
     I.push({k:'mw'+y,lv:'bad',t:y+'년 최저임금 미달 위험: 최저임금에 들어가는 돈(기본급+직책수당+식대+피복비+출산보육수당) '+won(inc)+' < '+y+'년 기준 '+won(need)+' (시급 '+w.toLocaleString('ko-KR')+'원 × '+pay.hrs+'시간), '+won(need-inc)+' 모자람',
       fix:pay.car&&withCar>=need?'자가운전보조금 '+won(pay.car)+'을 기본급에 넣기 (월 급여 총액 그대로): 기본급 '+won(pay.base)+' → '+won(pay.base+pay.car)+', 자가운전보조금 0원':'기본급을 '+won(pay.base+(need-inc))+' 이상으로 올리기'+(pay.car?' (자가운전보조금 '+won(pay.car)+'을 넣어도 모자람)':'')})}});
-  if(wk&&wk.s!=null&&wk.e!=null){const day=(wk.e-wk.s-brk)/60;if(day>8){const needH=Math.round((day-8)*wk.d*365/7/12*1.5*10)/10;const wkH=day*wk.d;
-    if(pay.otH&&pay.otH+0.05<needH)I.push({k:'oth',lv:'bad',t:'약정 연장근로 할증 '+pay.otH+'시간 < 실제 근무로 필요한 '+needH+'시간 (하루 '+day+'시간 × 주 '+wk.d+'일)',fix:'약정 연장근로수당을 '+needH+'시간 × 통상시급 = '+won(needH*pay.hourly)+'으로 올리기'});
-    else if(!pay.ot)I.push({k:'oth',lv:'bad',t:'하루 '+day+'시간 근무인데 연장근로수당이 계약서에 없음',fix:'약정 연장근로수당 '+needH+'시간 × 통상시급 넣기'});
+  if(wk&&wk.s!=null&&wk.e!=null){const day=(wk.e-wk.s-(brk||0))/60;if(day>8){const wkH=day*wk.d;const oi=otItem(pay,wk,brk);if(oi)I.push(oi);
     if(wkH>52)I.push({k:'w52',lv:'bad',t:'주 '+wkH+'시간 근무 (주 52시간 넘음)',fix:'근무 시간을 줄이기'})}}
   if(pay.ot&&pay.otH&&pay.hourly&&Math.abs(pay.otH*pay.hourly-pay.ot)>pay.ot*0.01+10)I.push({k:'otc',lv:'warn',t:'연장근로수당 '+won(pay.ot)+'이 할증 '+pay.otH+'시간 × 통상시급 '+won(pay.hourly)+' = '+won(pay.otH*pay.hourly)+'과 다름',fix:'금액을 다시 계산해 맞추기'});
   if(/약정\s*시간을\s*초과한\s*근로/.test(T)&&!/초과한\s*근로[\s\S]{0,60}(가산|50\s*%|1\.5\s*배|150\s*%)/.test(T)){const ok=pay.ot&&pay.otH&&pay.hourly&&Math.abs(pay.otH*pay.hourly-pay.ot)<=pay.ot*0.01+10;I.push({k:'otw',lv:'bad',amtOk:!!ok,t:'5조 ④항: 약정시간을 넘은 연장근로를 "통상임금"만 준다고 되어 있음 (1.5배여야 함)'+(ok?' · 계산 금액은 맞음 ('+won(pay.ot)+' = 할증 '+pay.otH+'시간 × 통상시급 '+won(pay.hourly)+'), 문구 표현만 잘못됨':pay.ot&&pay.otH&&pay.hourly?' · 계산 금액도 다름 (아래 금액 항목 확인)':''),fix:'"…해당 시간분의 통상임금의 50%를 가산하여 지급하고, …"로 고치기'});}
@@ -383,6 +395,6 @@ if(typeof document!=='undefined'&&!document.__fwOn){document.__fwOn=1;const RX=/
   document.addEventListener('compositionstart',ev=>{if(want(ev.target))ev.target._fwc=true},true);
   document.addEventListener('compositionend',ev=>{const t=ev.target;if(!want(t))return;t._fwc=false;setTimeout(()=>{if(!t._fwc){fix(t);t.dispatchEvent(new Event('input',{bubbles:true}))}},0)},true);
   document.addEventListener('input',ev=>{const t=ev.target;if(!want(t)||ev.isComposing||t._fwc)return;fix(t)},true)}
-const api={promoTbl,cxTxt,cxRun,cxIn,rate,fwHalf,ctDate,ctDateK,ctStart,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,promoBox,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,ordMo,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept,dsList,dsTxt,dsBlocks,dkUnit,dkList,dkShort,dkTxt,dkSum,dkKinds,ruleBook};
+const api={promoTbl,cxTxt,cxRun,cxIn,rate,fwHalf,ctDate,ctDateK,ctStart,telFix,dashAll,rrnBad,fmtRrn,fmtTel,autoDash,addKinds,PICK,MW,ctCheck,needCons,consentSheet,promoBox,kLabel,LEGAL,pd,fd,dot,endOf,after,addMonths,annualDays,span,calc,KINDS,kindOf,dailyFromMonthly,ordMo,otItem,HOL,calDays,formHtml,ymd,addDay,isOff,holName,afterBreak,workList,deptKey,oneDept,dsList,dsTxt,dsBlocks,dkUnit,dkList,dkShort,dkTxt,dkSum,dkKinds,ruleBook};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AL=api;
 })(this);
