@@ -270,7 +270,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <body>
 <header>
   <img src="apply/icon-192.png?v=1" alt="">
-  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.425</span>
+  <span id="ver" data-tip="지금 쓰는 판 번호입니다. 새 판이 나오면 묻지 않고 저절로 바뀝니다.">Ver 0.426</span>
   <h1>연차유급휴가신청서</h1>
   <div class="hb">
     <span id="sySay" data-tip="관리자 기록(쉬는 날·다른 직원이 잡은 날·내 승인 상태)을 마지막으로 받아 맞춘 시각입니다. 15초마다, 그리고 이 화면으로 돌아올 때마다 저절로 맞춥니다.">⟳ 맞추는 중…</span>
@@ -356,7 +356,7 @@ window.BTNPLACE={run:run,moved:function(){return moved},ver:4};
 <script src="scpick.js?v=322"></script>
 <script src="sync_cfg.js?v=308"></script>
 <script>
-const VER='0.425',ICON_V='1';
+const VER='0.426',ICON_V='1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 0.309 관리자가 [👁 직원 화면 보기]로 열면(?pv=1) 이 기기에 남은 직원 기록(ap_*)은 그대로 두고 메모리에서만 씀 */
@@ -874,5 +874,8 @@ setTimeout(()=>checkUpd(),2500);addEventListener('focus',()=>checkUpd());
 setTimeout(()=>rupCheck(),4000);
 if('serviceWorker' in navigator&&LIVE)navigator.serviceWorker.register('apply/sw.js').catch(()=>{});
 </script>
+<script>/* Ver 0.426 관리자 지시: 날짜 칸에서 연도 4자리를 치면 저절로 월로, 월 2자리를 치면 일로 넘어가게. 브라우저 날짜 칸은 max가 없으면 연도를 6자리까지 받아 넘어가지 않음 → 모든 날짜 칸(나중에 생기는 칸 포함)에 max 9999-12-31 */
+(function(){function dm(r){try{(r.querySelectorAll?r:document).querySelectorAll('input[type=date]:not([max])').forEach(function(i){i.max='9999-12-31'});if(r.matches&&r.matches('input[type=date]:not([max])'))r.max='9999-12-31'}catch(e){}}
+dm(document);new MutationObserver(function(M){M.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)dm(n)})})}).observe(document.documentElement,{childList:true,subtree:true})})();</script>
 </body>
 </html>
